@@ -108,7 +108,6 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
-| FE240 | shared media range | active | optionally select loaded items between two selections in shared media |  |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -175,6 +174,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | --- | --- | --- | --- |
 | FE095 | prices in messages | active | tap a highlighted price to see the conversion next to it, or open the message menu to see all prices. |
 | FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded. idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
+| FE240 | shared media range | active | optionally select loaded items between two selections in shared media |  |
 | FE097 | round videos | active | send from the gallery, pinch zoom, optional zoom arc with lens presets under the circle, output up to 640p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
 | FE099 | confirm before sending | active | one switch for voice and video message previews on release, alongside stickers and GIFs in Confirm before sending. Keep screen on while recording remains in Voice messages |
@@ -752,6 +752,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E147 | burn-voice-round | merged | burn one-time voice and round videos | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E148 | ios-editor-send-icon | merged | fix white send icon in photo editor | squashed into a bigger patch (2026-09-27, 9b9750b3e) |
 | E149 | no-forward-selection-cap | active | lift 100-message selection cap in search and profile media |  |
+| E578 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E150 | poll-results-before-vote-fix | removed | fix poll results before vote | server sends no results before voting (2026-09-27, 9b9750b3e) |
 | E151 | mention-separator | active | separator after mention |  |
 | E152 | anticensorship | removed | add the optional websocket tunnel and leak guard hooks in the connections manager, both behind… | removed with FE152 in favor of plugins (2026-12-15) |
@@ -1152,7 +1153,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
 | E573 | member-messages | active | search a member's messages from the member menu |  |
-| E578 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

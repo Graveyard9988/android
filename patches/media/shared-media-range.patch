@@ -1,16 +1,32 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index b3fe34fb6e..2717ea77d0 100644
+index b3fe34fb6e..7632f5e380 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -6890,12 +6890,38 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6890,12 +6890,36 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          }
      }
  
 -    public void inu_selectAllLoaded() {
-+    public boolean inu_canSelectRange() {
++    private java.util.List<MessageObject> inu_selectionRange() {
++        if (!desu.inugram.InuConfig.SHARED_MEDIA_RANGE.getValue() || !isActionModeShowed || (searching && searchWas)
++                || selectedFiles[0].size() + selectedFiles[1].size() != 2) return null;
 +        int type = mediaPages[0].selectedType;
-+        return isActionModeShowed && !(searching && searchWas) && type >= TAB_PHOTOVIDEO && type <= TAB_GIF
-+                && selectedFiles[0].size() + selectedFiles[1].size() == 2;
++        if (type < TAB_PHOTOVIDEO || type > TAB_GIF) return null;
++        SharedMediaData data = sharedMediaData[type];
++        if (data == null || data.isFrozen || data.loadingAfterFastScroll) return null;
++        int first = -1;
++        for (int i = 0; i < data.messages.size(); i++) {
++            MessageObject item = data.messages.get(i);
++            MessageObject selected = selectedFiles[item.getDialogId() == dialog_id ? 0 : 1].get(item.getId());
++            if (selected == null || selected.getDialogId() != item.getDialogId()) continue;
++            if (first >= 0) return i > first + 1 ? data.messages.subList(first + 1, i) : null;
++            first = i;
++        }
++        return null;
++    }
++
++    public boolean inu_canSelectRange() {
++        return inu_selectionRange() != null;
 +    }
 +
 +    public void inu_selectAllLoaded(boolean between) {
@@ -19,31 +35,13 @@ index b3fe34fb6e..2717ea77d0 100644
              return;
          }
 -        for (MessageObject message : sharedMediaData[type].messages) {
-+        ArrayList<MessageObject> loaded = sharedMediaData[type].messages;
-+        int start = 0, end = loaded.size();
-+        if (between) {
-+            if (!inu_canSelectRange()) return;
-+            int first = -1, last = -1;
-+            for (int i = 0; i < loaded.size(); i++) {
-+                MessageObject item = loaded.get(i);
-+                MessageObject selected = selectedFiles[item.getDialogId() == dialog_id ? 0 : 1].get(item.getId());
-+                if (selected == null || selected.getDialogId() != item.getDialogId()) continue;
-+                if (first < 0) first = i;
-+                else {
-+                    last = i;
-+                    break;
-+                }
-+            }
-+            if (last <= first + 1) return;
-+            start = first + 1;
-+            end = last;
-+        }
-+        for (int i = start; i < end; i++) {
-+            MessageObject message = loaded.get(i);
++        java.util.List<MessageObject> items = between ? inu_selectionRange() : sharedMediaData[type].messages;
++        if (items == null) return;
++        for (MessageObject message : items) {
              final int loadIndex = message.getDialogId() == dialog_id ? 0 : 1;
              if (message.getId() == 0 || selectedFiles[loadIndex].indexOfKey(message.getId()) >= 0) {
                  continue;
-@@ -6908,6 +6934,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6908,6 +6932,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          onActionModeSelectedUpdate(selectedFiles[0]);
          setSelectedMessagesCount(selectedFiles[0].size() + selectedFiles[1].size(), true);
          deleteItem.setVisibility(cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
