@@ -848,7 +848,12 @@
     <string name="InuArchiveBackup">Создать копию архива</string>
     <string name="InuArchiveRestore">Восстановить архив</string>
     <string name="InuArchiveCanceled">Отменено</string>
-    <string name="InuArchiveBackupInfo">Файл .egarchive содержит удалённые сообщения и историю правок этого аккаунта без шифрования и вложений. Используйте только доверенные копии. Существующие записи сохранятся.</string>
+    <string name="InuArchiveEncrypt">Зашифровать копию</string>
+    <string name="InuArchivePassword">Пароль</string>
+    <string name="InuArchiveRepeat">Повторите пароль</string>
+    <string name="InuArchiveRestoreFailed">Ошибка восстановления. Проверьте пароль, аккаунт и файл.</string>
+    <string name="InuArchiveBackupInfo">Восстанавливайте только доверенные файлы этого аккаунта. Вложения исключены, существующие записи сохраняются. Для незашифрованных файлов оставьте поле пустым. Забытый пароль восстановить нельзя.</string>
+    <string name="InuArchiveLegacyDevice">Для шифрования нужен Android 8 или новее. На этом устройстве копии не шифруются.</string>
     <string name="InuExportArchiveEmpty">Нечего экспортировать</string>
     <string name="InuFasterDownloads">Ускорение скачивания</string>
     <string name="InuFasterDownloadsSection">Скорость загрузки</string>

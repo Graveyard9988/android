@@ -857,7 +857,12 @@ Sistema: %6$s
     <string name="InuArchiveBackup">Crea backup archivio</string>
     <string name="InuArchiveRestore">Ripristina archivio</string>
     <string name="InuArchiveCanceled">Annullato</string>
-    <string name="InuArchiveBackupInfo">Il file .egarchive contiene i messaggi eliminati e la cronologia delle modifiche di questo account, senza crittografia né allegati. Ripristina solo backup affidabili. Le voci esistenti verranno mantenute.</string>
+    <string name="InuArchiveEncrypt">Cifra il backup</string>
+    <string name="InuArchivePassword">Password del backup</string>
+    <string name="InuArchiveRepeat">Ripeti la password</string>
+    <string name="InuArchiveRestoreFailed">Ripristino fallito. Controlla password, account e file.</string>
+    <string name="InuArchiveBackupInfo">Ripristina solo file affidabili di questo account. Gli allegati sono esclusi e le voci esistenti vengono mantenute. Lascia vuota la password per i file non cifrati. Le password perse non sono recuperabili.</string>
+    <string name="InuArchiveLegacyDevice">La cifratura richiede Android 8 o successivo. I backup su questo dispositivo non sono cifrati.</string>
     <string name="InuExportArchiveEmpty">Niente da esportare</string>
     <string name="InuFasterDownloads">Download più veloci</string>
     <string name="InuFasterDownloadsSection">Velocità di download</string>

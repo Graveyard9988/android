@@ -41,12 +41,14 @@ internal object ArchiveBackup {
 
     fun cancel(account: Int) = jobs[account]?.cancel()
 
-    fun start(account: Int, owner: Long, generation: Long, uri: Uri, restore: Boolean) {
-        if (account in jobs || uri.scheme != "content" || !InuHooks.requireSlotReady(account)) return
+    fun start(account: Int, owner: Long, generation: Long, uri: Uri, restore: Boolean, password: CharArray) {
         val job = Job(account, owner, generation, uri, restore)
-        if (!job.valid()) return
+        if (account in jobs || uri.scheme != "content" || !InuHooks.requireSlotReady(account) || !job.valid()) {
+            password.fill('\u0000')
+            return
+        }
         jobs[account] = job
-        job.start()
+        job.start(password)
     }
 
     private class Job(
@@ -88,7 +90,7 @@ internal object ArchiveBackup {
             val text = result ?: if (percent < 0) "…" else "$percent%"
             label = "$title · $text"
             if (running && !committed) label += " · " + getString(R.string.Cancel)
-            listeners[account]?.invoke(if (running) label else null, !running && restore)
+            listeners[account]?.invoke(if (running) label else null, !running && restore && committed)
             runCatching {
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 if (Build.VERSION.SDK_INT >= 26) {
@@ -113,7 +115,7 @@ internal object ArchiveBackup {
         private fun progress(done: Int, total: Int) {
             checkActive()
             val now = SystemClock.elapsedRealtime()
-            if (now - last < 350 && done != total) return
+            if (now - last < 350) return
             last = now
             val stage = (done * 50L / total.coerceAtLeast(1)).toInt().coerceIn(0, 50)
             val percent = if (secondPhase) (50 + stage).coerceAtMost(99) else stage
@@ -132,11 +134,11 @@ internal object ArchiveBackup {
                 copied += n
                 if (restore) require(copied <= MAX_BYTES)
                 output.write(buffer, 0, n)
-                if (size > 0) progress((copied * 100 / size).toInt(), 100)
+                if (size > 0) progress((copied * 100 / size).coerceAtMost(100).toInt(), 100)
             }
         }
 
-        fun start() {
+        fun start(password: CharArray) {
             runCatching {
                 ContextCompat.registerReceiver(context, this, IntentFilter(cancelAction), ContextCompat.RECEIVER_NOT_EXPORTED)
             }
@@ -154,20 +156,26 @@ internal object ArchiveBackup {
                             file.outputStream().use { copy(input, it, size) }
                         }
                     }
-                    AndroidUtilities.runOnUIThread { database(file) }
+                    checkActive()
+                    val cipher = if (restore) file.inputStream().use { ArchiveCipher.prepare(password, it) }
+                        else ArchiveCipher.prepare(password, null)
+                    AndroidUtilities.runOnUIThread { database(file, cipher) }
                 } catch (_: Exception) {
                     temp?.delete()
                     AndroidUtilities.runOnUIThread { finish(false) }
+                } finally {
+                    password.fill('\u0000')
                 }
             }
         }
 
-        private fun database(file: File) {
+        private fun database(file: File, cipher: ArchiveCipher?) {
             if (restore) {
                 secondPhase = true
                 publish(50)
             }
             InuHooks.runSlotStorageAction(account, { ok ->
+                cipher?.clear()
                 if (!ok || restore) {
                     file.delete()
                     if (ok && valid()) ArchiveCache.afterRestore(account)
@@ -192,8 +200,8 @@ internal object ArchiveBackup {
                 }
             }, generation) { _, db ->
                 checkActive()
-                if (restore) ArchiveBackupStore.restore(db, file, owner, ::progress, ::seal)
-                else ArchiveBackupStore.export(db, file, owner, ::progress)
+                if (restore) ArchiveBackupStore.restore(db, file, owner, cipher, ::progress, ::seal)
+                else ArchiveBackupStore.export(db, file, owner, cipher, ::progress)
             }
         }
 
@@ -208,6 +216,7 @@ internal object ArchiveBackup {
             publish(100, getString(when {
                 success -> R.string.Done
                 canceled -> R.string.InuArchiveCanceled
+                restore -> R.string.InuArchiveRestoreFailed
                 else -> R.string.ErrorOccurred
             }))
         }

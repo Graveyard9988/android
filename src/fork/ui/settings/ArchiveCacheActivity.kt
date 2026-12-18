@@ -1,13 +1,19 @@
 package desu.inugram.ui.settings
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Context
 import android.content.Intent
+import android.text.Editable
+import android.text.InputType
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -142,21 +148,95 @@ class ArchiveCacheActivity(
         val owner = userConfig.clientUserId
         val generation = InuHooks.slotGeneration(currentAccount)
         val title = LocaleController.getString(if (restore) R.string.InuArchiveRestore else R.string.InuArchiveBackup)
-        showDialog(AlertDialog.Builder(activity)
+        val color = Theme.getColor(Theme.key_dialogTextBlack)
+        val supported = android.os.Build.VERSION.SDK_INT >= 26
+        val encrypt = CheckBox(activity).apply {
+            text = LocaleController.getString(R.string.InuArchiveEncrypt)
+            setTextColor(color)
+            isChecked = supported
+            isSaveEnabled = false
+        }
+        fun field(label: Int) = EditText(activity).apply {
+            hint = LocaleController.getString(label)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            isSingleLine = true
+            isSaveEnabled = false
+            if (android.os.Build.VERSION.SDK_INT >= 26) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            setTextColor(color)
+            setHintTextColor(Theme.getColor(Theme.key_dialogTextHint))
+            background = Theme.createEditTextDrawable(activity, true)
+        }
+        val password = field(R.string.InuArchivePassword)
+        val repeat = field(R.string.InuArchiveRepeat)
+        val fields = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = AndroidUtilities.dp(24f)
+            setPadding(pad, 0, pad, 0)
+            if (supported) {
+                if (!restore) addView(encrypt)
+                addView(password)
+                if (!restore) addView(repeat)
+            }
+        }
+        fun valid() = restore || !encrypt.isChecked ||
+            (password.text.isNotBlank() && TextUtils.equals(password.text, repeat.text))
+        val dialog = AlertDialog.Builder(activity)
             .setTitle(title)
-            .setMessage(LocaleController.getString(R.string.InuArchiveBackupInfo))
+            .setMessage(LocaleController.getString(R.string.InuArchiveBackupInfo) +
+                if (supported) "" else "\n\n" + LocaleController.getString(R.string.InuArchiveLegacyDevice))
+            .setView(fields)
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .setPositiveButton(title) { _, _ ->
+                if (!valid()) return@setPositiveButton
+                clearPendingBackup()
                 backupOwner = owner
                 backupGeneration = generation
+                backupPassword = if (restore || encrypt.isChecked) {
+                    CharArray(password.length()).also { password.text.getChars(0, password.length(), it, 0) }
+                } else CharArray(0)
                 val intent = Intent(if (restore) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = if (restore) "*/*" else "application/octet-stream"
                     if (!restore) putExtra(Intent.EXTRA_TITLE, "entiny-archive-${System.currentTimeMillis()}.egarchive")
                 }
                 runCatching { startActivityForResult(intent, if (restore) REQUEST_RESTORE else REQUEST_BACKUP) }
-                    .onFailure { BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show() }
-            }.create())
+                    .onFailure {
+                        clearPendingBackup()
+                        BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
+                    }
+            }.create()
+        showDialog(dialog, android.content.DialogInterface.OnDismissListener {
+            password.text.clear()
+            repeat.text.clear()
+        })
+        if (!restore && supported) {
+            val button = dialog.getButton(Dialog.BUTTON_POSITIVE) ?: return
+            fun update() {
+                button.isEnabled = valid()
+                button.alpha = if (button.isEnabled) 1f else 0.5f
+            }
+            val watcher = object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) = update()
+            }
+            password.addTextChangedListener(watcher)
+            repeat.addTextChangedListener(watcher)
+            encrypt.setOnCheckedChangeListener { _, checked ->
+                password.visibility = if (checked) View.VISIBLE else View.GONE
+                repeat.visibility = password.visibility
+                update()
+            }
+            update()
+        }
+    }
+
+    private var backupPassword: CharArray? = null
+
+    private fun clearPendingBackup() {
+        backupPassword?.fill('\u0000')
+        backupPassword = null
+        backupOwner = 0L
     }
 
     override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -164,8 +244,14 @@ class ArchiveCacheActivity(
             super.onActivityResultFragment(requestCode, resultCode, data)
             return
         }
-        if (resultCode != Activity.RESULT_OK || backupOwner == 0L) return
-        ArchiveBackup.start(currentAccount, backupOwner, backupGeneration, data?.data ?: return, requestCode == REQUEST_RESTORE)
+        val password = backupPassword ?: return
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null || backupOwner == 0L) {
+            clearPendingBackup()
+            return
+        }
+        backupPassword = null
+        ArchiveBackup.start(currentAccount, backupOwner, backupGeneration, uri, requestCode == REQUEST_RESTORE, password)
         backupOwner = 0L
     }
 
@@ -181,6 +267,7 @@ class ArchiveCacheActivity(
     }
 
     override fun onFragmentDestroy() {
+        clearPendingBackup()
         ArchiveBackup.detach(currentAccount, backupListener)
         refreshGeneration++
         super.onFragmentDestroy()

@@ -857,7 +857,12 @@ Sistema: %6$s
     <string name="InuArchiveBackup">Crear copia del archivo</string>
     <string name="InuArchiveRestore">Restaurar archivo</string>
     <string name="InuArchiveCanceled">Cancelado</string>
-    <string name="InuArchiveBackupInfo">El fichero .egarchive contiene los mensajes eliminados y el historial de ediciones de esta cuenta sin cifrar ni incluir adjuntos. Restaura solo copias de confianza. Se conservarán las entradas existentes.</string>
+    <string name="InuArchiveEncrypt">Cifrar copia</string>
+    <string name="InuArchivePassword">Contraseña</string>
+    <string name="InuArchiveRepeat">Repetir contraseña</string>
+    <string name="InuArchiveRestoreFailed">Error al restaurar. Revisa la contraseña, la cuenta y el archivo.</string>
+    <string name="InuArchiveBackupInfo">Restaura solo archivos fiables de esta cuenta. Se excluyen los adjuntos y se conservan las entradas actuales. Deja la contraseña en blanco para archivos sin cifrar. No se pueden recuperar contraseñas olvidadas.</string>
+    <string name="InuArchiveLegacyDevice">El cifrado requiere Android 8 o posterior. Las copias en este dispositivo no se cifran.</string>
     <string name="InuExportArchiveEmpty">Nada que exportar</string>
     <string name="InuFasterDownloads">Descargas más rápidas</string>
     <string name="InuFasterDownloadsSection">Velocidad de descarga</string>

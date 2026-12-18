@@ -8,22 +8,24 @@ import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.SQLite.SQLitePreparedStatement
 
 internal object ArchiveBackupStore {
-    fun export(db: SQLiteDatabase, file: File, owner: Long, progress: (Int, Int) -> Unit) {
+    fun export(db: SQLiteDatabase, file: File, owner: Long, cipher: ArchiveCipher? = null, progress: (Int, Int) -> Unit) {
         val total = checkNotNull(db.executeInt(
             "SELECT (SELECT count(*) FROM inu_deleted_messages) + (SELECT count(*) FROM inu_edit_history)"
         ))
         var count = 0
-        ArchiveBackupFile.write(file.outputStream(), owner, total) { emit ->
-            for (edited in listOf(false, true)) {
-                val columns = if (edited) "archived_at, entities, media FROM inu_edit_history ORDER BY id"
-                    else "deleted_at, message, NULL FROM inu_deleted_messages"
-                db.queryFinalized("SELECT dialog_id, msg_id, from_id, date, text, $columns").useCursor { c ->
-                    while (c.next()) {
-                        progress(count++, total)
-                        emit(ArchiveBackupFile.Row(edited, c.longValue(0), c.intValue(1), c.longValue(2),
-                            c.intValue(3), if (c.isNull(5)) c.longValue(3) else c.longValue(5),
-                            c.stringValue(4).orEmpty(), if (c.isNull(6)) null else c.byteArrayValue(6),
-                            if (c.isNull(7)) null else c.byteArrayValue(7)))
+        file.outputStream().use { raw ->
+            ArchiveBackupFile.write(cipher?.output(raw) ?: raw, owner, total) { emit ->
+                for (edited in listOf(false, true)) {
+                    val columns = if (edited) "archived_at, entities, media FROM inu_edit_history ORDER BY id"
+                        else "deleted_at, message, NULL FROM inu_deleted_messages"
+                    db.queryFinalized("SELECT dialog_id, msg_id, from_id, date, text, $columns").useCursor { c ->
+                        while (c.next()) {
+                            progress(count++, total)
+                            emit(ArchiveBackupFile.Row(edited, c.longValue(0), c.intValue(1), c.longValue(2),
+                                c.intValue(3), if (c.isNull(5)) c.longValue(3) else c.longValue(5),
+                                c.stringValue(4).orEmpty(), if (c.isNull(6)) null else c.byteArrayValue(6),
+                                if (c.isNull(7)) null else c.byteArrayValue(7)))
+                        }
                     }
                 }
             }
@@ -47,7 +49,7 @@ internal object ArchiveBackupStore {
         }
     }
 
-    fun restore(db: SQLiteDatabase, file: File, owner: Long, progress: (Int, Int) -> Unit, commit: () -> Unit) {
+    fun restore(db: SQLiteDatabase, file: File, owner: Long, cipher: ArchiveCipher? = null, progress: (Int, Int) -> Unit, commit: () -> Unit) {
         db.savepoint {
             val deletedBuffers = Buffers()
             val editBuffers = Buffers()
@@ -59,22 +61,24 @@ internal object ArchiveBackupStore {
                     "SELECT ?1,?2,?3,?4,?5,?6,?7,?8 WHERE NOT EXISTS " +
                     "(SELECT 1 FROM inu_edit_history WHERE dialog_id=?1 AND msg_id=?2 AND date=?4)")
                 try {
-                    ArchiveBackupFile.read(file.inputStream(), owner) { row, count, total ->
-                        progress(count, total)
-                        val buffers = if (row.edited) editBuffers else deletedBuffers
-                        with(if (row.edited) edits else deleted) {
-                            requery()
-                            bindNull(7)
-                            if (row.edited) bindNull(8)
-                            bindLong(1, row.dialog)
-                            bindInteger(2, row.messageId)
-                            bindLong(3, row.author)
-                            bindInteger(4, row.date)
-                            bindLong(5, row.saved)
-                            bindString(6, row.text)
-                            buffers.bind(this, 7, row.data)
-                            if (row.edited) buffers.bind(this, 8, row.media)
-                            check(step() == 1)
+                    file.inputStream().use { raw ->
+                        ArchiveBackupFile.read(cipher?.input(raw) ?: raw, owner) { row, count, total ->
+                            progress(count, total)
+                            val buffers = if (row.edited) editBuffers else deletedBuffers
+                            with(if (row.edited) edits else deleted) {
+                                requery()
+                                bindNull(7)
+                                if (row.edited) bindNull(8)
+                                bindLong(1, row.dialog)
+                                bindInteger(2, row.messageId)
+                                bindLong(3, row.author)
+                                bindInteger(4, row.date)
+                                bindLong(5, row.saved)
+                                bindString(6, row.text)
+                                buffers.bind(this, 7, row.data)
+                                if (row.edited) buffers.bind(this, 8, row.media)
+                                check(step() == 1)
+                            }
                         }
                     }
                     commit()
