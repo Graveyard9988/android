@@ -76,6 +76,7 @@ internal object MediaSchemas {
     val MEDIA_CALLS = schema("media-calls-settings", R.string.InuCallsSection, R.drawable.entiny_phone, R.string.InuMediaAndCalls) {
         section(R.string.InuCallsSection) {
             toggle(InuConfig.CALL_CONFIRMATION, R.string.InuCallConfirmation)
+            toggle(InuConfig.ASK_VOICE_CHAT_IDENTITY, R.string.InuAskVoiceChatIdentity)
             toggle(InuConfig.HD_BLUETOOTH_CALL_AUDIO, R.string.InuHdBluetoothCallAudio, R.string.InuHdBluetoothCallAudioInfo)
             toggle(InuConfig.CALL_ROTATION, R.string.InuCallRotation, R.string.InuCallRotationInfo)
             toggle(InuConfig.DISABLE_CALL_PROXIMITY, R.string.InuDisableCallProximity, R.string.InuDisableCallProximityInfo)

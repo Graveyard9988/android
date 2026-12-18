@@ -698,6 +698,7 @@ object InuConfig {
 
     @JvmField val STICKER_TIME_MODE = StickerTimeModeItem()
     @JvmField val CALL_CONFIRMATION = flag("call_confirmation")
+    @JvmField val ASK_VOICE_CHAT_IDENTITY = flag("ask_voice_chat_identity")
     @JvmField val HD_BLUETOOTH_CALL_AUDIO = flag("hd_bluetooth_call_audio")
     @JvmField val CALL_ROTATION = flag("call_rotation")
     @JvmField val DISABLE_CALL_PROXIMITY = flag("disable_call_proximity")

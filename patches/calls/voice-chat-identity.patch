@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+index 656a6f911a..fa20db2f71 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+@@ -324,7 +324,7 @@ public class VoIPHelper {
+ 		if ((checkJoiner || peer == null) && chat != null && !createCall && desu.inugram.helpers.security.LiveGhostHelper.interceptGroupCallJoin(activity, fragment, accountInstance, chat, hash, (joinAs, hasFew) -> doInitiateCall(user, chat, hash, joinAs, hasFew, videoCall, canVideoCall, false, activity, fragment, accountInstance, false, false, isRtmpStream))) {
+ 			return;
+ 		}
+-		if (checkJoiner && chat != null && !createCall) {
++		if (checkJoiner && chat != null && !createCall && !desu.inugram.InuConfig.ASK_VOICE_CHAT_IDENTITY.getValue()) {
+ 			TLRPC.ChatFull chatFull = accountInstance.getMessagesController().getChatFull(chat.id);
+ 			if (chatFull != null && chatFull.groupcall_default_join_as != null) {
+ 				long did = MessageObject.getPeerId(chatFull.groupcall_default_join_as);
