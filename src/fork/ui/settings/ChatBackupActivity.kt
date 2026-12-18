@@ -50,9 +50,21 @@ internal class ChatBackupActivity : SettingsPageActivity() {
 
     override fun getTitle() = getString(R.string.InuChatBackups)
 
+    private var foreground = false
+    private var pendingCheck: (() -> Unit)? = null
+
+    override fun onPause() {
+        foreground = false
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        foreground = true
         refresh()
+        val resume = pendingCheck
+        pendingCheck = null
+        resume?.invoke()
     }
 
     private fun refresh() {
@@ -178,21 +190,25 @@ internal class ChatBackupActivity : SettingsPageActivity() {
         val task = createJob(false)
         task.preflight(backupPassword?.isNotEmpty() == true) { error ->
             if (isFinished || task !== job) return@preflight
-            if (error == null && !task.canceled && ownerId == userConfig.clientUserId &&
-                InuHooks.isCurrentSlot(currentAccount, backupGeneration)) {
-                pickFile(false)
-            } else {
-                clearPendingBackup()
-                job = null
-                refresh()
-                if (error is ChatBackupSpace.Shortage) warnSpace(error)
-                else if (!task.canceled) Toast.makeText(ApplicationLoader.applicationContext,
-                    R.string.InuChatExportFailed, Toast.LENGTH_LONG).show()
+            val complete: () -> Unit = {
+                if (error == null && !task.canceled && ownerId == userConfig.clientUserId &&
+                    InuHooks.isCurrentSlot(currentAccount, backupGeneration)) {
+                    pickFile(false)
+                } else {
+                    clearPendingBackup()
+                    job = null
+                    refresh()
+                    if (error is ChatBackupSpace.Shortage) warnSpace(error)
+                    else if (!task.canceled) Toast.makeText(ApplicationLoader.applicationContext,
+                        R.string.InuChatExportFailed, Toast.LENGTH_LONG).show()
+                }
             }
+            if (foreground) complete() else pendingCheck = complete
         }
     }
 
     override fun onFragmentDestroy() {
+        pendingCheck = null
         clearPendingBackup()
         job?.cancel()
         super.onFragmentDestroy()

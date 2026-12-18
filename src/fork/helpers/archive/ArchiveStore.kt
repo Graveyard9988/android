@@ -190,8 +190,8 @@ object ArchiveStore {
     internal fun deletedMessagesInDialog(db: SQLiteDatabase, dialogId: Long, before: PageKey, limit: Int): List<EditEntry> {
         val rows = db.readList(
             "SELECT msg_id, text, date, media_path, from_id, message FROM inu_deleted_messages " +
-                "WHERE dialog_id = ? AND (date, msg_id) < (?, ?) ORDER BY date DESC, msg_id DESC LIMIT ?",
-            dialogId, before.date, before.id, limit,
+                "WHERE dialog_id = ? AND (date < ? OR (date = ? AND msg_id < ?)) ORDER BY date DESC, msg_id DESC LIMIT ?",
+            dialogId, before.date, before.date, before.id, limit,
         ) { c ->
             EditEntry(c.longValue(2), c.stringValue(1).orEmpty(), c.stringValue(3), originalMessageId = c.intValue(0),
                 fromId = c.longValue(4), message = readMessageBlob(c, 5))

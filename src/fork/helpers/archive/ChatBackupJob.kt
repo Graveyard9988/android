@@ -131,7 +131,7 @@ internal class ChatBackupJob(
                         }
                         staged.inputStream().use { input ->
                             beginPublish()
-                            checkNotNull(resolver.openOutputStream(uri, "wt")).use { output ->
+                            ChatBackupDocuments.openNew { resolver.openOutputStream(uri, it) }.use { output ->
                                 check(input.copyTo(output, 65536) == staged.length())
                             }
                         }

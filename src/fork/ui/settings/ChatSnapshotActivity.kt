@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.Toast
+import desu.inugram.helpers.archive.ChatBackupDocuments
 import desu.inugram.helpers.archive.ChatLibrary
 import java.io.File
 import java.util.Date
@@ -133,7 +134,9 @@ internal class ChatSnapshotActivity(
         thread {
             val ok = runCatching {
                 file.inputStream().use { input ->
-                    checkNotNull(ctx.contentResolver.openOutputStream(uri, "wt")).use { input.copyTo(it) }
+                    ChatBackupDocuments.openNew { ctx.contentResolver.openOutputStream(uri, it) }.use {
+                        check(input.copyTo(it) == file.length())
+                    }
                 }
             }.isSuccess
             AndroidUtilities.runOnUIThread {
