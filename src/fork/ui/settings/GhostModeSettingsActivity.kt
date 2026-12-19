@@ -137,7 +137,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
     // entiny: the main title listens for mainUserInfoChanged, chat list rows only rebind their ghost icon on updateInterfaces
     private fun notifyGhostChanged() {
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
+        GhostHelper.postInterfacesUpdate()
     }
 
     private fun liveFallbackEnabled(): Boolean =

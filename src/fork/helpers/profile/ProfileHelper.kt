@@ -291,14 +291,14 @@ object ProfileHelper {
         }
         // entiny: per-chat overrides work without the global mode, so the entry is always offered
         if (!isSelf && dialogId != 0L) {
-            val ghosted = GhostHelper.isGhostActiveForDialog(dialogId)
+            val ghosted = GhostHelper.isHidingActivityForDialog(dialogId, currentAccount)
             otherItem.addSubItem(
                 ACTION_TOGGLE_GHOST_DIALOG,
                 if (ghosted) R.drawable.inu_ghost_filled else R.drawable.inu_ghost,
                 LocaleController.getString(R.string.InuGhostMode),
             )
 
-            if (GhostHelper.shouldSuppressRead(dialogId)) {
+            if (GhostHelper.shouldSuppressRead(dialogId, currentAccount)) {
                 otherItem.addSubItem(
                     ACTION_MARK_AS_READ,
                     R.drawable.msg_markread,
@@ -486,8 +486,11 @@ object ProfileHelper {
                 GhostHelper.showChatOverridesDialog(fragment, currentAccount, dialogId)
             }
             ACTION_MARK_AS_READ -> {
-                GhostHelper.markDialogAsRead(currentAccount, dialogId)
-                BulletinFactory.global().createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.InuMarkChatAsReadDone)).show()
+                val queued = GhostHelper.markDialogAsRead(currentAccount, dialogId)
+                BulletinFactory.global().createSimpleBulletin(
+                    if (queued) R.raw.contact_check else R.raw.error,
+                    LocaleController.getString(if (queued) R.string.InuMarkChatAsReadDone else R.string.InuMarkChatAsReadFailed),
+                ).show()
             }
             ACTION_TOGGLE_PRESENCE_WATCH -> {
                 val watching = desu.inugram.helpers.security.PresenceHelper.toggleWatch(currentAccount, dialogId) ?: return true

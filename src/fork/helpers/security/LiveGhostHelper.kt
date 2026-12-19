@@ -16,7 +16,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.messenger.voip.VoIPService
-import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_phone
 import org.telegram.ui.ActionBar.AlertDialog
@@ -49,11 +48,6 @@ object LiveGhostHelper {
     @JvmStatic
     fun isActive(dialogId: Long): Boolean = GhostHelper.shouldHideLive(dialogId)
 
-    // entiny: messages.setTyping has no send_as, so this leaks the real account even when joined as a channel
-    @JvmStatic
-    fun isSpeakingAction(request: TLObject, dialogId: Long): Boolean =
-        request is TLRPC.TL_messages_setTyping && request.action is TLRPC.TL_speakingInGroupCallAction && isActive(dialogId)
-
     @JvmStatic
     fun interceptGroupCallJoin(
         activity: Activity,
@@ -63,7 +57,7 @@ object LiveGhostHelper {
         hash: String?,
         join: Utilities.Callback2<TLRPC.InputPeer, Boolean>,
     ): Boolean {
-        if (!isActive(-chat.id)) return false
+        if (!GhostHelper.shouldHideLive(-chat.id, accountInstance.currentAccount)) return false
         val controller = accountInstance.messagesController
         val callId = controller.getGroupCall(chat.id, false)?.call?.id
         val account = accountInstance.currentAccount
@@ -72,7 +66,7 @@ object LiveGhostHelper {
         var cancelled = false
         fun stillValid(): Boolean {
             if (cancelled || activity.isFinishing || activity.isDestroyed ||
-                !InuHooks.isCurrentSlot(account, generation) || !isActive(-chat.id) ||
+                !InuHooks.isCurrentSlot(account, generation) || !GhostHelper.shouldHideLive(-chat.id, account) ||
                 (fragment != null && fragment.currentAccount != account)) return false
             val current = controller.getGroupCall(chat.id, false)?.call?.id
             return callId == null || current == callId
@@ -193,7 +187,7 @@ object LiveGhostHelper {
     // entiny: VoIPService hangs up on JOIN_AS_PEER_INVALID; when the peer came from us, start over and let the fallback rule decide
     @JvmStatic
     fun onJoinAsRejected(account: Int, chat: TLRPC.Chat?, call: ChatObject.Call?, peer: TLRPC.InputPeer?, hash: String?) {
-        if (chat == null || peer == null || !isActive(-chat.id)) return
+        if (chat == null || peer == null || !GhostHelper.shouldHideLive(-chat.id, account)) return
         val selfId = UserConfig.getInstance(account).clientUserId
         if (peer is TLRPC.TL_inputPeerSelf || peer is TLRPC.TL_inputPeerUser && peer.user_id == selfId) return
         val callId = call?.call?.id ?: return
@@ -203,7 +197,7 @@ object LiveGhostHelper {
 
     private fun retryAfterRejection(account: Int, chat: TLRPC.Chat, hash: String?, attempts: Int, generation: Long, callId: Long) {
         AndroidUtilities.runOnUIThread({
-            if (!InuHooks.isCurrentSlot(account, generation) || !isActive(-chat.id) ||
+            if (!InuHooks.isCurrentSlot(account, generation) || !GhostHelper.shouldHideLive(-chat.id, account) ||
                 rejectedJoinAs[account to chat.id] != callId) return@runOnUIThread
             val current = AccountInstance.getInstance(account).messagesController.getGroupCall(chat.id, false)?.call?.id
             if (current != null && current != callId) return@runOnUIThread

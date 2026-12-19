@@ -133,7 +133,7 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.CHAT_LOCAL_NAME -> InuConfig.LOCAL_NAMES.value && notEncrypted
             ChatMenuConfig.Item.TYPING_SPOOF -> notEncrypted &&
                 TypingSpoofHelper.canSpoofTyping(activity.currentAccount, activity.dialogId)
-            ChatMenuConfig.Item.CHAT_MARK_READ -> notEncrypted && GhostHelper.shouldSuppressRead(activity.dialogId)
+            ChatMenuConfig.Item.CHAT_MARK_READ -> notEncrypted && GhostHelper.shouldSuppressRead(activity.dialogId, activity.currentAccount)
             ChatMenuConfig.Item.REGEX_CHAT_FILTERS,
             ChatMenuConfig.Item.SHOW_HIDDEN_MESSAGES -> activity.currentEncryptedChat == null
             else -> true

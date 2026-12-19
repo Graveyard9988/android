@@ -30,7 +30,7 @@ object SelfDestructHelper {
     fun shouldAllowMediaViewRead(dialogId: Long, message: MessageObject?): Boolean {
         if (message == null || message.isOutOwner) return false
         if (message.isVoiceOnce || message.isRoundOnce) return false
-        return !GhostHelper.shouldSuppress(dialogId, SuppressKind.READ)
+        return !GhostHelper.shouldSuppress(dialogId, SuppressKind.READ, message.currentAccount)
     }
 
     @JvmStatic

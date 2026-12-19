@@ -34,7 +34,7 @@ object StoryGhostAlert {
         if (GhostHelper.lockState(InuConfig.GHOST_HIDE_STORY_READ) == GhostHelper.OVERRIDE_NEVER) return false
         val dialogId = peerIds?.getOrNull(position) ?: return false
         if (dialogId == UserConfig.getInstance(account).clientUserId) return false
-        if (!GhostHelper.isInGlobalScope(dialogId) || GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ)) return false
+        if (!GhostHelper.isInGlobalScope(dialogId, account) || GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ, account)) return false
         if (!MessagesController.getInstance(account).storiesController.hasUnreadStories(dialogId)) return false
 
         val generation = InuHooks.slotGeneration(account)
@@ -54,10 +54,11 @@ object StoryGhostAlert {
             .setTitle(LocaleController.getString(R.string.InuStoryGhostAlertTitle))
             .setMessage(LocaleController.getString(R.string.InuStoryGhostAlertMessage))
             .setPositiveButton(LocaleController.getString(R.string.InuStoryGhostAlertEnable)) { _, _ ->
-                if (!current() || !GhostHelper.isGhostActive() || !GhostHelper.isInGlobalScope(dialogId)) return@setPositiveButton
+                if (!current() || !GhostHelper.isGhostActive() || !GhostHelper.isInGlobalScope(dialogId, account)) return@setPositiveButton
+                if (GhostHelper.lockState(InuConfig.GHOST_HIDE_STORY_READ) == GhostHelper.OVERRIDE_NEVER) return@setPositiveButton
                 InuConfig.GHOST_HIDE_STORY_READ.value = true
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
-                if (GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ)) reopen()
+                if (GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ, account)) reopen()
             }
             .setNeutralButton(LocaleController.getString(R.string.InuStoryGhostAlertWatch)) { _, _ -> reopen() }
             .setNegativeButton(LocaleController.getString(R.string.InuStoryGhostAlertNever)) { _, _ ->

@@ -32,7 +32,7 @@ class ExpandableBoolGroup(
     /** [info] is a row of its own shown first while the group is open, for a note that belongs to the group */
     fun addTo(items: ArrayList<UItem>, info: UItem? = null, onChange: (options: List<Option>) -> Unit) {
         val checkedCount = options.count { pinnedValue(it) ?: it.config.value }
-        val isChecked = checkedCount > 0
+        val isChecked = options.any { pinnedValue(it) == null && it.config.value }
         val hasNew = options.any { NewFeatureBadges.isNew(it.config.key.replace('_', '-')) }
         items.add(
             // entiny: stock cell does toString() on the subtitle and its AnimatedTextView ignores spans, so the pill rides in the title; " " keeps the arrow
@@ -41,7 +41,7 @@ class ExpandableBoolGroup(
                 .setCollapsed(!expanded)
                 .setClickCallback {
                     if (!enabled) return@setClickCallback
-                    val enable = options.none { pinnedValue(it) == null && it.config.value }
+                    val enable = !isChecked
                     val changed = arrayListOf<Option>()
                     for (opt in options) {
                         if (pinnedValue(opt) == null && opt.config.value != enable) {
