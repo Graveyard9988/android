@@ -383,7 +383,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI049 | deeplink / username / cached peer ID quick-open from… | inherited | 🐶 deeplink / username / cached peer ID quick-open from global search |
 | FI050 | mutual contact icon in contacts list | inherited | mutual contact icon in contacts list |
 | FI051 | customizable dialogs list pull-down action | inherited | customizable dialogs list pull-down action: reveal archive (stock), open archive directly (🐶 done right, without revealing the cell), open saved messages, open search, or disabled entirely. when the pull-down no longer leads to the archive, the archive row is hidden from the list and an "Archived Chats" entry appears in the drawer/overflow menu instead |
-| FI052 | interactive chat preview | inherited | interactive chat preview (long-tap avatar): tappable bubbles, no tap-to-expand |
+| FI052 | interactive chat preview | inherited | interactive chat preview (long-tap avatar): tappable bubbles, no tap-to-expand, no listened or watched receipts for ordinary voice and round video playback in preview |
 | FI053 | community display modes | inherited | 🐶 community display modes: regular / open on avatar long-tap / invisible |
 | FI054 | "select all" in the chat selection three-dot menu | inherited | "select all" in the chat selection three-dot menu (selects all loaded chats in the current folder tab) |
 | FI216 | news in the navigation drawer | inherited | 🐶 news item, opens the news feed as a standalone page |
@@ -1002,6 +1002,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E398 | theme-m3 | active | standalone AMOLED theme and Monet Material You style using the built-in HCT color utilities | Material You palettes and theme tables ported from Tele |
 | E399 | topics-fragment | active | forum topics: M3 sections and lazy view creation |  |
 | E400 | download-queue | removed | let large file downloads run one at a time through a single queue | caused download problems (2026-11-15, 21f4b60ab) |
+| E580 | preview-read-guard | active | guard preview mentions, contact sign-ups and voice or round video playback |  |
 | E401 | quiet-voice-locked | active | keep voice and round video messages from starting while the phone is locked |  |
 | E402 | ios-design-fixes | merged | fix the iOS-style header, message menu and input bar | squashed into a bigger patch (2026-11-19, 951afa926) |
 | E403 | round-video-controls | merged | zoom slider, exposure rail and pinch controls for round video recording | squashed into a bigger patch (2026-12-01, 0f2c59ac8) |
