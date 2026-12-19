@@ -1,17 +1,64 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 89d459eec9..bfd5fb8598 100644
+index 89d459eec9..7ef115ca5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3773,7 +3773,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1198,6 +1198,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+     private Timer progressTimer = null;
+     private final Object progressTimerSync = new Object();
+     private boolean downloadingCurrentMessage;
++    private java.lang.ref.WeakReference<MessageObject> inu_previewPlayback;
+     private boolean playMusicAgain;
+     private PlaylistGlobalSearchParams playlistGlobalSearchParams;
+     private AudioInfo audioInfo;
+@@ -2612,6 +2613,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                 playingMessageObject.resetPlayingProgress();
+                 NotificationCenter.getInstance(lastFile.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, playingMessageObject.getId(), 0);
+             }
++            boolean previewPlayback = inu_previewPlayback != null && inu_previewPlayback.get() == lastFile;
++            inu_previewPlayback = null;
+             playingMessageObject = null;
+             downloadingCurrentMessage = false;
+             if (notify) {
+@@ -2619,7 +2622,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                 hasAudioFocus = 0;
+                 int index = -1;
+                 if (voiceMessagesPlaylist != null) {
+-                    if (byVoiceEnd && !desu.inugram.helpers.media.NextAudioHelper.stopAfterVoice() && (index = voiceMessagesPlaylist.indexOf(lastFile)) >= 0) {
++                    if (byVoiceEnd && !previewPlayback && !desu.inugram.helpers.media.NextAudioHelper.stopAfterVoice() && (index = voiceMessagesPlaylist.indexOf(lastFile)) >= 0) {
+                         voiceMessagesPlaylist.remove(index);
+                         voiceMessagesPlaylistMap.remove(lastFile.getId());
+                         if (voiceMessagesPlaylist.isEmpty()) {
+@@ -2674,7 +2677,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+     }
+ 
+     private boolean isSamePlayingMessage(MessageObject messageObject) {
+-        return playingMessageObject != null && playingMessageObject.getDialogId() == messageObject.getDialogId() && playingMessageObject.getId() == messageObject.getId() && ((playingMessageObject.eventId == 0) == (messageObject.eventId == 0));
++        return playingMessageObject != null && playingMessageObject.currentAccount == messageObject.currentAccount &&
++                playingMessageObject.getDialogId() == messageObject.getDialogId() && playingMessageObject.getId() == messageObject.getId() && ((playingMessageObject.eventId == 0) == (messageObject.eventId == 0));
+     }
+ 
+     public boolean seekToProgress(MessageObject messageObject, float progress) {
+@@ -3773,7 +3777,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
              return true;
          }
 -        if (!messageObject.isOut() && (messageObject.isContentUnread())) {
-+        if (!messageObject.isOut() && messageObject.isContentUnread() &&
-+                !desu.inugram.helpers.chat.PreviewReadGuard.protects(messageObject)) {
++        // entiny: fileLoaded restarts playback after the preview may already have closed.
++        boolean previewPlayback = (playMusicAgain && playingMessageObject == messageObject &&
++                inu_previewPlayback != null && inu_previewPlayback.get() == messageObject) ||
++                desu.inugram.helpers.chat.PreviewReadGuard.protects(messageObject);
++        if (!previewPlayback && !messageObject.isOut() && messageObject.isContentUnread()) {
              MessagesController.getInstance(messageObject.currentAccount).markMessageContentAsRead(messageObject);
          }
          boolean saved = false;
+@@ -3790,6 +3798,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             }
+         }
+         cleanupPlayer(notify, false);
++        inu_previewPlayback = previewPlayback ? new java.lang.ref.WeakReference<>(messageObject) : null;
+         shouldSavePositionForCurrentAudio = null;
+         lastSaveTime = 0;
+         playMusicAgain = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index e8cb9e597f..8307781372 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
