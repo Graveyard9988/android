@@ -56,6 +56,8 @@ object GhostHelper {
     private val pendingReads = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, PendingRead>())
     private val allowedRequests: MutableSet<TLObject> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
     private val pendingBackgroundOffline = HashMap<Int, Runnable>()
+    private val lastActivityRefresh = HashMap<Int, Long>()
+    private val lastLiveRefresh = HashMap<Int, Long>()
     private val pendingOffline = HashMap<Int, Runnable>()
     private val responseGenerations = Collections.synchronizedMap(java.util.WeakHashMap<TLObject, Long>())
     private val ghostTitleDrawables = java.util.WeakHashMap<SimpleTextView, Drawable>()
@@ -68,6 +70,8 @@ object GhostHelper {
             allowedReadContents.keys.removeAll { it.first == account }
         }
         synchronized(pendingOffline) {
+            lastActivityRefresh.remove(account)
+            lastLiveRefresh.remove(account)
             pendingOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable)
             pendingBackgroundOffline.remove(account)?.let(Utilities.stageQueue::cancelRunnable)
         }
@@ -148,6 +152,9 @@ object GhostHelper {
         }
     }
 
+    private fun alwaysHidden(): Boolean = isGhostActive() &&
+        InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.HIDDEN
+
     fun hides(option: InuConfig.BoolItem): Boolean = when (lockState(option)) {
         OVERRIDE_ALWAYS -> true
         OVERRIDE_NEVER -> false
@@ -176,6 +183,8 @@ object GhostHelper {
         val isChat = dialogId < 0 && !DialogObject.isEncryptedDialog(dialogId)
         if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS) return true
         if (isChat && o.live == OVERRIDE_ALWAYS) return true
+        if (alwaysHidden() && ((o.typing != OVERRIDE_NEVER && lockState(InuConfig.GHOST_HIDE_TYPING) != OVERRIDE_NEVER) ||
+                (!isChat && o.read != OVERRIDE_NEVER && lockState(InuConfig.GHOST_HIDE_READ) != OVERRIDE_NEVER))) return true
         if (!isGhostActive() && InuConfig.GHOST_LOCKS.value.isEmpty()) return false
         val chat = if (isChat) MessagesController.getInstance(account).getChat(-dialogId) else null
         val isChannel = chat != null && ChatObject.isChannelAndNotMegaGroup(chat)
@@ -352,6 +361,11 @@ object GhostHelper {
             SuppressKind.ONLINE, SuppressKind.STORY_READ, SuppressKind.POST_VIEW -> OVERRIDE_DEFAULT
         }
         if (chatOverride == OVERRIDE_NEVER) return false
+        if (alwaysHidden()) {
+            if (kind == SuppressKind.TYPING && lockState(InuConfig.GHOST_HIDE_TYPING) != OVERRIDE_NEVER) return true
+            if (kind == SuppressKind.READ && (dialogId > 0L || DialogObject.isEncryptedDialog(dialogId)) &&
+                lockState(InuConfig.GHOST_HIDE_READ) != OVERRIDE_NEVER) return true
+        }
         val suppress = if (chatOverride == OVERRIDE_ALWAYS) {
             true
         } else if ((!isGhostActive() && InuConfig.GHOST_LOCKS.value.isEmpty()) || !isInGlobalScope(dialogId, account)) {
@@ -359,7 +373,7 @@ object GhostHelper {
         } else when (kind) {
             SuppressKind.READ -> hides(InuConfig.GHOST_HIDE_READ)
             SuppressKind.TYPING -> hides(InuConfig.GHOST_HIDE_TYPING)
-            SuppressKind.ONLINE -> isGhostActive() && InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.HIDDEN
+            SuppressKind.ONLINE -> alwaysHidden()
             SuppressKind.VOICE_READ -> hides(InuConfig.GHOST_HIDE_VOICE_READ)
             SuppressKind.STORY_READ -> hides(InuConfig.GHOST_HIDE_STORY_READ)
             SuppressKind.POST_VIEW -> hides(InuConfig.GHOST_HIDE_POST_VIEWS)
@@ -614,9 +628,7 @@ object GhostHelper {
         onComplete: RequestDelegate?,
         onCompleteTimestamp: RequestDelegateTimestamp?,
     ): Boolean {
-        if (isMessageSend(request) || isLiveTransition(request) ||
-            (InuConfig.GHOST_MODE_ENABLED.value && (request is TL_account.updateStatus || isActivityRequest(request)))
-        ) {
+        if (isActivityRequest(request) || (isGhostActive() && request is TL_account.updateStatus)) {
             responseGenerations[request] = InuHooks.slotGeneration(account)
         }
         if (allowedRequests.remove(request)) return false
@@ -626,7 +638,9 @@ object GhostHelper {
             is TLRPC.TL_messages_setTyping,
             is TLRPC.TL_messages_setEncryptedTyping -> {
                 val speaking = request is TLRPC.TL_messages_setTyping && request.action is TLRPC.TL_speakingInGroupCallAction
-                val suppress = if (speaking) shouldHideLive(dialogId, account) else shouldSuppress(dialogId, SuppressKind.TYPING, account)
+                val suppress = if (speaking) {
+                    alwaysHidden() || shouldHideLive(dialogId, account)
+                } else shouldSuppress(dialogId, SuppressKind.TYPING, account)
                 if (suppress) completeEmpty(onComplete, onCompleteTimestamp)
                 suppress
             }
@@ -690,7 +704,7 @@ object GhostHelper {
             is TLRPC.TL_messages_sendVote,
             is TLRPC.TL_messages_sendQuickReplyMessages -> {
                 applySilent(account, request, dialogId)
-                if (dialogId != 0L && isMessageSend(request) &&
+                if (dialogId != 0L && !alwaysHidden() && isMessageSend(request) &&
                     InuConfig.GHOST_READ_ON_SEND.value && shouldSuppressRead(dialogId, account)) {
                     val pending = PendingRead(dialogId)
                     pendingReads[request] = pending
@@ -717,7 +731,7 @@ object GhostHelper {
         if (pending != null) {
             val sentId = (response as? TLRPC.TL_updateShortSentMessage)?.id ?: 0
             AndroidUtilities.runOnUIThread {
-                if (InuHooks.isCurrentSlot(account, generation) && InuConfig.GHOST_READ_ON_SEND.value &&
+                if (InuHooks.isCurrentSlot(account, generation) && !alwaysHidden() && InuConfig.GHOST_READ_ON_SEND.value &&
                     shouldSuppressRead(pending.dialogId, account)) {
                     val limit = if (pending.maxId > 0) pending.maxId else sentId.coerceAtLeast(0)
                     // entiny: zero means read everything, including messages received after this send.
@@ -734,15 +748,29 @@ object GhostHelper {
             if (!request.offline && mode == InuConfig.GhostPresenceModeItem.DELAYED) scheduleOffline(account, generation)
             return
         }
-        if (isLiveTransition(request)) {
-            if (mode == InuConfig.GhostPresenceModeItem.HIDDEN) {
-                if (UserConfig.getInstance(account).isClientActivated && InuHooks.isCurrentSlot(account, generation)) {
-                    sendStatus(account, offline = true)
+        if (mode == InuConfig.GhostPresenceModeItem.HIDDEN) {
+            if (!UserConfig.getInstance(account).isClientActivated || !InuHooks.isCurrentSlot(account, generation)) return
+            val now = android.os.SystemClock.elapsedRealtime()
+            synchronized(pendingOffline) {
+                if (!InuHooks.isCurrentSlot(account, generation)) return
+                if (isLiveTransition(request) || request is TL_phone.checkGroupCall) {
+                    val last = lastLiveRefresh[account]
+                    if (request is TL_phone.checkGroupCall && last != null && now - last in 0L until LIVE_REFRESH_MS) return
+                    lastLiveRefresh[account] = now
+                } else {
+                    val last = lastActivityRefresh[account]
+                    if (last != null && now - last in 0L until 1000L) {
+                        scheduleOffline(account, generation)
+                        return
+                    }
+                    lastActivityRefresh[account] = now
                 }
-                return
             }
-            if (request is TL_phone.leaveGroupCall || request is TL_phone.leaveGroupCallPresentation) return
+            if (alwaysHidden() && InuHooks.isCurrentSlot(account, generation)) sendStatus(account, offline = true)
+            return
         }
+        if (request is TL_phone.leaveGroupCall || request is TL_phone.leaveGroupCallPresentation ||
+            isPresenceOnlyRequest(request)) return
         val dialogId = extractDialogId(request)
         if (dialogId != 0L && getChatOverride(dialogId).typing == OVERRIDE_NEVER) {
             if (isMessageSend(request) && InuConfig.OFFLINE_AFTER_BACKGROUND_SEND.value) scheduleOffline(account, generation, backgroundOnly = true)
@@ -760,31 +788,48 @@ object GhostHelper {
         request is TL_phone.joinGroupCall || request is TL_phone.leaveGroupCall ||
             request is TL_phone.joinGroupCallPresentation || request is TL_phone.leaveGroupCallPresentation
 
-    private fun isActivityRequest(request: TLObject): Boolean = isMessageSend(request) || isLiveTransition(request) || when (request) {
-        is TLRPC.TL_messages_sendReaction,
-        is TLRPC.TL_messages_sendPaidReaction,
-        is TLRPC.TL_messages_sendVote,
-        is TLRPC.TL_messages_sendScreenshotNotification,
-        is TLRPC.TL_messages_sendEncrypted,
-        is TLRPC.TL_messages_sendEncryptedFile,
-        is TLRPC.TL_messages_sendEncryptedService,
-        is TLRPC.TL_messages_readHistory,
-        is TLRPC.TL_channels_readHistory,
-        is TLRPC.TL_messages_readDiscussion,
-        is TLRPC.TL_messages_readEncryptedHistory,
-        is TLRPC.TL_messages_updatePinnedMessage,
-        is TLRPC.TL_messages_createChat,
-        is TLRPC.TL_channels_createChannel,
-        is TL_phone.requestCall,
-        is TL_phone.acceptCall,
-        is TL_phone.confirmCall,
-        is TL_phone.createGroupCall,
-        is TL_phone.createConferenceCall,
-        is TL_phone.sendGroupCallMessage,
-        is TL_stories.TL_stories_sendStory,
-        is TL_stories.TL_stories_sendReaction,
-        is TL_stories.TL_stories_readStories -> true
+    private fun isPresenceOnlyRequest(request: TLObject): Boolean = when (request) {
+        is TL_phone.checkGroupCall,
+        is TL_phone.editGroupCallParticipant,
+        is TL_phone.sendGroupCallEncryptedMessage,
+        is TLRPC.TL_messages_editMessage,
+        is TLRPC.TL_messages_setTyping,
+        is TLRPC.TL_messages_setEncryptedTyping,
+        is TLRPC.TL_messages_readMentions,
+        is TLRPC.TL_messages_readMessageContents,
+        is TLRPC.TL_channels_readMessageContents,
+        is TL_stories.TL_stories_incrementStoryViews -> true
         else -> false
+    }
+
+    private fun isActivityRequest(request: TLObject): Boolean {
+        if (isMessageSend(request) || isLiveTransition(request) || isPresenceOnlyRequest(request)) return true
+        return when (request) {
+            is TLRPC.TL_messages_sendReaction,
+            is TLRPC.TL_messages_sendPaidReaction,
+            is TLRPC.TL_messages_sendVote,
+            is TLRPC.TL_messages_sendScreenshotNotification,
+            is TLRPC.TL_messages_sendEncrypted,
+            is TLRPC.TL_messages_sendEncryptedFile,
+            is TLRPC.TL_messages_sendEncryptedService,
+            is TLRPC.TL_messages_readHistory,
+            is TLRPC.TL_channels_readHistory,
+            is TLRPC.TL_messages_readDiscussion,
+            is TLRPC.TL_messages_readEncryptedHistory,
+            is TLRPC.TL_messages_updatePinnedMessage,
+            is TLRPC.TL_messages_createChat,
+            is TLRPC.TL_channels_createChannel,
+            is TL_phone.requestCall,
+            is TL_phone.acceptCall,
+            is TL_phone.confirmCall,
+            is TL_phone.createGroupCall,
+            is TL_phone.createConferenceCall,
+            is TL_phone.sendGroupCallMessage,
+            is TL_stories.TL_stories_sendStory,
+            is TL_stories.TL_stories_sendReaction,
+            is TL_stories.TL_stories_readStories -> true
+            else -> false
+        }
     }
 
     private fun peerDialogId(peer: TLRPC.InputPeer?): Long = peer?.let(DialogObject::getPeerDialogId) ?: 0L
@@ -968,5 +1013,6 @@ object GhostHelper {
     private fun hidesPresence(): Boolean = InuConfig.GHOST_MODE_ENABLED.value &&
         InuConfig.GHOST_PRESENCE_MODE.value != InuConfig.GhostPresenceModeItem.NORMAL
 
+    private const val LIVE_REFRESH_MS = 30_000L
     private const val OFFLINE_REASSERT_DELAY_MS = 2500L
 }
