@@ -29,7 +29,6 @@ object Schemas {
         "hide-archive-from-chat-list" to listOf("hide-archive"),
         "dialogs-title-text" to listOf("title-text"),
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
-        "forward-pro-enabled" to listOf("forward-pro-replace"),
         "force-no-vibration" to listOf("mask-server-app-name"),
         "memory-trim" to listOf("lock-max-refresh-rate"),
         "bottom-tabs-open" to listOf("dialogs-bottom-tabs-open"),
