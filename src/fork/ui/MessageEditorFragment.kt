@@ -428,7 +428,7 @@ class MessageEditorFragment(
         }
         val inputRow = LinearLayout(context).apply { gravity = Gravity.BOTTOM }
         inputRow.addView(edit, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f))
-        inputRow.addView(send, if (rtl) 0 else -1, LayoutHelper.createLinearRelatively(38f, 38f, Gravity.BOTTOM, 0f, 0f, 8f, 8f))
+        inputRow.addView(send, if (rtl) 0 else -1, LayoutHelper.createLinear(38, 38, Gravity.BOTTOM, if (rtl) 8 else 0, 0, if (rtl) 0 else 8, 8))
         box.addView(inputRow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
         return box
     }
