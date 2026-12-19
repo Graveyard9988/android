@@ -140,8 +140,8 @@ internal data class PillSpec(
     companion object {
         const val MAX_BYTES = 64 * 1024
         val intervals = listOf(0, 60, 300, 900, 1800, 3600, 21600, 86400)
-        val variable = Regex("""\{(lang|currency|lat|lon|secret\.[A-Za-z_][A-Za-z0-9_]*)}""")
-        private val linkTokens = Regex("""\{[^{}]+}""")
+        val variable = Regex("""\{(lang|currency|lat|lon|secret\.[A-Za-z_][A-Za-z0-9_]*)\}""")
+        private val linkTokens = Regex("""\{[^{}]+\}""")
         private val secretName = Regex("[A-Za-z_][A-Za-z0-9_]{0,31}")
         private val headerName = Regex("[a-zA-Z0-9!#\$%&'*+.^_`|~-]{1,64}")
         private val blockedHeaders = setOf("host", "content-length", "transfer-encoding", "connection", "upgrade")

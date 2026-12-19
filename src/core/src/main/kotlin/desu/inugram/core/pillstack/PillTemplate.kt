@@ -201,7 +201,7 @@ class PillTemplate(
 
     companion object {
         private const val MAX_VALUES = 10000
-        private val token = Regex("""\{([^{}]+)}""")
+        private val token = Regex("""\{([^{}]+)\}""")
         private val segment = Regex("""\[(-?\d+|\*)]|\["([^"]*)"]|([^.\[\]]+)""")
         private val units = listOf("", "K", "M", "B", "T")
     }
