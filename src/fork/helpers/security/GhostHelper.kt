@@ -614,7 +614,7 @@ object GhostHelper {
         onComplete: RequestDelegate?,
         onCompleteTimestamp: RequestDelegateTimestamp?,
     ): Boolean {
-        if (isMessageSend(request) ||
+        if (isMessageSend(request) || isLiveTransition(request) ||
             (InuConfig.GHOST_MODE_ENABLED.value && (request is TL_account.updateStatus || isActivityRequest(request)))
         ) {
             responseGenerations[request] = InuHooks.slotGeneration(account)
@@ -734,6 +734,15 @@ object GhostHelper {
             if (!request.offline && mode == InuConfig.GhostPresenceModeItem.DELAYED) scheduleOffline(account, generation)
             return
         }
+        if (isLiveTransition(request)) {
+            if (mode == InuConfig.GhostPresenceModeItem.HIDDEN) {
+                if (UserConfig.getInstance(account).isClientActivated && InuHooks.isCurrentSlot(account, generation)) {
+                    sendStatus(account, offline = true)
+                }
+                return
+            }
+            if (request is TL_phone.leaveGroupCall || request is TL_phone.leaveGroupCallPresentation) return
+        }
         val dialogId = extractDialogId(request)
         if (dialogId != 0L && getChatOverride(dialogId).typing == OVERRIDE_NEVER) {
             if (isMessageSend(request) && InuConfig.OFFLINE_AFTER_BACKGROUND_SEND.value) scheduleOffline(account, generation, backgroundOnly = true)
@@ -747,7 +756,11 @@ object GhostHelper {
             request is TLRPC.TL_messages_sendMultiMedia || request is TLRPC.TL_messages_forwardMessages ||
             request is TLRPC.TL_messages_sendInlineBotResult || request is TLRPC.TL_messages_sendQuickReplyMessages
 
-    private fun isActivityRequest(request: TLObject): Boolean = isMessageSend(request) || when (request) {
+    private fun isLiveTransition(request: TLObject): Boolean =
+        request is TL_phone.joinGroupCall || request is TL_phone.leaveGroupCall ||
+            request is TL_phone.joinGroupCallPresentation || request is TL_phone.leaveGroupCallPresentation
+
+    private fun isActivityRequest(request: TLObject): Boolean = isMessageSend(request) || isLiveTransition(request) || when (request) {
         is TLRPC.TL_messages_sendReaction,
         is TLRPC.TL_messages_sendPaidReaction,
         is TLRPC.TL_messages_sendVote,
@@ -767,8 +780,6 @@ object GhostHelper {
         is TL_phone.confirmCall,
         is TL_phone.createGroupCall,
         is TL_phone.createConferenceCall,
-        is TL_phone.joinGroupCall,
-        is TL_phone.joinGroupCallPresentation,
         is TL_phone.sendGroupCallMessage,
         is TL_stories.TL_stories_sendStory,
         is TL_stories.TL_stories_sendReaction,
