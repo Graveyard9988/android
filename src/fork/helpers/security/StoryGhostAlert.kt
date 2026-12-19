@@ -31,6 +31,7 @@ object StoryGhostAlert {
     ): Boolean {
         // entiny: only asks while ghost mode is on, for a view it would still send
         if (reopening === viewer || !InuConfig.GHOST_STORY_ALERT.value || !GhostHelper.isGhostActive()) return false
+        if (GhostHelper.lockState(InuConfig.GHOST_HIDE_STORY_READ) == GhostHelper.OVERRIDE_NEVER) return false
         val dialogId = peerIds?.getOrNull(position) ?: return false
         if (dialogId == UserConfig.getInstance(account).clientUserId) return false
         if (!GhostHelper.isInGlobalScope(dialogId) || GhostHelper.shouldSuppress(dialogId, SuppressKind.STORY_READ)) return false
