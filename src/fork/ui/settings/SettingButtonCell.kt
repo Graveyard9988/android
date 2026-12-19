@@ -16,12 +16,14 @@ class SettingButtonCell(
     private val resourcesProvider: Theme.ResourcesProvider?,
 ) : TextCell(context, 20, false, needsCheckBox, resourcesProvider) {
     private var multiline = false
+    private var wrapTitle = false
     private var split = false
 
-    fun setMultiline(value: Boolean) {
-        if (multiline == value) return
+    fun setMultiline(value: Boolean, wrap: Boolean) {
+        if (multiline == value && wrapTitle == wrap) return
         multiline = value
-        textView.setMaxLines(if (value) Int.MAX_VALUE else 1)
+        wrapTitle = wrap
+        textView.setMaxLines(if (wrap) 2 else if (value) Int.MAX_VALUE else 1)
         subtitleView.setMaxLines(if (value) Int.MAX_VALUE else 1)
         requestLayout()
     }
@@ -56,16 +58,19 @@ class SettingButtonCell(
             valueWidth > 0 -> leftPadding + 6
             else -> leftPadding
         }
-        val availableWidth = max(0, width - AndroidUtilities.dp((startPadding + endPadding).toFloat()) - valueWidth)
+        val endInset = if (valueImageView.visibility == View.VISIBLE) {
+            valueImageView.measuredWidth + AndroidUtilities.dp(33f)
+        } else AndroidUtilities.dp(endPadding.toFloat())
+        val availableWidth = max(0, width - AndroidUtilities.dp(startPadding.toFloat()) - endInset - valueWidth)
         val textWidthSpec = View.MeasureSpec.makeMeasureSpec(availableWidth, View.MeasureSpec.AT_MOST)
-        val textHeightSpec = if (multiline) {
+        val textHeightSpec = if (multiline || wrapTitle) {
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         } else {
             View.MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(20f), View.MeasureSpec.EXACTLY)
         }
         textView.measure(textWidthSpec, textHeightSpec)
         subtitleView.measure(textWidthSpec, textHeightSpec)
-        if (!multiline) return
+        if (!multiline && !wrapTitle) return
 
         var contentHeight = textView.measuredHeight
         if (subtitleView.visibility == View.VISIBLE) {

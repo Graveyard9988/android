@@ -266,6 +266,7 @@ abstract class SettingsPageActivity : UniversalFragment() {
         val subtext = if (infoRes == 0) null else LocaleController.getString(infoRes)
         // #if PLUGINS
         return CheckCellFactory.of(id, text, subtext, null, checked, null, multiline = subtext != null, split = split)
+            .apply { flags = flags or ButtonCellFactory.FLAG_WRAP_TITLE }
         // #else
         return UItem.asButtonCheck(id, text, subtext).also {
             it.checked = checked
@@ -279,13 +280,13 @@ abstract class SettingsPageActivity : UniversalFragment() {
     }
 
     internal fun mkSubPageButton(id: Int, text: CharSequence): UItem =
-        UItem.asButton(id, text).onBind(bindSubPageArrow)
+        ButtonCellFactory.setting(id, text).onBind(bindSubPageArrow)
 
     protected fun mkSubPageButton(id: Int, text: CharSequence, value: CharSequence?): UItem =
-        UItem.asButton(id, text, value).onBind(bindSubPageArrow)
+        ButtonCellFactory.setting(id, text, value).onBind(bindSubPageArrow)
 
     protected fun mkSubPageButton(id: Int, iconRes: Int, text: CharSequence): UItem =
-        UItem.asButton(id, iconRes, text).onBind(bindSubPageArrow)
+        ButtonCellFactory.setting(id, text, icon = iconRes).onBind(bindSubPageArrow)
 
     protected fun mkSplitCheckItem(
         id: Int,

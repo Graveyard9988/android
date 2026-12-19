@@ -380,7 +380,7 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
             )
 
             is Row.Choice -> items.add(
-                UItem.asButton(
+                ButtonCellFactory.setting(
                     row.id,
                     LocaleController.getString(row.titleRes),
                     LocaleController.getString(row.optionRes[choiceIndex(row)]),

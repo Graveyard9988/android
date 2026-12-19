@@ -36,6 +36,13 @@ open class ButtonCellFactory : UItem.UItemFactory<SettingButtonCell>() {
 
         const val FLAG_MULTILINE = 1
         const val FLAG_SPLIT = 2
+        const val FLAG_WRAP_TITLE = 4
+
+        fun setting(id: Int, title: CharSequence, value: CharSequence? = null, icon: Int = 0): UItem =
+            of(id, title, value, null, null, false, null).apply {
+                iconResId = icon
+                flags = FLAG_WRAP_TITLE
+            }
 
         /**
          * [icon] is a drawable res id, or a plugin [ButtonIcon] (an `icons.rs` spec, resolved at bind
@@ -88,7 +95,7 @@ open class ButtonCellFactory : UItem.UItemFactory<SettingButtonCell>() {
     ) {
         val cell = view as SettingButtonCell
         val sameRow = cell.tag == item.id
-        cell.setMultiline(item.flags and FLAG_MULTILINE != 0)
+        cell.setMultiline(item.flags and FLAG_MULTILINE != 0, item.flags and FLAG_WRAP_TITLE != 0)
         cell.setSplit(item.flags and FLAG_SPLIT != 0)
         // fix oversized emojis
         resizeEmoji(item.text, cell.textView.paint)
@@ -98,7 +105,7 @@ open class ButtonCellFactory : UItem.UItemFactory<SettingButtonCell>() {
         // context, so the drawable follows the current theme and icon pack without the model
         // knowing either existed. the icon setter drops the cell's colour filter, which the
         // setColors below puts back - that is what tints it to the row
-        val icon = item.`object`
+        val icon = item.iconResId.takeIf { it != 0 } ?: item.`object`
         // #if PLUGINS
         PluginIcons.clearIcon(cell.imageView)
         // #endif
@@ -147,6 +154,7 @@ open class ButtonCellFactory : UItem.UItemFactory<SettingButtonCell>() {
         return TextUtils.equals(a.text, b.text) &&
             TextUtils.equals(a.textValue, b.textValue) &&
             TextUtils.equals(a.subtext, b.subtext) &&
+            a.iconResId == b.iconResId &&
             a.`object` == b.`object` &&
             a.object2 == b.object2 &&
             a.red == b.red &&
