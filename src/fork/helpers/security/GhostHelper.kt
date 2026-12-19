@@ -363,7 +363,9 @@ object GhostHelper {
         if (chatOverride == OVERRIDE_NEVER) return false
         if (alwaysHidden()) {
             if (kind == SuppressKind.TYPING && lockState(InuConfig.GHOST_HIDE_TYPING) != OVERRIDE_NEVER) return true
-            if (kind == SuppressKind.READ && (dialogId > 0L || DialogObject.isEncryptedDialog(dialogId)) &&
+            val followsRead = kind == SuppressKind.READ ||
+                (kind == SuppressKind.VOICE_READ && lockState(InuConfig.GHOST_HIDE_VOICE_READ) != OVERRIDE_NEVER)
+            if (followsRead && (dialogId > 0L || DialogObject.isEncryptedDialog(dialogId)) &&
                 lockState(InuConfig.GHOST_HIDE_READ) != OVERRIDE_NEVER) return true
         }
         val suppress = if (chatOverride == OVERRIDE_ALWAYS) {
