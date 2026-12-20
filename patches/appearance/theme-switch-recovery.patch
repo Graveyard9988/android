@@ -1,12 +1,14 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index e6f1f66ed4..1b899746df 100644
+index e6f1f66ed4..bebe4d13d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -306,7 +306,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -305,8 +305,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+     private boolean wasMutedByAdminRaisedHand;
  
  
-     private ThemeRevealView themeSwitchImageView;
+-    private ThemeRevealView themeSwitchImageView;
 -    private ImageView themeSwitchSunView;
++    public ThemeRevealView themeSwitchImageView;
 +    public ImageView themeSwitchSunView;
      public ActionBarLayout actionBarLayout;
      private ActionBarLayout layersActionBarLayout;

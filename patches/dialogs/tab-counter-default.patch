@@ -13,7 +13,7 @@ index 31e9b3265f..892162b240 100644
                      int encryptedChatId = DialogObject.getEncryptedChatId(did);
                      if (!encryptedToLoad.contains(encryptedChatId)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 573896c718..823f84f22b 100644
+index 4e9593fb98..74f76e2586 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -3707,7 +3707,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

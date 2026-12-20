@@ -11,7 +11,7 @@ index caef1d11c0..3a86fa3e96 100644
          args.putBoolean("hasInvoice", hasInvoice);
          args.putBoolean("canSelectTopics", true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 823f84f22b..be832c2451 100644
+index 74f76e2586..de39c41235 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -561,6 +561,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -30,7 +30,7 @@ index 823f84f22b..be832c2451 100644
              hasPoll = arguments.getInt("hasPoll", 0);
              hasInvoice = arguments.getBoolean("hasInvoice", false);
              showSetPasswordConfirm = arguments.getBoolean("showSetPasswordConfirm", showSetPasswordConfirm);
-@@ -10530,7 +10532,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10526,7 +10528,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private boolean validateSlowModeDialog(long dialogId) {

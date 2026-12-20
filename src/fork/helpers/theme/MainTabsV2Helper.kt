@@ -3,7 +3,11 @@ package desu.inugram.helpers.theme
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import desu.inugram.InuConfig
 import me.vkryl.android.AnimatorUtils
@@ -12,8 +16,10 @@ import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.AndroidUtilities.dpf2
 import org.telegram.messenger.AndroidUtilities.lerp
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.glass.GlassTabView
 import org.telegram.ui.MainTabsLayout
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -45,6 +51,41 @@ object MainTabsV2Helper {
     @JvmStatic
     fun tabsLayoutParams(default: LinearLayout.LayoutParams): LinearLayout.LayoutParams =
         if (isEnabled) LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT) else default
+
+    @JvmStatic
+    fun labelWidth(tab: GlassTabView): Float =
+        min(tab.measureTextWidth(), tab.textView.measuredWidth.toFloat())
+
+    @JvmStatic
+    fun applyTab(tab: GlassTabView) {
+        tab.clipChildren = false
+        val avatar = tab.backupImageView
+        val icon: View = avatar ?: tab.imageView
+        val iconSize = ICON_SIZE.toInt()
+        avatar?.setRoundRadius(dp(iconSize / 2f))
+        icon.layoutParams = LayoutHelper.createFrame(iconSize, iconSize, Gravity.LEFT or Gravity.CENTER_VERTICAL)
+        tab.textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, LABEL_TEXT_SIZE)
+        tab.defaultTextPaint.textSize = dp(LABEL_TEXT_SIZE).toFloat()
+        tab.textView.ellipsize = TextUtils.TruncateAt.END
+        tab.textView.layoutParams = FrameLayout.LayoutParams(
+            ceil(tab.measureTextWidth()).toInt() + dp(2f),
+            LayoutHelper.WRAP_CONTENT,
+            Gravity.LEFT or Gravity.CENTER_VERTICAL,
+        )
+        tab.checkVisualWidth()
+    }
+
+    @JvmStatic
+    fun onMeasureTab(tab: GlassTabView, widthMeasureSpec: Int) {
+        if (tab.textView.visibility != View.VISIBLE) return
+        val available = View.MeasureSpec.getSize(widthMeasureSpec) - dp(ICON_SIZE + LABEL_GAP + 8f)
+        tab.textView.layoutParams.width = max(0, min(ceil(tab.measureTextWidth()).toInt() + dp(2f), available))
+    }
+
+    @JvmStatic
+    fun layoutTabContent(tab: GlassTabView, visualWidth: Float, factor: Float) {
+        layoutContent(tab.backupImageView ?: tab.imageView, tab.textView, visualWidth, factor, labelWidth(tab))
+    }
 
     private fun pillWidth(labelWidth: Float): Float =
         dpf2(PILL_SIDE_PADDING * 2 + ICON_SIZE) + if (labelWidth > 0f) dpf2(LABEL_GAP) + labelWidth else 0f

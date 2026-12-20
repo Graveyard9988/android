@@ -200,7 +200,7 @@ index c2855c4765..e4e408d3bf 100644
                      }
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 199f5d34d7..25a575e8be 100644
+index cd09b7ba1f..396483dcb4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2947,6 +2947,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -211,7 +211,7 @@ index 199f5d34d7..25a575e8be 100644
              if (!onlySelect) {
                  observersGroup.addGlobal(NotificationCenter.closeSearchByActiveAction);
                  observersGroup.addGlobal(NotificationCenter.proxySettingsChanged);
-@@ -11352,6 +11353,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11348,6 +11349,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          } else if (id == NotificationCenter.proxySettingsChanged) {
              updateProxyButton(false, false);

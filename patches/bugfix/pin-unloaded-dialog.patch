@@ -177,10 +177,10 @@ index da8c181fc2..eaee5eb4fd 100644
                          });
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 71a43095e9..2542688dee 100644
+index 89f7fc327f..40340376d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10209,6 +10209,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10205,6 +10205,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -190,7 +190,7 @@ index 71a43095e9..2542688dee 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10543,6 +10546,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10539,6 +10542,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

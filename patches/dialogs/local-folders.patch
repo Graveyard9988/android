@@ -187,30 +187,8 @@ index a94cb7a120..28e40e06a6 100644
                      req.order.add(filters.get(a).id);
                  }
                  ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index 98557fcd1a..97ffc08fb8 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -237,10 +237,15 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
-             canvas.save();
- 
-             final float gap = dpf2(1.33f);
--            final float cx = inu_v2 ? MainTabsV2Helper.badgeCenterX(viewWidth, selectedFactor, inu_v2LabelWidth()) : viewWidth / 2f + dpf2(inu_materialTabs ? M3MainTabsHelper.BADGE_CENTER_X_OFFSET : 11);
--            final float cy = inu_v2 ? MainTabsV2Helper.badgeCenterY(getHeight()) : dpf2(inu_materialTabs ? M3MainTabsHelper.getBadgeCenterY() : 10);
-+            float cx = inu_v2 ? MainTabsV2Helper.badgeCenterX(viewWidth, selectedFactor, inu_v2LabelWidth()) : viewWidth / 2f + dpf2(inu_materialTabs ? M3MainTabsHelper.BADGE_CENTER_X_OFFSET : 11);
-+            float cy = inu_v2 ? MainTabsV2Helper.badgeCenterY(getHeight()) : dpf2(inu_materialTabs ? M3MainTabsHelper.getBadgeCenterY() : 10);
-             final float height = dpf2(16);
-             final float width = Math.max(height, counter.getCurrentWidth() + dp(8));
-+            if (inu_v2 && textView.getVisibility() == VISIBLE && textView.getAlpha() > 0f) {
-+                final float overflow = cx + width / 2f + gap + dpf2(3) - textView.getX();
-+                cx -= Math.max(0f, overflow) * textView.getAlpha();
-+                cy -= dpf2(3) * textView.getAlpha();
-+            }
-             final float rOuter = dpf2(9.333f);
-             final float rInner = dpf2(8f);
-             tmpRectF.set(
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 5bacde5c19..aa43db1128 100644
+index d64b7f73db..15e84736fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -3859,7 +3859,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -223,7 +201,7 @@ index 5bacde5c19..aa43db1128 100644
                              if (hasShare) {
                                  for (int i = 0; i < filter.alwaysShow.size(); ++i) {
                                      long did = filter.alwaysShow.get(i);
-@@ -9208,7 +9209,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9204,7 +9205,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {
@@ -232,7 +210,7 @@ index 5bacde5c19..aa43db1128 100644
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9949,7 +9950,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9945,7 +9946,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              int maxPinnedCount;
              if (containsFilter && filter != null) {

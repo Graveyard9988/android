@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index cddd1cefb4..87f1830d14 100644
+index f01a8ba73a..f3c8941bab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14421,10 +14421,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14417,10 +14417,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
      }
  
@@ -16,10 +16,10 @@ index cddd1cefb4..87f1830d14 100644
          return inu_animatorMainTabsScrollHidden.getFloatValue();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 7d9de25844..e0453ad84f 100644
+index 37c06f79bc..b58efcc3da 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -872,8 +872,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -786,8 +786,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              if (currentPosition != profile) {
                  dropFragmentAtPosition(profile);
              }
@@ -32,7 +32,7 @@ index 7d9de25844..e0453ad84f 100644
              }
              if (pendingFolderId != null && currentPosition == MainTabsHelper.chatsPosition() && dialogsActivity != null) {
                  dialogsActivity.scrollToFolder(pendingFolderId);
-@@ -1052,6 +1054,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -963,6 +965,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          default GlassSourceRenderNode getFrostedGlassSource() {
              return null;
          }
@@ -47,7 +47,7 @@ index 7d9de25844..e0453ad84f 100644
      }
  
      @Override
-@@ -1254,10 +1264,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1146,10 +1156,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      private float inu_getTabsVisibleFactor() {
          final float visible = animatorTabsVisible.getFloatValue();
@@ -71,7 +71,7 @@ index 7d9de25844..e0453ad84f 100644
      }
  
      private void inu_checkUi_tabsDivider() {
-@@ -1380,8 +1401,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1234,8 +1255,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          @Override
          public void inu_onTabsScrollHiddenChanged() {

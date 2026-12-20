@@ -48,7 +48,7 @@ index 3fa11361f8..8532323155 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index aa43db1128..cddd1cefb4 100644
+index 15e84736fa..f01a8ba73a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2219,6 +2219,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -59,7 +59,7 @@ index aa43db1128..cddd1cefb4 100644
          }
  
          @Override
-@@ -7199,6 +7200,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7195,6 +7196,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          viewPages[a].dialogsAdapter.setDialogsType(viewPages[a].dialogsType);
          viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
          checkListLoad(viewPages[a]);

@@ -46,7 +46,7 @@ index 0116170d4c..6387f5a762 100644
                      downsample
                  );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index b6c9e85094..7434f429a5 100644
+index 83062dce24..6a7989a2df 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2571,6 +2571,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -77,7 +77,7 @@ index b6c9e85094..7434f429a5 100644
                  }
                  onItemClick(view, position, viewPage.dialogsAdapter, x, y);
              });
-@@ -7349,6 +7363,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7345,6 +7359,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      public void onResume() {
          super.onResume();
          listViewTick();
@@ -85,7 +85,7 @@ index b6c9e85094..7434f429a5 100644
          if (desu.inugram.helpers.security.ArchiveLockHelper.shouldGate(this, folderId)) {
              if (fragmentView != null) {
                  fragmentView.setAlpha(0f);
-@@ -14602,10 +14617,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14598,10 +14613,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float factor1 = 1f - animatorSearchVisible.getFloatValue();
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

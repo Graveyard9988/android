@@ -94,10 +94,10 @@ index 1d6e3f367f..b09fefbf18 100644
              if (playingMessageObject != null) {
                  final float left = -dpf2(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d5bd01313f..2f5108cd59 100644
+index 6ba2d65bab..344e0dd652 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9172,8 +9172,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9168,8 +9168,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -108,7 +108,7 @@ index d5bd01313f..2f5108cd59 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -14526,7 +14526,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14522,7 +14522,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else if (communityId != 0) {
              return navigationBarHeight + dp(12 + 48 + 12);
          } else {
@@ -117,7 +117,7 @@ index d5bd01313f..2f5108cd59 100644
          }
      }
  
-@@ -14584,7 +14584,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14580,7 +14580,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -140,10 +140,10 @@ index ad9eef56f6..488a99ca83 100644
                  pushOpened = false;
              } else if (showLocations) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 0dc11691c4..2e86104979 100644
+index 4cdcb5825f..5ab133d7ae 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -499,6 +499,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -430,6 +430,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          fadeView.setBackground(fadeDrawable);
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
@@ -151,7 +151,7 @@ index 0dc11691c4..2e86104979 100644
  
          tabsViewWrapper = new FrameLayout(context) {
              @Override
-@@ -1228,6 +1229,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1120,6 +1121,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void checkUi_fadeView() {

@@ -818,10 +818,10 @@ index 4b4c6593dc..c0ca762356 100644
  
      public void setUseAlphaForEmoji(boolean useAlphaForEmoji) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 4062f05355..15b615fc78 100644
+index 92c97ec9e4..233000bebd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -846,7 +846,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -760,7 +760,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final TextView textView = new TextView(getContext());
          textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
          ThemeBind.textColor(textView, Theme.key_dialogTextBlack, getResourceProvider());
