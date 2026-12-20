@@ -274,6 +274,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE148 | notification fixes | active | topic settings stay scoped to their topic, in-app vibration switch takes effect, next and previous for voice messages in the media session |
 | FE149 | calls | active | rotate the call screen, keep the screen on by ignoring the proximity sensor |
 | FE202 | call insights | active | a "Call details" item in the group call menu and a long press on the encryption key emojis of a private call open what the call screen hides: ids, dates, protocol, Telegram relay servers, every participant's record and call settings. the other person's address is always masked and relay credentials are never shown (2026-12-13) |
+| FE239 | voice chat identity | active | optionally ask which identity to use when joining voice chats |  |
 | FE150 | audio | active | fix playback stuck on pause (miui and some dsps), no preloading or auto-play of the next track or voice message, remembered playback position for short videos and audio |
 
 ### proxy, plugins & performance
@@ -1165,6 +1166,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E583 | reg-date-icon | active | open the registration date from a calendar icon in the profile id row |  |
 | E584 | profile-restrictions | active | show what writing or calling a person will run into in their profile |  |
 | E585 | preview-read-guard | active | guard preview mentions, contact sign-ups and voice or round video playback |  |
+| E586 | voice-chat-identity | active | optionally ask which identity to use when joining voice chats |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
