@@ -1,66 +1,48 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0655a931aa..42d1f4a9de 100644
+index 0655a931aa..72edd9ec56 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5744,7 +5744,17 @@ public class MessagesStorage extends BaseController {
-         });
+@@ -5745,6 +5745,8 @@ public class MessagesStorage extends BaseController {
      }
  
-+    private int resolveFeedMessageId(long dialogId, int messageId) {
-+        desu.inugram.helpers.feed.FeedController feedController = desu.inugram.helpers.feed.FeedController.peekInstance(currentAccount);
-+        return feedController == null ? messageId : feedController.resolveRealMessageId(dialogId, messageId);
-+    }
-+
      public void toggleTodo(long dialogId, int messageId, int taskId, boolean enable, long send_as) {
-+        final int feedMid = resolveFeedMessageId(dialogId, messageId);
-+        if (feedMid != messageId) {
-+            toggleTodo(dialogId, feedMid, taskId, enable, send_as);
-+            return;
-+        }
++        final int feedMid = desu.inugram.helpers.feed.FeedController.resolveRealMessageId(currentAccount, dialogId, messageId);
++        if (feedMid != messageId) { toggleTodo(dialogId, feedMid, taskId, enable, send_as); return; }
          final long myself = getUserConfig().getClientUserId();
          final int date = getConnectionsManager().getCurrentTime();
          storageQueue.postRunnable(() -> {
-@@ -6384,6 +6394,11 @@ public class MessagesStorage extends BaseController {
+@@ -6384,6 +6386,8 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateMessageVoiceTranscriptionOpen(long dialogId, int msgId, TLRPC.Message saveFromMessage) {
-+        final int feedMid = resolveFeedMessageId(dialogId, msgId);
-+        if (feedMid != msgId) {
-+            updateMessageVoiceTranscriptionOpen(dialogId, feedMid, saveFromMessage);
-+            return;
-+        }
++        final int feedMid = desu.inugram.helpers.feed.FeedController.resolveRealMessageId(currentAccount, dialogId, msgId);
++        if (feedMid != msgId) { updateMessageVoiceTranscriptionOpen(dialogId, feedMid, saveFromMessage); return; }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
              try {
-@@ -6432,6 +6447,11 @@ public class MessagesStorage extends BaseController {
+@@ -6432,6 +6436,8 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateMessageVoiceTranscription(long dialogId, int messageId, String text, long transcriptionId, boolean isFinal) {
-+        final int feedMid = resolveFeedMessageId(dialogId, messageId);
-+        if (feedMid != messageId) {
-+            updateMessageVoiceTranscription(dialogId, feedMid, text, transcriptionId, isFinal);
-+            return;
-+        }
++        final int feedMid = desu.inugram.helpers.feed.FeedController.resolveRealMessageId(currentAccount, dialogId, messageId);
++        if (feedMid != messageId) { updateMessageVoiceTranscription(dialogId, feedMid, text, transcriptionId, isFinal); return; }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
              try {
-@@ -6477,6 +6497,11 @@ public class MessagesStorage extends BaseController {
+@@ -6477,6 +6483,8 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateMessageVoiceTranscription(long dialogId, int messageId, String text, TLRPC.Message saveFromMessage) {
-+        final int feedMid = resolveFeedMessageId(dialogId, messageId);
-+        if (feedMid != messageId) {
-+            updateMessageVoiceTranscription(dialogId, feedMid, text, saveFromMessage);
-+            return;
-+        }
++        final int feedMid = desu.inugram.helpers.feed.FeedController.resolveRealMessageId(currentAccount, dialogId, messageId);
++        if (feedMid != messageId) { updateMessageVoiceTranscription(dialogId, feedMid, text, saveFromMessage); return; }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
              try {
-@@ -6596,11 +6621,12 @@ public class MessagesStorage extends BaseController {
+@@ -6596,11 +6604,12 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateMessageCustomParams(long dialogId, TLRPC.Message saveFromMessage) {
-+        final int mid = resolveFeedMessageId(dialogId, saveFromMessage.id);
++        final int mid = desu.inugram.helpers.feed.FeedController.resolveRealMessageId(currentAccount, dialogId, saveFromMessage.id);
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
              try {
@@ -70,7 +52,7 @@ index 0655a931aa..42d1f4a9de 100644
                  MessageCustomParamsHelper.copyParams(saveFromMessage, message);
  
                  for (int i = 0; i < 2; i++) {
-@@ -6616,7 +6642,7 @@ public class MessagesStorage extends BaseController {
+@@ -6616,7 +6625,7 @@ public class MessagesStorage extends BaseController {
                      } else {
                          state.bindNull(1);
                      }
@@ -92,16 +74,14 @@ index 23d26bcd7a..3789872246 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java
-index 5754e067dd..259b82c203 100644
+index 5754e067dd..629b4e0198 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MessagesSearchAdapter.java
-@@ -152,6 +152,9 @@ public class MessagesSearchAdapter extends RecyclerListView.SelectionAdapter imp
+@@ -152,6 +152,7 @@ public class MessagesSearchAdapter extends RecyclerListView.SelectionAdapter imp
  
      @Override
      public void notifyDataSetChanged() {
-+        if (searchType == desu.inugram.helpers.feed.FeedMessageUtils.SEARCH_TYPE_FEED) {
-+            return;
-+        }
++        if (searchType == desu.inugram.helpers.feed.FeedMessageUtils.SEARCH_TYPE_FEED) return;
          final int oldItemsCount = getItemCount();
  
          containsStories = false;//storiesList != null && storiesList.getCount() > 0;
@@ -146,9 +126,29 @@ index 47c34bb34c..c2d9141f76 100644
              !pinnedTop && drawName && isChat && (!currentMessageObject.isOutOwner() || currentMessageObject.isSupergroup() && currentMessageObject.isFromGroup() || currentMessageObject.isRepostPreview) ||
              currentMessageObject.isImportedForward() && currentMessageObject.messageOwner.fwd_from.from_id == null
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2d70291eea..cd7b268bbe 100644
+index 2d70291eea..78bb733a14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -446,8 +446,8 @@ public class ChatActivity extends BaseFragment implements
+     private final @Nullable DownscaleScrollableNoiseSuppressor scrollableViewNoiseSuppressor;
+     private final int recommendedAdditionalSizeY;
+ 
+-    private final @Nullable GlassSourceRenderNode glassBackgroundSourceRenderNode;
+-    private final @Nullable GlassSourceRenderNode glassBackgroundSourceFrostedRenderNode;
++    public final @Nullable GlassSourceRenderNode glassBackgroundSourceRenderNode;
++    public final @Nullable GlassSourceRenderNode glassBackgroundSourceFrostedRenderNode;
+     private @NonNull BlurredBackgroundDrawableViewFactory glassBackgroundDrawableFactory;
+     private @NonNull BlurredBackgroundDrawableViewFactory glassBackgroundDrawableFactoryFrosted;
+ 
+@@ -523,7 +523,7 @@ public class ChatActivity extends BaseFragment implements
+     private ChatActivityTopPanelLayout topPanelLayout;
+ 
+     private boolean ignoreItemAnimation;
+-    private ChatActivityChannelButtonsLayout bottomChannelButtonsLayout;
++    public ChatActivityChannelButtonsLayout bottomChannelButtonsLayout;
+     private ChatActivityActionsButtonsLayout actionsButtonsLayout;
+     @Nullable
+     private FrameLayout emptyViewContainer;
 @@ -546,7 +546,7 @@ public class ChatActivity extends BaseFragment implements
      private ActionBarMenuItem.Item feeItemText;
      private ChatNotificationsPopupWrapper chatNotificationsPopupWrapper;
@@ -176,16 +176,15 @@ index 2d70291eea..cd7b268bbe 100644
      private ChatActivityMessageMetricsView messageMetricsView;
  
      public static final int MODE_DEFAULT = 0;
-@@ -734,6 +734,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -734,6 +734,7 @@ public class ChatActivity extends BaseFragment implements
      public static final int SEARCH_PUBLIC_POSTS = 2;
      public static final int SEARCH_CHANNEL_POSTS = 3;
      private int searchType;
 +    public desu.inugram.helpers.feed.FeedChatHost inu_feedHost;
-+    private Runnable inu_parentGlassCaptured;
  
      public TL_account.TL_businessChatLink businessLink = null;
  
-@@ -900,7 +902,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -900,7 +901,7 @@ public class ChatActivity extends BaseFragment implements
      private boolean scrollToTopUnReadOnResume;
      private long dialog_id;
      private Long dialog_id_Long;
@@ -194,7 +193,7 @@ index 2d70291eea..cd7b268bbe 100644
      public SparseArray<MessageObject>[] selectedMessagesIds = new SparseArray[]{new SparseArray<>(), new SparseArray<>()};
      private SparseArray<MessageObject>[] selectedMessagesCanCopyIds = new SparseArray[]{new SparseArray<>(), new SparseArray<>()};
      private SparseArray<MessageObject>[] selectedMessagesCanStarIds = new SparseArray[]{new SparseArray<>(), new SparseArray<>()};
-@@ -912,7 +914,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -912,7 +913,7 @@ public class ChatActivity extends BaseFragment implements
      private int cantSaveMessagesCount;
      private int canSaveMusicCount;
      private int canSaveDocumentsCount;
@@ -203,7 +202,7 @@ index 2d70291eea..cd7b268bbe 100644
      private boolean needRemovePreviousSameChatActivity = true;
  
      private int newUnreadMessageCount;
-@@ -922,16 +924,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -922,16 +923,16 @@ public class ChatActivity extends BaseFragment implements
  
      private ArrayList<ChatMessageCell> animateSendingViews = new ArrayList<>();
  
@@ -225,7 +224,7 @@ index 2d70291eea..cd7b268bbe 100644
      private int[] maxMessageId = new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE};
      private int[] minMessageId = new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE};
      private int[] maxDate = new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE};
-@@ -940,7 +942,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -940,7 +941,7 @@ public class ChatActivity extends BaseFragment implements
      private boolean[] cacheEndReached = new boolean[2];
      public boolean[] forwardEndReached = new boolean[]{true, true};
      private boolean hideForwardEndReached;
@@ -234,7 +233,7 @@ index 2d70291eea..cd7b268bbe 100644
      private boolean firstLoading = true;
      private boolean chatWasReset;
      private boolean firstUnreadSent;
-@@ -949,7 +951,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -949,7 +950,7 @@ public class ChatActivity extends BaseFragment implements
      private long mergeDialogId;
      private boolean sentBotStart;
  
@@ -243,7 +242,7 @@ index 2d70291eea..cd7b268bbe 100644
      private List<MessageSkeleton> messageSkeletons = new ArrayList<>();
      private int lastSkeletonCount;
      private int lastSkeletonMessageCount;
-@@ -981,7 +983,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -981,7 +982,7 @@ public class ChatActivity extends BaseFragment implements
      private boolean loadInfo;
      private boolean historyPreloaded;
      private int migrated_to;
@@ -252,7 +251,7 @@ index 2d70291eea..cd7b268bbe 100644
      private boolean clearOnLoad;
      private boolean clearOnLoadButIsNewTopic;
      private int clearOnLoadAndScrollMessageId = -1, clearOnLoadAndScrollOffset;
-@@ -1013,7 +1015,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1013,7 +1014,7 @@ public class ChatActivity extends BaseFragment implements
  
      private boolean first = true;
      private int first_unread_id;
@@ -261,7 +260,7 @@ index 2d70291eea..cd7b268bbe 100644
      private MessageObject unreadMessageObject;
      private MessageObject scrollToMessage;
      public int highlightMessageId = Integer.MAX_VALUE;
-@@ -1059,9 +1061,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -1059,9 +1060,9 @@ public class ChatActivity extends BaseFragment implements
  
      private String startVideoEdit;
  
@@ -273,7 +272,7 @@ index 2d70291eea..cd7b268bbe 100644
      private TextureView videoTextureView;
      private boolean scrollToVideo;
      private Path aspectPath;
-@@ -1179,7 +1181,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1179,7 +1180,7 @@ public class ChatActivity extends BaseFragment implements
      private boolean startedTrackingSlidingView;
      private boolean inu_replySwipeClaimed;
  
@@ -282,7 +281,16 @@ index 2d70291eea..cd7b268bbe 100644
      private TextSelectionHint textSelectionHint;
      private boolean textSelectionHintWasShowed;
      private float lastTouchY;
-@@ -1957,7 +1959,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1250,7 +1251,7 @@ public class ChatActivity extends BaseFragment implements
+     private boolean isPauseOnThemePreview;
+     private ChatThemeBottomSheet chatThemeBottomSheet;
+     private ThemeDelegate parentThemeDelegate;
+-    private ChatActivity parentChatActivity;
++    public ChatActivity parentChatActivity;
+     public ThemeDelegate themeDelegate;
+     private ChatActivityMemberRequestsDelegate pendingRequestsDelegate;
+     private final ChatMessagesMetadataController chatMessagesMetadataController = new ChatMessagesMetadataController(this);
+@@ -1957,7 +1958,7 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
              if (view instanceof ChatActionCell && ((ChatActionCell) view).getMessageObject().isDateObject) {
@@ -291,7 +299,7 @@ index 2d70291eea..cd7b268bbe 100644
                      return;
                  }
                  Bundle bundle = new Bundle();
-@@ -2938,6 +2940,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -2938,6 +2939,9 @@ public class ChatActivity extends BaseFragment implements
              if (!desu.inugram.helpers.archive.ArchiveChatHistory.attach(this, arguments)) {
                  return false;
              }
@@ -301,7 +309,7 @@ index 2d70291eea..cd7b268bbe 100644
          } else if (chatMode == MODE_SEARCH) {
              searchType = arguments.getInt("searchType", 0);
              searchingHashtag = arguments.getString("searchHashtag", null);
-@@ -3296,7 +3301,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3296,7 +3300,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      protected void updateSearchingHashtag(String hashtag) {
@@ -310,7 +318,7 @@ index 2d70291eea..cd7b268bbe 100644
              return;
          }
          if (!TextUtils.equals(searchingHashtag, hashtag)) {
-@@ -3377,7 +3382,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -3377,7 +3381,9 @@ public class ChatActivity extends BaseFragment implements
                  return;
              }
              waitingForLoad.add(lastLoadIndex);
@@ -321,17 +329,15 @@ index 2d70291eea..cd7b268bbe 100644
                  HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
              } else if (chatMode == inu_MODE_PLUGIN_HISTORY) {
                  desu.inugram.helpers.plugins.ui.PluginChatHistory.load(this, lastLoadIndex++, false);
-@@ -3496,6 +3503,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -3496,6 +3502,7 @@ public class ChatActivity extends BaseFragment implements
          }
          if (inu_searchFilter != null) inu_searchFilter.cancelScan();
          ReactionsEffectOverlay.dismissByFragment(this);
-+        if (inu_feedHost != null) {
-+            inu_feedHost.destroy();
-+        }
++        if (inu_feedHost != null) inu_feedHost.destroy();
          if (messageMetricsView != null) {
              messageMetricsView.finish();
          }
-@@ -3686,7 +3696,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3686,7 +3693,7 @@ public class ChatActivity extends BaseFragment implements
                  if (messageObject == null) {
                      return;
                  }
@@ -340,7 +346,16 @@ index 2d70291eea..cd7b268bbe 100644
                  if (quote.getText() == null) {
                      return;
                  }
-@@ -3816,7 +3826,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3721,7 +3728,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+     private Runnable justForTest;
+ 
+-    private GlassEngine getGlassEngine() {
++    public GlassEngine getGlassEngine() {
+         return parentChatActivity != null ? parentChatActivity.getGlassEngine() : glassEngine;
+     }
+ 
+@@ -3816,7 +3823,7 @@ public class ChatActivity extends BaseFragment implements
              ThemeBind.actionBarTitleColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, getResourceProvider());
              ThemeBind.actionBarSubtitleColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, getResourceProvider());
          }
@@ -349,18 +364,18 @@ index 2d70291eea..cd7b268bbe 100644
              actionBar.setVisibility(View.GONE);
          }
          actionBarBackgroundPaint.setColor(getThemedColor(Theme.key_actionBarDefault));
-@@ -7281,7 +7291,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -7281,7 +7288,9 @@ public class ChatActivity extends BaseFragment implements
                  if (!inu_localMediaSearch || inu_scrollingToOlderMessages) {
                      checkScrollForLoad(true);
                  }
 -                if (firstVisibleItem != RecyclerView.NO_POSITION) {
 +                if (isFeedSearch()) {
-+                    inu_feedHost.getIntegration().onScrolled(reversed ? -dy : dy);
++                    inu_feedHost.onScrolled(reversed ? -dy : dy);
 +                } else if (firstVisibleItem != RecyclerView.NO_POSITION) {
                      int totalItemCount = chatAdapter.getItemCount();
                      if (firstVisibleItem == 0 && forwardEndReached[0]) {
                          if (dy >= 0) {
-@@ -7503,7 +7515,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7503,7 +7512,7 @@ public class ChatActivity extends BaseFragment implements
          floatingDateView.setInvalidateColors(true);
          contentView.addView(floatingDateView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 4, 0, 0));
          floatingDateView.setOnActionClickListener(view -> {
@@ -369,28 +384,24 @@ index 2d70291eea..cd7b268bbe 100644
                  return;
              }
              Calendar calendar = Calendar.getInstance();
-@@ -7551,6 +7563,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7551,6 +7560,8 @@ public class ChatActivity extends BaseFragment implements
          // contentView.addView(topButtonsLayout, LayoutHelper.createFrame(57, 300, Gravity.RIGHT | Gravity.TOP));
  
          sideControlsButtonsLayout = new ChatActivitySideControlsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
 +        sideControlsButtonsLayout.inu_pageDownIconUp = reversed && isFeedSearch();
++        sideControlsButtonsLayout.inu_pageDownExternalCount = isFeedSearch();
          sideControlsButtonsLayout.setOnClickListener(this::onSideControlButtonOnClick);
          sideControlsButtonsLayout.setOnLongClickListener(this::onSideControlButtonOnLongClick);
          {
-@@ -8057,7 +8070,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -8057,6 +8068,7 @@ public class ChatActivity extends BaseFragment implements
                          if (!loading && !endReached[0]) {
                              loading = true;
                              waitingForLoad.add(lastLoadIndex);
--                            HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
-+                            if (isFeedSearch()) {
-+                                inu_feedHost.loadMoreSearchResults();
-+                            } else {
-+                                HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
-+                            }
++                            if (isFeedSearch()) { inu_feedHost.loadMoreSearchResults(); return; }
+                             HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
                          }
                      } else if (SearchFilterHelper.scanForGuid(currentAccount, classGuid) == null || dy > 0 && recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
-                         getMediaDataController().loadMoreSearchMessages(true);
-@@ -8484,7 +8501,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -8484,7 +8496,7 @@ public class ChatActivity extends BaseFragment implements
              chatActivityEnterView.setFieldText(textToSet);
              textToSet = null;
          }
@@ -399,7 +410,7 @@ index 2d70291eea..cd7b268bbe 100644
              chatActivityEnterView.setVisibility(View.INVISIBLE);
          }
          if (!ChatObject.isChannel(currentChat) || currentChat.megagroup) {
-@@ -9456,7 +9473,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -9456,7 +9468,7 @@ public class ChatActivity extends BaseFragment implements
              .setRadius(dp(NonIslandHelper.chatElements() ? 0 : 18))
              .setPadding(dp(NonIslandHelper.chatElements() ? 0 : 7)));
  
@@ -408,29 +419,26 @@ index 2d70291eea..cd7b268bbe 100644
              animatorSearchResultAsListVisibility.setValue(true, false);
              searchExpandList.setText(LocaleController.getString(R.string.SearchAsChat), false);
              updateSearchListEmptyView();
-@@ -11650,13 +11667,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -11650,6 +11662,9 @@ public class ChatActivity extends BaseFragment implements
              scrollToMessageId(createUnreadMessageAfterId, 0, false, returnToLoadIndex, true, 0, null, inCaseLoading);
          } else if (returnToMessageId > 0) {
              scrollToMessageId(returnToMessageId, 0, true, returnToLoadIndex, true, 0, null, inCaseLoading);
--        } else {
-+        } else if (!isFeedSearch()) {
++        } else if (isFeedSearch()) {
++            inu_feedHost.onPageDownClicked(inCaseLoading);
++            forceScrollToMessageBottom = false;
+         } else {
              scrollToLastMessage(true, !forceScrollToMessageBottom, inCaseLoading);
              forceScrollToMessageBottom = false;
-             if (!pinnedMessageIds.isEmpty()) {
-                 forceScrollToFirst = true;
-                 forceNextPinnedMessageId = pinnedMessageIds.get(0);
-             }
-+        } else if (inu_feedHost.getIntegration().scrollToUnreadDividerIfAbove()) {
-+            forceScrollToMessageBottom = false;
-+        } else {
-+            inu_feedHost.getIntegration().settleUnreadDivider();
-+            scrollToLastMessage(true, false, inCaseLoading);
-+            inu_feedHost.getIntegration().onScrollAnimationFinished();
-+            forceScrollToMessageBottom = false;
-         }
+@@ -13168,7 +13183,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
-@@ -13215,7 +13239,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+-    private void invalidateChatListViewTopPadding() {
++    public void invalidateChatListViewTopPadding() {
+         if (!invalidateChatListViewTopPadding) {
+             invalidateChatListViewTopPadding = true;
+             if (contentView != null) {
+@@ -13215,7 +13230,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
  
@@ -439,7 +447,7 @@ index 2d70291eea..cd7b268bbe 100644
          if (parentLayout == null) {
              return null;
          }
-@@ -14039,7 +14063,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -14039,7 +14054,7 @@ public class ChatActivity extends BaseFragment implements
          return animatorSearchResultAsListVisibility.getValue();
      }
  
@@ -448,20 +456,15 @@ index 2d70291eea..cd7b268bbe 100644
          if (messagesSearchListContainer == null || animatorSearchResultAsListVisibility.getValue() == show) {
              return;
          }
-@@ -15072,7 +15096,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -15072,6 +15087,7 @@ public class ChatActivity extends BaseFragment implements
                  if (!endReached[0]) {
                      loading = true;
                      waitingForLoad.add(lastLoadIndex);
--                    HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
-+                    if (isFeedSearch()) {
-+                        inu_feedHost.loadMoreSearchResults();
-+                    } else {
-+                        HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
-+                    }
++                    if (isFeedSearch()) { inu_feedHost.loadMoreSearchResults(); return; }
+                     HashtagSearchController.getInstance(currentAccount).searchHashtag(searchingHashtag, classGuid, searchType, lastLoadIndex++);
                  }
              }
- 
-@@ -17112,7 +17140,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17112,7 +17128,7 @@ public class ChatActivity extends BaseFragment implements
          return () -> getMessagesController().doDeleteShowOnceTask(taskId, dialog_id, messageObject.getId());
      }
  
@@ -470,7 +473,7 @@ index 2d70291eea..cd7b268bbe 100644
          releaseNewsAnchor();
          if (newsPreviewShown) {
              newsPreviewShown = false;
-@@ -17342,7 +17370,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17342,7 +17358,7 @@ public class ChatActivity extends BaseFragment implements
                              if (checkTextureViewPosition || MediaController.getInstance().isPiPShown()) {
                                  MediaController.getInstance().setCurrentVideoVisible(false);
                              } else if (needScroll) {
@@ -479,48 +482,24 @@ index 2d70291eea..cd7b268bbe 100644
                              }
                          }
                      }
-@@ -17558,6 +17586,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -17558,6 +17574,8 @@ public class ChatActivity extends BaseFragment implements
                      top - (int) chatListViewPaddingTop
                  );
  
-+                if (isFeedSearch() && desu.inugram.helpers.feed.FeedMessageUtils.isPostRow(messageObject)) {
-+                    inu_feedHost.getIntegration().onPostCellVisible(
-+                            messageObject,
-+                            top >= clipTopFinal && bottom <= clipBottomFinal,
-+                            view.getMeasuredHeight() > clipBottomFinal - clipTopFinal);
-+                }
++                if (isFeedSearch()) inu_feedHost.onRowVisible(messageObject, top, bottom, clipTopFinal, clipBottomFinal, view.getMeasuredHeight());
 +
                  if (messageObject.isSponsored()) {
                      final float rTop = ViewPositionWatcher.computeYCoordinateInParent(messageCell, contentView);
                      final boolean isVisible = messageObject.viewsReloaded || rTop < contentView.getMeasuredHeight() - dp(9 + 32) - windowInsetsStateHolder.getAnimatedMaxBottomInset() - getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM) - inputIslandHeightCurrent;
-@@ -18116,6 +18151,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18116,6 +18134,7 @@ public class ChatActivity extends BaseFragment implements
          if (progressView2 != null) {
              progressView2.invalidate();
          }
-+        if (isFeedSearch()) {
-+            inu_feedHost.getIntegration().onVisiblePartInvalidated();
-+        }
++        if (isFeedSearch()) inu_feedHost.onVisiblePartInvalidated();
      }
  
      private float getServiceTop(View view) {
-@@ -18131,14 +18169,14 @@ public class ChatActivity extends BaseFragment implements
-     }
- 
-     private void inlineUpdate1() {
--        if (prevSetUnreadCount != newUnreadMessageCount) {
-+        if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-             prevSetUnreadCount = newUnreadMessageCount;
-             sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN, newUnreadMessageCount, openAnimationEnded);
-         }
-     }
- 
-     private void inlineUpdate2() {
--        if (prevSetUnreadCount != newUnreadMessageCount) {
-+        if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-             prevSetUnreadCount = newUnreadMessageCount;
-             sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
-         }
-@@ -18880,13 +18918,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -18880,13 +18899,13 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -536,7 +515,7 @@ index 2d70291eea..cd7b268bbe 100644
                  animated = false;
              }
              pagedownButtonShowedByScroll = false;
-@@ -20798,7 +20836,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20798,7 +20817,7 @@ public class ChatActivity extends BaseFragment implements
              if (avatarContainer != null) {
                  avatarContainer.hideTimeItem(animated);
              }
@@ -545,76 +524,49 @@ index 2d70291eea..cd7b268bbe 100644
              if (timeItem2 != null) {
                  timeItem2.setVisibility(View.GONE);
              }
-@@ -21402,7 +21440,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -21402,7 +21421,8 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void updateTitle(boolean animated) {
 -        if (avatarContainer == null) {
-+        if (inu_feedHost != null) {
-+            inu_feedHost.updateTabBackButton();
-+        }
++        if (inu_feedHost != null) inu_feedHost.updateTabBackButton();
 +        if (avatarContainer == null || isFeedSearch()) {
              return;
          }
          if (chatMode == MODE_SUGGESTIONS && currentChat != null) {
-@@ -22547,6 +22588,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -22547,6 +22567,7 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          int queryLoadIndex = (Integer) args[11];
-+        if (isFeedSearch() && args.length > 16 && Boolean.TRUE.equals(args[16])) {
-+            if (!waitingForLoad.remove(Integer.valueOf(queryLoadIndex))) return;
-+            boolean newer = (Integer) args[8] == MessagesController.LOAD_FORWARD;
-+            if (newer) loadingForward = false;
-+            else loading = false;
-+            inu_feedHost.getIntegration().onLoadFailed(queryLoadIndex, newer);
-+            return;
-+        }
++        if (isFeedSearch() && inu_feedHost.handleLoadFailure(queryLoadIndex, args)) return;
          boolean doNotRemoveLoadIndex;
          if (queryLoadIndex < 0) {
              doNotRemoveLoadIndex = true;
-@@ -22565,6 +22614,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -22565,6 +22586,7 @@ public class ChatActivity extends BaseFragment implements
              }
          }
          int index = waitingForLoad.indexOf(queryLoadIndex);
-+        boolean preserveFeedScroll = isFeedSearch() && index >= 0 && inu_feedHost.getIntegration().consumePreserveScrollLoad(queryLoadIndex);
-+        if (preserveFeedScroll) {
-+            inu_feedHost.getIntegration().beforePreservedNewerMessagesInserted();
-+        }
++        boolean preserveFeedScroll = isFeedSearch() && inu_feedHost.beforeMessagesLoaded(index, queryLoadIndex);
          long currentUserId = getUserConfig().getClientUserId();
          int mode = (Integer) args[14];
          boolean isCache = (Boolean) args[3];
-@@ -23603,7 +23656,7 @@ public class ChatActivity extends BaseFragment implements
-                             updatePagedownButtonVisibility(true);
-                             if (unread_to_load != 0) {
-                                 if (sideControlsButtonsLayout != null) {
--                                    if (prevSetUnreadCount != newUnreadMessageCount) {
-+                                    if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-                                         sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount = unread_to_load, openAnimationEnded);
-                                         prevSetUnreadCount = newUnreadMessageCount;
-                                     }
-@@ -23877,6 +23930,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -23877,6 +23899,7 @@ public class ChatActivity extends BaseFragment implements
          if (chatMode == MODE_SEARCH) {
              updateSearchUpDownButtonVisibility(true);
          }
-+        if (isFeedSearch()) {
-+            inu_feedHost.reconcileFeedList();
-+            inu_feedHost.getIntegration().onMessagesLoaded();
-+            inu_feedHost.getIntegration().loadReplyMessages(messArr, chatMode, classGuid);
-+        }
++        if (isFeedSearch()) inu_feedHost.onMessagesLoaded(messArr, chatMode, classGuid);
          if (startReplyTo != 0) {
              MessageObject msg = messagesDict[0].get(startReplyTo);
              if (msg != null) {
-@@ -23901,6 +23959,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -23901,6 +23924,7 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
          }
-+        if (preserveFeedScroll) {
-+            inu_feedHost.getIntegration().afterPreservedNewerMessagesInserted();
-+        }
++        if (preserveFeedScroll) inu_feedHost.afterPreservedNewerMessagesInserted();
      }
  
      private void didReceivedNotification2(int id, int account, final Object... args) {
-@@ -24093,7 +24154,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24093,7 +24117,7 @@ public class ChatActivity extends BaseFragment implements
              FileLog.d("ChatActivity didReceiveNewMessages start");
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
@@ -623,75 +575,39 @@ index 2d70291eea..cd7b268bbe 100644
              if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(currentAccount, dialog_id)) return;
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
-@@ -24282,7 +24343,7 @@ public class ChatActivity extends BaseFragment implements
-                     newUnreadMessageCount = 0;
-                 }
-                 if (sideControlsButtonsLayout != null) {
--                    if (prevSetUnreadCount != newUnreadMessageCount) {
-+                    if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-                         prevSetUnreadCount = newUnreadMessageCount;
-                         sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
-                     }
-@@ -24309,6 +24370,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -24309,6 +24333,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.historyCleared) {
              long did = (Long) args[0];
-+            if (isFeedSearch()) {
-+                if (!DialogObject.isChatDialog(did)) return;
-+                int clearedMaxId = (Integer) args[1];
-+                ArrayList<Integer> localRowIds = desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).deleteHistory(did, clearedMaxId);
-+                desu.inugram.helpers.feed.FeedChatIntegration.mergeDeletedIds(localRowIds, inu_feedHost.getIntegration().collectLocalRowIds(did, null, clearedMaxId));
-+                inu_feedHost.processFeedDeletedMessages(localRowIds, 0, false, false);
-+                return;
-+            }
++            if (isFeedSearch()) { inu_feedHost.onHistoryCleared(did, (Integer) args[1]); return; }
              if (did != dialog_id) {
                  return;
              }
-@@ -24400,6 +24469,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -24400,6 +24425,7 @@ public class ChatActivity extends BaseFragment implements
              }
              ArrayList<Integer> markAsDeletedMessages = (ArrayList<Integer>) args[0];
              long channelId = (Long) args[1];
-+            if (isFeedSearch()) {
-+                if (channelId == 0) return;
-+                long feedDialogId = channelId > 0 ? -channelId : channelId;
-+                ArrayList<Integer> localRowIds = desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).deleteMessages(feedDialogId, markAsDeletedMessages);
-+                desu.inugram.helpers.feed.FeedChatIntegration.mergeDeletedIds(localRowIds, inu_feedHost.getIntegration().collectLocalRowIds(feedDialogId, markAsDeletedMessages, 0));
-+                if (localRowIds.isEmpty()) return;
-+                markAsDeletedMessages = localRowIds;
-+                channelId = 0;
-+            }
++            if (isFeedSearch()) { inu_feedHost.onMessagesDeleted(channelId, markAsDeletedMessages, args); return; }
              if (inu_searchFilter != null && (channelId == 0 || -channelId == dialog_id || -channelId == mergeDialogId)) inu_searchFilter.invalidateCacheForDeletion(markAsDeletedMessages);
              boolean update = args.length > 2 && (boolean) args[2];
              boolean sent = args.length > 3 && (boolean) args[3];
-@@ -24443,7 +24521,11 @@ public class ChatActivity extends BaseFragment implements
-                 scheduleNowDialog.dismiss();
-                 scheduleNowDialog = null;
-             }
--            processDeletedMessages(markAsDeletedMessages, channelId, sent, !movedToScheduled);
-+            if (isFeedSearch()) {
-+                inu_feedHost.processFeedDeletedMessages(markAsDeletedMessages, channelId, sent, !movedToScheduled);
-+            } else {
-+                processDeletedMessages(markAsDeletedMessages, channelId, sent, !movedToScheduled);
-+            }
-             if (movedToScheduled && chatMode != ChatActivity.MODE_SCHEDULED) {
-                 getMessagesController().forceNoReload(dialog_id, ChatActivity.MODE_SCHEDULED);
-                 openScheduledMessages(scheduledMessageId, true);
-@@ -25314,12 +25396,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -25314,12 +25340,13 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
 -                MessageObject messageObject = messagesDict[did == dialog_id ? 0 : 1].get(msgId);
-+                MessageObject messageObject = getMessageObjectForUpdate(did, msgId);
++                MessageObject messageObject = isFeedSearch() ? inu_feedHost.getMessage(did, msgId) : messagesDict[did == dialog_id ? 0 : 1].get(msgId);
                  if (messageObject != null) {
                      messageObject.messageOwner.media.extended_media = (ArrayList<TLRPC.MessageExtendedMedia>) args[2];
                      messageObject.forceUpdate = true;
                      messageObject.setType();
 -                    updateMessageAnimated(messageObject, false);
-+                    updateChangedMessageObject(messageObject, false);
++                    if (isFeedSearch()) inu_feedHost.updateChangedMessageObject(messageObject, false);
++                    else updateMessageAnimated(messageObject, false);
                  }
              });
          } else if (id == NotificationCenter.didUpdateReactions) {
-@@ -25330,7 +25412,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25330,7 +25357,7 @@ public class ChatActivity extends BaseFragment implements
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
                  getMessagesController().inu_keepReadReactions(did, msgId, (TLRPC.TL_messageReactions) args[2]);
@@ -700,97 +616,86 @@ index 2d70291eea..cd7b268bbe 100644
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
                          MessageObject.updateReactions(currentAccount, messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
-@@ -25338,15 +25420,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -25338,7 +25365,7 @@ public class ChatActivity extends BaseFragment implements
                          messageObject.reactionsChanged = true;
                      }
                  }
 -                MessageObject messageObject = messagesDict[did == dialog_id ? 0 : 1].get(msgId);
-+                MessageObject messageObject = getMessageObjectForUpdate(did, msgId);
++                MessageObject messageObject = isFeedSearch() ? inu_feedHost.getMessage(did, msgId) : messagesDict[did == dialog_id ? 0 : 1].get(msgId);
                  if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                      FileLog.d("InuRx[" + classGuid + "] apply reactions did=" + did + " mid=" + msgId + " found=" + (messageObject != null) + " old=" + (messageObject == null ? null : desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject.messageOwner.reactions)) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe((TLRPC.TL_messageReactions) args[2]));
                  }
-                 if (messageObject != null) {
+@@ -25346,7 +25373,8 @@ public class ChatActivity extends BaseFragment implements
                      MessageObject.updateReactions(currentAccount, messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
--                    messageObject.forceUpdate = true;
--                    messageObject.reactionsChanged = true;
+                     messageObject.forceUpdate = true;
+                     messageObject.reactionsChanged = true;
 -                    updateMessageAnimated(messageObject, true);
-+                    updateChangedMessageObject(messageObject, true);
++                    if (isFeedSearch()) inu_feedHost.updateChangedMessageObject(messageObject, true);
++                    else updateMessageAnimated(messageObject, true);
                      invalidateMessagesVisiblePart();
                      if (did == dialog_id) {
                          inu_consumePendingJumpReactions(messageObject);
-@@ -25406,7 +25486,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25406,7 +25434,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.updateMessageMedia) {
              TLRPC.Message message = (TLRPC.Message) args[0];
 -            MessageObject existMessageObject = messagesDict[0].get(message.id);
-+            MessageObject existMessageObject = getMessageObjectForUpdate(MessageObject.getDialogId(message), message.id);
++            MessageObject existMessageObject = isFeedSearch() ? inu_feedHost.getMessage(MessageObject.getDialogId(message), message.id) : messagesDict[0].get(message.id);
              if (existMessageObject != null) {
                  existMessageObject.messageOwner.media = message.media;
                  existMessageObject.messageOwner.attachPath = message.attachPath;
-@@ -25558,6 +25638,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -25558,6 +25586,7 @@ public class ChatActivity extends BaseFragment implements
              if (messagePreviewParams != null) {
                  messagePreviewParams.checkEdits(messageObjects);
              }
-+            if (isFeedSearch()) {
-+                ArrayList<MessageObject> remapped = inu_feedHost.remapEditedMessages(did, messageObjects);
-+                if (!remapped.isEmpty()) {
-+                    doOnIdle(() -> replaceMessageObjects(remapped, 0, false));
-+                }
-+                return;
-+            }
++            if (isFeedSearch()) { inu_feedHost.onEditedMessages(did, messageObjects); return; }
              if (did != dialog_id && did != mergeDialogId) {
                  return;
              }
-@@ -25573,7 +25660,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25573,7 +25602,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.replyMessagesDidLoad) {
              long did = (Long) args[0];
 -            if (did == dialog_id) {
-+            if (did == dialog_id || isFeedSearch() && desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).hasMessagesForDialog(did)) {
++            if (did == dialog_id || isFeedSearch() && inu_feedHost.hasMessagesForDialog(did)) {
                  ArrayList<MessageObject> loadedMessages = (ArrayList<MessageObject>) args[1];
                  LongSparseArray<SparseArray<ArrayList<MessageObject>>> replyMessageOwners = (LongSparseArray<SparseArray<ArrayList<MessageObject>>>) args[2];
                  for (int a = 0, N = loadedMessages.size(); a < N; a++) {
-@@ -25955,6 +26042,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -25955,6 +25984,7 @@ public class ChatActivity extends BaseFragment implements
              LongSparseArray<SparseIntArray> channelForwards = (LongSparseArray<SparseIntArray>) args[1];
              LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies = (LongSparseArray<SparseArray<TLRPC.MessageReplies>>) args[2];
              boolean addingReplies = (Boolean) args[3];
-+            if (isFeedSearch()) {
-+                inu_feedHost.updateFeedRows(desu.inugram.helpers.feed.FeedController.getInstance(currentAccount)
-+                        .updateViews(channelViews, channelForwards, channelReplies, addingReplies), false);
-+                return;
-+            }
++            if (isFeedSearch()) { inu_feedHost.onViewsUpdated(channelViews, channelForwards, channelReplies, addingReplies); return; }
              boolean updated = false;
              LongSparseArray<MessageObject.GroupedMessages> newGroups = null;
              ArrayList<Integer> updatedRows = null;
-@@ -26583,7 +26675,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26583,7 +26613,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.messageTranslated) {
              final MessageObject messageObject = (MessageObject) args[0];
              final boolean summary = args.length > 1 && (boolean) args[1];
 -            if (getDialogId() != messageObject.getDialogId()) {
-+            if (getDialogId() != messageObject.getDialogId() && !(isFeedSearch() && desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).hasMessagesForDialog(messageObject.getDialogId()))) {
++            if (getDialogId() != messageObject.getDialogId() && !(isFeedSearch() && inu_feedHost.hasMessagesForDialog(messageObject.getDialogId()))) {
                  return;
              }
              updateMessageTranslation(messageObject, summary);
-@@ -26592,7 +26684,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26592,7 +26622,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.messageTranslating) {
              MessageObject messageObject = (MessageObject) args[0];
 -            if (getDialogId() != messageObject.getDialogId()) {
-+            if (getDialogId() != messageObject.getDialogId() && !(isFeedSearch() && desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).hasMessagesForDialog(messageObject.getDialogId()))) {
++            if (getDialogId() != messageObject.getDialogId() && !(isFeedSearch() && inu_feedHost.hasMessagesForDialog(messageObject.getDialogId()))) {
                  return;
              }
              if (chatListView == null || chatAdapter == null) {
-@@ -26715,6 +26807,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26715,6 +26745,7 @@ public class ChatActivity extends BaseFragment implements
  
              int count = (Integer) args[1];
              endReached[0] = (Boolean) args[2];
-+            if (isFeedSearch()) {
-+                return;
-+            }
++            if (isFeedSearch()) return;
              int mask = (Integer) args[3];
              hashtagSearchSelectedIndex = (Integer) args[4];
              int jumpToMessageId = (Integer) args[5];
-@@ -26977,7 +27072,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26977,7 +27008,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -799,16 +704,7 @@ index 2d70291eea..cd7b268bbe 100644
          FileLog.d("getScrollingOffsetForView view=" + v + " results in {"+(chatListView.getMeasuredHeight() - v.getBottom() - chatListView.getPaddingBottom())+"} chatHeight=" + chatListView.getMeasuredHeight() + " bottom=" + v.getBottom() + " paddingBottom=" + chatListView.getPaddingBottom());
          return chatListView.getMeasuredHeight() - v.getBottom() - chatListView.getPaddingBottom();
      }
-@@ -27379,7 +27474,7 @@ public class ChatActivity extends BaseFragment implements
-             }
-             newUnreadMessageCount = differenceTooLong.dialog.unread_count;
-             newMentionsCount = differenceTooLong.dialog.unread_mentions_count;
--            if (prevSetUnreadCount != newUnreadMessageCount) {
-+            if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-                 if (sideControlsButtonsLayout != null) {
-                     sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, openAnimationEnded);
-                 }
-@@ -27547,7 +27642,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -27547,7 +27578,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -817,25 +713,7 @@ index 2d70291eea..cd7b268bbe 100644
          ArrayList<Integer> ids = replyMessageOwners.get(id);
          if (ids == null) {
              return;
-@@ -27939,7 +28034,7 @@ public class ChatActivity extends BaseFragment implements
-                 }
-             }
-             if (newUnreadMessageCount != 0 && sideControlsButtonsLayout != null) {
--                if (prevSetUnreadCount != newUnreadMessageCount) {
-+                if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-                     prevSetUnreadCount = newUnreadMessageCount;
-                     sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
-                 }
-@@ -28375,7 +28470,7 @@ public class ChatActivity extends BaseFragment implements
-                         }
-                     } else {
-                         if (newUnreadMessageCount != 0 && sideControlsButtonsLayout != null) {
--                            if (prevSetUnreadCount != newUnreadMessageCount) {
-+                            if (!isFeedSearch() && prevSetUnreadCount != newUnreadMessageCount) {
-                                 prevSetUnreadCount = newUnreadMessageCount;
-                                 sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
-                             }
-@@ -28603,7 +28698,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28603,7 +28634,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -844,7 +722,7 @@ index 2d70291eea..cd7b268bbe 100644
          int id = dateObjectsStableIds.get(date, -1);
          if (id == -1) {
              id = lastStableId++;
-@@ -28689,7 +28784,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28689,7 +28720,7 @@ public class ChatActivity extends BaseFragment implements
      public void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
          processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
      }
@@ -853,34 +731,24 @@ index 2d70291eea..cd7b268bbe 100644
          ArrayList<Integer> removedIndexes = new ArrayList<>();
          ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
          final int currentTime = getConnectionsManager().getCurrentTime();
-@@ -29096,6 +29191,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -29096,6 +29127,7 @@ public class ChatActivity extends BaseFragment implements
              desu.inugram.helpers.translate.TranslateHelper.carryTranslation(old, messageObject);
  
              addToPolls(messageObject, old);
-+            if (isFeedSearch()) {
-+                desu.inugram.helpers.feed.FeedMessageUtils.copyTranslationState(old, messageObject);
-+            }
++            if (isFeedSearch()) desu.inugram.helpers.feed.FeedMessageUtils.copyTranslationState(old, messageObject);
              if (MediaController.getInstance().isPlayingMessage(messageObject)) {
                  MessageObject player = MediaController.getInstance().getPlayingMessageObject();
                  messageObject.audioProgress = player.audioProgress;
-@@ -30468,6 +30566,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -30468,6 +30500,8 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  topViewWasVisible = 2;
              }
 +        } else if (isFeedSearch()) {
-+            bottomViewsVisibilityController.setViewVisible(MESSAGE_SEARCH_CONTAINER, false, false);
-+            bottomViewsVisibilityController.setViewVisible(MESSAGE_INPUT_CONTAINER, false, false);
-+            bottomViewsVisibilityController.setViewVisible(BOTTOM_OVERLAY_TEXT_CONTAINER, false, false);
-+            bottomViewsVisibilityController.setViewVisible(BOTTOM_OVERLAY_CHAT_CONTAINER, false, false);
-+            bottomViewsVisibilityController.setViewVisible(MESSAGE_ACTION_CONTAINER, false, false);
-+            bottomChannelButtonsLayout.setVisibility(View.GONE);
-+            chatActivityEnterView.setFieldFocused(false);
-+            chatActivityEnterView.setVisibility(View.GONE);
-+            invalidateChatListViewTopPadding();
++            inu_feedHost.hideBottomViews();
          } else if (chatMode == MODE_SEARCH) {
              createSearchContainer();
              if (searchContainer == null) {
-@@ -32362,7 +32470,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32362,7 +32396,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -889,17 +757,15 @@ index 2d70291eea..cd7b268bbe 100644
  
      public boolean inu_hasMenuSlotForAvatar() {
          return desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.hasMenuSlot(this, headerItem, isTopicsSidebarEnabled(), inPreviewMode, inMenuMode);
-@@ -32510,6 +32618,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -32510,6 +32544,7 @@ public class ChatActivity extends BaseFragment implements
  
          paused = false;
          pausedOnLastMessage = false;
-+        if (isFeedSearch() && inu_feedHost != null) {
-+            inu_feedHost.getIntegration().onHostResumed();
-+        }
++        if (isFeedSearch() && inu_feedHost != null) inu_feedHost.onHostResumed();
          checkScrollForLoad(false);
          if (wasPaused) {
              wasPaused = false;
-@@ -36744,6 +36855,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -36744,6 +36779,10 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_COPY_LINK: {
@@ -910,48 +776,33 @@ index 2d70291eea..cd7b268bbe 100644
                  TLRPC.TL_channels_exportMessageLink req = new TLRPC.TL_channels_exportMessageLink();
                  if (selectedObject == replyingMessageObject && isComments) {
                      req.id = replyOriginalMessageId;
-@@ -37199,6 +37314,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -37199,6 +37238,8 @@ public class ChatActivity extends BaseFragment implements
          }
          if (chatMode == inu_MODE_PLUGIN_HISTORY) {
              desu.inugram.helpers.plugins.ui.PluginChatHistory.realMessages(fmessages);
 +        } else if (isFeedSearch()) {
-+            for (int i = 0; i < fmessages.size(); i++) {
-+                MessageObject resolved = desu.inugram.helpers.feed.FeedMessageUtils.getForwardingMessageObject(currentAccount, true, fmessages.get(i));
-+                if (resolved != null) fmessages.set(i, resolved);
-+            }
++            desu.inugram.helpers.feed.FeedMessageUtils.resolveForForward(currentAccount, fmessages);
          }
          final boolean inuCrossAccount = fragment.getCurrentAccount() != currentAccount;
          for (int j = 0; j < dids.size(); j++) {
-@@ -37249,7 +37369,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -37249,6 +37290,7 @@ public class ChatActivity extends BaseFragment implements
                          params.suggestionParams = messageSuggestionParams;
                          getSendMessagesHelper().sendMessage(params);
                      }
--                    getSendMessagesHelper().sendMessage(fmessages, did, ChatHelper.pendingHideAuthor, ChatHelper.pendingHideCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
-+                    if (isFeedSearch()) {
-+                        for (ArrayList<MessageObject> batch : desu.inugram.helpers.feed.FeedMessageUtils.groupForForward(currentAccount, fmessages)) {
-+                            getSendMessagesHelper().sendMessage(batch, did, ChatHelper.pendingHideAuthor, ChatHelper.pendingHideCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
-+                        }
-+                    } else {
-+                        getSendMessagesHelper().sendMessage(fmessages, did, ChatHelper.pendingHideAuthor, ChatHelper.pendingHideCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
-+                    }
++                    if (isFeedSearch()) { desu.inugram.helpers.feed.FeedMessageUtils.sendForwarded(getSendMessagesHelper(), currentAccount, fmessages, did, notify, scheduleDate, scheduleRepeatPeriod, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams()); continue; }
+                     getSendMessagesHelper().sendMessage(fmessages, did, ChatHelper.pendingHideAuthor, ChatHelper.pendingHideCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                  }
                  ChatHelper.clearForwardFlags();
-                 fragment.finishFragment();
-@@ -37708,7 +37834,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -37708,7 +37750,7 @@ public class ChatActivity extends BaseFragment implements
  
                  if (messageObject != null && (!messageObject.deleted || cell.linkedChatId != linkedChatId) && !suppressUpdateMessageObject) {
                      cell.setIsUpdating(true);
 -                    cell.linkedChatId = chatInfo != null ? chatInfo.linked_chat_id : 0;
-+                    if (isFeedSearch()) {
-+                        TLRPC.MessageReplies replies = desu.inugram.helpers.feed.FeedChatHost.feedPostReplies(messageObject, getValidGroupedMessage(messageObject));
-+                        cell.linkedChatId = replies != null ? replies.channel_id : 0;
-+                    } else {
-+                        cell.linkedChatId = chatInfo != null ? chatInfo.linked_chat_id : 0;
-+                    }
++                    cell.linkedChatId = isFeedSearch() ? inu_feedHost.linkedChatId(messageObject) : (chatInfo != null ? chatInfo.linked_chat_id : 0);
                      cell.setMessageObject(messageObject, cell.getCurrentMessagesGroup(), cell.isPinnedBottom(), cell.isPinnedTop(), cell.isFirstInChat(), cell.isLastInChatList());
                      cell.setIsUpdating(false);
                  }
-@@ -37954,7 +38085,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -37954,7 +37996,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void openHashtagSearch(String hashtag, boolean forcePublic) {
@@ -960,26 +811,18 @@ index 2d70291eea..cd7b268bbe 100644
              return;
          }
  
-@@ -38175,8 +38306,17 @@ public class ChatActivity extends BaseFragment implements
+@@ -38175,8 +38217,9 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
      }
  
 -    private void updateSearchListEmptyView() {
 +    public void updateSearchListEmptyView() {
          createSearchHashtagViewsIfNeeded();
-+        if (isFeedSearch()) {
-+            desu.inugram.helpers.feed.FeedController feedController = desu.inugram.helpers.feed.FeedController.getInstance(currentAccount);
-+            hashtagSearchEmptyView.title.setText(LocaleController.getString(
-+                    !feedController.hasChannels() || feedController.hasIncludedChannels()
-+                            ? R.string.InuFeedEmpty : R.string.InuFeedAllExcluded));
-+            hashtagSearchEmptyView.subtitle.setVisibility(View.GONE);
-+            messagesSearchListView.setEmptyView(hashtagSearchEmptyView);
-+            return;
-+        }
++        if (isFeedSearch()) { inu_feedHost.updateSearchListEmptyView(); return; }
          if (searchingHashtag != null) {
              hashtagSearchEmptyView.subtitle.setText(LocaleController.formatString(R.string.HashtagSearchEmptyViewFilteredSubtitle, searchingHashtag));
              messagesSearchListView.setEmptyView(hashtagSearchEmptyView);
-@@ -38231,7 +38371,52 @@ public class ChatActivity extends BaseFragment implements
+@@ -38231,7 +38274,29 @@ public class ChatActivity extends BaseFragment implements
          return currentEncryptedChat == null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (!isThreadChat() || isTopic);
      }
  
@@ -1004,35 +847,12 @@ index 2d70291eea..cd7b268bbe 100644
 +        chatScrollHelper.scrollToPosition(chatScrollHelperCallback.position, offset, false, true);
 +    }
 +
-+    private MessageObject getMessageObjectForUpdate(long dialogId, int messageId) {
-+        if (isFeedSearch()) {
-+            return desu.inugram.helpers.feed.FeedController.getInstance(currentAccount).getMessage(dialogId, messageId);
-+        }
-+        return messagesDict[dialogId == dialog_id ? 0 : 1].get(messageId);
-+    }
-+
-+    private void updateChangedMessageObject(MessageObject message, boolean updateReactions) {
-+        if (!isFeedSearch()) {
-+            if (message != null) {
-+                message.forceUpdate = true;
-+                if (updateReactions) {
-+                    message.reactionsChanged = true;
-+                }
-+                updateMessageAnimated(message, updateReactions);
-+            }
-+            return;
-+        }
-+        inu_feedHost.updateChangedMessageObject(message, updateReactions);
-+    }
-+
      public boolean canSendMessage() {
-+        if (isFeedSearch()) {
-+            return false;
-+        }
++        if (isFeedSearch()) return false;
          return currentEncryptedChat == null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE);
      }
  
-@@ -38628,7 +38813,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -38628,7 +38693,8 @@ public class ChatActivity extends BaseFragment implements
                  }
                  final boolean[] chatOpened = new boolean[] { false };
                  Runnable openCommentsChat = () -> {
@@ -1042,7 +862,7 @@ index 2d70291eea..cd7b268bbe 100644
                          return;
                      }
                      chatOpened[0] = true;
-@@ -38683,7 +38869,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38683,7 +38749,7 @@ public class ChatActivity extends BaseFragment implements
                  commentLoadingMessageId = 0;
                  hideCommentLoading = false;
                  chatListView.invalidateViews();
@@ -1051,7 +871,16 @@ index 2d70291eea..cd7b268bbe 100644
                      openOriginalReplyChat(fallbackMessage);
                  } else {
                      if (getParentActivity() != null) {
-@@ -39396,7 +39582,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38694,7 +38760,7 @@ public class ChatActivity extends BaseFragment implements
+         });
+     }
+ 
+-    private void openDiscussionMessageChat(long chatId, MessageObject originalMessage, int messageId, long linkedChatId, int maxReadId, int highlightMsgId, MessageObject fallbackMessage) {
++    public void openDiscussionMessageChat(long chatId, MessageObject originalMessage, int messageId, long linkedChatId, int maxReadId, int highlightMsgId, MessageObject fallbackMessage) {
+         TLRPC.Chat chat = getMessagesController().getChat(chatId);
+         TLRPC.TL_messages_getDiscussionMessage req = new TLRPC.TL_messages_getDiscussionMessage();
+         req.peer = MessagesController.getInputPeer(chat);
+@@ -39396,7 +39462,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void logSponsoredClicked(MessageObject messageObject, boolean media, boolean fullscreen) {
@@ -1060,55 +889,35 @@ index 2d70291eea..cd7b268bbe 100644
              return;
          }
          TLRPC.TL_messages_clickSponsoredMessage req = new TLRPC.TL_messages_clickSponsoredMessage();
-@@ -39631,7 +39817,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -39631,7 +39697,10 @@ public class ChatActivity extends BaseFragment implements
              MediaController.getInstance().cleanupPlayer(true, true, false, playingObject.equals(message));
          }
          boolean opened;
 -        if (chatMode == MODE_SCHEDULED && (message.isVideo() || message.type == MessageObject.TYPE_PHOTO)) {
-+        MessageObject.GroupedMessages feedGroup = isFeedSearch() ? getValidGroupedMessage(message) : null;
-+        if (feedGroup != null && (message.isVideo() || message.type == MessageObject.TYPE_PHOTO)) {
-+            PhotoViewer.getInstance().setParentChatActivity(ChatActivity.this);
-+            ArrayList<MessageObject> album = new ArrayList<>();
-+            for (int a = 0, N = feedGroup.messages.size(); a < N; a++) {
-+                MessageObject m = feedGroup.messages.get(a);
-+                if (m.isVideo() || m.type == MessageObject.TYPE_PHOTO) {
-+                    album.add(m);
-+                }
-+            }
-+            int index = album.indexOf(message);
-+            opened = PhotoViewer.getInstance().openPhoto(album, index < 0 ? 0 : index, 0, 0, 0, photoViewerProvider);
++        Boolean feedOpened = isFeedSearch() ? desu.inugram.helpers.feed.FeedMessageUtils.openAlbumPhotoViewer(ChatActivity.this, message, getValidGroupedMessage(message), photoViewerProvider) : null;
++        if (feedOpened != null) {
++            opened = feedOpened;
 +        } else if (chatMode == MODE_SCHEDULED && (message.isVideo() || message.type == MessageObject.TYPE_PHOTO)) {
              PhotoViewer.getInstance().setParentChatActivity(ChatActivity.this);
              ArrayList<MessageObject> arrayList = new ArrayList<>();
              for (int a = 0, N = messages.size(); a < N; a++) {
-@@ -39666,6 +39864,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39666,6 +39735,7 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          object.viewsReloaded = true;
-+        if (isFeedSearch()) {
-+            return;
-+        }
++        if (isFeedSearch()) return;
          TLRPC.TL_messages_viewSponsoredMessage req = new TLRPC.TL_messages_viewSponsoredMessage();
          req.random_id = object.sponsoredId;
          getConnectionsManager().sendRequest(req, null);
-@@ -40451,9 +40652,14 @@ public class ChatActivity extends BaseFragment implements
-                     messageCell.isMonoForum = ChatObject.isMonoForum(currentChat);
-                     messageCell.isForumGeneral = ChatObject.isForum(currentChat) && isTopic && getTopicId() == 1;
-                     messageCell.isThreadChat = (threadMessageId != 0 || messageCell.isForum && isTopic) && !messageCell.isMonoForum;
--                    messageCell.hasDiscussion = chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && ChatObject.isChannel(currentChat) && currentChat.has_link && !currentChat.megagroup;
-+                    final TLRPC.MessageReplies feedReplies = isFeedSearch() ? desu.inugram.helpers.feed.FeedChatHost.feedPostReplies(message, groupedMessages) : null;
-+                    messageCell.hasDiscussion = isFeedSearch()
-+                            ? feedReplies != null && feedReplies.channel_id != 0
-+                            : chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && ChatObject.isChannel(currentChat) && currentChat.has_link && !currentChat.megagroup;
+@@ -40454,6 +40524,7 @@ public class ChatActivity extends BaseFragment implements
+                     messageCell.hasDiscussion = chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && ChatObject.isChannel(currentChat) && currentChat.has_link && !currentChat.megagroup;
                      messageCell.isPinned = chatMode == 0 && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId()));
--                    messageCell.linkedChatId = chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && chatInfo != null ? chatInfo.linked_chat_id : 0;
-+                    messageCell.linkedChatId = isFeedSearch()
-+                            ? (feedReplies != null ? feedReplies.channel_id : 0)
-+                            : (chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && chatInfo != null ? chatInfo.linked_chat_id : 0);
+                     messageCell.linkedChatId = chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && chatInfo != null ? chatInfo.linked_chat_id : 0;
++                    if (isFeedSearch()) inu_feedHost.bindDiscussion(messageCell, message, groupedMessages);
                      if (chatMode == MODE_SEARCH && searchType == SEARCH_MY_MESSAGES) {
                          messageCell.isRepliesChat = UserObject.isReplyUser(message.getDialogId());
                      } else {
-@@ -41340,12 +41546,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -41340,12 +41411,13 @@ public class ChatActivity extends BaseFragment implements
                  chatListView.setItemAnimator(chatListItemAnimator);
              }
              updateRowsInternal();
@@ -1124,7 +933,7 @@ index 2d70291eea..cd7b268bbe 100644
                          notifyItemChanged(positionStart);
                      }
                  }
-@@ -42385,6 +42592,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -42385,6 +42457,10 @@ public class ChatActivity extends BaseFragment implements
                  processRowSelect(cell, true, touchX, touchY);
                  return;
              }
@@ -1135,68 +944,42 @@ index 2d70291eea..cd7b268bbe 100644
              if (!asForward && chat != null && chat.signature_profiles) {
                  MessageObject msg = cell.getMessageObject();
                  if (msg != null && msg.getDialogId() != UserObject.REPLY_BOT) {
-@@ -42779,6 +42990,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -42779,6 +42855,10 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, int postId, float touchX, float touchY) {
 +            if (isFeedSearch() && chat != null) {
-+                desu.inugram.helpers.feed.FeedChannelAvatarMenu.show(
-+                        ChatActivity.this,
-+                        cell,
-+                        chat,
-+                        () -> openChat(cell, chat, 0, false),
-+                        () -> inu_feedHost.getIntegration().notifyChannelsChanged(),
-+                        ids -> inu_feedHost.processFeedDeletedMessages(ids, 0, false, true));
++                desu.inugram.helpers.feed.FeedChannelAvatarMenu.show(ChatActivity.this, cell, chat, () -> openChat(cell, chat, 0, false));
 +                return true;
 +            }
              if (isAvatarPreviewerEnabled()) {
                  final boolean enableMention = !TextUtils.isEmpty(ChatObject.getPublicUsername(chat)) && currentChat != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE);
                  final boolean enableSearchMessages = currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup);
-@@ -44921,14 +45142,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -44919,6 +44999,7 @@ public class ChatActivity extends BaseFragment implements
+             } else {
+                 message = cell.getMessageObject();
              }
++            if (isFeedSearch()) { inu_feedHost.openComments(message, group); return; }
              int maxReadId;
              long linkedChatId;
--            if (message.messageOwner.replies != null) {
--                maxReadId = message.messageOwner.replies.read_max_id;
--                linkedChatId = message.messageOwner.replies.channel_id;
-+            TLRPC.MessageReplies replies = desu.inugram.helpers.feed.FeedChatHost.feedPostReplies(message, group);
-+            if (replies != null) {
-+                maxReadId = replies.read_max_id;
-+                linkedChatId = replies.channel_id;
-             } else {
-                 maxReadId = -1;
-                 linkedChatId = 0;
-             }
--            openDiscussionMessageChat(currentChat.id, message, message.getId(), linkedChatId, maxReadId, 0, null);
-+            if (isFeedSearch()) {
-+                openDiscussionMessageChat(-message.getDialogId(), desu.inugram.helpers.feed.FeedMessageUtils.getForwardingMessageObject(currentAccount, true, message), message.getRealId(), linkedChatId, maxReadId, 0, message);
-+            } else {
-+                openDiscussionMessageChat(currentChat.id, message, message.getId(), linkedChatId, maxReadId, 0, null);
-+            }
-         }
- 
-         @Override
-@@ -45480,6 +45706,9 @@ public class ChatActivity extends BaseFragment implements
+             if (message.messageOwner.replies != null) {
+@@ -45480,6 +45561,7 @@ public class ChatActivity extends BaseFragment implements
             // chatListView.getOnScrollListener().onScrolled(chatListView, 0, chatScrollHelper.getScrollDirection() == RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN ? 1 : -1);
  
              updateVisibleRows();
-+            if (isFeedSearch()) {
-+                inu_feedHost.getIntegration().onScrollAnimationFinished();
-+            }
++            if (isFeedSearch()) inu_feedHost.onScrollAnimationFinished();
  
              AndroidUtilities.runOnUIThread(() -> getNotificationCenter().onAnimationFinish(scrollCallbackAnimationIndex));
          }
-@@ -49156,6 +49385,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -49156,6 +49238,7 @@ public class ChatActivity extends BaseFragment implements
              options.add(OPTION_WELCOME_REVERT);
              icons.add(R.drawable.outline_revert_24);
          }
-+        if (isFeedSearch()) {
-+            desu.inugram.helpers.feed.FeedMessageUtils.filterAllowedOptions(items, options, icons);
-+        }
++        if (isFeedSearch()) desu.inugram.helpers.feed.FeedMessageUtils.filterAllowedOptions(items, options, icons);
      }
  
      private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {
-@@ -49223,7 +49455,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49223,7 +49306,7 @@ public class ChatActivity extends BaseFragment implements
              pollAddVisibility = animatorPollAddAnswerVisibility.getFloatValue();
          }
  
@@ -1205,108 +988,91 @@ index 2d70291eea..cd7b268bbe 100644
              return lerp(Math.max(lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility, dp(ChatActivityEnterView.DEFAULT_HEIGHT)), -dp(7), pollAddVisibility);
          } else {
              return lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility;
-@@ -49751,6 +49983,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -49510,7 +49593,7 @@ public class ChatActivity extends BaseFragment implements
+     public static final int MESSAGE_ACTION_CONTAINER = 5;
+     public static final int MESSAGE_SEARCH_CONTAINER = 4;
+ 
+-    private final ChatActivityBottomViewsVisibilityController bottomViewsVisibilityController =
++    public final ChatActivityBottomViewsVisibilityController bottomViewsVisibilityController =
+             new ChatActivityBottomViewsVisibilityController(this::onBottomItemsVisibilityChanged);
+ 
+     private void checkBottomViewVisibility(View view, int containerId, boolean allowVisibilityChange) {
+@@ -49751,6 +49834,7 @@ public class ChatActivity extends BaseFragment implements
          inu_replyStack.clear();
          inu_updatePageDownIcon();
          if (chatMode == MODE_SEARCH) {
-+            if (isFeedSearch()) {
-+                return;
-+            }
++            if (isFeedSearch()) return;
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
              getMediaDataController().searchMessagesInChat(null, dialog_id, mergeDialogId, classGuid, searchUp ? (reversed ? 2 : 1) : (reversed ? 1 : 2), threadMessageId, searchingUserMessages, searchingChatMessages, searchingReaction);
-@@ -50092,6 +50327,35 @@ public class ChatActivity extends BaseFragment implements
-         return topicsTabs != null ? topicsTabs.getTabsVisibleSpaceWithPadding(position, dp(NonIslandHelper.chatElements() ? 0 : 7)) : 0;
-     }
- 
-+    public void inu_attachGlassRoot() {
-+        if (parentChatActivity == null && contentView != null) {
-+            glassEngine.setRoot(contentView);
-+        }
-+    }
-+
-+    public void inu_detachGlassRoot() {
-+        if (parentChatActivity == null) {
-+            glassEngine.setRoot(null);
-+        }
-+        inu_parentGlassCaptured = null;
-+    }
-+
-+    @Override
-+    public void setParentGlass(@Nullable RectF position, @Nullable Runnable onCaptured) {
-+        getGlassEngine().setExternalCapturePosition(position);
-+        inu_parentGlassCaptured = onCaptured;
-+    }
-+
-+    @Nullable
-+    public GlassSourceRenderNode inu_getGlassSource() {
-+        return glassBackgroundSourceRenderNode != null ? glassBackgroundSourceRenderNode : glassBackgroundSourceFrostedRenderNode;
-+    }
-+
-+    @Nullable
-+    public GlassSourceRenderNode inu_getFrostedGlassSource() {
-+        return glassBackgroundSourceFrostedRenderNode;
-+    }
-+
-     private void invalidateBlurCaptures(int flags) {
-         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
-             return;
-@@ -50105,6 +50369,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -50105,6 +50189,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          scrollableViewNoiseSuppressor.invalidateResultRenderNodes(contentView.mDrawList, contentView.getWidth(), contentView.getHeight());
-+        if (inu_parentGlassCaptured != null) {
-+            inu_parentGlassCaptured.run();
-+        }
++        if (inu_feedHost != null) inu_feedHost.onBlurCaptured();
      }
  
      private final Rect clipBoundsTmp = new Rect();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 4727200d23..9bb4f9016c 100644
+index 4727200d23..b9c0849e25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -679,6 +679,18 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -94,7 +94,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     private TimerDrawable timerDrawable;
+     private ChatActivity parentFragment;
+     private StatusDrawable[] statusDrawables = new StatusDrawable[6];
+-    private AvatarDrawable avatarDrawable = new AvatarDrawable();
++    public AvatarDrawable avatarDrawable = new AvatarDrawable();
+     private int currentAccount = UserConfig.selectedAccount;
+     private boolean occupyStatusBar = true;
+     private int leftPadding = dp(8);
+@@ -679,6 +679,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          occupyStatusBar = value;
      }
  
-+    private boolean feedMode;
-+
-+    public void setFeedAvatar() {
-+        feedMode = true;
-+        avatarDrawable.setInfo(UserConfig.getInstance(currentAccount).getClientUserId());
-+        avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED);
-+        avatarDrawable.setCustomIcon(ContextCompat.getDrawable(getContext(), R.drawable.ic_feed_filled));
-+        if (avatarImageView != null) {
-+            avatarImageView.setImage((org.telegram.messenger.ImageLocation) null, (String) null, avatarDrawable, (Object) null);
-+        }
-+    }
++    public boolean inu_feedMode;
 +
      public void setTitleColors(int title, int subtitle) {
          // caller-owned colors (re-applied by the caller's theme hook): drop the default-key bindings
          ThemeBind.clear(titleTextView);
-@@ -1137,6 +1149,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1137,6 +1139,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      private boolean showingSavedMessagesHint;
  
      public void updateSubtitle(boolean animated) {
-+        if (feedMode) {
-+            return;
-+        }
++        if (inu_feedMode) return;
          if (parentFragment == null) {
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java
-index 9f76326243..0ca3686954 100644
+index 9f76326243..5176aa3c90 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java
-@@ -27,6 +27,7 @@ import me.vkryl.android.animator.FactorAnimator;
+@@ -27,6 +27,8 @@ import me.vkryl.android.animator.FactorAnimator;
  
  @SuppressLint("ViewConstructor")
  public class ChatActivitySideControlsButtonsLayout extends FrameLayout implements FactorAnimator.Target {
 +    public boolean inu_pageDownIconUp;
++    public boolean inu_pageDownExternalCount;
      public static final int BUTTON_ATTACH = 0;
      public static final int BUTTON_PAGE_DOWN = 1;
      public static final int BUTTON_MENTION = 2;
-@@ -270,6 +271,9 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
+@@ -118,7 +120,15 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
+         holder.visibilityAnimator.setValue(show, animated);
+     }
+ 
++    public void inu_setPageDownCount(int count, boolean animated) {
++        boolean prev = inu_pageDownExternalCount;
++        inu_pageDownExternalCount = false;
++        setButtonCount(BUTTON_PAGE_DOWN, count, animated);
++        inu_pageDownExternalCount = prev;
++    }
++
+     public void setButtonCount(final int buttonId, int count, boolean animated) {
++        if (buttonId == BUTTON_PAGE_DOWN && inu_pageDownExternalCount) return;
+         getOrCreatePendingState(buttonId).count = count;
+         final ButtonHolder holder = buttonHolders[buttonId];
+         if (holder != null) {
+@@ -270,6 +280,9 @@ public class ChatActivitySideControlsButtonsLayout extends FrameLayout implement
              }
              if (buttonId == BUTTON_PAGE_DOWN) {
                  button.reverseCounter();
@@ -1317,7 +1083,7 @@ index 9f76326243..0ca3686954 100644
  
              addView(button, LayoutHelper.createFrame(size, size + 8, gravity));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index c7dfb13228..e0d16d81a0 100644
+index c7dfb13228..cd96e29bb0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -554,6 +554,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -1328,18 +1094,15 @@ index c7dfb13228..e0d16d81a0 100644
          tabs[INDEX_CHATS].setCounter(MainTabsHelper.chatsBadge(currentAccount), false, animated);
      }
  
-@@ -581,6 +582,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -581,6 +582,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private boolean openNewsSettings(View anchor) {
          if (getContext() == null || getParentActivity() == null || indexToPosition(inu_INDEX_FEED) < 0) return false;
          anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-+        if (desu.inugram.helpers.feed.FeedHelper.isCustomFeed()) {
-+            desu.inugram.helpers.feed.FeedHelper.openSettings(this);
-+            return true;
-+        }
++        if (desu.inugram.helpers.feed.FeedHelper.openSettingsIfCustomFeed(this)) return true;
          for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
              final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
              if (fragment instanceof NewsActivity) {
-@@ -969,7 +974,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -969,7 +971,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
              return dialogsActivity;
          } else if (index == inu_INDEX_FEED) {
@@ -1348,7 +1111,7 @@ index c7dfb13228..e0d16d81a0 100644
          } else if (index == inu_INDEX_PLUGINS) {
              return MainTabsHelper.createPluginsTab();
          } else if (index == INDEX_PROFILE) {
-@@ -983,6 +988,20 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -983,6 +985,20 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          return null;
      }
  

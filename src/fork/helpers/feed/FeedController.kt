@@ -873,6 +873,10 @@ class FeedController private constructor(
         fun peekInstance(account: Int): FeedController? = instances[account]
 
         @JvmStatic
+        fun resolveRealMessageId(account: Int, dialogId: Long, messageId: Int): Int =
+            peekInstance(account)?.resolveRealMessageId(dialogId, messageId) ?: messageId
+
+        @JvmStatic
         fun resetSlot(account: Int) {
             if (account < 0 || account >= instances.size) return
             val existing = synchronized(lockObjects[account]) {

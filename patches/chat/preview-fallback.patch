@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2d6046db7c..4abbb7b588 100644
+index 117d928f6e..cabd230a0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15593,34 +15593,32 @@ public class ChatActivity extends BaseFragment implements
+@@ -15581,34 +15581,32 @@ public class ChatActivity extends BaseFragment implements
                  return;
              }
  
@@ -55,7 +55,7 @@ index 2d6046db7c..4abbb7b588 100644
                          }
                          if (messagePreviewParams != null) {
                              messagePreviewParams.updateLink(currentAccount, null, chatActivityEnterView.getFieldText(), replyingMessageObject == threadMessageObject ? null : replyingMessageObject, replyingQuote, editingMessageObject);
-@@ -15639,10 +15637,24 @@ public class ChatActivity extends BaseFragment implements
+@@ -15627,10 +15625,24 @@ public class ChatActivity extends BaseFragment implements
                      foundWebPage = null;
                      fallbackFieldPanel();
                  }

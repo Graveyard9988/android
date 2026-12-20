@@ -17,6 +17,7 @@ import desu.inugram.helpers.dialogs.FolderHelper
 import desu.inugram.helpers.dialogs.MainTabsHelper
 import desu.inugram.helpers.feed.FeedConfig
 import desu.inugram.helpers.feed.FeedController
+import desu.inugram.helpers.feed.FeedHelper
 import desu.inugram.helpers.feed.FeedMessageUtils
 import desu.inugram.ui.settings.FeedExcludedChannelsSettingsActivity
 import me.vkryl.android.animator.BoolAnimator
@@ -141,14 +142,14 @@ class FeedActivity @JvmOverloads constructor(
                 embeddedChatCreated = true
                 chatActivity.reversed = InuConfig.FEED_NEWEST_ON_TOP.value
                 super.initChatActivity()
-                chatActivity.inu_attachGlassRoot()
+                chatActivity.inu_feedHost?.attachGlassRoot()
                 chatActivity.inu_feedHost?.setChannelsChangedCallback { updateFeedSubtitle() }
                 updateFeedViewportActive(viewportFullyVisible)
                 applyFloatingWindowLayout()
                 setupChatActionBar()
                 setupChatTitle()
                 attachHideTabsOnScroll(chatActivity)
-                chatActivity.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
+                chatActivity.inu_feedHost?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
                 val insets = lastWindowInsets
                 val view = fragmentView
                 if (insets != null && view != null) ViewCompat.dispatchApplyWindowInsets(view, insets)
@@ -262,7 +263,7 @@ class FeedActivity @JvmOverloads constructor(
     private fun setupChatTitle() {
         val avatarContainer = chat?.avatarContainer ?: return
         avatarContainer.setTitle(LocaleController.getString(R.string.InuFeed))
-        avatarContainer.setFeedAvatar()
+        FeedHelper.applyFeedAvatar(avatarContainer, currentAccount)
         avatarContainer.setOnClickListener { showFolderPicker(avatarContainer) }
         updateFeedSubtitle()
     }
@@ -375,8 +376,8 @@ class FeedActivity @JvmOverloads constructor(
                 chatActivity.inu_feedHost?.saveScrollPosition()
             }
             chatActivity.inu_feedHost?.setChannelsChangedCallback(null)
-            chatActivity.setParentGlass(null, null)
-            chatActivity.inu_detachGlassRoot()
+            chatActivity.inu_feedHost?.setParentGlass(null, null)
+            chatActivity.inu_feedHost?.detachGlassRoot()
             if (embeddedChatCreated) chatActivity.onFragmentDestroy()
         }
         embeddedChatCreated = false
@@ -419,7 +420,7 @@ class FeedActivity @JvmOverloads constructor(
         }
         reattachCurrentFeedVideoTexture()
         invalidateEmbeddedActionBar()
-        chat?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
+        chat?.inu_feedHost?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
 
         val generation = FeedConfig.getInstance(currentAccount).generation
         if (lastSelectionKey != FeedConfig.getInstance(currentAccount).selectionKey) {
@@ -509,7 +510,7 @@ class FeedActivity @JvmOverloads constructor(
     override fun setParentGlass(position: RectF?, onCaptured: Runnable?) {
         pendingParentGlassPosition = if (position != null) RectF(position) else null
         pendingParentGlassCaptured = onCaptured
-        chat?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
+        chat?.inu_feedHost?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
     }
 
     override fun canParentTabsSlide(ev: MotionEvent, forward: Boolean): Boolean =
@@ -523,12 +524,12 @@ class FeedActivity @JvmOverloads constructor(
     override fun onParentTabAppear() {
         inu_setMainTabsScrollHidden(false)
         reattachCurrentFeedVideoTexture()
-        chat?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
+        chat?.inu_feedHost?.setParentGlass(pendingParentGlassPosition, pendingParentGlassCaptured)
     }
 
-    override fun getGlassSource(): GlassSourceRenderNode? = chat?.inu_getGlassSource()
+    override fun getGlassSource(): GlassSourceRenderNode? = chat?.inu_feedHost?.getGlassSource()
 
-    override fun getFrostedGlassSource(): GlassSourceRenderNode? = chat?.inu_getFrostedGlassSource()
+    override fun getFrostedGlassSource(): GlassSourceRenderNode? = chat?.inu_feedHost?.getFrostedGlassSource()
 
     override fun inu_getMainTabsScrollHiddenFactor(): Float = mainTabsScrollHidden.floatValue
 

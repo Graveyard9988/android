@@ -1,10 +1,18 @@
 package desu.inugram.helpers.feed
 
+import android.graphics.RectF
+import android.util.SparseArray
+import android.util.SparseIntArray
 import android.view.View
+import androidx.collection.LongSparseArray
 import androidx.recyclerview.widget.RecyclerView
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.DialogObject
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.BaseFragment
@@ -12,7 +20,7 @@ import org.telegram.ui.Cells.ChatActionCell
 import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.RecyclerListView
-import org.telegram.ui.Components.chat.layouts.ChatActivitySideControlsButtonsLayout
+import org.telegram.utils.glass.source.GlassSourceRenderNode
 
 class FeedChatHost(
     private val chat: ChatActivity,
@@ -20,6 +28,8 @@ class FeedChatHost(
 ) : FeedChatIntegration.Host {
 
     val integration = FeedChatIntegration(chat.getCurrentAccount(), this)
+
+    private var parentGlassCaptured: Runnable? = null
 
     private val loadNextNewerFeedPage = Runnable {
         if (!chat.isFinished) loadNewerFeed(true)
@@ -215,7 +225,7 @@ class FeedChatHost(
     }
 
     override fun setPagedownCount(count: Int) {
-        chat.sideControlsButtonsLayout?.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN, count, true)
+        chat.sideControlsButtonsLayout?.inu_setPageDownCount(count, true)
     }
 
     override fun showEmptyFeedProgress() {
@@ -230,7 +240,182 @@ class FeedChatHost(
 
     fun destroy() {
         AndroidUtilities.cancelRunOnUIThread(loadNextNewerFeedPage)
+        parentGlassCaptured = null
         integration.destroy()
+    }
+
+    fun attachGlassRoot() {
+        if (chat.parentChatActivity == null && chat.contentView != null) {
+            chat.getGlassEngine().setRoot(chat.contentView)
+        }
+    }
+
+    fun detachGlassRoot() {
+        if (chat.parentChatActivity == null) {
+            chat.getGlassEngine().setRoot(null)
+        }
+        parentGlassCaptured = null
+    }
+
+    fun setParentGlass(position: RectF?, onCaptured: Runnable?) {
+        chat.getGlassEngine().setExternalCapturePosition(position)
+        parentGlassCaptured = onCaptured
+    }
+
+    fun onBlurCaptured() {
+        parentGlassCaptured?.run()
+    }
+
+    fun getGlassSource(): GlassSourceRenderNode? =
+        chat.glassBackgroundSourceRenderNode ?: chat.glassBackgroundSourceFrostedRenderNode
+
+    fun getFrostedGlassSource(): GlassSourceRenderNode? =
+        chat.glassBackgroundSourceFrostedRenderNode
+
+    fun onScrolled(dy: Int) {
+        integration.onScrolled(dy)
+    }
+
+    fun onVisiblePartInvalidated() {
+        integration.onVisiblePartInvalidated()
+    }
+
+    fun onHostResumed() {
+        integration.onHostResumed()
+    }
+
+    fun onScrollAnimationFinished() {
+        integration.onScrollAnimationFinished()
+    }
+
+    fun onPageDownClicked(inCaseLoading: Runnable?) {
+        if (integration.scrollToUnreadDividerIfAbove()) return
+        integration.settleUnreadDivider()
+        chat.scrollToLastMessage(true, false, inCaseLoading)
+        integration.onScrollAnimationFinished()
+    }
+
+    fun onRowVisible(
+        message: MessageObject?,
+        top: Int,
+        bottom: Int,
+        clipTop: Int,
+        clipBottom: Int,
+        measuredHeight: Int,
+    ) {
+        if (!FeedMessageUtils.isPostRow(message)) return
+        integration.onPostCellVisible(
+            message,
+            top >= clipTop && bottom <= clipBottom,
+            measuredHeight > clipBottom - clipTop,
+        )
+    }
+
+    fun handleLoadFailure(queryLoadIndex: Int, args: Array<Any?>): Boolean {
+        if (args.size <= 16 || args[16] != true) return false
+        if (!chat.waitingForLoad.remove(Integer.valueOf(queryLoadIndex))) return true
+        val newer = (args[8] as? Int) == MessagesController.LOAD_FORWARD
+        if (newer) chat.loadingForward = false else chat.loading = false
+        integration.onLoadFailed(queryLoadIndex, newer)
+        return true
+    }
+
+    fun beforeMessagesLoaded(waitingIndex: Int, queryLoadIndex: Int): Boolean {
+        if (waitingIndex < 0 || !integration.consumePreserveScrollLoad(queryLoadIndex)) return false
+        integration.beforePreservedNewerMessagesInserted()
+        return true
+    }
+
+    fun onMessagesLoaded(rows: ArrayList<MessageObject?>?, chatMode: Int, classGuid: Int) {
+        reconcileFeedList()
+        integration.onMessagesLoaded()
+        integration.loadReplyMessages(rows, chatMode, classGuid)
+    }
+
+    fun afterPreservedNewerMessagesInserted() {
+        integration.afterPreservedNewerMessagesInserted()
+    }
+
+    fun onHistoryCleared(dialogId: Long, clearedMaxId: Int) {
+        if (!DialogObject.isChatDialog(dialogId)) return
+        val localRowIds = FeedController.getInstance(chat.getCurrentAccount()).deleteHistory(dialogId, clearedMaxId)
+        FeedChatIntegration.mergeDeletedIds(localRowIds, integration.collectLocalRowIds(dialogId, null, clearedMaxId))
+        processFeedDeletedMessages(localRowIds, 0L, sent = false, thanos = false)
+    }
+
+    fun onMessagesDeleted(channelId: Long, deletedIds: ArrayList<Int>?, args: Array<Any?>) {
+        if (channelId == 0L || deletedIds == null) return
+        val feedDialogId = if (channelId > 0L) -channelId else channelId
+        val localRowIds = FeedController.getInstance(chat.getCurrentAccount()).deleteMessages(feedDialogId, deletedIds)
+        FeedChatIntegration.mergeDeletedIds(localRowIds, integration.collectLocalRowIds(feedDialogId, deletedIds, 0))
+        if (localRowIds.isEmpty()) return
+        val sent = args.size > 3 && args[3] == true
+        val sentMessages = if (args.size > 6) args[6] as? ArrayList<*> else null
+        val movedToScheduled = (args.size > 4 && args[4] == true) || !sentMessages.isNullOrEmpty()
+        processFeedDeletedMessages(localRowIds, 0L, sent, !movedToScheduled)
+    }
+
+    fun onEditedMessages(dialogId: Long, incoming: ArrayList<MessageObject>?) {
+        val remapped = remapEditedMessages(dialogId, incoming)
+        if (remapped.isNotEmpty()) {
+            chat.doOnIdle { chat.replaceMessageObjects(remapped, 0, false) }
+        }
+    }
+
+    fun onViewsUpdated(
+        channelViews: LongSparseArray<SparseIntArray>?,
+        channelForwards: LongSparseArray<SparseIntArray>?,
+        channelReplies: LongSparseArray<SparseArray<TLRPC.MessageReplies>>?,
+        addingReplies: Boolean,
+    ) {
+        val updated = FeedController.getInstance(chat.getCurrentAccount())
+            .updateViews(channelViews, channelForwards, channelReplies, addingReplies)
+        updateFeedRows(updated, false)
+    }
+
+    fun hasMessagesForDialog(dialogId: Long): Boolean =
+        FeedController.getInstance(chat.getCurrentAccount()).hasMessagesForDialog(dialogId)
+
+    fun getMessage(dialogId: Long, messageId: Int): MessageObject? =
+        FeedController.getInstance(chat.getCurrentAccount()).getMessage(dialogId, messageId)
+
+    fun hideBottomViews() {
+        chat.bottomViewsVisibilityController.setViewVisible(ChatActivity.MESSAGE_SEARCH_CONTAINER, false, false)
+        chat.bottomViewsVisibilityController.setViewVisible(ChatActivity.MESSAGE_INPUT_CONTAINER, false, false)
+        chat.bottomViewsVisibilityController.setViewVisible(ChatActivity.BOTTOM_OVERLAY_TEXT_CONTAINER, false, false)
+        chat.bottomViewsVisibilityController.setViewVisible(ChatActivity.BOTTOM_OVERLAY_CHAT_CONTAINER, false, false)
+        chat.bottomViewsVisibilityController.setViewVisible(ChatActivity.MESSAGE_ACTION_CONTAINER, false, false)
+        chat.bottomChannelButtonsLayout.visibility = View.GONE
+        chat.chatActivityEnterView.setFieldFocused(false)
+        chat.chatActivityEnterView.visibility = View.GONE
+        chat.invalidateChatListViewTopPadding()
+    }
+
+    fun updateSearchListEmptyView() {
+        val feedController = FeedController.getInstance(chat.getCurrentAccount())
+        chat.hashtagSearchEmptyView.title.text = LocaleController.getString(
+            if (!feedController.hasChannels() || feedController.hasIncludedChannels()) R.string.InuFeedEmpty
+            else R.string.InuFeedAllExcluded
+        )
+        chat.hashtagSearchEmptyView.subtitle.visibility = View.GONE
+        chat.messagesSearchListView.setEmptyView(chat.hashtagSearchEmptyView)
+    }
+
+    fun linkedChatId(message: MessageObject?): Long =
+        feedPostReplies(message, chat.getValidGroupedMessage(message))?.channel_id ?: 0L
+
+    fun bindDiscussion(cell: ChatMessageCell, message: MessageObject?, group: MessageObject.GroupedMessages?) {
+        val replies = feedPostReplies(message, group)
+        cell.hasDiscussion = replies != null && replies.channel_id != 0L
+        cell.linkedChatId = replies?.channel_id ?: 0L
+    }
+
+    fun openComments(message: MessageObject, group: MessageObject.GroupedMessages?) {
+        val replies = feedPostReplies(message, group)
+        val maxReadId = replies?.read_max_id ?: -1
+        val linkedChatId = replies?.channel_id ?: 0L
+        val original = FeedMessageUtils.getForwardingMessageObject(chat.getCurrentAccount(), true, message)
+        chat.openDiscussionMessageChat(-message.dialogId, original, message.realId, linkedChatId, maxReadId, 0, message)
     }
 
     fun loadMoreSearchResults() {

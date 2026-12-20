@@ -13,6 +13,7 @@ import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.PhotoViewer
 import java.util.Calendar
 import java.util.LinkedHashMap
 
@@ -123,6 +124,15 @@ object FeedMessageUtils {
     }
 
     @JvmStatic
+    fun resolveForForward(currentAccount: Int, messages: ArrayList<MessageObject>?) {
+        if (messages == null) return
+        for (i in 0 until messages.size) {
+            val resolved = getForwardingMessageObject(currentAccount, true, messages[i])
+            if (resolved != null) messages[i] = resolved
+        }
+    }
+
+    @JvmStatic
     fun groupForForward(currentAccount: Int, messages: ArrayList<MessageObject>?): ArrayList<ArrayList<MessageObject>> {
         val grouped = LinkedHashMap<Long, ArrayList<MessageObject>>()
         if (messages == null) return ArrayList()
@@ -131,6 +141,57 @@ object FeedMessageUtils {
             grouped.getOrPut(resolved.dialogId) { ArrayList() }.add(resolved)
         }
         return ArrayList(grouped.values)
+    }
+
+    @JvmStatic
+    fun sendForwarded(
+        chat: ChatActivity,
+        messages: ArrayList<MessageObject>?,
+        dialogId: Long,
+        notify: Boolean,
+        scheduleDate: Int,
+        scheduleRepeatPeriod: Int,
+        payStars: Long,
+    ) {
+        val helper = chat.getSendMessagesHelper()
+        val monoForumPeer = chat.getSendMonoForumPeerId()
+        val suggestionParams = chat.getSendMessageSuggestionParams()
+        for (batch in groupForForward(chat.getCurrentAccount(), messages)) {
+            helper.sendMessage(
+                batch,
+                dialogId,
+                ChatHelper.pendingHideAuthor,
+                ChatHelper.pendingHideCaption,
+                notify,
+                scheduleDate,
+                scheduleRepeatPeriod,
+                null,
+                -1,
+                payStars,
+                monoForumPeer,
+                suggestionParams,
+            )
+        }
+    }
+
+    // entiny: returns null when not a feed media album so stock single-media path handles it
+    @JvmStatic
+    fun openAlbumPhotoViewer(
+        chat: ChatActivity,
+        message: MessageObject,
+        provider: PhotoViewer.PhotoViewerProvider?,
+    ): Boolean? {
+        val feedGroup = chat.getValidGroupedMessage(message) ?: return null
+        if (!message.isVideo && message.type != MessageObject.TYPE_PHOTO) return null
+        PhotoViewer.getInstance().setParentChatActivity(chat)
+        val album = ArrayList<MessageObject>()
+        for (m in feedGroup.messages) {
+            if (m.isVideo || m.type == MessageObject.TYPE_PHOTO) {
+                album.add(m)
+            }
+        }
+        val index = album.indexOf(message)
+        return PhotoViewer.getInstance().openPhoto(album, if (index < 0) 0 else index, 0L, 0L, 0L, provider)
     }
 
     @JvmStatic
