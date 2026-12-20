@@ -20,7 +20,7 @@ index 95663960b5..af7f2410f3 100644
                          notifyDataSetChanged();
                          delegate.needChangePanelVisibility(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c168d84368..d39aa14499 100644
+index 02168821a2..db7d9f4956 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -388,6 +388,7 @@ import desu.inugram.helpers.chat.ChatHelper;
@@ -31,7 +31,7 @@ index c168d84368..d39aa14499 100644
  
  @SuppressWarnings("unchecked")
  public class ChatActivity extends BaseFragment implements
-@@ -1697,7 +1698,22 @@ public class ChatActivity extends BaseFragment implements
+@@ -1695,7 +1696,22 @@ public class ChatActivity extends BaseFragment implements
              if (index < 0 || index >= botContextResults.size()) {
                  return;
              }
@@ -55,7 +55,7 @@ index c168d84368..d39aa14499 100644
          }
      };
  
-@@ -7713,6 +7729,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -7711,6 +7727,9 @@ public class ChatActivity extends BaseFragment implements
                      return;
                  }
                  TLRPC.BotInlineResult result = (TLRPC.BotInlineResult) object;
@@ -65,7 +65,7 @@ index c168d84368..d39aa14499 100644
                  if (currentEncryptedChat != null) {
                      int error = 0;
                      if (result.send_message instanceof TLRPC.TL_botInlineMessageMediaAuto && "game".equals(result.type)) {
-@@ -7797,6 +7816,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7795,6 +7814,10 @@ public class ChatActivity extends BaseFragment implements
                  int len = mentionContainer.getAdapter().getResultLength();
                  return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLRPC.User) object, start, len);
              }
@@ -76,7 +76,7 @@ index c168d84368..d39aa14499 100644
              if (!mentionContainer.getAdapter().isLongClickEnabled()) {
                  return false;
              }
-@@ -13340,7 +13363,24 @@ public class ChatActivity extends BaseFragment implements
+@@ -13338,7 +13361,24 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -101,7 +101,7 @@ index c168d84368..d39aa14499 100644
          if (mentionContainer == null) {
              return;
          }
-@@ -13350,6 +13390,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -13348,6 +13388,10 @@ public class ChatActivity extends BaseFragment implements
          params.put("query_id", "" + result.query_id);
          params.put("bot", "" + uid);
          params.put("bot_name", mentionContainer.getAdapter().getContextBotName());

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 36eedb386a..38c2279f7e 100644
+index 941d1c189e..94f222d762 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7355,6 +7355,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7353,6 +7353,10 @@ public class ChatActivity extends BaseFragment implements
          chatActivityFadeView = new ChatActivityFadeView(context);
          chatActivityFadeView.setResourcesProvider(themeDelegate);
          chatActivityFadeView.setup(navbarContentDrawableFactory);

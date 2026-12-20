@@ -1122,7 +1122,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E518 | restore-chat-list-membership | merged | list joined channels and returning chats, and sort sent messages by their confirmed time | squashed into `storage/restore-joined-channel-dialog` (2026-12-16) |
 | E519 | hide-forum-topics | active | hide and restore local forum topics while preserving pinned order and topic pickers | |
 | E520 | chat-glass-transitions | active | keep header buttons visible, fit long names during profile transitions and merge the recording panel as it reacts to speech | |
-| E521 | ios-message-menu-placement | active | align the message, actions and reactions when the menu changes size or scrolls | |
+| E521 | ios-message-menu-placement | merged | align the message, actions and reactions when the menu changes size or scrolls | squashed into `chat/ios-message-menu` (2026-12-20) |
 | E522 | shared-spring-motion | merged | apply the spring setting to shared animations, controls, gestures after release and media transitions | squashed into `appearance/spring-animations` (2026-12-16) |
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
@@ -1143,7 +1143,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E544 | transfer-progress | active | draw the percentage and size label under the media transfer circle | |
 | E547 | play-video-files | active | let a tap on a not yet downloaded video file card reach the click handler | |
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
-| E559 | ghost-account-state | active | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | |
+| E559 | ghost-account-state | merged | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | squashed into `privacy/ghost-mode` (2026-12-20) |
 | E560 | chat-calendar | active | format chat date labels with the selected ICU calendar | |
 | E568 | rename-documents | active | prompt for outgoing document names before upload | |
 | E569 | link-mismatch | active | check chat links before opening | |

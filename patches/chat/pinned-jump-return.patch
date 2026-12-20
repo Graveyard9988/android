@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 235fbcf2fc..04560bdc28 100644
+index 5d490b09fe..ed3ffac735 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -497,7 +497,7 @@ public class ChatActivity extends BaseFragment implements
@@ -20,7 +20,7 @@ index 235fbcf2fc..04560bdc28 100644
      private boolean hideForwardEndReached;
      private boolean loading = true;
      private boolean firstLoading = true;
-@@ -12530,7 +12530,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12528,7 +12528,7 @@ public class ChatActivity extends BaseFragment implements
                  if (!forceScrollToFirst) {
                      forceNextPinnedMessageId = -forceNextPinnedMessageId;
                  }
@@ -29,7 +29,7 @@ index 235fbcf2fc..04560bdc28 100644
                  updateMessagesVisiblePart(false);
              }
          });
-@@ -12780,7 +12780,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12778,7 +12778,7 @@ public class ChatActivity extends BaseFragment implements
          fragment.chatActivityDelegate = new ChatActivityDelegate() {
              @Override
              public void openReplyMessage(int mid) {
@@ -38,7 +38,7 @@ index 235fbcf2fc..04560bdc28 100644
              }
  
              @Override
-@@ -39620,7 +39620,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39610,7 +39610,7 @@ public class ChatActivity extends BaseFragment implements
          private int botForumStartThreadRow = -5;
  
          public int messagesStartRow;

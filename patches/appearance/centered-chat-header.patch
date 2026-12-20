@@ -142,10 +142,10 @@ index d5f51ef596..7e79ef317d 100644
                  if (!doNotDrawCenterGlass) {
                      glassDrawable.draw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 50847ba2cb..ee6ede0553 100644
+index 38d42220a6..c11be2b433 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4299,6 +4299,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4297,6 +4297,11 @@ public class ChatActivity extends BaseFragment implements
                  return false;
              }
  
@@ -157,7 +157,7 @@ index 50847ba2cb..ee6ede0553 100644
              @Override
              protected boolean useAnimatedSubtitle() {
                  return chatMode == MODE_SAVED;
-@@ -4452,6 +4457,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4450,6 +4455,7 @@ public class ChatActivity extends BaseFragment implements
          );
          otherIcon.setIconTranslate(-dp(6), dp(6.66f));
  
@@ -165,7 +165,7 @@ index 50847ba2cb..ee6ede0553 100644
          if (chatMode == MODE_SAVED && isSavedMessagesSidebar()) {
              createTopicsPanelItem(menu);
          }
-@@ -4478,6 +4484,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4476,6 +4482,7 @@ public class ChatActivity extends BaseFragment implements
              headerItem.inu_reorderable = true;
              otherIcon.addView(headerItem.getIconView());
              headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -173,7 +173,7 @@ index 50847ba2cb..ee6ede0553 100644
  
              if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
                  savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
-@@ -4699,7 +4706,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -4697,7 +4704,10 @@ public class ChatActivity extends BaseFragment implements
  
          if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
              attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
@@ -185,7 +185,7 @@ index 50847ba2cb..ee6ede0553 100644
              attachItem.setOverrideMenuClick(true);
              attachItem.setAllowCloseAnimation(false);
              attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
-@@ -4766,6 +4776,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4764,6 +4774,9 @@ public class ChatActivity extends BaseFragment implements
              avatarContainer.setActionBar(actionBar);
          }
  
@@ -195,7 +195,7 @@ index 50847ba2cb..ee6ede0553 100644
          chatInputViewsContainer = new ChatInputViewsContainer(context);
          chatInputViewsContainer.setClipChildren(false);
          chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
-@@ -10403,6 +10416,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -10401,6 +10414,7 @@ public class ChatActivity extends BaseFragment implements
          topicsPanelItem.setVisibility(visible ? View.VISIBLE : View.GONE);
          updateHeaderItemCollapsed(visible);
          updateSideButtonsForAttach();
@@ -203,7 +203,7 @@ index 50847ba2cb..ee6ede0553 100644
      }
  
      /** With the sidebar's button in the action bar, the attach button stays in the input (and over it) instead of the action bar's menu. */
-@@ -32027,6 +32041,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32022,6 +32036,7 @@ public class ChatActivity extends BaseFragment implements
                  attachItem.setAlpha(!value ? 1.0f : 0.0f);
              }
          }
@@ -211,7 +211,7 @@ index 50847ba2cb..ee6ede0553 100644
  
          if (chatListView != null) {
              int count = chatListView.getChildCount();
-@@ -32081,10 +32096,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -32076,10 +32091,19 @@ public class ChatActivity extends BaseFragment implements
  
      Bulletin.Delegate bulletinDelegate;
  

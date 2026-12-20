@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1e55ff8466..4f416d88eb 100644
+index aeddb93efb..2776c3950c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33291,6 +33291,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -33286,6 +33286,10 @@ public class ChatActivity extends BaseFragment implements
                  waitingInsets[0] = true;
                  popupWindow.update(scrimPopupX, scrimPopupY = popupY, -1, -1);
              }
@@ -13,10 +13,15 @@ index 1e55ff8466..4f416d88eb 100644
          };
          root.setOnApplyWindowInsetsListener((view, insets) -> {
              waitingInsets[0] = false;
-@@ -35086,9 +35090,21 @@ public class ChatActivity extends BaseFragment implements
-                     inu_menuShift = 0;
-                     inu_menuClipTop = 0;
-                     inu_menuColumn = false;
+@@ -35071,14 +35075,21 @@ public class ChatActivity extends BaseFragment implements
+                     inu_column.show(scrimPopupWindow, chatListView, contentView, inu_menuTop, windowInsetsStateHolder);
+                     inu_column.updatePreview(scrimViewProgress);
+                 } else {
+-                inu_menuColumn = inu_column;
+-                if (inu_column != null) {
+-                    inu_column.show(scrimPopupWindow, chatListView, contentView, inu_menuTop, windowInsetsStateHolder);
+-                    inu_column.updatePreview(scrimViewProgress);
+-                } else {
 +                    scrimPopupY = ChatHelper.fitClassicMessageMenu(
 +                        scrimPopupContainerLayout,
 +                        popupLayout,

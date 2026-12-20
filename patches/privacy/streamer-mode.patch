@@ -122,10 +122,10 @@ index 1514086609..836fdc1c7a 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 25a44576bb..69405762aa 100644
+index db095ffc5e..2fbe971d10 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21483,7 +21483,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21478,7 +21478,7 @@ public class ChatActivity extends BaseFragment implements
                  final boolean spam = isSpamMarkedDialog();
                  final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
                  final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;

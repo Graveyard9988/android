@@ -80,7 +80,7 @@ index 0655a931aa..42d1f4a9de 100644
                      state.step();
                      state.dispose();
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index dafd65140d..766a92f6df 100644
+index 23d26bcd7a..3789872246 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 @@ -459,6 +459,7 @@ public class ConnectionsManager extends BaseController {
@@ -146,7 +146,7 @@ index 47c34bb34c..c2d9141f76 100644
              !pinnedTop && drawName && isChat && (!currentMessageObject.isOutOwner() || currentMessageObject.isSupergroup() && currentMessageObject.isFromGroup() || currentMessageObject.isRepostPreview) ||
              currentMessageObject.isImportedForward() && currentMessageObject.messageOwner.fwd_from.from_id == null
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9da4982550..4d713d78e9 100644
+index b0bfeed51e..10e220dceb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -548,7 +548,7 @@ public class ChatActivity extends BaseFragment implements
@@ -620,7 +620,7 @@ index 9da4982550..4d713d78e9 100644
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
 -            if (isInsideContainer) return;
 +            if (isInsideContainer || isFeedSearch()) return;
-             if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) return;
+             if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(currentAccount, dialog_id)) return;
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
 @@ -24299,7 +24360,7 @@ public class ChatActivity extends BaseFragment implements

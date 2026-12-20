@@ -25,10 +25,10 @@ index b7c1e6df76..be077051c7 100644
                  try {
                      performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1988396da1..780634625b 100644
+index 3a86fa3e96..6181747b14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4808,6 +4808,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4806,6 +4806,7 @@ public class ChatActivity extends BaseFragment implements
              private float trackAnimationProgress;
              private float endTrackingX;
              private boolean wasTrackingVibrate;
@@ -36,7 +36,7 @@ index 1988396da1..780634625b 100644
  
              private float springMultiplier = 2000f;
  
-@@ -4982,6 +4983,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4980,6 +4981,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  boolean result = super.onInterceptTouchEvent(e);
                  if (actionBar.isActionModeShowed() || isReport()) {
@@ -44,7 +44,7 @@ index 1988396da1..780634625b 100644
                      return result;
                  }
                  processTouchEvent(e);
-@@ -5283,6 +5285,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5281,6 +5283,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                          startedTrackingPointerId = e.getPointerId(0);
                          maybeStartTrackingSlidingView = true;
@@ -52,7 +52,7 @@ index 1988396da1..780634625b 100644
                          startedTrackingX = (int) e.getX();
                          startedTrackingY = (int) e.getY();
                      }
-@@ -5302,7 +5305,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5300,7 +5303,7 @@ public class ChatActivity extends BaseFragment implements
                              getParent().requestDisallowInterceptTouchEvent(true);
                          }
                      } else if (startedTrackingSlidingView) {
@@ -61,7 +61,7 @@ index 1988396da1..780634625b 100644
                              if (!wasTrackingVibrate) {
                                  try {
                                      performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-@@ -5323,7 +5326,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5321,7 +5324,7 @@ public class ChatActivity extends BaseFragment implements
                          invalidate();
                      }
                  } else if (slidingView != null && (e == null || e.getPointerId(0) == startedTrackingPointerId && (e.getAction() == MotionEvent.ACTION_CANCEL || e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_POINTER_UP))) {
@@ -70,7 +70,7 @@ index 1988396da1..780634625b 100644
                          MessageObject message = getSlidingMessageObject();
                          final boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
                          if (
-@@ -5454,6 +5457,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5452,6 +5455,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  boolean result = super.onTouchEvent(e);
                  if (actionBar.isActionModeShowed() || isReport()) {

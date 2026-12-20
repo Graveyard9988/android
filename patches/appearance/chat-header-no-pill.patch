@@ -28,10 +28,10 @@ index 7e79ef317d..8a8ca4fdfb 100644
                  int titleWidth = (int) Math.ceil(titleTextView[0].getTextWidth()) + p * 2 + dp(48);
                  int titleLeft = (getWidth() - titleWidth) / 2 + Math.round(titleTextView[0].getTranslationX());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ee6ede0553..1cc072814e 100644
+index c11be2b433..8d4aa263b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18964,6 +18964,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18962,6 +18962,7 @@ public class ChatActivity extends BaseFragment implements
              }
              invalidateAllGlassAttachedViews();
              checkSystemBarColors();
@@ -39,7 +39,7 @@ index ee6ede0553..1cc072814e 100644
          }
  
          int inputFieldHeight = 0;
-@@ -45812,22 +45813,23 @@ public class ChatActivity extends BaseFragment implements
+@@ -45802,22 +45803,23 @@ public class ChatActivity extends BaseFragment implements
                      return compactColor;
                  }
              }

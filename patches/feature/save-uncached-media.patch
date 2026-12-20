@@ -158,10 +158,10 @@ index e6fb70e753..73736d4d5d 100644
  
      public static void saveFile(String fullPath, Context context, final int type, final String name, final String mime) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0f74af4105..efe4c471a6 100644
+index fb13e7b9d7..e425b616b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35921,7 +35921,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35911,7 +35911,7 @@ public class ChatActivity extends BaseFragment implements
          inu_saveMessageToGallery(currentAccount, getParentActivity(), messageObject);
      }
  
@@ -170,7 +170,7 @@ index 0f74af4105..efe4c471a6 100644
          String path = messageObject.messageOwner.attachPath;
          if (!TextUtils.isEmpty(path)) {
              File temp = new File(path);
-@@ -35954,7 +35954,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35944,7 +35944,7 @@ public class ChatActivity extends BaseFragment implements
              }
          }
          if (TextUtils.isEmpty(path)) {
@@ -179,7 +179,7 @@ index 0f74af4105..efe4c471a6 100644
          }
          if (messageObject.isLivePhoto()) {
              final TLRPC.Document videoDoc = MessageObject.getMedia(messageObject.messageOwner) != null
-@@ -35972,10 +35972,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -35962,10 +35962,11 @@ public class ChatActivity extends BaseFragment implements
              }
              if (!TextUtils.isEmpty(videoPath)) {
                  MediaController.saveFile(path, videoPath, parentActivity, null);
@@ -192,7 +192,7 @@ index 0f74af4105..efe4c471a6 100644
      }
  
      public void processSelectedOption(int option) {
-@@ -36101,6 +36102,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36091,6 +36092,9 @@ public class ChatActivity extends BaseFragment implements
                      selectedObjectToEditCaption = null;
                      return;
                  }
@@ -202,7 +202,7 @@ index 0f74af4105..efe4c471a6 100644
                  if (selectedObjectGroup != null) {
                      int filesAmount = selectedObjectGroup.messages.size();
                      boolean allPhotos = true, allVideos = true;
-@@ -36427,6 +36431,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -36417,6 +36421,14 @@ public class ChatActivity extends BaseFragment implements
                              path = f.getPath();
                          }
                      }
@@ -217,7 +217,7 @@ index 0f74af4105..efe4c471a6 100644
                      MediaController.saveFile(path, getParentActivity(), 2, desu.inugram.helpers.media.SavedMediaNameHelper.name(selectedObject, path, fileName, false), selectedObject.getDocument() != null ? selectedObject.getDocument().mime_type : "", uri -> {
                          if (getParentActivity() == null) {
                              return;
-@@ -48703,6 +48715,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -48693,6 +48705,13 @@ public class ChatActivity extends BaseFragment implements
                              items.add(LocaleController.getString(R.string.SaveToDownloads));
                              options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
                              icons.add(R.drawable.msg_download);

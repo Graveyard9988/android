@@ -175,10 +175,10 @@ index 8bde741389..940c1822b4 100644
  
              if (isForumCell()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 67ddb5b239..6af501bc83 100644
+index 7a2d159419..ce7a3d949b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18886,6 +18886,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18884,6 +18884,9 @@ public class ChatActivity extends BaseFragment implements
          if (sideControlsButtonsLayout == null) {
              return;
          }
@@ -188,7 +188,7 @@ index 67ddb5b239..6af501bc83 100644
  
          sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, show && !ChatObject.isMonoForum(currentChat), animated);
          if (!show) {
-@@ -24047,6 +24050,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24042,6 +24045,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
              if (isInsideContainer) return;
@@ -196,7 +196,7 @@ index 67ddb5b239..6af501bc83 100644
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
                  int mode = (Integer) args[3];
-@@ -26251,6 +26255,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26246,6 +26250,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];

@@ -22,7 +22,7 @@ index 30b3fc7c89..a4b63a5a04 100644
                  TLRPC.User sendToUser = getMessagesController().getUser(peer);
                  if (sendToUser == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 4192f8dc17..dc08cc85d7 100644
+index aba4f3818b..425a375e27 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -385,6 +385,7 @@ import me.vkryl.core.BitwiseUtils;
@@ -33,7 +33,7 @@ index 4192f8dc17..dc08cc85d7 100644
  import desu.inugram.helpers.chat.ChatActionsHelper;
  import desu.inugram.helpers.chat.MentionHelper;
  import desu.inugram.helpers.search.SearchFilterHelper;
-@@ -13432,6 +13433,17 @@ public class ChatActivity extends BaseFragment implements
+@@ -13430,6 +13431,17 @@ public class ChatActivity extends BaseFragment implements
              selectionReactionsOverlay.setHiddenByScroll(true);
          }
          ChatHelper.prepareForward(hideAuthor);
@@ -51,7 +51,7 @@ index 4192f8dc17..dc08cc85d7 100644
          Bundle args = new Bundle();
          args.putBoolean("onlySelect", true);
          args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-@@ -36111,6 +36123,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36096,6 +36108,9 @@ public class ChatActivity extends BaseFragment implements
                      selectedObjectGroup = null;
                      return;
                  }
