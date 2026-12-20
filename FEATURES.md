@@ -43,7 +43,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE002 | anti-deletion & edit history | active | deleted messages stay in the chat under a 🗑️ mark. deleted text, media and every edit revision go to an archive with green highlights for added words and red for removed words in text and captions. a chat's archive loads in pages in a read-only stock chat, deleted and edited switched from ⋮. archive has search, ttl, selective deletion and json export. ttl removes expired deleted messages and edit revisions in batches. attachments follow the same chats as deleted messages and stay in telegram's media folders, kept out of the stock cache cleanup; only files from the cache folder and edited-away media are copied into one hidden folder under their original names, capped per network. a per-account limit (1, 2 or 5 GiB, 5 GiB on fresh installs) removes the oldest attachments and keeps the messages. upgrades without a chosen limit pause new copies at 5 GiB per account. cache management lets you review attachments by page or clear one account’s copies after confirmation, keeping telegram originals and message history. deleted channel posts survive history resyncs. media of a deleted message that is not on the device is downloaded within the limit, in public groups and channels only when allowed. a message that arrived while the app was closed is kept from its notification text when deleted - *inspired by gettele/android (tangenx)* for ttl batching |
 | FE201 | burn message | active | a menu item on your own messages deletes the message for the other side and keeps your copy in the chat whatever the anti-deletion switches say; off by default (2026-12-13) |
 | FE205 | hidden message details | removed | separate switch retired when the extra rows were merged into FE104 (2026-12-20) |
-| FE203 | profile insights | active | a profile menu item lists every profile photo with its date, data center, sizes and video avatar, which photo is personal or public, and the account flags and fields the server sends; off by default (2026-12-15) |
+| FE203 | profile insights | removed | the profile menu dump duplicated the profile and the photo viewer (2026-12-20) |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
 | FE004 | self-destructing media | active | keep view-once media with a 1 next to the time when shown as regular media, mark it as viewed manually when automatic receipts are off, and keep secret-chat media and timed text playable |
 | FE005 | save user info | active | phone country, registration date, change log of name, username, bio and photo |
@@ -108,6 +108,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
+| FE238 | profile restrictions | active | an optional profile row says that voice messages or calls are blocked, writing needs Premium or Stars, or the read time is hidden; off by default |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -163,7 +164,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | --- | --- | --- | --- |
 | FE089 | **developer badges** in chat headers and profiles | active | server-managed developer badges refresh when the app starts and stay available offline after the first successful sync |
 | FE090 | **mutual contact icon** left of the avatar | active | **mutual contact icon** left of the avatar |
-| FE091 | **estimated registration date & dc** in profiles | active | estimated registration date in profiles; datacenter shown under the id row |
+| FE091 | **estimated registration date & dc** in profiles | active | estimated registration date behind a calendar icon in the id row, or as its own row when the id is hidden; datacenter shown under the id row |
 | FE092 | cleanup | active | delete profile photos (all or selected), delete your own messages in any chat, remove all your reactions in a chat or channel, its comments included |
 | FE093 | identity tools | active | open a chat by numeric id |
 | FE094 | bot accounts stay in sync | active | bot tokens keep receiving new messages after long offline gaps |
@@ -1161,6 +1162,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E580 | profile-header-transition | active | capture chat header geometry for smooth profile open and close transitions | extracted from `appearance/auto-marquee` with `ProfileHeaderTransition` (2026-12-20) |
 | E581 | chat-avatar-cutout-clip | active | clip chat avatar timer and community cutouts without saveLayer in glass headers | extracted from `appearance/auto-marquee` (2026-12-20) |
 | E582 | round-video-branding | active | brand round videos with the entinyGram icon and name |  |
+| E583 | reg-date-icon | active | open the registration date from a calendar icon in the profile id row |  |
+| E584 | profile-restrictions | active | show what writing or calling a person will run into in their profile |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

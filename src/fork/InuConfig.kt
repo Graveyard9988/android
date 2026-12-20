@@ -229,7 +229,6 @@ object InuConfig {
     @JvmField val WARN_LINK_MISMATCH = flag("warn_link_mismatch")
     @JvmField val POLL_PREVIEW = flag("poll_preview")
     @JvmField val BURN_MESSAGE = flag("burn_message")
-    @JvmField val PROFILE_INSIGHTS = flag("profile_insights")
     @JvmField val SHOW_SECONDS = flag("show_seconds")
     val CHAT_CALENDAR = StringItem("chat_calendar", "")
     @JvmField val HIDE_REPLY_BACKGROUND = flag("hide_reply_background")
@@ -733,6 +732,7 @@ object InuConfig {
     @JvmField val PROFILE_ID_MODE = ProfileIdModeItem()
     @JvmField val SHOW_PROFILE_REG_DATE = flag("show_profile_reg_date")
     @JvmField val PHONE_COUNTRY = flag("phone_country")
+    @JvmField val PROFILE_RESTRICTIONS = flag("profile_restrictions")
 
     // entiny: brings back the accounts list on the settings screen that customizable-settings-rows hid
     @JvmField val SETTINGS_SHOW_ACCOUNTS = flag("settings_show_accounts")

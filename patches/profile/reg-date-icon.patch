@@ -1,0 +1,12 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 7bc8096390..0131a55531 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -14912,6 +14912,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         detailCell.setImage(null);
+                         detailCell.setImageClickListener(null);
+                     }
++                    if (position == inu_idRow) ProfileHelper.bindRegDateIcon(ProfileActivity.this, detailCell, dontApplyPeerColor(getContentColor(Theme.key_actionBarDefaultIcon), false), userId, chatId);
+                     detailCell.setTag(position);
+                     detailCell.textView.setLoading(loadingSpan);
+                     detailCell.valueTextView.setLoading(loadingSpan);

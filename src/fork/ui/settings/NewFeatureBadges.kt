@@ -28,6 +28,7 @@ object NewFeatureBadges {
         "save-confirmed-last-seen",
         "shadow-ban",
         "feed-mode",
+        "profile-restrictions",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

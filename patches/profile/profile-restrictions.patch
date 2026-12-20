@@ -1,0 +1,54 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 0131a55531..2f556e1d4a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -653,6 +653,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     private int bioRow;
+     public int inu_idRow;
+     public int inu_regDateRow;
++    public int inu_restrictionsRow;
+     private int phoneSuggestionSectionRow;
+     private int graceSuggestionRow;
+     private int graceSuggestionSectionRow;
+@@ -11785,6 +11786,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         bioRow = -1;
+         inu_idRow = -1;
+         inu_regDateRow = -1;
++        inu_restrictionsRow = -1;
+         channelRow = -1;
+         channelDividerRow = -1;
+         phoneSuggestionSectionRow = -1;
+@@ -12069,6 +12071,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 if (ProfileHelper.shouldShowIdRow()) inu_idRow = rowCount++;
+                 if (ProfileHelper.shouldShowRegDateRow(userId, currentChat)) inu_regDateRow = rowCount++;
+                 }
++                if (!ProfileHelper.getRestrictionsText(user, userInfo).isEmpty()) inu_restrictionsRow = rowCount++;
+                 if (userInfo != null) {
+                     if (userInfo.birthday != null) {
+                         birthdayRow = rowCount++;
+@@ -14761,6 +14764,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         detailCell.setTextAndValue(text, desu.inugram.helpers.profile.PhoneCountry.subtitle(phoneNumber, isFragmentPhoneNumber), false);
+                     } else if (position == inu_idRow) {
+                         detailCell.setTextAndValue(ProfileHelper.formatId(userId, chatId != 0 ? getMessagesController().getChat(chatId) : null), ProfileHelper.getIdSubtitle(userId != 0 ? getMessagesController().getUser(userId) : null, chatId != 0 ? getMessagesController().getChat(chatId) : null), false);
++                    } else if (position == inu_restrictionsRow) {
++                        detailCell.setTextAndValue(ProfileHelper.getRestrictionsText(getMessagesController().getUser(userId), userInfo), LocaleController.getString(R.string.InuProfileRestrictions), false);
+                     } else if (position == inu_regDateRow) {
+                         TLRPC.User u = userId != 0 ? getMessagesController().getUser(userId) : null;
+                         TLRPC.Chat c = chatId != 0 ? getMessagesController().getChat(chatId) : null;
+@@ -15626,7 +15631,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 return VIEW_TYPE_TEXT_DETAIL;
+             } else if (position == usernameRow || position == setUsernameRow) {
+                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
+-            } else if (position == noteRow) {
++            } else if (position == noteRow || position == inu_restrictionsRow) {
+                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE_2;
+             } else if (position == userInfoRow || position == channelInfoRow || position == bioRow) {
+                 return VIEW_TYPE_ABOUT_LINK;
+@@ -17084,6 +17089,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             put(++pointer, birthdayRow, sparseIntArray);
+             put(++pointer, inu_idRow, sparseIntArray);
+             put(++pointer, inu_regDateRow, sparseIntArray);
++            put(++pointer, inu_restrictionsRow, sparseIntArray);
+             put(++pointer, channelRow, sparseIntArray);
+             put(++pointer, botStarsBalanceRow, sparseIntArray);
+             put(++pointer, botTonBalanceRow, sparseIntArray);
