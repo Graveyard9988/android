@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7499bf6854..5e169645e6 100644
+index 6af501bc83..ddff06ae3b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -36211,34 +36211,7 @@ public class ChatActivity extends BaseFragment implements
@@ -50,7 +50,7 @@ index 7499bf6854..5e169645e6 100644
                      }
                  } else if (type == 3 && !noforwardsOrPaidMedia) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index c426323bf5..1eafec20b7 100644
+index 40543ba78b..ca69a0a2f7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -4700,20 +4700,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

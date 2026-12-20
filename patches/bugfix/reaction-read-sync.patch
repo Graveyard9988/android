@@ -896,7 +896,7 @@ index 6093d300b9..7ddff694e7 100644
                  getMessagesController().processUpdates((TLRPC.Updates) response, false);
                  if (callback != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index beeebf128a..c5f1b6b775 100644
+index 09cc10f1a3..752539d9d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -548,6 +548,7 @@ public class ChatActivity extends BaseFragment implements

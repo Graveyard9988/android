@@ -20,7 +20,7 @@ index 95663960b5..af7f2410f3 100644
                          notifyDataSetChanged();
                          delegate.needChangePanelVisibility(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7b94e1165f..e3fce02a00 100644
+index c168d84368..d39aa14499 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -388,6 +388,7 @@ import desu.inugram.helpers.chat.ChatHelper;
@@ -113,7 +113,7 @@ index 7b94e1165f..e3fce02a00 100644
          chatActivityEnterView.setFieldText("");
          hideFieldPanel(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 35e904d4a0..e14a053fe4 100644
+index 4a488f8c32..be99ecad57 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -3021,6 +3021,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

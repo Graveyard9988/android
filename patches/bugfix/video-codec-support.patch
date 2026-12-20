@@ -58,7 +58,7 @@ index 7e8eb667fe..2dc74c29df 100644
              Trace.endSection();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 3dd9e311d1..92ba478316 100644
+index 96fca48a55..132a481160 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -10094,7 +10094,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -78,7 +78,7 @@ index 3dd9e311d1..92ba478316 100644
                      if (object instanceof MediaController.PhotoEntry && !((MediaController.PhotoEntry) object).isVideo) {
                          final MediaController.PhotoEntry entry = (MediaController.PhotoEntry) object;
                          if (!entry.isVideo && sendPhotoType != SELECT_TYPE_STICKER && sendPhotoType != SELECT_TYPE_QR && (currentIndex == index ? getCurrentVideoEditedInfo() : entry.editedInfo) == null) {
-@@ -21659,10 +21660,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -21662,10 +21663,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return inu_originalQualitySelected && inu_originalVideoQualityAvailable();
      }
  
@@ -89,7 +89,7 @@ index 3dd9e311d1..92ba478316 100644
      private boolean inu_encodesToHevc() {
          return inu_isOriginalVideoQuality() && desu.inugram.helpers.media.OriginalVideoQualityHelper.isHevc(inu_videoCodecMime);
      }
-@@ -21916,7 +21913,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -21919,7 +21916,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  ? (editState.croppedMediaEntities != null && !editState.croppedMediaEntities.isEmpty() ? editState.croppedMediaEntities : null)
                  : (editState.mediaEntities != null && !editState.mediaEntities.isEmpty() ? editState.mediaEntities : null);
          Object paintPath = editState.croppedPaintPath != null ? editState.croppedPaintPath : editState.paintPath;
@@ -98,7 +98,7 @@ index 3dd9e311d1..92ba478316 100644
                  || editState.cropState != null || mediaEntities != null || paintPath != null || editState.savedFilterState != null || sendPhotoType == SELECT_TYPE_AVATAR;
      }
  
-@@ -22346,6 +22343,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22349,6 +22346,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
  
                      updateVideoInfo();

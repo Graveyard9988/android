@@ -46,7 +46,7 @@ index b9ab9a4480..be8b0033cc 100644
                                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                      int mode = scheduled ? ChatActivity.MODE_SCHEDULED : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 400d9f916d..38b89004ba 100644
+index 4d713d78e9..71c5e5e9e2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -13808,6 +13808,9 @@ public class ChatActivity extends BaseFragment implements
@@ -146,7 +146,7 @@ index ce0f646305..a77a66e1ba 100644
          }
          if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index c3303fc97b..e01f7241cf 100644
+index 123f63cd08..b4dfb74cd5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -7042,6 +7042,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat

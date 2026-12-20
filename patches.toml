@@ -2142,11 +2142,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-30T16:27:38+03:00"
 message = "device spoof"
 
-[patches."translation/ai-summary-inline.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-09-30T17:57:13+03:00"
-message = "ai summary inline"
-
 [patches."media/media-size.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-30T23:41:54+03:00"
@@ -3792,21 +3787,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-16T19:53:11+02:00"
 message = "Show auto-rewrite on classic send buttons and offer to disable it after a failure."
 
-[patches."translation/account-queue.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-16T20:32:49+02:00"
-message = "Scope translation requests and language preferences to the active account and chat."
-
-[patches."translation/outgoing-routing.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-16T20:32:54+02:00"
-message = "Preserve outgoing translation preferences and skip a second translation after AI translation."
-
-[patches."translation/chat-controls.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-16T20:32:58+02:00"
-message = "Open chat translation controls from the translation bar and show the active provider."
-
 [patches."dialogs/paranoia-channels.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-18T12:06:56+02:00"
@@ -3841,13 +3821,3 @@ message = "Ask before a tapped bot command is sent when enabled."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-18T12:19:28+02:00"
 message = "Offer a member's messages from the group member menu when enabled."
-
-[patches."privacy/keep-view-once.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-19T19:48:44+02:00"
-message = "Open kept view-once photos from the encrypted cache."
-
-[patches."privacy/view-once-video-autoplay.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-20T09:43:45+02:00"
-message = "Skip view receipts during inline autoplay of kept view-once videos."

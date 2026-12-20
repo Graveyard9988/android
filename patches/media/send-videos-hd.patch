@@ -51,10 +51,10 @@ index 0cf7151dd4..9d9c24548e 100644
          }
          boolean needCompress = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 1a0e685092..a5eed5252f 100644
+index 6917c31f6f..1191fba1ce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -22082,6 +22082,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22085,6 +22085,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  maxSize = 1920.0f;
                  break;
          }
@@ -62,7 +62,7 @@ index 1a0e685092..a5eed5252f 100644
          float scale = originalWidth > originalHeight ? maxSize / originalWidth : maxSize / originalHeight;
          if (selectedCompression == compressionsCount - 1 && scale >= 1f) {
              resultWidth = originalWidth;
-@@ -22354,6 +22355,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22357,6 +22358,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private int selectCompression() {
@@ -72,7 +72,7 @@ index 1a0e685092..a5eed5252f 100644
          //1GB
          if (originalSize > 1024L * 1024L * 1000L) {
              return compressionsCount - 1;
-@@ -22361,7 +22365,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22364,7 +22368,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          SharedPreferences preferences = MessagesController.getGlobalMainSettings();
          int compressionsCount = this.compressionsCount;
          int maxCompression = 2;
@@ -81,7 +81,7 @@ index 1a0e685092..a5eed5252f 100644
              int selectedCompression = preferences.getInt(String.format(Locale.US, "compress_video_%d", compressionsCount), -1);
              if (selectedCompression >= 0) {
                  return Math.min(selectedCompression, maxCompression);
-@@ -22382,6 +22386,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22385,6 +22389,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          } else {
              compressionsCount = 1;
          }

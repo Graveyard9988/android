@@ -147,7 +147,7 @@ index 049bcf3032..ef0fed67b3 100644
              SQLiteCursor cursor = null;
              SQLitePreparedStatement state = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8fa2d4f513..95b2c8e2d8 100644
+index 8fa2d4f513..5c861cbfc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1607,6 +1607,7 @@ public class ChatActivity extends BaseFragment implements
@@ -251,6 +251,15 @@ index 8fa2d4f513..95b2c8e2d8 100644
                  if (secretVoicePlayer != null && secretVoicePlayer.isShown()) return false;
                  try {
                      AudioManager audioManager = (AudioManager) ApplicationLoader.applicationContext.getSystemService(Context.AUDIO_SERVICE);
+@@ -43404,7 +43434,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+         @Override
+         public void didStartVideoStream(MessageObject message) {
+-            if (message.isVideo()) {
++            if (message.isVideo() && !desu.inugram.helpers.security.SelfDestructHelper.showViewOnceAsRegular(message)) {
+                 sendSecretMessageRead(message, true);
+             }
+         }
 @@ -43849,6 +43879,10 @@ public class ChatActivity extends BaseFragment implements
                      final int timestamp = message.getVideoStartsTimestamp();
                      message.forceSeekTo = (float) (timestamp / message.getDuration());
@@ -271,3 +280,17 @@ index 8fa2d4f513..95b2c8e2d8 100644
          boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
          boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
          boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 879ac8259f..d19eba3091 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -17383,6 +17383,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                     ImageLocation imageThumbLocation = placeHolder == null ? ImageLocation.getForObject(thumbLocation, photoObject) : null;
+                     BitmapDrawable thumbPlaceHolder = placeHolder != null ? new BitmapDrawable(placeHolder.bitmap) : null;
+                     int cacheType = cacheOnly ? 1 : 0;
++                    if (desu.inugram.helpers.security.SelfDestructHelper.showViewOnceAsRegular(messageObject) && messageObject.isPhoto()) {
++                        cacheType = ImageLoader.CACHE_TYPE_ENCRYPTED;
++                    }
+                     ImageLocation fullImage = needFullImage ? imageLocation : null;
+                     imageReceiver.setImage(fullImage, filter, imageThumbLocation, "b", thumbPlaceHolder, size[0], null, parentObject, cacheType);
+                     imageReceiver.setMark(needFullImage ? null : MARK_DEFERRED_IMAGE_LOADING);

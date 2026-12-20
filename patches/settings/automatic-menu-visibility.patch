@@ -438,7 +438,7 @@ index 5ea17379b1..5ed4a11f64 100644
          if (text != null) {
              item.textView.setText(text);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 07d54d60dd..a145da8d02 100644
+index 5664fa672d..f5c8fd4fc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -10564,9 +10564,11 @@ public class ChatActivity extends BaseFragment implements
@@ -454,7 +454,7 @@ index 07d54d60dd..a145da8d02 100644
          for (int i = 0; i < layout.getItemsCount(); i++) {
              final View child = layout.getItemAt(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 9f94f13671..39d372ee63 100644
+index f7989533bf..9501f66825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -7968,7 +7968,7 @@ public class ChatActivityEnterView extends FrameLayout implements

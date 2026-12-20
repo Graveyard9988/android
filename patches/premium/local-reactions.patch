@@ -70,7 +70,7 @@ index 7ddff694e7..aaca829e7c 100644
          if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
              req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index abcd1b164c..349ccf3265 100644
+index 38c2279f7e..13b8703b73 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -25279,7 +25279,7 @@ public class ChatActivity extends BaseFragment implements

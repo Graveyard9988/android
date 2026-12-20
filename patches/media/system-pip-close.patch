@@ -12,10 +12,10 @@ index 4007bbd698..dbb6bf0b65 100644
          checkDecorViewVisibility();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index e40434b4b3..566b8f4184 100644
+index a6616cf848..54fa4b2ab3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18727,7 +18727,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18730,7 +18730,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
          final boolean[] allowStart = new boolean[] { true };
          final Runnable[] start = new Runnable[1];
@@ -25,7 +25,7 @@ index e40434b4b3..566b8f4184 100644
          if (videoPlayer != null && object != null) {
              AnimatedFileDrawable animation = object.imageReceiver.getAnimation();
              if (animation != null) {
-@@ -18825,6 +18826,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18828,6 +18829,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              velocityTracker = null;
          }
  
@@ -45,7 +45,7 @@ index e40434b4b3..566b8f4184 100644
          if (isInline) {
              isInline = false;
              animationInProgress = 0;
-@@ -19295,7 +19309,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19298,7 +19312,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          leftBlur.destroy();
          rightImage.setImageBitmap((Bitmap) null);
          rightBlur.destroy();
@@ -54,7 +54,7 @@ index e40434b4b3..566b8f4184 100644
              animatingImageView.setImageBitmap(null);
              if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
                  object.animatingImageView.setImageBitmap(null);
-@@ -19309,7 +19323,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19312,7 +19326,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -69,7 +69,7 @@ index e40434b4b3..566b8f4184 100644
          if (placeProvider != null) {
              placeProvider.willHidePhotoViewer();
          }
-@@ -24567,18 +24587,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -24570,18 +24590,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  destroyPhotoViewer();
                  MediaController.getInstance().tryResumePausedAudio();
              } else if (Instance == PhotoViewer.this) {

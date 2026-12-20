@@ -78,7 +78,7 @@ index 933b63d17c..dec6018f88 100644
              computeViewRect(icon, tmpRect);
              final float s = 1f - 0.15f * Utilities.clamp01(cm / fadeEnd);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 39d372ee63..c664671e88 100644
+index 9501f66825..82c96b68c2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -3814,10 +3814,13 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -159,7 +159,7 @@ index 39d372ee63..c664671e88 100644
          canvas.restore();
      }
  
-@@ -9673,7 +9693,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9674,7 +9694,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  rimWaves.update(level, now);
                  rimRect.set(island);
                  rimWaves.draw(canvas, rimRect, Math.min(dp(org.telegram.ui.Components.chat.ChatInputViewsContainer.INPUT_BUBBLE_RADIUS), rimRect.height() / 2f), rc.rimK, level, now, slideDelta); // [VOICE-RIM-FOLLOW]
@@ -168,15 +168,15 @@ index 39d372ee63..c664671e88 100644
              };
          }
          return rimWaves;
-@@ -11288,6 +11308,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11295,6 +11315,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      public void onDestroy() {
 +        inu_glass.recording.finish(this);
          aiAlwaysCancel(false); // [AI-ALWAYS]
+         desu.inugram.helpers.translate.OutgoingTranslateHelper.cancel(this);
          if (voiceLive != null) { // [VOICE-LIVE]
-             voiceLive.onDestroy();
-@@ -13953,6 +13974,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13962,6 +13983,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
              //ENTER TRANSITION
              final boolean iosRecordHandoff = isIosInputAppearance() && !dictHold();
@@ -185,7 +185,7 @@ index 39d372ee63..c664671e88 100644
              AnimatorSet iconChanges = new AnimatorSet();
              AnimatorSet recordIndicators = iosRecordHandoff ? new AnimatorSet() : iconChanges;
              iconChanges.playTogether(
-@@ -14074,7 +14097,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14083,7 +14106,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                  }
              });
@@ -195,7 +195,7 @@ index 39d372ee63..c664671e88 100644
              runningAnimationAudio.start();
              recordTimerView.start(millisecondsRecorded);
          } else {
-@@ -14185,8 +14209,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14194,8 +14218,10 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  recordIsCanceled = true;
                  isRecordingStateChanged();
@@ -206,7 +206,7 @@ index 39d372ee63..c664671e88 100644
                  createRecordAudioPanel();
                  createRecordCircle();
                  applyNewVoiceStyle(animated);
-@@ -14494,6 +14520,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14503,6 +14529,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  isRecordingStateChanged();
                  final Animator vtSeq = createRecordCancelDust(); // [VOICE-TRASH] dot → bin, button → dust → bin → smiley
                  final boolean iosTrashHandoff = isIosInputAppearance() && vtSeq != null;
@@ -214,7 +214,7 @@ index 39d372ee63..c664671e88 100644
                  if (vtSeq != null && !iosTrashHandoff) AndroidUtilities.runOnUIThread(this::earlyClipReturn, 80); // [CLIP-WITH-MIC] user 11-25
                  AnimatorSet iconsAnimator = new AnimatorSet();
                  if (vtSeq == null)
-@@ -14622,7 +14649,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14631,7 +14658,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
  
                      icons2.setDuration(150);
@@ -223,7 +223,7 @@ index 39d372ee63..c664671e88 100644
                      icons2.addListener(new AnimatorListenerAdapter() {
                          @Override
                          public void onAnimationEnd(Animator animation) {
-@@ -14638,6 +14665,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14647,6 +14674,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  iconsAnimator.setDuration(150);
                  iconsAnimator.setStartDelay(dictCancelling ? 0 : iosTrashHandoff ? vtSeq.getDuration() : 700); // [DICTATION] no wait for a trash animation
@@ -232,7 +232,7 @@ index 39d372ee63..c664671e88 100644
  
                  recordTimer.setDuration(dictCancelling ? 110 : vtSeq != null ? 140 : 200);
                  recordTimer.setStartDelay(dictCancelling || vtSeq != null ? 0 : 200);
-@@ -14666,8 +14695,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14675,8 +14704,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  messageEditTextAniamtor.setDuration(200);
                  if (vtSeq != null) {
                      // [VOICE-TRASH] the placeholder comes in as the dust clears the field
@@ -244,7 +244,7 @@ index 39d372ee63..c664671e88 100644
                      messageEditTextAniamtor.setInterpolator(CubicBezierInterpolator.EASE_OUT);
                      runningAnimationAudio.playTogether(vtSeq);
                      final Animator mic = vtMicIn();
-@@ -14764,6 +14794,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14773,6 +14803,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  iconsAnimator.setDuration(150);
                  iconsAnimator.setStartDelay(200);
@@ -252,7 +252,7 @@ index 39d372ee63..c664671e88 100644
  
                  AnimatorSet recordTimer = new AnimatorSet();
                  recordTimer.playTogether(
-@@ -14823,6 +14854,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14832,6 +14863,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      private void cancelRecordInterfaceInternal() {

@@ -25,7 +25,7 @@ index b7c1e6df76..be077051c7 100644
                  try {
                      performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6cc5d39dec..4bf2c7235f 100644
+index 1988396da1..780634625b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -4808,6 +4808,7 @@ public class ChatActivity extends BaseFragment implements
@@ -142,10 +142,10 @@ index be832c2451..3edda40bd3 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 123fb6cb3c..e467b8c3c4 100644
+index 98b138df14..906774aae6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19828,7 +19828,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19831,7 +19831,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  zooming = false;
                  moving = false;
              } else if (draggingDown) {

@@ -167,7 +167,7 @@ index d53e84a7e2..1eea02d687 100644
          mPathes.clear();
          mPathesCount = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 566b8f4184..c3303fc97b 100644
+index 54fa4b2ab3..123f63cd08 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -1867,6 +1867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -197,7 +197,7 @@ index 566b8f4184..c3303fc97b 100644
          inBubbleMode = activity instanceof BubbleActivity;
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
-@@ -17963,6 +17969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17966,6 +17972,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          } catch (Exception e) {
              FileLog.e(e);
@@ -205,7 +205,7 @@ index 566b8f4184..c3303fc97b 100644
              return false;
          }
  
-@@ -19242,6 +19249,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19245,6 +19252,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              Instance = null;
          }
          onHideView();
@@ -219,7 +219,7 @@ index 566b8f4184..c3303fc97b 100644
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
-@@ -19309,7 +19323,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19312,7 +19326,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          leftBlur.destroy();
          rightImage.setImageBitmap((Bitmap) null);
          rightBlur.destroy();
@@ -229,7 +229,7 @@ index 566b8f4184..c3303fc97b 100644
              animatingImageView.setImageBitmap(null);
              if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
                  object.animatingImageView.setImageBitmap(null);
-@@ -19322,13 +19338,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19325,13 +19341,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              } catch (Exception e) {
                  FileLog.e(e);

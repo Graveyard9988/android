@@ -667,10 +667,10 @@ index 97ffc08fb8..9d0f8aa48e 100644
          checkPlayAnimation(animated);
          if (inu_v2) requestLayout();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index d474df0e9b..b9841e9c00 100644
+index 508fa0dc29..6210ca2fca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18272,6 +18272,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18275,6 +18275,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          animatorSet.playTogether(animators);
                          animatorSet.setDuration(200);
@@ -678,7 +678,7 @@ index d474df0e9b..b9841e9c00 100644
                          animatorSet.addListener(new AnimatorListenerAdapter() {
                              @Override
                              public void onAnimationEnd(Animator animation) {
-@@ -18960,6 +18961,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18963,6 +18964,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  };
  
                  animatorSet.setDuration(200);
@@ -686,7 +686,7 @@ index d474df0e9b..b9841e9c00 100644
                  animatorSet.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {
-@@ -19023,6 +19025,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19026,6 +19028,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  };
                  animatorSet.setDuration(200);
@@ -694,7 +694,7 @@ index d474df0e9b..b9841e9c00 100644
                  animatorSet.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {
-@@ -19963,7 +19966,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19966,7 +19969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          imageMoveAnimation.playTogether(
                  ObjectAnimator.ofFloat(this, AnimationProperties.PHOTO_VIEWER_ANIMATION_VALUE, 0, 1)
          );

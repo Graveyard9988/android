@@ -613,9 +613,9 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E015 | save-deleted-all-chats | merged | save deleted messages in non-channel chats | split into focused patches (2026-08-15, bc450df86) |
 | E016 | ai-compose | active | client-side AI compose with custom endpoints |  |
 | E561 | auto-rewrite | active | show auto-rewrite on classic send buttons and let users turn it off in the chat after a failed rewrite | |
-| E562 | account-queue | active | separate translation requests, cancellations and language choices by account and chat | |
-| E563 | outgoing-routing | active | coordinate translation on send with auto-rewrite and cancel obsolete sends | |
-| E564 | chat-controls | active | open per-chat settings from the translation bar and show the effective service | |
+| E562 | account-queue | merged | separate translation requests, cancellations and language choices by account and chat | squashed into `translation/translator` (2026-12-20) |
+| E563 | outgoing-routing | merged | coordinate translation on send with auto-rewrite and cancel obsolete sends | squashed into `translation/input-translate` (2026-12-20) |
+| E564 | chat-controls | merged | open per-chat settings from the translation bar and show the effective service | squashed into `translation/translator` (2026-12-20) |
 | E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
 | E566 | paranoia-channels | active | keep chats hidden by paranoia mode out of the Channels search tab |  |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
@@ -805,7 +805,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E201 | recent-chats-strip | merged | recent chats strip under folders | squashed into a bigger patch (2026-10-13, 85c48cef1) |
 | E202 | background-service-toggle | merged | background service toggle | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E203 | device-spoof | active | device spoof |  |
-| E204 | ai-summary-inline | active | ai summary inline |  |
+| E204 | ai-summary-inline | merged | ai summary inline | squashed into `translation/translator` (2026-12-20) |
 | E205 | m3-tabs-full-width | merged | lay out full-width Material 3 bottom tabs and align their icons | squashed into `entiny/main-tabs-separate-search` (2026-12-05) |
 | E206 | service-notification-icon | merged | service notification icon | squashed into a bigger patch (2026-10-03, 8ff75e826) |
 | E207 | voice-preview-no-confirm | merged | no voice confirm in recording preview | squashed into a bigger patch (2026-10-03, 8ff75e826) |
@@ -1151,8 +1151,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E571 | remote-secret-delete | merged | distinguish remote secret chat deletion from normal timer expiry | squashed into `archive/save-deleted-messages` (2026-12-20) |
 | E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
 | E573 | member-messages | active | search a member's messages from the member menu |  |
-| E574 | keep-view-once | active | reopen kept view-once photos from the encrypted cache in the regular viewer |  |
-| E575 | view-once-video-autoplay | active | mark a view-once video as viewed only when opened, never during inline autoplay |  |
+| E574 | keep-view-once | merged | reopen kept view-once photos from the encrypted cache in the regular viewer | squashed into `privacy/save-self-destruct` (2026-12-20) |
+| E575 | view-once-video-autoplay | merged | mark a view-once video as viewed only when opened, never during inline autoplay | squashed into `privacy/save-self-destruct` (2026-12-20) |
 | E576 | centered-action-bar-titles | active | center action bar titles on dialogs, chats and pages with badge-aware alignment | extracted from `appearance/auto-marquee` with `ActionBarTitleHelper` (2026-12-20) |
 | E577 | centered-chat-header | active | center the chat header pill and support configurable avatar placement and menu-slot avatar | extracted from `appearance/auto-marquee` with `ChatHeaderPill`, `ChatHeaderLayoutHelper`, `ChatHeaderMenuSlotHelper` (2026-12-20) |
 | E578 | chat-header-no-pill | active | hide the chat header glass pill and switch header colors on light wallpapers | extracted from `appearance/auto-marquee`, extends `ChatHeaderThemeHelper` (2026-12-20) |

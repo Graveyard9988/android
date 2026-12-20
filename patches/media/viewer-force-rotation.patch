@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 1eafec20b7..b40b62a558 100644
+index ca69a0a2f7..d11c69d437 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -9258,6 +9258,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -18,7 +18,7 @@ index 1eafec20b7..b40b62a558 100644
              if (currentPlaceObject != null && !currentPlaceObject.keepImageReceiverVisible) {
                  currentPlaceObject.imageReceiver.setVisible(false, false);
              }
-@@ -17884,6 +17886,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17887,6 +17889,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              containerView.setFocusable(false);
              wm.addView(windowView, windowLayoutParams);
              onShowView();
@@ -26,7 +26,7 @@ index 1eafec20b7..b40b62a558 100644
  
              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                  final OnBackInvokedDispatcher dispatcher = windowView.findOnBackInvokedDispatcher();
-@@ -18636,6 +18639,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18639,6 +18642,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              fullscreenedByButton = 0;
              wasRotated = false;
          }
