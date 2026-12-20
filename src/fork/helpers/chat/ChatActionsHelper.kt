@@ -863,19 +863,23 @@ object ChatActionsHelper {
         actionModeViews: ArrayList<View>,
         forward: Utilities.Callback<View>,
     ): SelectionMenu {
-        val overflow = ActionBarMenuItem(
+        val overflow = object : ActionBarMenuItem(
             layout.context,
             null,
             fragment.getThemedColor(Theme.key_actionBarActionModeDefaultSelector),
             fragment.getThemedColor(Theme.key_actionBarActionModeDefaultIcon),
             false,
             fragment.resourceProvider,
-        )
+        ) {
+            override fun toggleSubMenu(topView: View?, fromView: View?) {
+                setSubItemShown(ACTION_SELECT_RANGE, layout.inu_canSelectRange())
+                super.toggleSubMenu(topView, fromView)
+            }
+        }
         overflow.setIcon(R.drawable.ic_ab_other)
         overflow.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
         overflow.isDuplicateParentStateEnabled = false
         overflow.visibility = View.GONE
-        overflow.setOnClickListener { overflow.toggleSubMenu() }
         actionModeLayout.addView(
             overflow,
             LinearLayout.LayoutParams(AndroidUtilities.dp(54f), ViewGroup.LayoutParams.MATCH_PARENT),
@@ -907,14 +911,16 @@ object ChatActionsHelper {
             },
         )
         overflow.setDelegate { id ->
-            if (id == ACTION_SEL_SELECT_ALL) {
-                layout.inu_selectAllLoaded()
+            if (id == ACTION_SEL_SELECT_ALL || id == ACTION_SELECT_RANGE) {
+                layout.inu_selectAllLoaded(id == ACTION_SELECT_RANGE)
                 true
             } else {
                 handleSelectionClick(menu, id)
             }
         }
         addSelectionItems(menu)
+        overflow.addSubItem(ACTION_SELECT_RANGE, R.drawable.msg_select_between_solar, LocaleController.getString(R.string.InuSelectRange))
+        overflow.setOnClickListener { overflow.toggleSubMenu() }
         overflow.addSubItem(ACTION_SEL_SELECT_ALL, R.drawable.msg_select, LocaleController.getString(R.string.SelectAll))
         return menu
     }

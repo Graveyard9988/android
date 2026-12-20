@@ -178,6 +178,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | --- | --- | --- | --- |
 | FE095 | prices in messages | active | tap a highlighted price to see the conversion next to it, or open the message menu to see all prices. |
 | FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded. idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
+| FE243 | shared media range | active | optionally select loaded items between two selections in shared media |  |
 | FE097 | round videos | active | send from the gallery, pinch zoom, optional zoom arc with lens presets under the circle, output up to 640p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
 | FE099 | confirm before sending | active | one switch for voice and video message previews on release, alongside stickers and GIFs in Confirm before sending. Keep screen on while recording remains in Voice messages |
@@ -1174,6 +1175,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E588 | incomplete-media-downloads | active | optionally reject short or gapped downloads and late chunks after cancel, off by default |  |
 | E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
 | E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
+| E591 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

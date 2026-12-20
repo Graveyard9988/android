@@ -928,6 +928,7 @@ object InuConfig {
     @JvmField val SAVE_TIMED_MESSAGES = flag("save_timed_messages")
     @JvmField val SAVE_ANY_STORY = flag("save_any_story")
     @JvmField val SAVE_SELECTED_FILES = flag("save_selected_files")
+    @JvmField val SHARED_MEDIA_RANGE = flag("shared_media_range")
     @JvmField val LOCAL_NAMES = flag("local_names")
     @JvmField val LOCAL_MESSAGE_EDIT = flag("local_message_edit")
     @JvmField val AUTO_SAVE_STORIES = flag("auto_save_stories")

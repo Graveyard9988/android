@@ -30,6 +30,10 @@ object NewFeatureBadges {
         "feed-mode",
         "profile-restrictions",
         "proxy-list-menu",
+        "ask-voice-chat-identity",
+        "search-joined-channels",
+        "strict-downloads",
+        "shared-media-range",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()
