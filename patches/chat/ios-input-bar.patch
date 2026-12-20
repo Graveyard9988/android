@@ -40,7 +40,7 @@ index d6e5583f44..ef8cc0bec9 100644
                  && chatActivityEnterView.getAlpha() > 0f
                  && chatActivityEnterView.sendButtonContainer != null
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index ea9e748e26..43ce72d4d7 100644
+index ea9e748e26..28203b055a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 @@ -467,7 +467,7 @@ public class ChatActivityEnterView extends FrameLayout implements
@@ -298,7 +298,7 @@ index ea9e748e26..43ce72d4d7 100644
 +            @Override
 +            public void setVisibility(int visibility) {
 +                super.setVisibility(visibility);
-+                desu.inugram.helpers.chat.IosInputLayout.updateScheduledButton(this);
++                desu.inugram.helpers.chat.IosInputLayout.updateScheduledButton(ChatActivityEnterView.this);
 +            }
          };
          giftButton.setImageResource(R.drawable.msg_input_gift);
@@ -310,7 +310,7 @@ index ea9e748e26..43ce72d4d7 100644
 +            @Override
 +            public void setVisibility(int visibility) {
 +                super.setVisibility(visibility);
-+                desu.inugram.helpers.chat.IosInputLayout.updateScheduledButton(this);
++                desu.inugram.helpers.chat.IosInputLayout.updateScheduledButton(ChatActivityEnterView.this);
 +            }
          };
          botButton.setImageDrawable(botButtonDrawable = new ReplaceableIconDrawable(getContext()));
@@ -645,7 +645,7 @@ index ea9e748e26..43ce72d4d7 100644
                              if (audioVideoButtonContainer != null) {
                                  audioVideoButtonContainer.setVisibility(VISIBLE);
                              }
-+                            inu_glass.refreshVoiceButton(this);
++                            inu_glass.refreshVoiceButton(ChatActivityEnterView.this);
                          }
                      }
  

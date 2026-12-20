@@ -299,8 +299,8 @@ class FeedChatHost(
         message: MessageObject?,
         top: Int,
         bottom: Int,
-        clipTop: Int,
-        clipBottom: Int,
+        clipTop: Float,
+        clipBottom: Float,
         measuredHeight: Int,
     ) {
         if (!FeedMessageUtils.isPostRow(message)) return

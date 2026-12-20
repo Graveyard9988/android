@@ -46,7 +46,7 @@ index b9ab9a4480..be8b0033cc 100644
                                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                      int mode = scheduled ? ChatActivity.MODE_SCHEDULED : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 78bb733a14..117d928f6e 100644
+index 339a22b89b..82c80ee36b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -13782,6 +13782,9 @@ public class ChatActivity extends BaseFragment implements

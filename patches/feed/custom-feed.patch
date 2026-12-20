@@ -126,7 +126,7 @@ index 47c34bb34c..c2d9141f76 100644
              !pinnedTop && drawName && isChat && (!currentMessageObject.isOutOwner() || currentMessageObject.isSupergroup() && currentMessageObject.isFromGroup() || currentMessageObject.isRepostPreview) ||
              currentMessageObject.isImportedForward() && currentMessageObject.messageOwner.fwd_from.from_id == null
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2d70291eea..78bb733a14 100644
+index 2d70291eea..339a22b89b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -446,8 +446,8 @@ public class ChatActivity extends BaseFragment implements
@@ -789,7 +789,7 @@ index 2d70291eea..78bb733a14 100644
                          params.suggestionParams = messageSuggestionParams;
                          getSendMessagesHelper().sendMessage(params);
                      }
-+                    if (isFeedSearch()) { desu.inugram.helpers.feed.FeedMessageUtils.sendForwarded(getSendMessagesHelper(), currentAccount, fmessages, did, notify, scheduleDate, scheduleRepeatPeriod, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams()); continue; }
++                    if (isFeedSearch()) { desu.inugram.helpers.feed.FeedMessageUtils.sendForwarded(ChatActivity.this, fmessages, did, notify, scheduleDate, scheduleRepeatPeriod, price == null ? 0 : price); continue; }
                      getSendMessagesHelper().sendMessage(fmessages, did, ChatHelper.pendingHideAuthor, ChatHelper.pendingHideCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                  }
                  ChatHelper.clearForwardFlags();
@@ -894,7 +894,7 @@ index 2d70291eea..78bb733a14 100644
          }
          boolean opened;
 -        if (chatMode == MODE_SCHEDULED && (message.isVideo() || message.type == MessageObject.TYPE_PHOTO)) {
-+        Boolean feedOpened = isFeedSearch() ? desu.inugram.helpers.feed.FeedMessageUtils.openAlbumPhotoViewer(ChatActivity.this, message, getValidGroupedMessage(message), photoViewerProvider) : null;
++        Boolean feedOpened = isFeedSearch() ? desu.inugram.helpers.feed.FeedMessageUtils.openAlbumPhotoViewer(ChatActivity.this, message, photoViewerProvider) : null;
 +        if (feedOpened != null) {
 +            opened = feedOpened;
 +        } else if (chatMode == MODE_SCHEDULED && (message.isVideo() || message.type == MessageObject.TYPE_PHOTO)) {
