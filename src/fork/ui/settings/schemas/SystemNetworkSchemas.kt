@@ -145,6 +145,7 @@ internal object SystemNetworkSchemas {
     val DOWNLOADS = schema("downloads", R.string.InuDownloadsPage, R.drawable.entiny_download_folder, R.string.InuRootSystem) {
         section(R.string.InuFasterDownloadsSection) {
             toggle(InuConfig.FASTER_DOWNLOADS, R.string.InuFasterDownloads)
+            toggle(InuConfig.STRICT_DOWNLOADS, R.string.InuStrictDownloads)
             toggle(InuConfig.FASTER_UPLOADS, R.string.InuFasterUploads)
         }
         section(R.string.InuDownloadsPage) {

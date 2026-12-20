@@ -1,0 +1,54 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+index 551b2a8349..bc8310be3f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+@@ -216,6 +216,7 @@ public class FileLoadOperation {
+     protected TLRPC.InputFileLocation location;
+     private TLRPC.InputWebFileLocation webLocation;
+     private WebFile webFile;
++    private final boolean inu_strictDownloads = desu.inugram.InuConfig.STRICT_DOWNLOADS.getValue();
+     private volatile int state = stateIdle;
+     private volatile boolean paused;
+     private long downloadedBytes;
+@@ -1612,6 +1613,11 @@ public class FileLoadOperation {
+         if (state != stateDownloading && state != stateCancelling) {
+             return;
+         }
++        if (inu_strictDownloads && finishCode == FINISH_CODE_DEFAULT && !isPreloadVideoOperation && !preload && totalBytesCount > 0 &&
++                (downloadedBytes < totalBytesCount || (notLoadedBytesRanges != null && !notLoadedBytesRanges.isEmpty()))) {
++            onFail(false, state == stateCancelling ? 1 : 0);
++            return;
++        }
+         state = stateFinished;
+         notifyStreamListeners();
+         cleanup();
+@@ -2015,7 +2021,15 @@ public class FileLoadOperation {
+                         }
+                     }
+                     FileChannel channel = fileOutputStream.getChannel();
+-                    channel.write(bytes.buffer);
++                    if (inu_strictDownloads) {
++                        while (bytes.buffer.hasRemaining()) {
++                            if (channel.write(bytes.buffer) == 0) {
++                                throw new java.io.IOException("Incomplete media write");
++                            }
++                        }
++                    } else {
++                        channel.write(bytes.buffer);
++                    }
+                     channel.force(false);
+                     addPart(notLoadedBytesRanges, requestInfo.offset, requestInfo.offset + currentBytesSize, true);
+                     if (BuildVars.LOGS_ENABLED && FULL_LOGS) {
+@@ -2548,6 +2562,12 @@ public class FileLoadOperation {
+                     FileLog.e("received chunk but definitely cancelled offset=" + requestInfo.offset + " size=" + requestInfo.chunkSize + " token=" + requestInfo.requestToken);
+                     return;
+                 }
++                if (inu_strictDownloads && (state == stateCancelling || state == stateCanceled)) {
++                    if (requestInfo.whenCancelled != null) {
++                        requestInfo.whenCancelled.run();
++                    }
++                    return;
++                }
+                 if (requestInfo.cancelling) {
+                     FileLog.e("received cancelled chunk after cancelRequests! offset=" + requestInfo.offset + " size=" + requestInfo.chunkSize + " token=" + requestInfo.requestToken);
+                 }

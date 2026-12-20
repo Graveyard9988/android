@@ -3826,3 +3826,8 @@ message = "Keep passive chat previews from marking mentions, sign-up messages an
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-18T14:40:20+03:30"
 message = "Optionally show joined channels returned by personal channel search."
+
+[patches."media/incomplete-media-downloads.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-17T10:00:00+03:30"
+message = "Make strict download completion and cancellation checks optional."
