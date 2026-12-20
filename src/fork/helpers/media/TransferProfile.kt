@@ -21,17 +21,19 @@ class TransferProfile private constructor(
     private val reduced: Boolean,
 ) {
     private val generation = InuHooks.slotGeneration(account)
+    private val owner = UserConfig.getInstance(account).clientUserId
     private val custom = if (upload) mode == 4 else mode == 5
     val chunk = when {
         custom -> 262144 shl InuConfig.TRANSFER_CHUNK.value.coerceIn(0, 2)
         reduced || mode == 1 || mode == 6 -> 524288
         else -> 1048576
     }
-    val slots = when {
+    var slots = when {
         custom -> 2 shl (if (upload) InuConfig.TRANSFER_UL_SLOTS else InuConfig.TRANSFER_DL_SLOTS).value.coerceIn(0, 2)
         mode == 1 || mode == 6 || (upload && mode == 2) -> 4
         else -> 8
     }.coerceAtMost(if (reduced) 4 else 8)
+        private set
     private val target = when {
         upload && custom -> InuConfig.TRANSFER_UL_REQUESTS.value.coerceIn(4, 16)
         custom -> InuConfig.TRANSFER_DL_REQUESTS.value.coerceIn(4, 32)
@@ -54,6 +56,28 @@ class TransferProfile private constructor(
     private var finished = false
     private var displayedRequests = 0
     private var layout = ""
+
+    fun uploadSlots(nativeSlots: Int, capacity: Int): Int {
+        if (!reduced && !custom && mode != 1) slots = maxOf(slots, nativeSlots)
+        slots = minOf(slots, capacity)
+        return slots
+    }
+
+    @Synchronized
+    fun resize(chunkBytes: Int) {
+        layout = "${chunkBytes / 1024} KiB"
+        displayedRequests = 0
+        resume()
+    }
+
+    @Synchronized
+    fun fallback(chunkBytes: Int, limit: Int, connections: Int) {
+        probing = false
+        requests = limit
+        ceiling = limit
+        slots = connections
+        resize(chunkBytes)
+    }
 
     fun configure(nativeLimit: Int, chunkBytes: Int): Int {
         ceiling = when {
@@ -110,7 +134,7 @@ class TransferProfile private constructor(
         }
         history?.record(bytes, now)
         total += bytes
-        previous = now
+        previous = if (waiting) 0L else now
         meter.record(this, bytes, now)
         return requests
     }
@@ -123,15 +147,16 @@ class TransferProfile private constructor(
         meter.end(this, result, SystemClock.elapsedRealtime())
         if (history == null || !InuConfig.TRANSFER_HISTORY.value || (total == 0L && result == DONE)) return
         synchronized(historyLock) {
-            if (!InuHooks.isCurrentSlot(account, generation)) return
-            val prefs = UserConfig.getInstance(account).preferences
-            val key = historyKey(account)
+            val user = UserConfig.getInstance(account)
+            if (owner == 0L || user.clientUserId != owner || !InuHooks.isCurrentSlot(account, generation)) return
+            val prefs = user.preferences
+            val key = historyKey(owner)
             val duration = (SystemClock.elapsedRealtime() - started).coerceAtLeast(1L)
             val line = "${System.currentTimeMillis()}|$result|${if (upload) "↑" else "↓"} $route · ${modeLabel()} · " +
                 "${size(total)} / ${size(fileSize)} · ${duration / 1000}s · " +
                 "${label(R.string.InuTransferAverage)} ${size(total * 1000 / duration)}/s · " +
                 "${label(R.string.InuTransferPeak)} ${size(history.peak)}/s"
-            val old = prefs.getString(key, null).orEmpty().lineSequence().filter { it.isNotBlank() }.take(19)
+            val old = readHistory(prefs, key).orEmpty().lineSequence().filter { it.isNotBlank() }.take(19)
             prefs.edit().putString(key, (sequenceOf(line) + old).joinToString("\n")).apply()
         }
     }
@@ -196,9 +221,14 @@ class TransferProfile private constructor(
             if (result != FAILED) return
             failed++
             while (failures.isNotEmpty() && failures.first <= now - 60000) failures.removeFirst()
+            if (!InuConfig.TRANSFER_BACKOFF.value) {
+                failures.clear()
+                until = 0L
+                return
+            }
             failures.addLast(now)
             if (failures.size >= 3) {
-                if (InuConfig.TRANSFER_BACKOFF.value) until = now + 300000
+                until = now + 300000
                 failures.clear()
             }
         }
@@ -234,7 +264,12 @@ class TransferProfile private constructor(
         const val RESTART = 3
         private val historyLock = Any()
         private val meters = Array(UserConfig.MAX_ACCOUNT_COUNT) { arrayOf(Meter(), Meter()) }
-        private fun historyKey(account: Int) = "inu_transfer_history_${UserConfig.getInstance(account).clientUserId}"
+        private fun historyKey(owner: Long) = "inu_transfer_history_$owner"
+        private fun readHistory(prefs: android.content.SharedPreferences, key: String): String? = try {
+            prefs.getString(key, null)
+        } catch (_: ClassCastException) {
+            null
+        }
         private fun label(id: Int) = LocaleController.getString(id)
         private fun size(bytes: Long) = String.format(Locale.US, "%.2f MiB", bytes / 1048576.0)
 
@@ -271,7 +306,8 @@ class TransferProfile private constructor(
         fun clear(account: Int) {
             meters[account].forEach { it.clear() }
             synchronized(historyLock) {
-                UserConfig.getInstance(account).preferences.edit().remove(historyKey(account)).apply()
+                val user = UserConfig.getInstance(account)
+                user.preferences.edit().remove(historyKey(user.clientUserId)).apply()
             }
         }
 
@@ -281,7 +317,8 @@ class TransferProfile private constructor(
             appendLine("↑ " + meters[account][1].report(now))
             appendLine(label(R.string.InuTransferNoHistory))
             if (!InuConfig.TRANSFER_HISTORY.value) return@buildString
-            val history = UserConfig.getInstance(account).preferences.getString(historyKey(account), null) ?: return@buildString
+            val user = UserConfig.getInstance(account)
+            val history = readHistory(user.preferences, historyKey(user.clientUserId)) ?: return@buildString
             appendLine("\n" + label(R.string.InuTransferRecent))
             val results = listOf(R.string.InuTransferDone, R.string.InuTransferCancelled, R.string.InuTransferFailed, R.string.InuTransferRestart)
             val format = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
