@@ -385,7 +385,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI049 | deeplink / username / cached peer ID quick-open from… | inherited | 🐶 deeplink / username / cached peer ID quick-open from global search |
 | FI050 | mutual contact icon in contacts list | inherited | mutual contact icon in contacts list |
 | FI051 | customizable dialogs list pull-down action | inherited | customizable dialogs list pull-down action: reveal archive (stock), open archive directly (🐶 done right, without revealing the cell), open saved messages, open search, or disabled entirely. when the pull-down no longer leads to the archive, the archive row is hidden from the list and an "Archived Chats" entry appears in the drawer/overflow menu instead |
-| FI052 | interactive chat preview | inherited | interactive chat preview (long-tap avatar): tappable bubbles, no tap-to-expand |
+| FI052 | interactive chat preview | inherited | interactive chat preview (long-tap avatar): tappable bubbles, no tap-to-expand, no listened or watched receipts for ordinary voice and round video playback in preview |
 | FI053 | community display modes | inherited | 🐶 community display modes: regular / open on avatar long-tap / invisible |
 | FI054 | "select all" in the chat selection three-dot menu | inherited | "select all" in the chat selection three-dot menu (selects all loaded chats in the current folder tab) |
 | FI216 | news in the navigation drawer | inherited | 🐶 news item, opens the news feed as a standalone page |
@@ -1164,6 +1164,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E582 | round-video-branding | active | brand round videos with the entinyGram icon and name |  |
 | E583 | reg-date-icon | active | open the registration date from a calendar icon in the profile id row |  |
 | E584 | profile-restrictions | active | show what writing or calling a person will run into in their profile |  |
+| E585 | preview-read-guard | active | guard preview mentions, contact sign-ups and voice or round video playback |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

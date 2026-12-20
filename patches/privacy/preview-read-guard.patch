@@ -1,0 +1,85 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 41674941bc..64fadb142a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -1198,6 +1198,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+     private Timer progressTimer = null;
+     private final Object progressTimerSync = new Object();
+     private boolean downloadingCurrentMessage;
++    private java.lang.ref.WeakReference<MessageObject> inu_previewPlayback;
+     private boolean playMusicAgain;
+     private PlaylistGlobalSearchParams playlistGlobalSearchParams;
+     private AudioInfo audioInfo;
+@@ -2618,6 +2619,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                 playingMessageObject.resetPlayingProgress();
+                 NotificationCenter.getInstance(lastFile.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, playingMessageObject.getId(), 0);
+             }
++            boolean previewPlayback = inu_previewPlayback != null && inu_previewPlayback.get() == lastFile;
++            inu_previewPlayback = null;
+             playingMessageObject = null;
+             downloadingCurrentMessage = false;
+             if (notify) {
+@@ -2625,7 +2628,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                 hasAudioFocus = 0;
+                 int index = -1;
+                 if (voiceMessagesPlaylist != null) {
+-                    if (byVoiceEnd && !desu.inugram.helpers.media.NextAudioHelper.stopAfterVoice() && (index = voiceMessagesPlaylist.indexOf(lastFile)) >= 0) {
++                    if (byVoiceEnd && !previewPlayback && !desu.inugram.helpers.media.NextAudioHelper.stopAfterVoice() && (index = voiceMessagesPlaylist.indexOf(lastFile)) >= 0) {
+                         voiceMessagesPlaylist.remove(index);
+                         voiceMessagesPlaylistMap.remove(lastFile.getId());
+                         if (voiceMessagesPlaylist.isEmpty()) {
+@@ -2680,7 +2683,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+     }
+ 
+     private boolean isSamePlayingMessage(MessageObject messageObject) {
+-        return playingMessageObject != null && playingMessageObject.getDialogId() == messageObject.getDialogId() && playingMessageObject.getId() == messageObject.getId() && ((playingMessageObject.eventId == 0) == (messageObject.eventId == 0));
++        return playingMessageObject != null && playingMessageObject.currentAccount == messageObject.currentAccount &&
++                playingMessageObject.getDialogId() == messageObject.getDialogId() && playingMessageObject.getId() == messageObject.getId() && ((playingMessageObject.eventId == 0) == (messageObject.eventId == 0));
+     }
+ 
+     public boolean seekToProgress(MessageObject messageObject, float progress) {
+@@ -3779,7 +3783,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             }
+             return true;
+         }
+-        if (!messageObject.isOut() && (messageObject.isContentUnread())) {
++        // entiny: fileLoaded restarts playback after the preview may already have closed.
++        boolean previewPlayback = (playMusicAgain && playingMessageObject == messageObject &&
++                inu_previewPlayback != null && inu_previewPlayback.get() == messageObject) ||
++                desu.inugram.helpers.chat.PreviewReadGuard.protects(messageObject);
++        if (!previewPlayback && !messageObject.isOut() && messageObject.isContentUnread()) {
+             MessagesController.getInstance(messageObject.currentAccount).markMessageContentAsRead(messageObject);
+         }
+         boolean saved = false;
+@@ -3796,6 +3804,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             }
+         }
+         cleanupPlayer(notify, false);
++        inu_previewPlayback = previewPlayback ? new java.lang.ref.WeakReference<>(messageObject) : null;
+         shouldSavePositionForCurrentAudio = null;
+         lastSaveTime = 0;
+         playMusicAgain = false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index e896dade60..7b26412a7e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -22694,7 +22694,9 @@ public class ChatActivity extends BaseFragment implements
+ 
+             resumeDelayedFragmentAnimation();
+             MessageObject messageObject = messArr.get(0);
+-            getMessagesController().markDialogAsRead(dialog_id, messageObject.getId(), messageObject.getId(), messageObject.messageOwner.date, false, 0, 0, true, 0);
++            if (!inPreviewMode) {
++                getMessagesController().markDialogAsRead(dialog_id, messageObject.getId(), messageObject.getId(), messageObject.messageOwner.date, false, 0, 0, true, 0);
++            }
+             AndroidUtilities.cancelRunOnUIThread(fragmentTransitionRunnable);
+             fragmentTransitionRunnable.run();
+             return;
+@@ -32375,7 +32377,7 @@ public class ChatActivity extends BaseFragment implements
+                 } else if (view instanceof ChatActionCell) {
+                     message = ((ChatActionCell) view).getMessageObject();
+                 }
+-                if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
++                if (!value && message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
+                     if (!message.isVoice() && !message.isRoundVideo()) {
+                         if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {
+                             FileLog.d("InuMn[" + classGuid + "] preview read mid=" + message.getId() + " count=" + newMentionsCount + " view=[" + view.getTop() + "," + view.getBottom() + "] list=" + chatListView.getHeight() + " visible=[" + chatLayoutManager.findFirstVisibleItemPosition() + "," + chatLayoutManager.findLastVisibleItemPosition() + "] manualScroll=" + wasManualScroll + " from " + desu.inugram.helpers.DebugLogUtils.getCaller());
