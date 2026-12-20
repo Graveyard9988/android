@@ -42,24 +42,16 @@ index 52f9ef583e..6402d3f70d 100644
                  GLES20.glUniformMatrix4fv(cameraMatrixHandle, 1, false, cameraMatrix[i], 0);
                  GLES20.glUniformMatrix4fv(oppositeCameraMatrixHandle, 1, false, cameraMatrix[1 - i], 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 018cdf8ac9..5b2dde5814 100644
+index 018cdf8ac9..e5ef098be8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1438,12 +1438,16 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1438,7 +1438,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  }
                  final File cameraFile = AndroidUtilities.generatePicturePath(parentAlert.baseFragment instanceof ChatActivity && ((ChatActivity) parentAlert.baseFragment).isSecretChat(), null);
                  final boolean sameTakePictureOrientation = cameraView.getCameraSession().isSameTakePictureOrientation();
 -                cameraView.getCameraSession().setFlipFront(parentAlert.baseFragment instanceof ChatActivity || parentAlert.avatarPicker == 2);
 +                final boolean inu_mirrorPhoto = desu.inugram.helpers.chat.AttachCameraHelper.shouldMirrorFront(cameraView.isFrontface());
-+                cameraView.getCameraSession().setFlipFront(parentAlert.baseFragment instanceof ChatActivity || parentAlert.avatarPicker == 2 || inu_mirrorPhoto);
++                cameraView.getCameraSession().setFlipFront((parentAlert.baseFragment instanceof ChatActivity || parentAlert.avatarPicker == 2) && !inu_mirrorPhoto);
                  takingPhoto = CameraController.getInstance().takePicture(cameraFile, false, cameraView.getCameraSessionObject(), (orientation) -> {
                      takingPhoto = false;
                      if (cameraFile == null || parentAlert.destroyed) {
-                         return;
-                     }
-+                    if (inu_mirrorPhoto) {
-+                        desu.inugram.helpers.chat.AttachCameraHelper.mirrorPhotoFile(cameraFile);
-+                    }
- //                    Pair<Integer, Integer> orientation = AndroidUtilities.getImageOrientation(cameraFile);
-                     mediaFromExternalCamera = false;
-                     int width = 0, height = 0;

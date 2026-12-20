@@ -18,7 +18,6 @@ class RoundCameraControls(
     private val sessionSource: RoundRecorderHelper.RoundSessionProvider,
 ) {
     private var lens: RoundVideoSession.CameraCapabilities? = null
-    private var settleTries = 0
     private var pinchAnchor = 0f
     private var pinchEngaged = false
 
@@ -28,8 +27,6 @@ class RoundCameraControls(
             host.addView(view, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL))
         }
     } else null
-
-    private val settleRetry = Runnable { trySettle() }
 
     fun onCapabilities(capabilities: RoundVideoSession.CameraCapabilities?) {
         val old = lens
@@ -90,7 +87,6 @@ class RoundCameraControls(
     }
 
     private fun hide() {
-        host.removeCallbacks(settleRetry)
         arc?.show(false)
         arc?.release()
     }
@@ -101,19 +97,11 @@ class RoundCameraControls(
     }
 
     private fun settle() {
-        if (arc == null) return
-        host.removeCallbacks(settleRetry)
-        settleTries = 0
-        trySettle()
-    }
-
-    private fun trySettle() {
         val view = arc ?: return
         val session = sessionSource.get()
         val caps = lens
         if (session == null || caps == null || !controllable()) {
             view.show(false)
-            if (++settleTries <= SETTLE_ATTEMPTS) host.postDelayed(settleRetry, SETTLE_RETRY_MS)
             return
         }
         view.attach(
@@ -128,7 +116,5 @@ class RoundCameraControls(
     private companion object {
         const val PINCH_DEAD_CM = 0.3f
         const val PINCH_GAIN = 2.2f
-        const val SETTLE_ATTEMPTS = 10
-        const val SETTLE_RETRY_MS = 140L
     }
 }

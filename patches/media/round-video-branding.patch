@@ -1,0 +1,22 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
+index cf1bb20283..04eba10821 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
+@@ -998,7 +998,7 @@ final class RoundVideoOverlayRenderer {
+         int atlasHeight = logoAtlasHeight + textSize;
+ 
+         RLottieNative lottie = RLottieNative.createFromRawJson(
+-                AndroidUtilities.readRes(R.raw.plane_logo_plain)
++                AndroidUtilities.readRes(R.raw.inu_round_logo)
+         );
+         if (lottie == null) throw new IllegalStateException("Unable to load watermark animation");
+         Bitmap frameBitmap = Bitmap.createBitmap(logoSize, logoSize, Bitmap.Config.ARGB_8888);
+@@ -1011,7 +1011,7 @@ final class RoundVideoOverlayRenderer {
+             canvas.drawBitmap(frameBitmap, frameSize * x - logoOffset, frameSize * y - logoOffset, null);
+         }
+ 
+-        Bitmap text = AndroidUtilities.getBitmapFromRaw(R.raw.round_blur_overlay_text);
++        Bitmap text = AndroidUtilities.getBitmapFromRaw(R.raw.inu_round_overlay_text);
+         if (text != null) {
+             Bitmap scaled = Bitmap.createScaledBitmap(text, textSize, textSize, true);
+             Bitmap alpha = scaled.extractAlpha();

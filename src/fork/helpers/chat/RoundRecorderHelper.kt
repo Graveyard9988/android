@@ -49,13 +49,16 @@ object RoundRecorderHelper {
         return default
     }
 
-    private fun avcEncoderSupports(size: Int, fps: Int): Boolean = runCatching {
-        val info = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { codec ->
-            codec.isEncoder && codec.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) }
-        } ?: return@runCatching false
-        info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities
-            .areSizeAndRateSupported(size, size, fps.toDouble())
-    }.getOrDefault(false)
+    private val avcCapabilities by lazy {
+        runCatching {
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { codec ->
+                codec.isEncoder && codec.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) }
+            }?.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)?.videoCapabilities
+        }.getOrNull()
+    }
+
+    private fun avcEncoderSupports(size: Int, fps: Int): Boolean =
+        avcCapabilities?.areSizeAndRateSupported(size, size, fps.toDouble()) == true
 
     @JvmStatic
     fun audioBitrate(defaultBps: Int): Int =

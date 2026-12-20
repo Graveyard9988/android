@@ -37,34 +37,16 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 }
             )
         )
-        items.add(
-            UItem.asButton(
-                BUTTON_ROUND_FRAME_RATE,
-                LocaleController.getString(R.string.RoundVideoFrameRate),
-                SharedSettings.roundVideoFrameRate.get().value.toString() + " FPS",
+        if (DualCameraView.roundDualAvailableStatic(this.context)) {
+            items.add(
+                mkTwoLineCheckItem(
+                    TOGGLE_ROUND_RECORDER_DUAL_CAMERA,
+                    R.string.InuRoundRecorderDualCamera,
+                    R.string.InuRoundRecorderDualCameraInfo,
+                    InuConfig.ROUND_RECORDER_DUAL_CAMERA.value
+                )
             )
-        )
-        items.add(
-            UItem.asButton(
-                BUTTON_ROUND_BITRATE,
-                LocaleController.getString(R.string.RoundVideoBitrate),
-                formatRoundBitrate(SharedSettings.roundVideoVideoBitrate.get()),
-            )
-        )
-        items.add(
-            UItem.asButton(
-                BUTTON_ROUND_VIDEO_RESOLUTION,
-                LocaleController.getString(R.string.RoundVideoOutputResolution),
-                RoundRecorderHelper.roundSafeResolution(SharedSettings.roundVideoOutputResolution.get()).size.toString() + "p",
-            )
-        )
-        items.add(UItem.asButton(BUTTON_ROUND_CAMERA_RESOLUTION, LocaleController.getString(R.string.RoundVideoCameraResolution), roundCameraResolutionLabel(SharedSettings.roundVideoCameraResolution.get())))
-        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_BITRATE, LocaleController.getString(R.string.InuRoundAudioBitrate), roundAudioBitrateLabel()))
-        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_SOURCE, LocaleController.getString(R.string.InuRoundAudioSource), roundAudioSourceLabels()[InuConfig.ROUND_AUDIO_SOURCE.value.coerceIn(0, 4)]))
-        items.add(
-            UItem.asCheck(TOGGLE_ROUND_COMPOSITION, LocaleController.getString(R.string.RoundVideoCompositionEnabled))
-                .setChecked(SharedSettings.roundVideoComposition.get())
-        )
+        }
         items.add(
             mkTwoLineCheckItem(
                 TOGGLE_ROUND_RECORDER_MIRROR_FRONT,
@@ -81,16 +63,40 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_RECORDER_ZOOM_SLIDER.value
             )
         )
-        if (DualCameraView.roundDualAvailableStatic(this.context)) {
-            items.add(
-                mkTwoLineCheckItem(
-                    TOGGLE_ROUND_RECORDER_DUAL_CAMERA,
-                    R.string.InuRoundRecorderDualCamera,
-                    R.string.InuRoundRecorderDualCameraInfo,
-                    InuConfig.ROUND_RECORDER_DUAL_CAMERA.value
-                )
+        items.add(
+            UItem.asCheck(TOGGLE_ROUND_COMPOSITION, LocaleController.getString(R.string.RoundVideoCompositionEnabled))
+                .setChecked(SharedSettings.roundVideoComposition.get())
+        )
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.AccDescrVideoQuality)))
+        items.add(
+            UItem.asButton(
+                BUTTON_ROUND_VIDEO_RESOLUTION,
+                LocaleController.getString(R.string.RoundVideoOutputResolution),
+                RoundRecorderHelper.roundSafeResolution(SharedSettings.roundVideoOutputResolution.get()).size.toString() + "p",
             )
-        }
+        )
+        items.add(UItem.asButton(BUTTON_ROUND_CAMERA_RESOLUTION, LocaleController.getString(R.string.RoundVideoCameraResolution), roundCameraResolutionLabel(SharedSettings.roundVideoCameraResolution.get())))
+        items.add(
+            UItem.asButton(
+                BUTTON_ROUND_FRAME_RATE,
+                LocaleController.getString(R.string.RoundVideoFrameRate),
+                SharedSettings.roundVideoFrameRate.get().value.toString() + " FPS",
+            )
+        )
+        items.add(
+            UItem.asButton(
+                BUTTON_ROUND_BITRATE,
+                LocaleController.getString(R.string.RoundVideoBitrate),
+                formatRoundBitrate(SharedSettings.roundVideoVideoBitrate.get()),
+            )
+        )
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.Sound)))
+        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_BITRATE, LocaleController.getString(R.string.InuRoundAudioBitrate), roundAudioBitrateLabel()))
+        items.add(UItem.asButton(BUTTON_ROUND_AUDIO_SOURCE, LocaleController.getString(R.string.InuRoundAudioSource), roundAudioSourceLabels()[InuConfig.ROUND_AUDIO_SOURCE.value.coerceIn(0, 4)]))
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuAttachCamera)))
@@ -269,7 +275,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
 
         private val roundAudioBitrates = listOf(0, 32, 64, 96, 128, 192)
 
-        // расширяет базовый список из RoundVideoSettingsActivity (750k..2M) до 4M; пишет в SharedSettings
         private fun roundBitrates(): List<Int> = listOf(desu.inugram.helpers.chat.RoundBitrateBudget.AUTO, 750_000, 1_000_000, 1_200_000, 2_000_000)
 
         private fun roundAudioBitrateLabel(): String =
