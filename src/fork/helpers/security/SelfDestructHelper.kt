@@ -5,9 +5,36 @@ import desu.inugram.helpers.archive.DeletedMessagesHelper
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
+import org.telegram.tgnet.TLRPC
 
 object SelfDestructHelper {
     private var forceViewed = false
+
+    @JvmStatic
+    fun showViewOnceAsRegular(message: MessageObject?): Boolean =
+        message?.messageOwner?.media?.ttl_seconds == Int.MAX_VALUE && !message.isOutOwner &&
+            shouldBypassOneTimeGate(message.dialogId) && message.isSecretMedia
+
+    internal fun missingViewOnceMedia(message: TLRPC.Message): Boolean {
+        val media = message.media ?: return false
+        if (media.ttl_seconds != Int.MAX_VALUE || message.out || message.id <= 0 ||
+            !InuConfig.SAVE_VIEW_ONCE_MEDIA.value || !DialogObject.isUserDialog(MessageObject.getDialogId(message))) return false
+        return when (media) {
+            is TLRPC.TL_messageMediaPhoto -> media.photo == null || media.photo is TLRPC.TL_photoEmpty
+            is TLRPC.TL_messageMediaDocument -> media.document == null || media.document is TLRPC.TL_documentEmpty
+            else -> false
+        }
+    }
+
+    internal fun restoreViewOnceMedia(old: TLRPC.Message?, message: TLRPC.Message) {
+        if (old == null || !missingViewOnceMedia(message) || old.out || old.id != message.id || old.date != message.date) return
+        val media = old.media ?: return
+        if (media.ttl_seconds != Int.MAX_VALUE || MessageObject.getDialogId(old) != MessageObject.getDialogId(message)) return
+        if (message.media is TLRPC.TL_messageMediaPhoto && media.photo is TLRPC.TL_photo ||
+            message.media is TLRPC.TL_messageMediaDocument && media.document is TLRPC.TL_document) {
+            message.media = media
+        }
+    }
 
     // entiny: opening one-time media does not tell the sender unless the user marks it as viewed
     @JvmStatic

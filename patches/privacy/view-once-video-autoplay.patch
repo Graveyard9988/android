@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index e0a05dc453..e32c134616 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -44436,7 +44436,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+         @Override
+         public void didStartVideoStream(MessageObject message) {
+-            if (message.isVideo()) {
++            if (message.isVideo() && !desu.inugram.helpers.security.SelfDestructHelper.showViewOnceAsRegular(message)) {
+                 sendSecretMessageRead(message, true);
+             }
+         }

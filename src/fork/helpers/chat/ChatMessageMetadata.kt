@@ -8,6 +8,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.menu.MenuOrderEntry
 import desu.inugram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.security.SelfDestructHelper.showViewOnceAsRegular
 import desu.inugram.helpers.translate.TranslateHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -61,6 +62,7 @@ internal object ChatMessageMetadata {
             DeletedMessagesHelper.isKept(msg),
             getForwardsCount(msg),
             isBookmarked(msg),
+            showViewOnceAsRegular(msg),
         )
         if (InuConfig.COMPACT_EDITED.value && (msg.isEdited || msg.isEditing)) hash = hash * 31 + 7
         if (InuConfig.LINK_PREVIEW_SPOILER.value &&
@@ -77,6 +79,7 @@ internal object ChatMessageMetadata {
         deleted: Boolean,
         forwards: Int,
         bookmarked: Boolean,
+        viewOnce: Boolean,
     ): Int {
         var hash = 0
         if (translationHash != null) {
@@ -95,11 +98,13 @@ internal object ChatMessageMetadata {
             hash = hash * 31 + forwards
         }
         if (bookmarked) hash = hash * 31 + 6
+        if (viewOnce) hash = hash * 31 + 9
         return hash
     }
 
     fun extraTimeWidth(msg: MessageObject?, edited: Boolean = false): Int {
         var width = TranslateHelper.extraTimeWidth(msg)
+        if (showViewOnceAsRegular(msg)) width += AndroidUtilities.dp(13f)
         if (BlockedMessagesHelper.shouldSpoil(msg)) {
             width += AndroidUtilities.dp(11f)
         }
@@ -134,13 +139,18 @@ internal object ChatMessageMetadata {
         val showDeleted = deleted && InuConfig.DELETED_MARK_STYLE.value != InuConfig.DeletedMarkStyleItem.NOTHING
         val compactEdited = !deleted && edited && InuConfig.COMPACT_EDITED.value
         val bookmarked = isBookmarked(msg)
-        if (translationHash == null && !spoiled && !showDeleted && !compactEdited && !bookmarked) {
+        val viewOnce = showViewOnceAsRegular(msg)
+        if (translationHash == null && !spoiled && !showDeleted && !compactEdited && !bookmarked && !viewOnce) {
             return time
         }
-        val additionsHash = timeAdditionsHash(translationHash, spoiled, deleted, getForwardsCount(msg), bookmarked)
+        val additionsHash = timeAdditionsHash(translationHash, spoiled, deleted, getForwardsCount(msg), bookmarked, viewOnce)
         val key = 31 * (31 * time.hashCode() + additionsHash) + (if (compactEdited) 1 else 0)
         timePrefixCache[msg]?.let { if (it.key == key) return it.text }
         val sb = SpannableStringBuilder()
+        if (viewOnce) {
+            appendTimeIcon(sb, R.drawable.mini_viewonce, sizeDp = 13f)
+            sb.append("1 ")
+        }
         if (translationHash != null) TranslateHelper.appendTimePrefix(sb, msg)
         if (spoiled) {
             appendTimeIcon(sb, R.drawable.msg_block, sizeDp = 11f, translateYDp = 1f)

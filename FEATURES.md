@@ -45,7 +45,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE205 | hidden message details | active | extra rows in the message details menu: link targets behind text, bot button data, other video qualities, sender data center, restriction and fact-check notes, view-once state, file metadata, location records; off by default (2026-12-13) |
 | FE203 | profile insights | active | a profile menu item lists every profile photo with its date, data center, sizes and video avatar, which photo is personal or public, and the account flags and fields the server sends; off by default (2026-12-15) |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
-| FE004 | self-destructing media | active | save view-once photos, videos, video notes and voice notes, keep secret-chat media and timed text playable |
+| FE004 | self-destructing media | active | keep view-once media with a 1 next to the time when shown as regular media, mark it as viewed manually when automatic receipts are off, and keep secret-chat media and timed text playable |
 | FE005 | save user info | active | phone country, registration date, change log of name, username, bio and photo |
 | FE006 | read time | active | tap the time of your outgoing private message to see the saved read time, including while local history loads. optionally show an in-app alert when a private chat sends a new read receipt |
 | FE007 | presence logger | active | per-contact online and offline history with notifications |
@@ -1151,6 +1151,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E571 | remote-secret-delete | active | distinguish remote secret chat deletion from normal timer expiry | |
 | E572 | confirm-bot-commands | active | confirm tapped bot commands before sending |  |
 | E573 | member-messages | active | search a member's messages from the member menu |  |
+| E574 | keep-view-once | active | reopen kept view-once photos from the encrypted cache in the regular viewer |  |
+| E575 | view-once-video-autoplay | active | mark a view-once video as viewed only when opened, never during inline autoplay |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

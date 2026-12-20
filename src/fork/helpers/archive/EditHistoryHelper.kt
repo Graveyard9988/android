@@ -2,6 +2,7 @@ package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.security.SelfDestructHelper
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
@@ -64,6 +65,7 @@ object EditHistoryHelper {
 
     @JvmStatic
     fun onStoredEdit(account: Int, oldMessage: TLRPC.Message?, newMessage: TLRPC.Message) {
+        SelfDestructHelper.restoreViewOnceMedia(oldMessage, newMessage)
         if (!isSaveEditedEnabled()) return
         val dialogId = MessageObject.getDialogId(newMessage)
         val source = oldMessage ?: ArchiveCache.shadow(account, dialogId, newMessage.id)
@@ -78,12 +80,13 @@ object EditHistoryHelper {
     // entiny: a history page overwrites stored rows without an edit update, so the old version is compared before stock replaces it
     @JvmStatic
     fun onStoredHistory(db: SQLiteDatabase, account: Int, dialogId: Long, messages: ArrayList<TLRPC.Message>) {
-        if (!isSaveEditedEnabled()) return
-        val edited = messages.filter { it.edit_date != 0 && it.id > 0 }
-        if (edited.isEmpty()) return
+        val edits = isSaveEditedEnabled()
+        if (!edits && !InuConfig.SAVE_VIEW_ONCE_MEDIA.value) return
+        val candidates = messages.filter { (edits && it.edit_date != 0 && it.id > 0) || SelfDestructHelper.missingViewOnceMedia(it) }
+        if (candidates.isEmpty()) return
         try {
-            val stored = ArchiveStore.storedMessages(db, dialogId, edited.map { it.id })
-            for (message in edited) onStoredEdit(account, stored[message.id] ?: continue, message)
+            val stored = ArchiveStore.storedMessages(db, dialogId, candidates.map { it.id })
+            for (message in candidates) onStoredEdit(account, stored[message.id] ?: continue, message)
         } catch (e: Throwable) {
             android.util.Log.d(TAG, "history edit check failed", e)
         }
