@@ -2,6 +2,7 @@ package desu.inugram.ui.settings
 
 import android.view.View
 import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.menu.MenuOrderEntry
 import desu.inugram.helpers.menu.MessageMenuConfig
@@ -195,6 +196,16 @@ class MessageMenuOrderActivity : MenuOrderActivity<MessageMenuConfig.Item>() {
     }
 
     companion object {
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "message-menu-order",
+            titleRes = R.string.InuMessageMenuOrder,
+            iconRes = R.drawable.entiny_message_menu,
+            factory = ::MessageMenuOrderActivity,
+            aliases = listOf("message-insights"),
+            parentTitleRes = R.string.InuMenuItemsVisibility,
+        )
+
         private val MASTER_TOGGLE_ID = InuUtils.generateId()
         private val PLACEMENT_ID = InuUtils.generateId()
         // entiny: distinct from base SHADOW_END so DiffUtil does not alias shadows on structural change

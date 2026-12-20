@@ -117,8 +117,6 @@ internal object ChatSchemas {
 
     val CHAT_GESTURES = schema("chat-gestures", R.string.InuChatGestures, R.drawable.entiny_options_menu, R.string.InuRootChats) {
         section(R.string.InuMenus) {
-            link(R.string.InuChatMenuOrder, R.drawable.entiny_options_menu, slug = "chat-menu-order") { ChatMenuOrderActivity() }
-            link(R.string.InuMessageMenuOrder, R.drawable.entiny_message_menu, slug = "message-menu-order") { MessageMenuOrderActivity() }
             toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
             toggle(InuConfig.IOS_MESSAGE_MENU, R.string.InuIosMessageMenu, onChange = { page, _ -> page.refresh() })
             choice(

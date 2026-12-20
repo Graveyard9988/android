@@ -1,6 +1,7 @@
 package desu.inugram.ui.settings
 
 import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.menu.ProfileInfoMenuConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -12,4 +13,15 @@ class ProfileInfoMenuOrderActivity : MenuOrderActivity<ProfileInfoMenuConfig.Ite
     override val resetStringRes = R.string.InuProfileInfoRowsReset
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuProfileInfoRowsOrder)
+
+    companion object {
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "profile-info-rows-order",
+            titleRes = R.string.InuProfileInfoRowsOrder,
+            iconRes = R.drawable.entiny_profile_info_order,
+            factory = ::ProfileInfoMenuOrderActivity,
+            parentTitleRes = R.string.InuMenuItemsVisibility,
+        )
+    }
 }

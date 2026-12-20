@@ -13,9 +13,15 @@ import org.telegram.ui.Components.UniversalAdapter
 
 class MenuItemVisibilityActivity(private val surfaceFilter: String? = null) : SettingsPageActivity() {
     private val discoveredRows = DiscoveredMenuRows()
+    private val surfaceIds = HashMap<String, Int>()
 
     override fun getTitle(): CharSequence = surfaceFilter?.let(::surfaceTitle)
         ?: LocaleController.getString(R.string.InuMenuItemsVisibility)
+
+    override fun onResume() {
+        super.onResume()
+        if (surfaceFilter == null) listView?.adapter?.update(true)
+    }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         if (surfaceFilter == null) {
@@ -25,17 +31,24 @@ class MenuItemVisibilityActivity(private val surfaceFilter: String? = null) : Se
                 })
             }
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuMenuItemsVisibilityInfo)))
+            val grouped = MenuItemVisibilityHelper.items(null).groupBy { it.surface }
+            if (grouped.isEmpty()) return
+            items.add(UItem.asHeader(LocaleController.getString(R.string.InuMenuItemsDiscovered)))
+            for ((surface, entries) in grouped) {
+                val visible = entries.count { !MenuItemVisibilityHelper.isHidden(it.key) }
+                val value = if (visible == entries.size) "${entries.size}" else "$visible/${entries.size}"
+                val id = surfaceIds.getOrPut(surface) { InuUtils.generateId() }
+                items.add(mkSubPageButton(id, surfaceTitle(surface), value).also {
+                    it.`object` = surface
+                })
+            }
+            items.add(UItem.asShadow(null))
+            return
         }
         val discovered = MenuItemVisibilityHelper.items(surfaceFilter)
         if (discovered.isEmpty()) return
-        if (surfaceFilter == null) items.add(UItem.asHeader(LocaleController.getString(R.string.InuMenuItemsDiscovered)))
         val ctx = context
-        var surface: String? = null
         for (entry in discovered) {
-            if (entry.surface != surface) {
-                surface = entry.surface
-                items.add(UItem.asHeader(surfaceTitle(surface)))
-            }
             items.add(discoveredRows.build(ctx, entry))
         }
         items.add(UItem.asShadow(null))
@@ -44,6 +57,7 @@ class MenuItemVisibilityActivity(private val surfaceFilter: String? = null) : Se
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (val entry = item.`object`) {
             is Editor -> presentFragment(entry.create())
+            is String -> presentFragment(MenuItemVisibilityActivity(entry))
             is MenuItemVisibilityEntry -> discoveredRows.toggle(entry)
         }
     }
@@ -56,7 +70,6 @@ class MenuItemVisibilityActivity(private val surfaceFilter: String? = null) : Se
         InuConfig.ATTACH_HIDDEN.key -> LocaleController.getString(R.string.InuAttachHideMenu)
         "ProfileActivity" -> LocaleController.getString(R.string.MyProfile)
         "DialogsActivity" -> LocaleController.getString(R.string.Chats)
-        "ChatActivity" -> LocaleController.getString(R.string.InuChatMenuOrder)
         "StickerPreviewViewer", "EmojiView" -> LocaleController.getString(R.string.StickersName)
         "TranslateAlert2", "ChatMessageCell" -> LocaleController.getString(R.string.TranslateMessage)
         "ContactsActivity" -> LocaleController.getString(R.string.Contacts)

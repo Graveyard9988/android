@@ -57,7 +57,6 @@ internal object AppearanceSchemas {
                 },
                 slug = "local-names",
             ) { LocalNamesSettingsActivity() }
-            link(R.string.InuProfileInfoRowsOrder, R.drawable.entiny_profile_info_order, slug = "profile-info-rows-order") { ProfileInfoMenuOrderActivity() }
         }
         section(R.string.InuAccountsSection) {
             toggle(InuConfig.SETTINGS_SHOW_ACCOUNTS, R.string.InuSettingsShowAccounts)
@@ -66,7 +65,6 @@ internal object AppearanceSchemas {
                 visible = { UserConfig.getActivatedAccountsCount() > 1 },
                 onChange = { page, _ -> page.parentActivity?.let { ShortcutHelper.sync(it) } },
             )
-            link(R.string.InuProfileSettingsRowsOrder, R.drawable.entiny_profile_settings_order, slug = "profile-settings-rows-order") { ProfileSettingsMenuOrderActivity() }
         }
         section {
             boolGroup(

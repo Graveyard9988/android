@@ -129,7 +129,6 @@ internal object InterfaceSchemas {
         section {
             link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
             link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
-            link(R.string.InuDialogsMenuOrder, R.drawable.entiny_compact_view, slug = "dialogs-menu-open") { DialogsMenuOrderActivity() }
         }
         section(R.string.InuCategoryAppearance) {
             toggle(InuConfig.IOS_CHAT_LIST, R.string.InuIosChatList)
@@ -347,7 +346,6 @@ internal object InterfaceSchemas {
                     if (needsRestart) page.showRestart()
                 },
             )
-            link(R.string.InuDrawerMenuOrder, R.drawable.entiny_side_menu, slug = "drawer-menu-open") { DrawerMenuOrderActivity() }
             toggle(
                 InuConfig.DRAWER_BACK_GESTURE, R.string.InuDrawerBackGesture, R.string.InuDrawerBackGestureInfo,
                 visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.NAVIGATION_DRAWER.value },

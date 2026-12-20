@@ -54,7 +54,8 @@ class DialogsMenuOrderActivity : MenuOrderActivity<DialogsMenuConfig.Item>() {
             titleRes = R.string.InuDialogsMenuOrder,
             iconRes = R.drawable.entiny_compact_view,
             factory = ::DialogsMenuOrderActivity,
-            parentTitleRes = R.string.InuRootInterface,
+            aliases = listOf("dialogs-menu-open"),
+            parentTitleRes = R.string.InuMenuItemsVisibility,
             autoCollect = false,
             entries = listOf(
                 SearchRegistry.Entry(
