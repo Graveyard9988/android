@@ -229,7 +229,6 @@ object InuConfig {
     @JvmField val WARN_LINK_MISMATCH = flag("warn_link_mismatch")
     @JvmField val POLL_PREVIEW = flag("poll_preview")
     @JvmField val BURN_MESSAGE = flag("burn_message")
-    @JvmField val MESSAGE_INSIGHTS = flag("message_insights")
     @JvmField val PROFILE_INSIGHTS = flag("profile_insights")
     @JvmField val SHOW_SECONDS = flag("show_seconds")
     val CHAT_CALENDAR = StringItem("chat_calendar", "")

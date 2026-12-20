@@ -23,6 +23,7 @@ object Schemas {
         "hide-bottom-bar-non-joined" to listOf("hide-join-bar"),
         "hide-reactions-entry" to listOf("hide-reaction-entry"),
         "mention-separator-for-bots" to listOf("mention-separator-bots"),
+        "message-menu-order" to listOf("message-insights"),
         "recent-chats-enabled" to listOf("recent-chats-open", "recent-chats-toggle"),
         "save-read-time" to listOf("save-last-seen"),
         "strip-tracking-params-on-paste" to listOf("strip-tracking-params-paste"),

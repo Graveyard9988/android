@@ -1,14 +1,34 @@
 package desu.inugram.helpers.chat
 
 import android.media.MediaMetadataRetriever
+import android.os.Build
+import android.webkit.MimeTypeMap
 import androidx.exifinterface.media.ExifInterface
 import org.telegram.messenger.FileLog
 import java.io.File
 import java.util.Locale
 
-// entiny: what a shared file says about where it came from: exif of pictures sent as files, container tags of video and audio and the container brand; telegram strips this from compressed photos, so only files carry it
-object MediaInsights {
-    // entiny: iphones write quicktime containers ("qt  "); android cameras and telegram's own compression write iso mp4 brands
+internal class MediaInsights(file: File, mime: String, audio: Boolean, video: Boolean) {
+    companion object {
+        fun supports(mime: String) = mime.startsWith("image/") || mime.startsWith("audio/") || mime.startsWith("video/")
+    }
+
+    val rows = ArrayList<Pair<String, String>>()
+    var title: String? = null
+        private set
+    var artist: String? = null
+        private set
+    var audioBitrate = 0L
+        private set
+    var sampleRate = 0
+        private set
+    var bitDepth = 0
+        private set
+    var frameRate = 0f
+        private set
+    var captureRate = 0f
+        private set
+
     private fun brand(file: File): String? = try {
         file.inputStream().use { input ->
             val head = ByteArray(12)
@@ -18,15 +38,18 @@ object MediaInsights {
         null
     }
 
-    @JvmStatic
-    fun rows(file: File, mime: String?): List<Pair<String, String>> {
-        val out = ArrayList<Pair<String, String>>()
-        val lower = file.name.lowercase(Locale.US)
-        val isImage = mime?.startsWith("image/") == true || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".heic") || lower.endsWith(".png") || lower.endsWith(".webp") || lower.endsWith(".dng")
-        if (isImage) {
+    init {
+        val type = if (audio || video || supports(mime)) mime else {
+            val ext = file.extension.lowercase(Locale.US)
+            when (ext) {
+                "heic", "dng" -> "image/$ext"
+                else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext).orEmpty()
+            }
+        }
+        if (!audio && !video && type.startsWith("image/")) {
             try {
                 val exif = ExifInterface(file.absolutePath)
-                fun tag(label: String, key: String) = exif.getAttribute(key)?.trim()?.takeIf { it.isNotEmpty() }?.let { out.add(label to it) }
+                fun tag(label: String, key: String) = exif.getAttribute(key)?.trim()?.takeIf { it.isNotEmpty() }?.let { rows.add(label to it) }
                 tag("Make", ExifInterface.TAG_MAKE)
                 tag("Model", ExifInterface.TAG_MODEL)
                 tag("Software", ExifInterface.TAG_SOFTWARE)
@@ -40,34 +63,60 @@ object MediaInsights {
                 tag("Artist", ExifInterface.TAG_ARTIST)
                 tag("Copyright", ExifInterface.TAG_COPYRIGHT)
                 tag("Description", ExifInterface.TAG_IMAGE_DESCRIPTION)
-                exif.latLong?.let { out.add("GPS" to String.format(Locale.US, "%.6f, %.6f", it[0], it[1])) }
-                exif.getAltitude(Double.NaN).takeIf { !it.isNaN() }?.let { out.add("Altitude" to String.format(Locale.US, "%.1f m", it)) }
+                exif.latLong?.let { rows.add("GPS" to String.format(Locale.US, "%.6f, %.6f", it[0], it[1])) }
+                exif.getAltitude(Double.NaN).takeIf { !it.isNaN() }?.let { rows.add("Altitude" to String.format(Locale.US, "%.1f m", it)) }
             } catch (e: Throwable) {
                 FileLog.e(e)
+            }
+        } else if (audio || video || supports(type)) {
+            try {
+                val retriever = MediaMetadataRetriever()
+                try {
+                    retriever.setDataSource(file.absolutePath)
+                    readTags(retriever, audio, video)
+                } finally {
+                    retriever.release()
+                }
+            } catch (e: Exception) {
+                FileLog.e(e)
+            }
+            brand(file)?.trim()?.takeIf { it.isNotEmpty() }?.let { rows.add("Container" to it) }
+        }
+    }
+
+    private fun readTags(retriever: MediaMetadataRetriever, audio: Boolean, video: Boolean) {
+        fun read(key: Int) = retriever.extractMetadata(key)?.trim()?.takeIf { it.isNotEmpty() }
+        fun tag(label: String, key: Int) = read(key)?.let { rows.add(label to it) }
+
+        if (audio) {
+            title = read(MediaMetadataRetriever.METADATA_KEY_TITLE)
+            artist = read(MediaMetadataRetriever.METADATA_KEY_ARTIST) ?: read(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST)
+            audioBitrate = read(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toLongOrNull() ?: 0L
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                sampleRate = read(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)?.toIntOrNull() ?: 0
+                bitDepth = read(MediaMetadataRetriever.METADATA_KEY_BITS_PER_SAMPLE)?.toIntOrNull() ?: 0
             }
         } else {
-            val retriever = MediaMetadataRetriever()
-            try {
-                retriever.setDataSource(file.absolutePath)
-                fun tag(label: String, key: Int) = retriever.extractMetadata(key)?.trim()?.takeIf { it.isNotEmpty() }?.let { out.add(label to it) }
-                tag("Created", MediaMetadataRetriever.METADATA_KEY_DATE)
-                tag("Location", MediaMetadataRetriever.METADATA_KEY_LOCATION)
-                tag("Title", MediaMetadataRetriever.METADATA_KEY_TITLE)
-                tag("Artist", MediaMetadataRetriever.METADATA_KEY_ARTIST)
-                tag("Album", MediaMetadataRetriever.METADATA_KEY_ALBUM)
-                tag("Author", MediaMetadataRetriever.METADATA_KEY_AUTHOR)
-                tag("Composer", MediaMetadataRetriever.METADATA_KEY_COMPOSER)
-                tag("Writer", MediaMetadataRetriever.METADATA_KEY_WRITER)
-                tag("Genre", MediaMetadataRetriever.METADATA_KEY_GENRE)
-                tag("Year", MediaMetadataRetriever.METADATA_KEY_YEAR)
-                tag("Frame rate", MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)
-            } catch (e: Throwable) {
-                FileLog.e(e)
-            } finally {
-                runCatching { retriever.release() }
-            }
-            brand(file)?.let { out.add("Container" to it.trim()) }
+            tag("Title", MediaMetadataRetriever.METADATA_KEY_TITLE)
+            tag("Artist", MediaMetadataRetriever.METADATA_KEY_ARTIST)
         }
-        return out
+        if (video) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val frames = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)?.toLongOrNull() ?: 0L
+                val duration = read(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                if (frames > 0 && duration > 0) frameRate = (frames * 1000.0 / duration).toFloat()
+            }
+            captureRate = read(MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)?.toFloatOrNull() ?: 0f
+        } else {
+            tag("Frame rate", MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)
+        }
+        tag("Created", MediaMetadataRetriever.METADATA_KEY_DATE)
+        tag("Location", MediaMetadataRetriever.METADATA_KEY_LOCATION)
+        tag("Album", MediaMetadataRetriever.METADATA_KEY_ALBUM)
+        tag("Author", MediaMetadataRetriever.METADATA_KEY_AUTHOR)
+        tag("Composer", MediaMetadataRetriever.METADATA_KEY_COMPOSER)
+        tag("Writer", MediaMetadataRetriever.METADATA_KEY_WRITER)
+        tag("Genre", MediaMetadataRetriever.METADATA_KEY_GENRE)
+        tag("Year", MediaMetadataRetriever.METADATA_KEY_YEAR)
     }
 }

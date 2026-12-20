@@ -1439,8 +1439,6 @@
     <string name="InuBurnConfirm">チャットの全員に対してメッセージを削除します。コピーが残るのはあなただけです。</string>
     <string name="InuBurnDo">焼却</string>
     <string name="InuBurnDone">メッセージを焼却しました</string>
-    <string name="InuMessageInsights">メッセージの隠し詳細</string>
-    <string name="InuMessageInsightsInfo">メッセージ詳細に行を追加します：文中リンクの実際の宛先、ボットボタンのデータ、他の動画画質、送信者のデータセンターとおおよその登録日、制限・ファクトチェックの注記、一度だけ表示の状態、送信者の端末の推測を含むファイルメタデータ、位置情報</string>
     <string name="InuInsQualities">他の動画画質</string>
     <string name="InuInsSenderDc">送信者のデータセンター</string>
     <string name="InuInsRestriction">制限</string>
@@ -1495,8 +1493,10 @@
     <string name="InuMsgDetailAudioBitrate">オーディオビットレート</string>
     <string name="InuMsgDetailAudioType">オーディオタイプ</string>
     <string name="InuMsgDetailAutoDelete">自動削除</string>
+    <string name="InuMsgDetailAvatarDc">プロフィール写真のデータセンター</string>
     <string name="InuMsgDetailBitDepth">ビット深度</string>
     <string name="InuMsgDetailBitrate">ビットレート</string>
+    <string name="InuMsgDetailCaptureFps">撮影時のフレームレート</string>
     <string name="InuMsgDetailChannels">チャンネル数</string>
     <string name="InuMsgDetailCompression">圧縮形式</string>
     <string name="InuMsgDetailCustomEmoji">カスタム絵文字</string>
@@ -1505,14 +1505,17 @@
     <string name="InuMsgDetailDuration">長さ</string>
     <string name="InuMsgDetailEdited">編集済み</string>
     <string name="InuMsgDetailEmojiPackCreators">絵文字パックの作成者</string>
+    <string name="InuMsgDetailFileArtist">ファイルのタグにあるアーティスト</string>
     <string name="InuMsgDetailFileName">ファイル名</string>
     <string name="InuMsgDetailFilePath">ファイルパス</string>
     <string name="InuMsgDetailFileSize">ファイルサイズ</string>
+    <string name="InuMsgDetailFileTitle">ファイルのタグにあるタイトル</string>
     <string name="InuMsgDetailForwardDate">転送日時</string>
     <string name="InuMsgDetailForwards">共有数</string>
     <string name="InuMsgDetailFps">FPS</string>
     <string name="InuMsgDetailLossless">ロスレス (Lossless)</string>
     <string name="InuMsgDetailLossy">ロッシー (Lossy)</string>
+    <string name="InuMsgDetailMediaDc">添付ファイルのデータセンター</string>
     <string name="InuMsgDetailMimeType">MIME タイプ</string>
     <string name="InuMsgDetailMono">モノラル</string>
     <string name="InuMsgDetailMusicTrack">楽曲トラック</string>

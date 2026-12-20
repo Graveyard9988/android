@@ -1456,8 +1456,6 @@
     <string name="InuBurnConfirm">سيحذف هذا الرسالة للجميع في المحادثة، وتبقى نسخة عندك فقط.</string>
     <string name="InuBurnDo">احرق</string>
     <string name="InuBurnDone">تم حرق الرسالة</string>
-    <string name="InuMessageInsights">تفاصيل الرسالة المخفية</string>
-    <string name="InuMessageInsightsInfo">يضيف صفوفًا إلى تفاصيل الرسالة: وجهات الروابط خلف النص، بيانات أزرار البوت، جودات الفيديو الأخرى، مركز بيانات المرسل وتاريخ تسجيله التقريبي، ملاحظات التقييد وتدقيق الحقائق، حالة العرض لمرة واحدة، بيانات الملف مع تخمين جهاز المرسل، وسجلات الموقع</string>
     <string name="InuInsQualities">جودات فيديو أخرى</string>
     <string name="InuInsSenderDc">مركز بيانات المرسل</string>
     <string name="InuInsRestriction">تقييد</string>
@@ -1512,8 +1510,10 @@
     <string name="InuMsgDetailAudioBitrate">معدل بت الصوت</string>
     <string name="InuMsgDetailAudioType">نوع الصوت</string>
     <string name="InuMsgDetailAutoDelete">الحذف التلقائي</string>
+    <string name="InuMsgDetailAvatarDc">مركز بيانات صورة الحساب</string>
     <string name="InuMsgDetailBitDepth">عمق البت</string>
     <string name="InuMsgDetailBitrate">معدل البت</string>
+    <string name="InuMsgDetailCaptureFps">معدل إطارات التصوير</string>
     <string name="InuMsgDetailChannels">القنوات</string>
     <string name="InuMsgDetailCompression">الضغط</string>
     <string name="InuMsgDetailCustomEmoji">إيموجي مخصص</string>
@@ -1522,14 +1522,17 @@
     <string name="InuMsgDetailDuration">المدة</string>
     <string name="InuMsgDetailEdited">تم التعديل</string>
     <string name="InuMsgDetailEmojiPackCreators">منشئو حزمة الإيموجي</string>
+    <string name="InuMsgDetailFileArtist">الفنان في وسوم الملف</string>
     <string name="InuMsgDetailFileName">اسم الملف</string>
     <string name="InuMsgDetailFilePath">مسار الملف</string>
     <string name="InuMsgDetailFileSize">حجم الملف</string>
+    <string name="InuMsgDetailFileTitle">العنوان في وسوم الملف</string>
     <string name="InuMsgDetailForwardDate">تاريخ إعادة التوجيه</string>
     <string name="InuMsgDetailForwards">المشاركات</string>
     <string name="InuMsgDetailFps">إطارات في الثانية</string>
     <string name="InuMsgDetailLossless">دون فقدان</string>
     <string name="InuMsgDetailLossy">مع فقدان</string>
+    <string name="InuMsgDetailMediaDc">مركز بيانات المرفق</string>
     <string name="InuMsgDetailMimeType">نوع MIME</string>
     <string name="InuMsgDetailMono">أحادي</string>
     <string name="InuMsgDetailMusicTrack">مقطع موسيقي</string>
