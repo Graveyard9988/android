@@ -20,6 +20,9 @@ internal object SystemNetworkSchemas {
             link(R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, slug = "performance-animations-open") { SchemaPageActivity(PERFORMANCE) }
             link(R.string.InuLogsAndDebug, R.drawable.entiny_terminal, slug = "debug-open") { DebugSettingsActivity() }
         }
+        section(R.string.ProxySettings, R.string.InuProxyListMenuInfo) {
+            toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu)
+        }
     }
 
     val PERFORMANCE = schema("performance-animations", R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, R.string.InuRootSystem) {

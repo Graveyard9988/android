@@ -29,6 +29,7 @@ object NewFeatureBadges {
         "shadow-ban",
         "feed-mode",
         "profile-restrictions",
+        "proxy-list-menu",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

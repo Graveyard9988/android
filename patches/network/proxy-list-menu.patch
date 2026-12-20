@@ -1,0 +1,34 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+index 6ca02c733f..990a8f6286 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+@@ -1473,7 +1473,7 @@ public class SharedConfig {
+ 
+     public static void saveProxyList() {
+         List<ProxyInfo> infoToSerialize = new ArrayList<>(proxyList);
+-        Collections.sort(infoToSerialize, (o1, o2) -> {
++        if (!desu.inugram.InuConfig.PROXY_LIST_MENU.getValue()) Collections.sort(infoToSerialize, (o1, o2) -> {
+             long bias1 = SharedConfig.currentProxy == o1 ? -200000 : 0;
+             if (!o1.available) {
+                 bias1 += 100000;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+index 5321fd3f6d..4932c8fcc2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
+@@ -388,6 +388,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+         setHasOwnBackground(true);
+         simpleActionBar.setBackButtonDrawable(new BackDrawable(false));
+         simpleActionBar.setTitle(getString(R.string.ProxySettings));
++        desu.inugram.helpers.proxy.ProxyListMenuHelper.attach(this, simpleActionBar, () -> updateRows(true));
+         if (parentLayout != null && parentLayout.isLayersLayout()) {
+             simpleActionBar.setOccupyStatusBar(false);
+         }
+@@ -651,7 +652,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
+             }
+ 
+             boolean isChecking = checking;
+-            Collections.sort(proxyList, (o1, o2) -> {
++            if (!desu.inugram.helpers.proxy.ProxyListMenuHelper.sortByAdded(proxyList)) Collections.sort(proxyList, (o1, o2) -> {
+                 long bias1 = SharedConfig.currentProxy == o1 ? -200000 : 0;
+                 if (!o1.available) {
+                     bias1 += 100000;

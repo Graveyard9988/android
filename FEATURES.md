@@ -110,6 +110,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
 | FE238 | profile restrictions | active | an optional profile row says that voice messages or calls are blocked, writing needs Premium or Stars, or the read time is hidden; off by default |
 | FE240 | joined channel search | active | optionally include joined channels from personal results in Channels search | |
+| FE242 | proxy list menu | active | an optional three-dot menu in the proxy list sorts by ping or by date added, checks all proxies, imports links from the clipboard, copies or shares all of them and deletes unavailable ones | |
 | FE241 | strict downloads | active | optionally reject incomplete downloads and ignore late chunks on cancellation | |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
@@ -1172,6 +1173,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E587 | joined-channel-results | active | optionally show joined channels returned by personal channel search |  |
 | E588 | incomplete-media-downloads | active | optionally reject short or gapped downloads and late chunks after cancel, off by default |  |
 | E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
+| E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
