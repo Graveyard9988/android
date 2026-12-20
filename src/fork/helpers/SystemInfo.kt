@@ -41,7 +41,7 @@ object SystemInfo {
             if (vendor.isNotEmpty()) append("\n").append(vendor.joinToString(" "))
         }
         // #if PLUGINS
-        append("\nplugins: ").append(PluginManager.plugins().filter { it.running }.map { it.describeForLog() })
+        append("\nplugins: ").append(PluginManager.plugins().filter { it.running || it.enabled && it.id.startsWith("py:") }.map { it.describeForLog() })
         // #endif
     }
 
