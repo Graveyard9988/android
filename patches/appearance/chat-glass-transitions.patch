@@ -78,10 +78,37 @@ index 933b63d17c..dec6018f88 100644
              computeViewRect(icon, tmpRect);
              final float s = 1f - 0.15f * Utilities.clamp01(cm / fadeEnd);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 9501f66825..82c96b68c2 100644
+index 6d2bb0a80d..97af988082 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -3814,10 +3814,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -3027,7 +3027,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+         public float iconScale;
+ 
+         BlobDrawable tinyWaveDrawable = new BlobDrawable(11, LiteMode.FLAGS_CHAT);
+-        BlobDrawable bigWaveDrawable = new BlobDrawable(12, LiteMode.FLAGS_CHAT);
++        public BlobDrawable bigWaveDrawable = new BlobDrawable(12, LiteMode.FLAGS_CHAT);
+ 
+         private float circleRadius = dpf2(41);
+         private float circleRadiusAmplitude = dp(30);
+@@ -3770,14 +3770,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+         }
+ 
+         // [VOICE-RIM-WAVES] this frame's strength of the island rim light (read by ChatInputViewsContainer's drawer)
+-        float rimK;
+-        long rimFrameMs;
++        public float rimK;
++        public long rimFrameMs;
+         private long rimStartMs;
+         private float rimDictK = 1f;
+         private float rimCancelFrom = -1f; // [VOICE-RIM-WAVES] slideToCancelProgress when the gesture cancel began (Anim: gemCancelFrom)
+ 
+         /** [VOICE-RIM-WAVES] Night + the glass input island (Anim: the record gem's frame, i.e. glass controls + Night) */
+-        private boolean rimEligible() {
++        public boolean rimEligible() {
+             return org.telegram.ui.Components.voice.VoiceRimWaves.supported()
+                 && org.telegram.ui.Components.voice.NewVoice.isEnabled()
+                 && controlsView != null && controlsView.useGlassDesign
+@@ -3788,10 +3788,13 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          private void rimFrame(float out) {
              final long now = SystemClock.uptimeMillis();
@@ -97,7 +124,7 @@ index 9501f66825..82c96b68c2 100644
                  rimK = 0f;
                  rimStartMs = 0;
                  return;
-@@ -3825,13 +3828,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -3799,13 +3802,13 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (rimStartMs == 0 || now - rimFrameMs > 300) { // a new recording (or the circle was away): fresh enter
                  rimStartMs = now;
                  rimDictK = 1f;
@@ -113,53 +140,16 @@ index 9501f66825..82c96b68c2 100644
              rimK = k;
              rimFrameMs = now;
          }
-@@ -4142,7 +4145,7 @@ public class ChatActivityEnterView extends FrameLayout implements
-                 if (isIosInputAppearance()) {
-                     BlurredBackgroundDrawable outsideLeftBubble = isIosButtonPlacement() ? inu_glass.attach : inu_glass.emoji;
-                     View outsideLeftButton = isIosButtonPlacement() ? attachButton : emojiButton;
--                    if (child == outsideLeftButton) {
-+                    if (child == outsideLeftButton && !inu_glass.recording.isMerging()) {
-                         desu.inugram.helpers.chat.IosInputHelper.drawBubble(canvas, outsideLeftBubble, child);
-                     }
-                 }
-@@ -5694,7 +5697,7 @@ public class ChatActivityEnterView extends FrameLayout implements
- 
-             @Override
-             protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
--                if (!isStories && isIosInputAppearance() && child == recordDeleteImageView) {
-+                if (!isStories && isIosInputAppearance() && child == recordDeleteImageView && !inu_glass.recording.isMerging()) {
-                     desu.inugram.helpers.chat.IosInputHelper.drawBubble(canvas, inu_glass.recordDelete(this), child);
-                 }
-                 return super.drawChild(canvas, child, drawingTime);
-@@ -7596,8 +7599,25 @@ public class ChatActivityEnterView extends FrameLayout implements
-         canvas.save();
-         canvas.translate(textFieldContainer.getLeft() + messageEditTextContainer.getLeft(), textFieldContainer.getTop() + messageEditTextContainer.getTop());
-         final int inu_inset = desu.inugram.helpers.chat.IosInputHelper.bubbleInsetPx();
--        fieldPill.setBounds(pillLeft, inu_inset, messageEditTextContainer.getWidth() - dp(iosGapDp), messageEditTextContainer.getHeight() - inu_inset);
--        fieldPill.draw(canvas);
-+        final int right = messageEditTextContainer.getWidth() - dp(iosGapDp);
-+        final int bottom = messageEditTextContainer.getHeight() - inu_inset;
-+        final BlurredBackgroundDrawable button = isIosButtonPlacement() ? inu_glass.attach : inu_glass.emoji;
-+        if (inu_glass.recording.isMerging() && button != null && outsideLeftButton != null && outsideLeftButton.getRight() + dp(iosGapDp) < right) {
-+            inu_glass.recording.draw(canvas, fieldPill, button, outsideLeftButton.getRight(), dp(iosGapDp), right, bottom);
-+        } else {
-+            fieldPill.setBounds(pillLeft, inu_inset, right, bottom);
-+            fieldPill.draw(canvas);
-+        }
-+        if (inu_glass.recording.isActive() && recordingAudioVideo && recordCircle != null
-+                && recordCircle.rimK > .003f && SystemClock.uptimeMillis() - recordCircle.rimFrameMs <= 100) {
-+            final org.telegram.ui.Components.chat.ChatInputViewsContainer c = findInputViewsContainer();
-+            if (c != null && !c.drawInputBackground && c.voiceRimDrawer != null && recordCircle.rimEligible() && canvas.isHardwareAccelerated()) {
-+                c.voiceRimDrawer.draw(canvas, fieldPill.getPaddedBounds());
-+            } else {
-+                inu_glass.recording.drawPulse(canvas, fieldPill.getPaddedBounds(), getThemedColor(Theme.key_telegram_color),
-+                        recordCircle.rimK, recordCircle.bigWaveDrawable.amplitude);
-+            }
-+        }
-         canvas.restore();
+@@ -5824,7 +5827,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+         }
      }
  
-@@ -9674,7 +9694,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+-    private org.telegram.ui.Components.chat.ChatInputViewsContainer findInputViewsContainer() {
++    public org.telegram.ui.Components.chat.ChatInputViewsContainer findInputViewsContainer() {
+         android.view.ViewParent p = getParent();
+         while (p != null) {
+             if (p instanceof org.telegram.ui.Components.chat.ChatInputViewsContainer) {
+@@ -9507,7 +9510,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  rimWaves.update(level, now);
                  rimRect.set(island);
                  rimWaves.draw(canvas, rimRect, Math.min(dp(org.telegram.ui.Components.chat.ChatInputViewsContainer.INPUT_BUBBLE_RADIUS), rimRect.height() / 2f), rc.rimK, level, now, slideDelta); // [VOICE-RIM-FOLLOW]
@@ -168,7 +158,7 @@ index 9501f66825..82c96b68c2 100644
              };
          }
          return rimWaves;
-@@ -11295,6 +11315,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11128,6 +11131,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      public void onDestroy() {
@@ -176,7 +166,7 @@ index 9501f66825..82c96b68c2 100644
          aiAlwaysCancel(false); // [AI-ALWAYS]
          desu.inugram.helpers.translate.OutgoingTranslateHelper.cancel(this);
          if (voiceLive != null) { // [VOICE-LIVE]
-@@ -13962,6 +13983,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13768,6 +13772,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
              //ENTER TRANSITION
              final boolean iosRecordHandoff = isIosInputAppearance() && !dictHold();
@@ -185,7 +175,7 @@ index 9501f66825..82c96b68c2 100644
              AnimatorSet iconChanges = new AnimatorSet();
              AnimatorSet recordIndicators = iosRecordHandoff ? new AnimatorSet() : iconChanges;
              iconChanges.playTogether(
-@@ -14083,7 +14106,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13889,7 +13895,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                  }
              });
@@ -195,7 +185,7 @@ index 9501f66825..82c96b68c2 100644
              runningAnimationAudio.start();
              recordTimerView.start(millisecondsRecorded);
          } else {
-@@ -14194,8 +14218,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14000,8 +14007,10 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  recordIsCanceled = true;
                  isRecordingStateChanged();
@@ -206,24 +196,7 @@ index 9501f66825..82c96b68c2 100644
                  createRecordAudioPanel();
                  createRecordCircle();
                  applyNewVoiceStyle(animated);
-@@ -14503,6 +14529,7 @@ public class ChatActivityEnterView extends FrameLayout implements
-                 isRecordingStateChanged();
-                 final Animator vtSeq = createRecordCancelDust(); // [VOICE-TRASH] dot → bin, button → dust → bin → smiley
-                 final boolean iosTrashHandoff = isIosInputAppearance() && vtSeq != null;
-+                final long inu_gestureDelay = iosTrashHandoff ? vtSeq.getDuration() : 110;
-                 if (vtSeq != null && !iosTrashHandoff) AndroidUtilities.runOnUIThread(this::earlyClipReturn, 80); // [CLIP-WITH-MIC] user 11-25
-                 AnimatorSet iconsAnimator = new AnimatorSet();
-                 if (vtSeq == null)
-@@ -14631,7 +14658,7 @@ public class ChatActivityEnterView extends FrameLayout implements
-                     }
- 
-                     icons2.setDuration(150);
--                    icons2.setStartDelay(iosTrashHandoff ? vtSeq.getDuration() : 110);
-+                    icons2.setStartDelay(inu_gestureDelay);
-                     icons2.addListener(new AnimatorListenerAdapter() {
-                         @Override
-                         public void onAnimationEnd(Animator animation) {
-@@ -14647,6 +14674,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14454,6 +14463,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  iconsAnimator.setDuration(150);
                  iconsAnimator.setStartDelay(dictCancelling ? 0 : iosTrashHandoff ? vtSeq.getDuration() : 700); // [DICTATION] no wait for a trash animation
@@ -232,7 +205,7 @@ index 9501f66825..82c96b68c2 100644
  
                  recordTimer.setDuration(dictCancelling ? 110 : vtSeq != null ? 140 : 200);
                  recordTimer.setStartDelay(dictCancelling || vtSeq != null ? 0 : 200);
-@@ -14675,8 +14704,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14482,8 +14493,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  messageEditTextAniamtor.setDuration(200);
                  if (vtSeq != null) {
                      // [VOICE-TRASH] the placeholder comes in as the dust clears the field
@@ -244,7 +217,7 @@ index 9501f66825..82c96b68c2 100644
                      messageEditTextAniamtor.setInterpolator(CubicBezierInterpolator.EASE_OUT);
                      runningAnimationAudio.playTogether(vtSeq);
                      final Animator mic = vtMicIn();
-@@ -14773,6 +14803,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14580,6 +14592,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  iconsAnimator.setDuration(150);
                  iconsAnimator.setStartDelay(200);
@@ -252,7 +225,7 @@ index 9501f66825..82c96b68c2 100644
  
                  AnimatorSet recordTimer = new AnimatorSet();
                  recordTimer.playTogether(
-@@ -14832,6 +14863,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14639,6 +14652,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      private void cancelRecordInterfaceInternal() {

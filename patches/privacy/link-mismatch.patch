@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 0167036884..b37b738e5f 100644
+index 4abbb7b588..f5d7ec49e7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -39626,6 +39626,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -39609,6 +39609,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {

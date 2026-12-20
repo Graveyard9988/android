@@ -245,10 +245,10 @@ index a4b63a5a04..a0b22f7cf7 100644
                                  isSentError = true;
                                  existFlags = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index f58f9c2ea4..b0bfeed51e 100644
+index 02ee49e5dc..2d70291eea 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18167,11 +18167,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -18150,11 +18150,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean inu_showNewsChannelButton() {
@@ -262,7 +262,7 @@ index f58f9c2ea4..b0bfeed51e 100644
      }
  
      // MARK: [NEWS-ADD-CHATS]
-@@ -18397,6 +18397,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18380,6 +18380,7 @@ public class ChatActivity extends BaseFragment implements
                          currentChat = chat;
                      }
                      if (leave) getMessagesController().deleteDialog(-channelId, 3);

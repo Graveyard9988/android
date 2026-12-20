@@ -438,10 +438,10 @@ index 5ea17379b1..5ed4a11f64 100644
          if (text != null) {
              item.textView.setText(text);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6e8a5259a4..6cedbdb021 100644
+index e600bdbcc4..95bbe35c5b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10562,9 +10562,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -10545,9 +10545,11 @@ public class ChatActivity extends BaseFragment implements
      private void showSidebarMenu(View button) {
          if (headerItem == null || topicsPanel == null) return;
          headerItem.prepareSubMenu();
@@ -454,10 +454,10 @@ index 6e8a5259a4..6cedbdb021 100644
          for (int i = 0; i < layout.getItemsCount(); i++) {
              final View child = layout.getItemAt(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index f7989533bf..9501f66825 100644
+index 262d96a8a5..6d2bb0a80d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7968,7 +7968,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7803,7 +7803,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
              });
              aiItem = true;

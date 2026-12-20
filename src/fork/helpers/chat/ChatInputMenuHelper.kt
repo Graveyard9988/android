@@ -41,7 +41,7 @@ object ChatInputMenuHelper {
         val context = enterView.context ?: return
         val theme = enterView.parentFragment?.resourceProvider
         val height = ChatActivityEnterView.DEFAULT_HEIGHT
-        val placement = enterView.isIosButtonPlacement
+        val placement = IosInputHelper.isButtonPlacement()
         val width = if (placement) IosInputLayout.MENU_BUTTON_WIDTH_DP else height
         val selectorColor = Theme.getColor(Theme.key_listSelector, theme)
 

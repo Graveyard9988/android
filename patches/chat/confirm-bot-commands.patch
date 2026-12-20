@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 3a44df83cc..5993a5c05f 100644
+index b977cfbd42..886854466c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8140,6 +8140,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7958,6 +7958,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                      if (TextUtils.isEmpty(command)) {
                          return;
                      }
@@ -12,7 +12,7 @@ index 3a44df83cc..5993a5c05f 100644
                      if (isInScheduleMode()) {
                          AlertsCreator.createScheduleDatePickerDialog(parentActivity, dialog_id, (notify, scheduleDate, scheduleRepeatPeriod) -> {
                              final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(command, dialog_id, replyingMessageObject, getThreadMessage(), null, false, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
-@@ -15001,6 +15004,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14790,6 +14793,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
                  return;
              }

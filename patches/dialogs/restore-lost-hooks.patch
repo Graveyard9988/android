@@ -11,10 +11,10 @@ index 10388dafc5..2fdec88353 100644
                      TLRPC.User user = getUser(update.peer.user_id);
                      if (user != null && user.status != null && user.status.expires <= 0 && Math.abs(getConnectionsManager().getCurrentTime() - date) < 30) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d9c573f652..c00c3ebd03 100644
+index a93a2014e5..7ae713e403 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25297,7 +25297,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25280,7 +25280,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -23,7 +23,7 @@ index d9c573f652..c00c3ebd03 100644
                      existMessageObject.setType();
                      if (chatAdapter != null) {
                          chatAdapter.updateRowWithMessageObject(existMessageObject, false, false);
-@@ -30707,7 +30707,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30690,7 +30690,7 @@ public class ChatActivity extends BaseFragment implements
          String callLink = callLink(pinnedMessageObject);
          pinnedMessageButtonShown = botButton != null || !TextUtils.isEmpty(callLink);
          SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);

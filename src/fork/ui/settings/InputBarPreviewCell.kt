@@ -107,7 +107,7 @@ class InputBarPreviewCell(
                 return if (isLiquidGlassEnabled) -0x26000001 else -0x3d000001
             }
         }
-        accentColorProvider = BlurredBackgroundColorProviderThemed(resourcesProvider, Theme.key_chat_messagePanelSend)
+        accentColorProvider = ActionButtonStyle.createAccentBubbleColorProvider(resourcesProvider)
         if (!isBlurEnabled) {
             provider.setAlpha(1.0f)
         }

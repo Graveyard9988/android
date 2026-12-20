@@ -169,10 +169,10 @@ index ce5a32792a..23d26bcd7a 100644
                              onComplete.run(finalResponse, finalError);
                          } else if (onCompleteTimestamp != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 425a375e27..92caa71fe0 100644
+index c2855c4765..e4e408d3bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17080,7 +17080,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17063,7 +17063,7 @@ public class ChatActivity extends BaseFragment implements
              return null;
          }
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
@@ -181,7 +181,7 @@ index 425a375e27..92caa71fe0 100644
          }
          if (readNow) {
              final boolean delete = messageObject.messageOwner.ttl != 0x7FFFFFFF;
-@@ -24097,7 +24097,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24080,7 +24080,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
              if (isInsideContainer) return;
@@ -190,7 +190,7 @@ index 425a375e27..92caa71fe0 100644
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
                  int mode = (Integer) args[3];
-@@ -49804,7 +49804,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49787,7 +49787,7 @@ public class ChatActivity extends BaseFragment implements
              onRead = () -> {
                  for (int a = 0; a < messages.size(); a++) {
                      MessageObject messageObject = messages.get(a);

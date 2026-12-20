@@ -1,12 +1,15 @@
 package desu.inugram.helpers.chat
 
+import android.animation.Animator
+import android.animation.ObjectAnimator
 import android.graphics.Canvas
 import android.view.View
 import android.widget.FrameLayout
 import desu.inugram.InuConfig
-import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.ui.Components.ChatActivityEnterView
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable
+import org.telegram.ui.Components.chat.ChatInputViewsContainer
 import java.util.WeakHashMap
 
 object IosInputHelper {
@@ -14,7 +17,7 @@ object IosInputHelper {
     private const val BUBBLE_INSET_DP = 1
 
     @JvmStatic
-    fun bubbleInsetPx(): Int = AndroidUtilities.dp(BUBBLE_INSET_DP.toFloat())
+    fun bubbleInsetPx(): Int = dp(BUBBLE_INSET_DP.toFloat())
 
     private val slowModePill = WeakHashMap<ChatActivityEnterView, Int>()
 
@@ -31,8 +34,66 @@ object IosInputHelper {
     fun isCompact(): Boolean = InuConfig.COMPACT_INPUT_SIZE.value && isAppearance()
 
     @JvmStatic
+    fun syncInputBackground(container: ChatInputViewsContainer?, enterView: ChatActivityEnterView?) {
+        if (container == null || enterView == null) return
+        val draw = !isAppearance() || enterView.visibility != View.VISIBLE
+        if (container.drawInputBackground != draw) {
+            container.drawInputBackground = draw
+            container.invalidate()
+        }
+    }
+
+    @JvmStatic
+    fun isAttachInSendSlot(v: ChatActivityEnterView): Boolean {
+        if (!isAppearance()) return false
+        val attach = v.attachButton ?: return false
+        return attach.parent === v.sendButtonContainer
+    }
+
+    @JvmStatic
+    fun hideAttachInSendSlot(v: ChatActivityEnterView, animators: MutableList<Animator>) {
+        if (!isAttachInSendSlot(v)) return
+        val attach = v.attachButton ?: return
+        v.attachButtonAlpha = 0f
+        animators.add(ObjectAnimator.ofFloat(attach, View.ALPHA, 0f))
+        animators.add(ObjectAnimator.ofFloat(attach, View.SCALE_X, 0.5f))
+        animators.add(ObjectAnimator.ofFloat(attach, View.SCALE_Y, 0.5f))
+    }
+
+    @JvmStatic
+    fun hideAttachInSendSlotImmediate(v: ChatActivityEnterView) {
+        if (!isAttachInSendSlot(v)) return
+        val attach = v.attachButton ?: return
+        v.attachButtonAlpha = 0f
+        attach.alpha = 0f
+        attach.scaleX = 0.5f
+        attach.scaleY = 0.5f
+    }
+
+    @JvmStatic
+    fun onSendPreviewDismissed(v: ChatActivityEnterView) {
+        if (!isAppearance()) return
+        val send = v.sendButtonInternal ?: return
+        send.alpha = 1f
+        v.checkSendButton(true)
+        v.sendButtonContainer?.invalidate()
+    }
+
+    @JvmStatic
+    fun updateInputMenuButton(v: ChatActivityEnterView, menuBtn: View, hasScheduled: Boolean) {
+        val attach = v.attachButton
+        val hasRightAttach = isAppearance() && attach != null && attach.visibility == View.VISIBLE && attach.alpha > 0f
+        setInputMenuButtonIconInset(menuBtn, hasRightAttach)
+        menuBtn.translationX = if (hasScheduled) {
+            -dp(48f).toFloat()
+        } else {
+            dp(getInputMenuButtonOffsetDp(hasRightAttach, ChatActivityEnterView.DEFAULT_HEIGHT, IosInputLayout.gapDp()).toFloat()).toFloat()
+        }
+    }
+
+    @JvmStatic
     fun setInputMenuButtonIconInset(view: View, hasRightIcon: Boolean) {
-        val rightInset = if (hasRightIcon) AndroidUtilities.dp(RIGHT_CLUSTER_GAP_DP.toFloat()) else 0
+        val rightInset = if (hasRightIcon) dp(RIGHT_CLUSTER_GAP_DP.toFloat()) else 0
         if (view.paddingRight != rightInset) {
             view.setPadding(view.paddingLeft, view.paddingTop, rightInset, view.paddingBottom)
         }
@@ -51,7 +112,7 @@ object IosInputHelper {
     @JvmStatic
     fun drawBubbleSquare(canvas: Canvas, bubble: BlurredBackgroundDrawable?, view: View?, sizeDp: Int) {
         if (bubble == null || view == null || view.visibility != View.VISIBLE || view.alpha <= 0) return
-        val sizePx = AndroidUtilities.dp(sizeDp.toFloat())
+        val sizePx = dp(sizeDp.toFloat())
         drawFollowing(canvas, bubble, view, view.right - sizePx, view.bottom - sizePx, view.right, view.bottom)
     }
 
@@ -64,7 +125,7 @@ object IosInputHelper {
                 canvas.scale(view.scaleX, view.scaleY, (l + r) / 2f, (t + b) / 2f)
             }
         }
-        val inset = if (view is ChatActivityEnterView.SendButton) AndroidUtilities.dp(2f) else bubbleInsetPx()
+        val inset = if (view is ChatActivityEnterView.SendButton) dp(2f) else bubbleInsetPx()
         bubble.setBounds(l + inset, t + inset, r - inset, b - inset)
         bubble.alpha = (255 * view.alpha).toInt()
         bubble.draw(canvas)
@@ -75,19 +136,22 @@ object IosInputHelper {
     fun getTopViewGapDp(): Int = if (!isAppearance()) 0 else (if (isCompact()) 4 else 8)
 
     @JvmStatic
+    fun getTopViewGapPx(): Int = dp(getTopViewGapDp().toFloat())
+
+    @JvmStatic
     fun updateSlowModeContainer(enterView: ChatActivityEnterView, visible: Boolean, isPremiumMode: Boolean) {
         if (!isAppearance() && !isButtonPlacement() && slowModePill.remove(enterView) == null) return
         val container = enterView.messageEditTextContainer ?: return
         val lp = container.layoutParams as? FrameLayout.LayoutParams ?: return
         val targetMarginPx = if (visible && (isAppearance() || isButtonPlacement())) {
-            val wanted = AndroidUtilities.dp(14f) + enterView.slowModePillWidth
+            val wanted = dp(14f) + enterView.slowModePillWidth
             // entiny: the countdown text width changes every second; only ever grow so the field does not twitch
             val stable = maxOf(wanted, slowModePill[enterView] ?: 0)
             slowModePill[enterView] = stable
             stable
         } else {
             slowModePill.remove(enterView)
-            AndroidUtilities.dp(ChatActivityEnterView.DEFAULT_HEIGHT.toFloat())
+            dp(ChatActivityEnterView.DEFAULT_HEIGHT.toFloat())
         }
         if (lp.rightMargin != targetMarginPx) {
             lp.rightMargin = targetMarginPx

@@ -2,12 +2,16 @@ package desu.inugram.helpers.chat
 
 import android.view.Gravity
 import android.view.View
+import android.view.View.MeasureSpec
 import android.view.ViewGroup.MarginLayoutParams
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.ui.Components.ChatActivityEnterView
+import org.telegram.ui.Components.LayoutHelper
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 object IosInputLayout {
@@ -22,6 +26,89 @@ object IosInputLayout {
 
     @JvmStatic
     fun gapDp(): Int = if (IosInputHelper.isCompact()) 2 else 8
+
+    @JvmStatic
+    fun applyInitialLayout(v: ChatActivityEnterView) {
+        val placement = IosInputHelper.isButtonPlacement()
+        val appearance = IosInputHelper.isAppearance()
+        if (!placement && !appearance) return
+
+        val height = ChatActivityEnterView.DEFAULT_HEIGHT
+        val gap = gapDp()
+
+        val emojiGravity = Gravity.BOTTOM or if (placement) Gravity.RIGHT else Gravity.LEFT
+        val emojiLeft = dp(if (placement) 0f else 2f)
+        val emojiRight = dp(if (placement) gap.toFloat() else 0f)
+        v.emojiButton?.updateFrameParams(gravity = emojiGravity, left = emojiLeft, right = emojiRight)
+        v.deleteRichDraftButton?.updateFrameParams(gravity = emojiGravity, left = emojiLeft, right = emojiRight)
+
+        val attachGravity = Gravity.BOTTOM or if (placement) Gravity.LEFT else Gravity.RIGHT
+        v.attachLayout?.updateFrameParams(
+            gravity = attachGravity,
+            right = dp(if (placement) 0f else height.toFloat()),
+        )
+        val attach = v.attachButton
+        if (attach != null && attach.parent === v.messageEditTextContainer) {
+            attach.updateFrameParams(
+                gravity = attachGravity,
+                right = dp(if (!placement && appearance) gap.toFloat() else 0f),
+            )
+        }
+
+        val aiSizeDp = if (!placement && appearance) height - AI_BUTTON_SIZE_REDUCTION_DP else height
+        val aiSizePx = dp(aiSizeDp.toFloat())
+        v.aiButton?.updateFrameParams(
+            width = aiSizePx,
+            height = aiSizePx,
+            gravity = Gravity.TOP or if (placement) Gravity.RIGHT else Gravity.LEFT,
+            left = dp(((height - aiSizeDp) / 2).toFloat()),
+            right = dp(if (placement) (height + gap).toFloat() else 0f),
+        )
+
+        if (appearance) {
+            v.richButton?.updateFrameParams(top = dp((1 - min(gap, 2)).toFloat()))
+        }
+    }
+
+    @JvmStatic
+    fun botButtonLayoutParams(): LinearLayout.LayoutParams {
+        if (IosInputHelper.isButtonPlacement() || IosInputHelper.isAppearance()) {
+            return LayoutHelper.createLinear(BOT_BUTTON_WIDTH_DP, BOT_BUTTON_WIDTH_DP, Gravity.CENTER_VERTICAL)
+        }
+        val height = ChatActivityEnterView.DEFAULT_HEIGHT
+        return LayoutHelper.createLinear(height, height)
+    }
+
+    @JvmStatic
+    fun updateAiMinHeight(v: ChatActivityEnterView, show: Boolean) {
+        if (!IosInputHelper.isAppearance() || IosInputHelper.isButtonPlacement()) return
+        val height = ChatActivityEnterView.DEFAULT_HEIGHT
+        v.messageEditTextContainer?.minimumHeight = if (show) dp((2 * height - AI_BUTTON_SIZE_REDUCTION_DP).toFloat()) else 0
+    }
+
+    @JvmStatic
+    fun measureIos(v: ChatActivityEnterView, widthMeasureSpec: Int, heightMeasureSpec: Int): Boolean {
+        val placement = IosInputHelper.isButtonPlacement()
+        if (!placement && !IosInputHelper.isAppearance()) return false
+
+        val bot = v.botCommandsMenuButton
+        val sender = v.senderSelectView
+        if (bot != null && if (placement) bot.visibility == View.VISIBLE else bot.tag != null) {
+            bot.measure(widthMeasureSpec, heightMeasureSpec)
+        } else if (!placement && sender != null && sender.visibility == View.VISIBLE) {
+            val lp = sender.layoutParams
+            sender.measure(
+                MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY),
+            )
+        }
+        val nearWidthDp = measureFieldLeft(v, gapDp(), v.deleteRichDraftButton)
+        if (v.inu_glass.nearWidthDp != nearWidthDp) {
+            v.inu_glass.nearWidthDp = nearWidthDp
+            v.inu_updateFieldRight()
+        }
+        return true
+    }
 
     @JvmStatic
     fun measureFieldLeft(v: ChatActivityEnterView, gapDp: Int, deleteRichDraftButton: View?): Int {
@@ -58,7 +145,8 @@ object IosInputLayout {
         var cursorDp = 0
         var hasLeftAttach = false
         if (attach != null && attach.parent === v.messageEditTextContainer &&
-            (attach.visibility == View.VISIBLE && attach.alpha > 0 || appearance && v.inu_glass.recording.isMerging)) {
+            (attach.visibility == View.VISIBLE && attach.alpha > 0 || appearance && v.inu_glass.recording.isMerging)
+        ) {
             attach.leftMarginDp(0)
             cursorDp += height + gapDp
             hasLeftAttach = true
@@ -127,6 +215,13 @@ object IosInputLayout {
     }
 
     @JvmStatic
+    fun updateFieldRight(v: ChatActivityEnterView, sendButtonWidthPx: Int): Boolean {
+        if (!IosInputHelper.isButtonPlacement()) return false
+        updateFieldRight(v, gapDp(), v.inu_glass.nearWidthDp, sendButtonWidthPx)
+        return true
+    }
+
+    @JvmStatic
     fun updateFieldRight(v: ChatActivityEnterView, gapDp: Int, nearWidthDp: Int, sendButtonWidthPx: Int) {
         val field = v.messageEditText ?: return
         val height = ChatActivityEnterView.DEFAULT_HEIGHT
@@ -144,6 +239,11 @@ object IosInputLayout {
         v.recordedAudioPanel?.setRightMarginPx(if (v.editingMessageObject == null) max(0, sendButtonWidthPx - dp(height.toFloat())) else 0)
         ChatInputMenuHelper.getMenuButton(v)?.translationX =
             if (hasInsideRightIcon) -dp((height + gapDp + reserve).toFloat()).toFloat() else 0f
+    }
+
+    @JvmStatic
+    fun updateScheduledButton(v: ChatActivityEnterView) {
+        updateScheduledButton(v, gapDp())
     }
 
     @JvmStatic
@@ -190,5 +290,24 @@ object IosInputLayout {
             lp.rightMargin = marginPx
             layoutParams = lp
         }
+    }
+
+    private fun View.updateFrameParams(
+        width: Int? = null,
+        height: Int? = null,
+        gravity: Int? = null,
+        left: Int? = null,
+        top: Int? = null,
+        right: Int? = null,
+    ) {
+        val lp = layoutParams as? FrameLayout.LayoutParams ?: return
+        var changed = false
+        if (width != null && lp.width != width) { lp.width = width; changed = true }
+        if (height != null && lp.height != height) { lp.height = height; changed = true }
+        if (gravity != null && lp.gravity != gravity) { lp.gravity = gravity; changed = true }
+        if (left != null && lp.leftMargin != left) { lp.leftMargin = left; changed = true }
+        if (top != null && lp.topMargin != top) { lp.topMargin = top; changed = true }
+        if (right != null && lp.rightMargin != right) { lp.rightMargin = right; changed = true }
+        if (changed) layoutParams = lp
     }
 }

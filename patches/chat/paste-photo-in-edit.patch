@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index fe1f53749c..3a44df83cc 100644
+index 7cad1dabbe..b977cfbd42 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8485,7 +8485,18 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8303,7 +8303,18 @@ public class ChatActivityEnterView extends FrameLayout implements
                  ClipData clipData = clipboard.getPrimaryClip();
                  if (clipData != null) {
                      if (clipData.getItemCount() == 1 && clipData.getDescription().hasMimeType("image/*") && !isEditingBusinessLink()) {
@@ -22,7 +22,7 @@ index fe1f53749c..3a44df83cc 100644
                      }
                  }
              }
-@@ -8493,9 +8504,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8311,9 +8322,14 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
  
          private void editPhoto(Uri uri, String mime) {
@@ -37,7 +37,7 @@ index fe1f53749c..3a44df83cc 100644
                      InputStream in = getContext().getContentResolver().openInputStream(uri);
                      FileOutputStream fos = new FileOutputStream(file);
                      byte[] buffer = new byte[1024];
-@@ -8510,8 +8526,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8328,8 +8344,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                      ArrayList<Object> entries = new ArrayList<>();
                      entries.add(photoEntry);
                      AndroidUtilities.runOnUIThread(() -> {
@@ -50,7 +50,7 @@ index fe1f53749c..3a44df83cc 100644
                      });
                  } catch (Throwable e) {
                      e.printStackTrace();
-@@ -8519,8 +8537,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8337,8 +8355,9 @@ public class ChatActivityEnterView extends FrameLayout implements
              });
          }
  
@@ -62,7 +62,7 @@ index fe1f53749c..3a44df83cc 100644
                  return;
              }
              MediaController.PhotoEntry photoEntry = (MediaController.PhotoEntry) entries.get(0);
-@@ -8529,7 +8548,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8347,7 +8366,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(new Runnable() {
                      @Override
                      public void run() {
@@ -71,7 +71,7 @@ index fe1f53749c..3a44df83cc 100644
                      }
                  }, 100);
                  return;
-@@ -8538,8 +8557,15 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8356,8 +8375,15 @@ public class ChatActivityEnterView extends FrameLayout implements
              PhotoViewer.getInstance().setParentActivity(parentFragment, resourcesProvider);
              PhotoViewer.getInstance().openPhotoForSelect(entries, 0, 2, false, new PhotoViewer.EmptyPhotoViewerProvider() {
                  boolean sending;
@@ -87,7 +87,7 @@ index fe1f53749c..3a44df83cc 100644
                      if (replyingQuote != null && parentFragment != null && replyingQuote.outdated) {
                          parentFragment.showQuoteMessageUpdate();
                          return;
-@@ -8569,6 +8595,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8387,6 +8413,10 @@ public class ChatActivityEnterView extends FrameLayout implements
                      sending = true;
                      boolean updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(info.caption);
                      SendMessagesHelper.prepareSendingMedia(accountInstance, photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, parentFragment == null ? 0 : parentFragment.getChatMode(), updateStickersOrder, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, 0, false, 0, getSendMonoForumPeerId(), parentFragment != null ? parentFragment.messageSuggestionParams : null);
@@ -98,7 +98,7 @@ index fe1f53749c..3a44df83cc 100644
                      setFieldText("");
                      if (delegate != null) {
                          delegate.onMessageSend(null, true, scheduleDate, scheduleRepeatPeriod, 0);
-@@ -8577,7 +8607,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8395,7 +8425,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  @Override
                  public void onApplyCaption(CharSequence caption) {
