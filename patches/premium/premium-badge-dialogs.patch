@@ -1,11 +1,11 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 7f6dae32f4..133d479b18 100644
+index bea0de0ce4..df4eedca7b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -4814,6 +4814,7 @@ public class MessagesController extends BaseController implements NotificationCe
              return false;
          }
-         desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
+         desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount, fromCache);
 +        desu.inugram.helpers.badges.BadgeRegistry.applyTo(user);
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);

@@ -1,16 +1,7 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c65ab4097a..57960826c4 100644
+index c65ab4097a..25a3e45b14 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -746,7 +746,7 @@ public class MessagesController extends BaseController implements NotificationCe
-     }
- 
-     public int getMaxUserReactionsCount() {
--        return getUserConfig().isPremium() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
-+        return getUserConfig().isPremium() && !desu.inugram.InuConfig.LOCAL_PREMIUM.getValue() ? config.reactionsUserMaxPremium.get() : config.reactionsUserMaxDefault.get();
-     }
- 
-     public int getChatReactionsCount() {
 @@ -762,10 +762,13 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
@@ -39,7 +30,7 @@ index c65ab4097a..57960826c4 100644
          if (user == null) {
              return false;
          }
-+        desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount);
++        desu.inugram.helpers.LocalPremiumHelper.applyToSelfUser(user, currentAccount, fromCache);
          fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
          TLRPC.User oldUser = users.get(user.id);
          if (oldUser == user && !force) {

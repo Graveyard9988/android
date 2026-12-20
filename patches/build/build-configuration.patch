@@ -16,10 +16,10 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index f40058426e..26426b65af 100644
+index 665a1cd873..05a097628c 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -51,7 +51,7 @@ dependencies {
+@@ -52,7 +52,7 @@ dependencies {
      implementation 'androidx.core:core:1.16.0'
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
      // with the runtime one, so the version that ships in the APK has to be declared here.
@@ -28,7 +28,7 @@ index f40058426e..26426b65af 100644
      implementation 'androidx.palette:palette:1.0.0'
      implementation 'androidx.exifinterface:exifinterface:1.3.6'
      implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
-@@ -66,12 +66,11 @@ dependencies {
+@@ -67,12 +67,11 @@ dependencies {
      implementation 'com.google.zxing:core:3.5.4'
      implementation 'com.neovisionaries:nv-websocket-client:2.14'
  
@@ -42,7 +42,7 @@ index f40058426e..26426b65af 100644
  
      implementation 'com.google.android.gms:play-services-maps:18.1.0'
      implementation 'com.google.android.gms:play-services-auth:20.4.0'
-@@ -80,11 +79,24 @@ dependencies {
+@@ -81,11 +80,24 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -69,7 +69,7 @@ index f40058426e..26426b65af 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -96,11 +108,10 @@ dependencies {
+@@ -97,11 +109,10 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
@@ -83,7 +83,7 @@ index f40058426e..26426b65af 100644
      implementation "io.noties.markwon:html:4.6.2"
      implementation "io.noties.markwon:inline-parser:4.6.2"
      implementation("io.noties.markwon:ext-latex:4.6.2") {
-@@ -118,15 +129,12 @@ dependencies {
+@@ -119,15 +130,12 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
      // inu
@@ -101,7 +101,7 @@ index f40058426e..26426b65af 100644
  }
  
  def inuSourceDir = file('src/inu/kotlin')
-@@ -194,12 +202,10 @@ android {
+@@ -195,12 +203,10 @@ android {
      ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
@@ -116,7 +116,7 @@ index f40058426e..26426b65af 100644
      // end inu
  
      externalNativeBuild {
-@@ -215,6 +221,7 @@ android {
+@@ -216,6 +222,7 @@ android {
          buildConfig true
      }
  
@@ -124,7 +124,7 @@ index f40058426e..26426b65af 100644
      lint {
          disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
-@@ -230,7 +237,12 @@ android {
+@@ -232,7 +239,12 @@ android {
          minSdk 23
  
          ndk {
@@ -138,7 +138,7 @@ index f40058426e..26426b65af 100644
          }
  
          externalNativeBuild {
-@@ -250,6 +262,7 @@ android {
+@@ -252,6 +264,7 @@ android {
              jniDebuggable true
              shrinkResources false
              multiDexEnabled true
@@ -146,7 +146,7 @@ index f40058426e..26426b65af 100644
              ndk.debugSymbolLevel = 'FULL'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-@@ -262,9 +275,15 @@ android {
+@@ -264,9 +277,15 @@ android {
  
          release {
              jniDebuggable false
@@ -163,7 +163,7 @@ index f40058426e..26426b65af 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
              buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-@@ -275,6 +294,10 @@ android {
+@@ -277,6 +296,10 @@ android {
          }
      }
  
@@ -385,10 +385,10 @@ index 3a653bc898..1e7fbc0afa 100644
                                  if (canceled) {
                                      return;
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index d88f58aa8d..aec1ce2961 100644
+index 517c7eb700..ac132035c3 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -32,14 +32,27 @@ dependencies {
+@@ -33,14 +33,27 @@ dependencies {
  android {
      compileSdk 36
      buildToolsVersion '36.0.0'
@@ -416,7 +416,7 @@ index d88f58aa8d..aec1ce2961 100644
      }
  
      lint {
-@@ -78,11 +91,10 @@ android {
+@@ -80,11 +93,10 @@ android {
              debuggable true
              jniDebuggable true
              signingConfig signingConfigs.release
@@ -429,7 +429,7 @@ index d88f58aa8d..aec1ce2961 100644
              ndk.debugSymbolLevel = 'FULL'
          }
  
-@@ -90,11 +102,14 @@ android {
+@@ -92,11 +104,14 @@ android {
              debuggable false
              jniDebuggable false
              signingConfig signingConfigs.release
@@ -447,7 +447,7 @@ index d88f58aa8d..aec1ce2961 100644
          }
      }
  
-@@ -106,43 +121,26 @@ android {
+@@ -108,30 +123,8 @@ android {
          manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
      }
  
@@ -480,12 +480,11 @@ index d88f58aa8d..aec1ce2961 100644
      }
  
      defaultConfig.versionCode = rootProject.ext.verCode
- 
+@@ -139,12 +132,17 @@ android {
      defaultConfig {
          buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
--        minSdk 23
+         minSdk 23
 -        targetSdk 36
-+        minSdk 26
 +        targetSdk 37
          versionName rootProject.ext.verName
          ndkVersion "29.0.14206865"
@@ -501,7 +500,7 @@ index d88f58aa8d..aec1ce2961 100644
          }
  
          if (!rootProject.ext.inuPluginless) externalNativeBuild {
-@@ -176,6 +174,13 @@ android {
+@@ -178,6 +176,13 @@ android {
  
  telegramApp {
      apkName = "app.apk"
@@ -515,7 +514,7 @@ index d88f58aa8d..aec1ce2961 100644
  }
  
  apply plugin: 'com.google.gms.google-services'
-@@ -224,9 +229,9 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+@@ -226,9 +231,9 @@ inuNativeProfiles.each { buildType, cargoProfile ->
      def outputDir = new File(rustJniLibsDir, buildType)
      tasks.register(taskName, Exec) {
          workingDir rustModuleDir
@@ -527,7 +526,7 @@ index d88f58aa8d..aec1ce2961 100644
          def ndkHost = prebuilt.listFiles()?.find { it.isDirectory() }
          def libclangCandidates = [
              project.findProperty('libclang.path'),
-@@ -236,13 +241,24 @@ inuNativeProfiles.each { buildType, cargoProfile ->
+@@ -238,13 +243,24 @@ inuNativeProfiles.each { buildType, cargoProfile ->
              '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
              '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
              '/usr/lib/llvm/lib', '/usr/lib',

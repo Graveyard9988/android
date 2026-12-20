@@ -51,7 +51,7 @@ index 486e886fba..694cf5d104 100644
              for (int i = 0; i < messageOwner.reactions.results.size(); i++) {
                  TLRPC.ReactionCount reactionCount = messageOwner.reactions.results.get(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 57960826c4..4de2aede19 100644
+index 25a3e45b14..92a7ed9b8e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -648,6 +648,9 @@ public class MessagesController extends BaseController implements NotificationCe

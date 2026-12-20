@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index b2fa4579ed..876336162d 100644
+index 4c81f77680..788d870059 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -5015,7 +5015,7 @@ public class MediaDataController extends BaseController {
+@@ -5024,7 +5024,7 @@ public class MediaDataController extends BaseController {
              maxShortcuts = 5;
          }
          ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();

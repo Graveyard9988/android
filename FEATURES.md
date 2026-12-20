@@ -980,7 +980,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E376 | ai-button-spacing | merged | separate the AI and emoji buttons | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E377 | avatar-delete-draw | active | prevent deleted message avatars from overlapping |  |
 | E378 | live-media-upload-progress | active | show live media conversion and upload progress |  |
-| E379 | timed-profile-media | active | show locally saved timed media in profiles |  |
+| E379 | timed-profile-media | merged | show locally saved timed media in profiles | squashed into `privacy/save-self-destruct` (2026-12-20) |
 | E380 | ghost-topic-local-read | merged | preserve locally read forum topics in ghost mode | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E381 | translation-banner-opt-out | merged | respect translation banner opt-outs | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E382 | chat-send-restriction-background | active | theme the send restriction background |  |
@@ -1032,7 +1032,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E428 | keep-removed-chats | active | keep chats you were removed or banned from, with their saved history, when the toggle is on |  |
 | E429 | regex-hidden-read | merged | chat list preview shows the last unfiltered message in hide mode, and hidden unread posts no… | squashed into `chat/regex-text-cleaner` (2026-12-16) |
 | E430 | forward-hide-sender-reply | merged | drop the reply quote from forwarded copies when the sender is hidden | squashed into `entiny/restricted-quote-reply` (2026-12-05) |
-| E431 | real-premium-flag | active | keep real Premium apart from local Premium so reaction limits follow the server |  |
+| E431 | real-premium-flag | merged | keep real Premium apart from local Premium so reaction limits follow the server | squashed into `premium/local-premium` (2026-12-20) |
 | E432 | action-button-style | merged | apply the chosen action button style to the send button, the voice button and the rich editor…; merged into ios-input-bar (2026-12-06) |  |
 | E433 | ios-header-alignment | merged | keep the iOS chat header centered through transitions | squashed into `entiny/auto-marquee` (2026-12-05); restored in E580 (2026-12-20) |
 | E434 | ios-voice-icon-state | merged | keep the voice and video icon in sync when its state is reapplied without animation; merged into ios-input-bar (2026-12-06) |  |
@@ -1096,7 +1096,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E492 | streamer-mode | active | split streamer mode into phone and notification hiding without forcing FLAG_SECURE |  |
 | E493 | merge-messages | active | append typed text to your own last message by editing it, with a send as new message entry |  |
 | E494 | skip-kept-history-rows | merged | do not delete already kept messages again when channel history is refreshed | squashed into `archive/save-deleted-messages` (2026-12-16) |
-| E495 | min-sdk-23 | active | set the app and native minimum to Android 6 and enable core library desugaring |  |
+| E495 | min-sdk-23 | merged | set the app and native minimum to Android 6 and enable core library desugaring | folded into `build/inu-build-support`, `build/build-configuration` and `notifications/push-service-foreground` (2026-12-20) |
 | E496 | reply-swipe-both-ways | active | let a message be swiped either way to reply |  |
 | E497 | ghost-content-reads | merged | apply ghost mode chat exceptions to listened and viewed marks in private chats and small groups | squashed into `privacy/ghost-mode` (2026-12-16) |
 | E498 | forward-pro-sheet | active | use the share sheet for configurable Forward Pro entry points and send options | restores FE115 with a new implementation (2026-12-08) |

@@ -1,11 +1,11 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index b1920c27e7..84926bb2ef 100644
+index 50dc47a0d0..84807510cf 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -48,6 +48,7 @@ configurations.all {
- dependencies {
+@@ -49,6 +49,7 @@ dependencies {
      testImplementation 'junit:junit:4.13.2'
      implementation project(':InuCore')
+     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 +    if (!rootProject.ext.inuPluginless) api project(':InuPluginGuard')
      implementation 'androidx.core:core:1.16.0'
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned

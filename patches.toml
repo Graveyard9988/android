@@ -2972,11 +2972,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-09T14:27:15+02:00"
 message = "Prevent deleted message avatars from overlapping"
 
-[patches."privacy/timed-profile-media.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-09T14:38:55+02:00"
-message = "Show locally saved timed media in profiles"
-
 [patches."chat/chat-send-restriction-background.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-09T14:38:58+02:00"
@@ -3257,11 +3252,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-17T21:19:20+02:00"
 message = "Keep chats you were removed or banned from, with their saved history, when the toggle is on."
 
-[patches."premium/real-premium-flag.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-11-19T02:13:31+02:00"
-message = "Keep real Premium apart from local Premium so reaction limits follow the server."
-
 [patches."dialogs/ios-tab-glint.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-11-19T16:50:51+02:00"
@@ -3521,11 +3511,6 @@ message = "Split streamer mode into phone and notification hiding without forcin
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-08T01:17:08+02:00"
 message = "Merge consecutive own messages by editing the last one."
-
-[patches."build/min-sdk-23.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-08T10:04:26+02:00"
-message = "Lower the minimum Android version to 6 and bring desugaring back."
 
 [patches."chat/reply-swipe-both-ways.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"

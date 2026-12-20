@@ -56,7 +56,7 @@ index 9f33f5f60d..0fb5972898 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
-index a32cd26b40..e9e42e2f76 100644
+index a32cd26b40..9434df60bd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java
 @@ -8,21 +8,50 @@
@@ -119,7 +119,7 @@ index a32cd26b40..e9e42e2f76 100644
          SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
          if (preferences.getBoolean("pushService", true)) {
              Intent intent = new Intent("org.telegram.start");
-@@ -40,4 +71,37 @@ public class NotificationsService extends Service {
+@@ -40,4 +71,39 @@ public class NotificationsService extends Service {
              sendBroadcast(intent);
          }
      }
@@ -145,7 +145,9 @@ index a32cd26b40..e9e42e2f76 100644
 +    private Notification inu_getNotification() {
 +        if (inu_notification == null) {
 +            NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-+            notificationManager.createNotificationChannel(new NotificationChannel(inu_channelId, LocaleController.getString(R.string.NotificationsService), NotificationManager.IMPORTANCE_LOW));
++            if (Build.VERSION.SDK_INT >= 26) {
++                notificationManager.createNotificationChannel(new NotificationChannel(inu_channelId, LocaleController.getString(R.string.NotificationsService), NotificationManager.IMPORTANCE_LOW));
++            }
 +            inu_notification = new NotificationCompat.Builder(this, inu_channelId)
 +                    .setShowWhen(false)
 +                    .setOngoing(true)

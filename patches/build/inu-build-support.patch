@@ -10,18 +10,19 @@ index 772776e3ca..7262b4c1f4 100644
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 1bbc8b86b7..3bff1b90ec 100644
+index 1bbc8b86b7..54e3a9350a 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -47,6 +47,7 @@ configurations.all {
+@@ -47,6 +47,8 @@ configurations.all {
  
  dependencies {
      testImplementation 'junit:junit:4.13.2'
 +    implementation project(':InuCore')
++    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
      implementation 'androidx.core:core:1.16.0'
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
      // with the runtime one, so the version that ships in the APK has to be declared here.
-@@ -79,7 +80,7 @@ dependencies {
+@@ -79,7 +81,7 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -30,7 +31,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -119,11 +120,73 @@ dependencies {
+@@ -119,11 +121,73 @@ dependencies {
      api project(':TMessagesProj_Modules:jlatexmath')
      api project(':TMessagesProj_Modules:webrtc')
  
@@ -105,7 +106,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
  }
  
  android {
-@@ -131,10 +194,13 @@ android {
+@@ -131,10 +195,13 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
@@ -119,12 +120,12 @@ index 1bbc8b86b7..3bff1b90ec 100644
          }
      }
  
-@@ -151,22 +217,25 @@ android {
+@@ -151,22 +218,26 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
 -
--        coreLibraryDesugaringEnabled true
+         coreLibraryDesugaringEnabled true
      }
  
 +
@@ -142,8 +143,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
          externalNativeBuild {
              cmake {
                  version '3.22.1'
--                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  targets 'tmessages.49', 'twidget'
 +                if (rootProject.ext.ccachePath) {
 +                    arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
@@ -151,7 +151,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
              }
          }
      }
-@@ -177,64 +246,13 @@ android {
+@@ -177,64 +248,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -220,7 +220,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
          }
  
          release {
-@@ -242,12 +260,13 @@ android {
+@@ -242,12 +262,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -237,7 +237,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
          }
      }
  
-@@ -265,7 +284,6 @@ def getProps(String propName) {
+@@ -265,7 +286,6 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -245,7 +245,7 @@ index 1bbc8b86b7..3bff1b90ec 100644
  
  task checkVisibility {
      doFirst {
-@@ -287,4 +305,10 @@ task checkVisibility {
+@@ -287,4 +307,10 @@ task checkVisibility {
      }
  }
  
@@ -472,10 +472,10 @@ index 6c90195786..50fc571aa2 100644
  
      @Override
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
-index 730e45cce9..cfa4335b96 100644
+index 730e45cce9..e3a25450fc 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -15,19 +15,33 @@ configurations.all {
+@@ -15,19 +15,34 @@ configurations.all {
      exclude group: 'androidx.recyclerview', module: 'recyclerview'
  }
  
@@ -485,7 +485,7 @@ index 730e45cce9..cfa4335b96 100644
 +
  dependencies {
      implementation project(':TMessagesProj')
--    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
      implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
 +    implementation 'androidx.core:core:1.16.0'
 +    if (!rootProject.ext.inuPluginless) {
@@ -511,12 +511,12 @@ index 730e45cce9..cfa4335b96 100644
      lint {
          disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
-@@ -35,25 +49,18 @@ android {
+@@ -35,25 +50,19 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
 -
--        coreLibraryDesugaringEnabled true
+         coreLibraryDesugaringEnabled true
      }
  
      androidResources {
@@ -541,7 +541,7 @@ index 730e45cce9..cfa4335b96 100644
              storePassword RELEASE_STORE_PASSWORD
              keyAlias RELEASE_KEY_ALIAS
              keyPassword RELEASE_KEY_PASSWORD
-@@ -70,7 +77,7 @@ android {
+@@ -70,7 +79,7 @@ android {
          debug {
              debuggable true
              jniDebuggable true
@@ -550,7 +550,7 @@ index 730e45cce9..cfa4335b96 100644
              applicationIdSuffix ".beta"
              minifyEnabled false
              shrinkResources false
-@@ -79,18 +86,6 @@ android {
+@@ -79,18 +88,6 @@ android {
              ndk.debugSymbolLevel = 'FULL'
          }
  
@@ -569,7 +569,7 @@ index 730e45cce9..cfa4335b96 100644
          release {
              debuggable false
              jniDebuggable false
-@@ -104,15 +99,11 @@ android {
+@@ -104,15 +101,11 @@ android {
      }
  
      sourceSets.debug {
@@ -587,7 +587,7 @@ index 730e45cce9..cfa4335b96 100644
      }
  
      flavorDimensions = ["minApi"]
-@@ -141,27 +132,37 @@ android {
+@@ -141,27 +134,37 @@ android {
          }
      }
  
@@ -635,7 +635,7 @@ index 730e45cce9..cfa4335b96 100644
      buildFeatures {
          buildConfig = true
      }
-@@ -170,11 +171,88 @@ android {
+@@ -170,11 +173,88 @@ android {
      lint {
          checkReleaseBuilds = false
      }
