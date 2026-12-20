@@ -1,0 +1,260 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java
+index 86e8f88d22..676b7713b9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java
+@@ -59,7 +59,7 @@ public class AvatarSpan extends ReplacementSpan {
+         if (this.parent == parent) return;
+         if (this.parent != null) {
+            this.parent.removeOnAttachStateChangeListener(parentAttachListener);
+-           if (this.parent.isAttachedToWindow() && !parent.isAttachedToWindow()) {
++           if (this.parent.isAttachedToWindow() && (parent == null || !parent.isAttachedToWindow())) {
+                imageReceiver.onDetachedFromWindow();
+            }
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
+index 38e560ae30..57678e2717 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
+@@ -43,6 +43,7 @@ import java.util.HashMap;
+ class ChatMessageBotButtons {
+ 
+     private final ChatMessageCell cell;
++    private final org.telegram.ui.Components.AnimatedEmojiSpan.InvalidateHolder invalidateHolder;
+ 
+     private Path path = new Path();
+     private float[] radii = new float[8];
+@@ -54,6 +55,31 @@ class ChatMessageBotButtons {
+ 
+     ChatMessageBotButtons(ChatMessageCell cell) {
+         this.cell = cell;
++        this.invalidateHolder = cell::invalidateOutbounds;
++    }
++
++    void attachButtons(ArrayList<BotButton> botButtons) {
++        if (botButtons == null) {
++            return;
++        }
++        for (int a = 0, N = botButtons.size(); a < N; a++) {
++            BotButton button = botButtons.get(a);
++            if (button.animatedEmojiDrawable != null) {
++                button.animatedEmojiDrawable.addView(invalidateHolder);
++            }
++        }
++    }
++
++    void detachButtons(ArrayList<BotButton> botButtons) {
++        if (botButtons == null) {
++            return;
++        }
++        for (int a = 0, N = botButtons.size(); a < N; a++) {
++            BotButton button = botButtons.get(a);
++            if (button.animatedEmojiDrawable != null) {
++                button.animatedEmojiDrawable.removeView(invalidateHolder);
++            }
++        }
+     }
+ 
+     void layoutButtons(MessageObject messageObject, BotInlineKeyboard.Source inlineButtons, int separatorHeight, boolean drawAvatar) {
+@@ -101,6 +127,7 @@ class ChatMessageBotButtons {
+             oldByPosition = null;
+         }
+         buttonsByData.clear();
++        buttonsByPosition.clear();
+         if (inlineButtons != null) {
+             int separatorsHeight = 0;
+             for (int row = 0; row < rows; row++) {
+@@ -126,7 +153,9 @@ class ChatMessageBotButtons {
+                     final int iconRes = inlineButton.getIconRes();
+                     if (emojiId != 0) {
+                         botButton.animatedEmojiDrawable = new AnimatedEmojiDrawable(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell.currentAccount, emojiId);
+-                        botButton.animatedEmojiDrawable.addView(cell::invalidateOutbounds);
++                        if (cell.isCellAttachedToWindow()) {
++                            botButton.animatedEmojiDrawable.addView(invalidateHolder);
++                        }
+                         botButton.animatedEmojiDrawable.setColorFilter(new PorterDuffColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN));
+                     } else if (iconRes != 0) {
+                         botButton.iconDrawable = cell.getResources().getDrawable(iconRes);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index c113823538..36d01c9c7a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -5979,6 +5979,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             getDelegate().getTextSelectionHelper().onChatMessageCellDetached(this);
+         }
+ 
++        if (botKeyboard != null) {
++            botKeyboard.detachButtons(botButtons);
++        }
+         transitionParams.onDetach();
+         if (MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
+             Theme.getCurrentAudiVisualizerDrawable().setParentView(null);
+@@ -6126,6 +6129,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         if (groupMedia != null) {
+             groupMedia.onAttachedToWindow();
+         }
++        if (botKeyboard != null) {
++            botKeyboard.attachButtons(botButtons);
++        }
+         updateFlagSecure();
+ 
+         if (currentMessageObject != null && currentMessageObject.type == MessageObject.TYPE_EXTENDED_MEDIA_PREVIEW && unlockLayout != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
+index c06184f02e..8da1f95121 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
+@@ -911,6 +911,12 @@ public class ChatMessageTransitionParams {
+ 
+     public void onDetach() {
+         wasDraw = false;
++        AnimatedEmojiSpan.release(cell, animateOutAnimateEmoji);
++        animateOutAnimateEmoji = null;
++        AnimatedEmojiSpan.release(cell, animateOutAnimateEmojiReply);
++        animateOutAnimateEmojiReply = null;
++        AnimatedEmojiSpan.release(cell, animateTitleLayoutEmoji);
++        animateTitleLayoutEmoji = null;
+     }
+ 
+     public void resetAnimation() {
+@@ -960,6 +966,8 @@ public class ChatMessageTransitionParams {
+         animateOutCaptionLayout = null;
+         AnimatedEmojiSpan.release(cell, animateOutAnimateEmoji);
+         animateOutAnimateEmoji = null;
++        AnimatedEmojiSpan.release(cell, animateOutAnimateEmojiReply);
++        animateOutAnimateEmojiReply = null;
+         moveCaption = false;
+         animateDrawingTimeAlpha = false;
+         transitionBotButtons.clear();
+@@ -1010,6 +1018,7 @@ public class ChatMessageTransitionParams {
+         cell.reactionsLayoutInBubble.resetAnimation();
+         animateTitleLayout = null;
+         AnimatedEmojiSpan.release(cell, animateTitleLayoutEmoji);
++        animateTitleLayoutEmoji = null;
+     }
+ 
+     public boolean supportChangeAnimation() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index 9ce27607ce..54ffe2631a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -6649,12 +6649,23 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             }
+         }
+ 
++        private void releaseAvatarSpans() {
++            if (avatarSpans != null) {
++                for (AvatarSpan span : avatarSpans.values()) {
++                    if (span != null) {
++                        span.setParent(null);
++                    }
++                }
++                avatarSpans = null;
++            }
++        }
++
+         private void formatTopicsNames(int currentAccount, MessageObject message, TLRPC.Chat chat) {
+             int messageId = message == null || chat == null ? 0 : message.getId();
+             if (lastMessageId == messageId && !isLoadingState) {
+                 return;
+             }
+-            avatarSpans = null;
++            releaseAvatarSpans();
+             topMessageTopicStartIndex = 0;
+             topMessageTopicEndIndex = 0;
+             lastTopicMessageUnread = false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
+index efd16a36cb..0edfc50975 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect2.java
+@@ -231,7 +231,12 @@ public class SpoilerEffect2 {
+ 
+     private void destroy() {
+         destroyed = true;
+-        instance = null;
++        if (instance != null && instance.get(type) == this) {
++            instance.remove(type);
++            if (instance.isEmpty()) {
++                instance = null;
++            }
++        }
+         if (thread != null) {
+             thread.halt();
+             thread = null;
+@@ -281,7 +286,7 @@ public class SpoilerEffect2 {
+                     thread.halt();
+                     thread = null;
+                 }
+-                return true;
++                return false;
+             }
+ 
+             @Override
+@@ -309,6 +314,7 @@ public class SpoilerEffect2 {
+         private final Runnable invalidate;
+         private final SurfaceTexture surfaceTexture;
+         private final Object resizeLock = new Object();
++        private final Object pauseLock = new Object();
+         private boolean resize;
+         private int width, height;
+         private int particlesCount;
+@@ -336,10 +342,19 @@ public class SpoilerEffect2 {
+ 
+         public void halt() {
+             running = false;
++            synchronized (pauseLock) {
++                pauseLock.notifyAll();
++            }
++            interrupt();
+         }
+ 
+         public void pause(boolean paused) {
+-            this.paused = paused;
++            synchronized (pauseLock) {
++                this.paused = paused;
++                if (!paused) {
++                    pauseLock.notifyAll();
++                }
++            }
+         }
+ 
+         @Override
+@@ -363,10 +378,17 @@ public class SpoilerEffect2 {
+                     dt = MAX_DELTA;
+                 }
+ 
+-                while (paused) {
+-                    try {
+-                        sleep(1000);
+-                    } catch (Exception ignore) {}
++                synchronized (pauseLock) {
++                    while (paused && running) {
++                        try {
++                            pauseLock.wait();
++                        } catch (InterruptedException ignore) {
++                            break;
++                        }
++                    }
++                }
++                if (!running) {
++                    break;
+                 }
+ 
+                 checkResize();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
+index c0ca762356..911228c68f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilersTextView.java
+@@ -336,6 +336,14 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
+         updateAnimatedEmoji(true);
+     }
+ 
++    @Override
++    protected void onDetachedFromWindow() {
++        super.onDetachedFromWindow();
++        AnimatedEmojiSpan.release(this, animatedEmoji);
++        animatedEmoji = null;
++        lastLayout = null;
++    }
++
+     @Override
+     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+         super.onLayout(changed, left, top, right, bottom);

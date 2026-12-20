@@ -1,0 +1,119 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index fec928341c..5913293e18 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -733,7 +733,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (old_unread_count != total_unread_count || !popupArrayRemove.isEmpty()) {
+                 if (!notifyCheck) {
+-                    delayedPushMessages.clear();
+                     showOrUpdateNotification(notifyCheck);
+                 } else {
+                     scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+@@ -820,7 +819,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (old_unread_count != total_unread_count || !popupArrayRemove.isEmpty()) {
+                 if (!notifyCheck) {
+-                    delayedPushMessages.clear();
+                     showOrUpdateNotification(notifyCheck);
+                 } else {
+                     scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+@@ -1066,7 +1064,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (!popupArrayRemove.isEmpty()) {
+                 inu_deletePushMessagesFromStorage(popupArrayRemove);
+-                delayedPushMessages.clear();
+                 showOrUpdateNotification(false);
+                 AndroidUtilities.runOnUIThread(() -> {
+                     for (int a = 0, size = popupArrayRemove.size(); a < size; a++) {
+@@ -1223,6 +1220,7 @@ public class NotificationsController extends BaseController implements Notificat
+             boolean allowPinned = preferences.getBoolean("PinnedMessages", true);
+             int popup = 0;
+             boolean hasScheduled = false;
++            int inu_delayedCount = delayedPushMessages.size();
+ 
+             for (int a = 0; a < messageObjects.size(); a++) {
+                 MessageObject messageObject = messageObjects.get(a);
+@@ -1446,7 +1444,9 @@ public class NotificationsController extends BaseController implements Notificat
+                     if (BuildVars.LOGS_ENABLED) {
+                         FileLog.d("NotificationsController processNewMessages: edited branch, showOrUpdateNotification " + notifyCheck);
+                     }
+-                    delayedPushMessages.clear();
++                    if (notifyCheck) {
++                        delayedPushMessages.clear();
++                    }
+                     showOrUpdateNotification(notifyCheck);
+                 } else if (added) {
+                     if (BuildVars.LOGS_ENABLED) {
+@@ -1514,6 +1514,8 @@ public class NotificationsController extends BaseController implements Notificat
+                         setBadge(getTotalAllUnreadCount());
+                     }
+                 }
++            } else if (isLast && delayedPushMessages.size() > inu_delayedCount) {
++                scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+             }
+             if (storiesUpdated) {
+                 updateStoryPushesRunnable();
+@@ -1651,7 +1653,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (old_unread_count != total_unread_count || !popupArrayToRemove.isEmpty()) {
+                 if (!notifyCheck) {
+-                    delayedPushMessages.clear();
+                     showOrUpdateNotification(notifyCheck);
+                 } else {
+                     scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+@@ -1854,6 +1855,9 @@ public class NotificationsController extends BaseController implements Notificat
+                 }
+             }
+ 
++            Collections.reverse(pushMessages);
++            Collections.sort(pushMessages, (o1, o2) -> Integer.compare(o2.messageOwner.date, o1.messageOwner.date));
++
+             if (storyPushes != null) {
+                 for (StoryNotification notification : storyPushes) {
+                     long dialogId = notification.dialogId;
+@@ -5218,6 +5222,7 @@ public class NotificationsController extends BaseController implements Notificat
+ 
+         ArrayList<NotificationHolder> holders = new ArrayList<>();
+         SparseArray<String> inu_signatures = new SparseArray<>();
++        HashSet<Integer> inu_alertingIds = new HashSet<>();
+ 
+         boolean useSummaryNotification = Build.VERSION.SDK_INT <= Build.VERSION_CODES.O_MR1 || sortedDialogs.size() > (storyPushMessages.isEmpty() ? 1 : 2);
+         if (useSummaryNotification && Build.VERSION.SDK_INT >= 26) {
+@@ -6011,21 +6016,24 @@ public class NotificationsController extends BaseController implements Notificat
+                 builder.addPerson("tel:+" + user.phone);
+             }
+ 
++            boolean inu_alerts = !isSilent && (dialogKey.story ? chatType == TYPE_STORIES : chatType != TYPE_STORIES && dialogId == lastDialogId && topicId == lastTopicId);
+             String inu_channelId = null;
+             if (Build.VERSION.SDK_INT >= 26) {
++                inu_channelId = inu_validateChannelIdForDialog(dialogId, topicId, dialogKey.story, lastMessageObject, chat != null ? chat.id : 0, chat == null ? dialogId : 0, isChannel, name);
+                 if (useSummaryNotification) {
+-                    boolean inu_alerts = !isSilent && (dialogKey.story ? chatType == TYPE_STORIES : chatType != TYPE_STORIES && dialogId == lastDialogId && topicId == lastTopicId);
+                     builder.setGroupAlertBehavior(inu_alerts ? NotificationCompat.GROUP_ALERT_CHILDREN : NotificationCompat.GROUP_ALERT_SUMMARY);
+                     builder.setOnlyAlertOnce(!inu_alerts);
+-                    builder.setChannelId(inu_channelId = inu_validateChannelIdForDialog(dialogId, topicId, dialogKey.story, lastMessageObject, chat != null ? chat.id : 0, chat == null ? dialogId : 0, isChannel, name));
++                    builder.setChannelId(inu_channelId);
+                 } else {
+                     setNotificationChannel(mainNotification, builder, useSummaryNotification);
+-                    inu_channelId = mainNotification.getChannelId();
+                 }
+             }
+             FileLog.d("showExtraNotifications: holders.add " + dialogId);
+             holders.add(new NotificationHolder(internalId, dialogId, dialogKey.story, topicId, name, user, chat, builder));
+             wearNotificationsIds.put(dialogId, internalId);
++            if (inu_alerts) {
++                inu_alertingIds.add(internalId);
++            }
+             inu_signatures.put(internalId, NotificationsHelper.computeNotificationSignature(inu_channelId, name, dialogKey.story ? null : messageObjects, dialogKey.story ? storyPushMessages.size() : 0, maxId, waitingForPasscode, avatarBitmap != null));
+         }
+ 
+@@ -6070,7 +6078,7 @@ public class NotificationsController extends BaseController implements Notificat
+         FileLog.d("showExtraNotifications: holders.size()=" + holders.size());
+         for (int a = 0, size = holders.size(); a < size; a++) {
+             NotificationHolder holder = holders.get(a);
+-            if (NotificationsHelper.shouldSkipNotify(currentAccount, holder.id, inu_signatures.get(holder.id))) {
++            if (NotificationsHelper.shouldSkipNotify(currentAccount, holder.id, inu_signatures.get(holder.id), inu_alertingIds.contains(holder.id))) {
+                 FileLog.d("showExtraNotifications: holders["+a+"] skipped, unchanged");
+                 continue;
+             }

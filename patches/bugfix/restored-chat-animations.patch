@@ -1,0 +1,13 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 18dfa9fbd3..bac596d00d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -29553,6 +29553,8 @@ public class ChatActivity extends BaseFragment implements
+     @Override
+     public void onBecomeFullyVisible() {
+         isFullyVisible = true;
++        fragmentOpened = true;
++        fragmentBeginToShow = true;
+         super.onBecomeFullyVisible();
+         if (showCloseChatDialogLater) {
+             showDialog(closeChatDialog);

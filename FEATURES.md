@@ -1188,7 +1188,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
 | E555 | preview-fallback | active | retry the original URL once when a replacement returns no usable preview | |
 
-### patches: inugram (549)
+### patches: inugram (572)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1749,6 +1749,29 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I555 | emoji-suggestion-icons | active | refresh emoji icons in keyword suggestions |  |
 | I556 | about-ripple-origin | active | start profile bio ripples at the touch point |  |
 | I557 | tablet-mode-display-metrics | active | refresh display metrics when applying the tablet mode override |  |
+| I558 | story-search-pager-crash | active | fix a story viewer crash when more search results load |  |
+| I559 | cross-chat-reply-draft-loss | active | keep both chats' drafts when replying in another chat |  |
+| I560 | video-play-icon-streaming-off | active | fix the play icon on videos that only download when streaming is disabled |  |
+| I561 | forwarded-music-reactions-offset | active | keep reactions inside the bubble on own forwarded music with a caption |  |
+| I562 | live-captions-codec-crash | active | fix a native crash in live captions when quickly swiping through videos |  |
+| I563 | lost-notification-alerts | active | fix messages arriving without a heads-up after a reaction or a read |  |
+| I564 | sent-message-read-race | active | fix a sent message staying unread when read before the send was confirmed |  |
+| I565 | restored-chat-animations | active | restore message animations after activity recreation |  |
+| I566 | search-selection-keyboard | active | keep the keyboard open when selecting chats in search results |  |
+| I567 | round-video-overscroll | active | make a playing round video follow the overscroll stretch |  |
+| I568 | round-video-black | active | fix a black round video after the floating player closes |  |
+| I569 | converted-video-upload | active | fix uploading converted videos that come out larger than estimated |  |
+| I570 | video-size-estimate | active | include audio in the estimated size of converted videos |  |
+| I571 | archived-secret-chats-in-folders | active | hide archived secret chats from folders that exclude archived chats |  |
+| I572 | attach-hd-chip-deselect | active | remove the HD chip from deselected photos in the attach menu |  |
+| I573 | dictation-and-pkpass-leaks | active | fix dictation, pkpass and live captions leaks |  |
+| I574 | image-loader-fd-and-progress-leak | active | close leaked image loader files and clear upload progress |  |
+| I575 | mediacodec-video-leaks | active | release video and audio encoder resources |  |
+| I576 | storage-cursor-leaks | active | close leaked database statements, cursors and buffers |  |
+| I577 | story-leaks | active | fix story editor surface and stream leaks |  |
+| I578 | ui-emoji-and-spoiler-leaks | active | fix emoji, avatar span and spoiler thread leaks |  |
+| I579 | jni-native-leaks | active | fix native JNI resource, bitmap lock and reference leaks |  |
+| I580 | webm-encoder-leaks | active | fix WebM encoder native resource leaks |  |
 
 ## docs
 

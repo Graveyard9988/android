@@ -1,0 +1,17 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java b/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java
+index 202f3dbe6a..20ffdf6fe3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java
+@@ -67,6 +67,12 @@ public class PipTextureView extends TextureView implements TextureView.SurfaceTe
+         externalListener = listener;
+     }
+ 
++    // ExoPlayer only clears its listener if the getter returns it
++    @Override
++    public @Nullable SurfaceTextureListener getSurfaceTextureListener() {
++        return externalListener;
++    }
++
+     @Override
+     public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
+         // created by this view: keep it from now on

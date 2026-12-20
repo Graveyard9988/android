@@ -1,0 +1,12 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 676dc807ab..e197813d43 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -14847,6 +14847,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+              documentAttachType == DOCUMENT_ATTACH_TYPE_GIF && autoDownload
+             ) &&
+             currentMessageObject.canStreamVideo() &&
++            (documentAttachType != DOCUMENT_ATTACH_TYPE_VIDEO || SharedConfig.streamMedia || autoPlayingMedia || currentMessageObject.hasVideoQualities()) &&
+             !currentMessageObject.needDrawBluredPreview()
+         );
+         if (
