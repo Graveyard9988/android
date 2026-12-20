@@ -39,6 +39,7 @@ import org.telegram.ui.Components.AlertsCreator
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ShareAlert
+import org.telegram.ui.Components.TextStyleSpan
 import org.telegram.ui.Components.URLSpanReplacement
 import org.telegram.ui.iv.RichEditor
 
@@ -117,6 +118,8 @@ object ForwardProHelper {
         private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
         private var folder: MessagesController.DialogFilter? = null
         private var silent = false
+        var commentAfter = false
+            private set
         private var hideCaption = false
         private var stripLinks = false
         private var refreshEditButton: (() -> Unit)? = null
@@ -128,6 +131,7 @@ object ForwardProHelper {
         private val hasButtons =
             InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
+            InuConfig.FORWARD_PRO_COMMENT_ORDER.value || InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
             InuConfig.FORWARD_PRO_EDIT.value && canEdit
         val headerHeight = (if (folders.isEmpty()) 0 else 48) + (if (hasButtons) 48 else 0)
 
@@ -214,7 +218,48 @@ object ForwardProHelper {
             refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
             button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
             button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
+            button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
+                commentAfter = !commentAfter
+            }
+            button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
+                formatComment(alert)
+            }
             return controls
+        }
+
+        private fun formatComment(alert: ShareAlert) {
+            val field = alert.inu_commentEditor() ?: return
+            val original = field.text?.toString() ?: return
+            if (original.isBlank()) {
+                android.widget.Toast.makeText(alert.context, getString(R.string.InuForwardProCommentHint), android.widget.Toast.LENGTH_SHORT).show()
+                field.requestFocus()
+                return
+            }
+            val a = field.selectionStart
+            val b = field.selectionEnd
+            val selected = a >= 0 && b >= 0 && a != b
+            val start = if (selected) minOf(a, b) else 0
+            val end = if (selected) maxOf(a, b) else original.length
+            val styles = listOf(
+                R.string.Bold to TextStyleSpan.FLAG_STYLE_BOLD,
+                R.string.Italic to TextStyleSpan.FLAG_STYLE_ITALIC,
+                R.string.Underline to TextStyleSpan.FLAG_STYLE_UNDERLINE,
+                R.string.Strike to TextStyleSpan.FLAG_STYLE_STRIKE,
+                R.string.Mono to TextStyleSpan.FLAG_STYLE_MONO,
+                R.string.Spoiler to TextStyleSpan.FLAG_STYLE_SPOILER,
+                R.string.Regular to 0,
+            )
+            AlertDialog.Builder(alert.context, owner.resourceProvider)
+                .setTitle(getString(R.string.InuForwardProCommentFormat))
+                .setItems(styles.map { getString(it.first) }.toTypedArray()) { _, index ->
+                    if (!field.isAttachedToWindow || field.text?.toString() != original ||
+                        !InuHooks.isCurrentSlot(account, generation)) return@setItems
+                    val flag = styles.getOrNull(index)?.second ?: return@setItems
+                    field.setSelection(start, end)
+                    if (flag == 0) field.makeSelectedRegular() else field.toggleStyleForSelection(flag)
+                    if (!selected) field.setSelection(if (a in 0..original.length) a else end)
+                }
+                .show()
         }
 
         private fun row(context: Context, controls: LinearLayout): LinearLayout {

@@ -199,7 +199,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE114 | zalgo filter | active | limits stacked marks in messages, captions, names, profiles, previews, stories and notifications without editing the original text |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
 | FE228 | Forward Pro bulk replace | active | find literal text across selected messages and captions, review edits before sending |
-| FE115 | forward pro | active | optional share sheet with scheduled forwarding, synced and local folders, labeled controls, a post share button action, a resizable text and caption editor, sender, link and sound controls, and an optional send notice; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
+| FE115 | forward pro | active | optional share sheet with per-send comment order and selection formatting, scheduled forwarding, synced and local folders, labeled controls, a post share button action, a resizable text and caption editor, sender, link and sound controls, and an optional send notice; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
 | FE118 | hijri and persian calendar | plugin | calendar systems moved to plugins (2026-10-07) |
@@ -923,8 +923,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E311 | settings-search-history | active | delete single entries from the settings search history with a long tap |  |
 | E312 | faster-downloads-byte-budget | removed | faster downloads also lift the byte budget and connections for non-premium accounts | dropped in 13.2.1 rebase (2026-11-08, f452a5c3f) |
 | E313 | send-videos-hd | active | send videos and photos in HD |  |
-| E314 | forward-pro-comment-order | removed | forward pro comment position toggle | forward pro removed later (2026-11-02, 565ebf127) |
-| E315 | forward-pro-comment-format | removed | forward pro comment formatting menu | forward pro removed later (2026-11-02, 565ebf127) |
+| E314 | forward-pro-comment-order | active | forward pro comment position toggle | restored as an optional sheet control for FE115 |
+| E315 | forward-pro-comment-format | active | forward pro comment formatting menu | restored as an optional sheet control for FE115 |
 | E316 | ghost-hide-seen-mentions | removed | ghost mode hide seen mentions | ghost mode extras cut (2026-11-10, 6f29ed0db) |
 | E317 | bottom-tabs-hide-on-scroll | active | add option to hide bottom tabs on scroll |  |
 | E318 | edit-history | merged | edit history hooks | squashed into `archive/save-deleted-messages` (2026-12-16) |

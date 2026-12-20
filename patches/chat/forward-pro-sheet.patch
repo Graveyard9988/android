@@ -78,7 +78,7 @@ index 09fa8edf72..94c27adaa5 100644
              args.putBoolean("onlySelect", true);
              args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index d75c688f95..460614dbc9 100644
+index d75c688f95..0310480674 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 @@ -93,6 +93,8 @@ import org.telegram.tgnet.NativeByteBuffer;
@@ -255,7 +255,7 @@ index d75c688f95..460614dbc9 100644
          ActionBarMenuSubItem sendWithoutSound = new ActionBarMenuSubItem(getContext(), true, true, resourcesProvider);
          if (darkTheme) {
              sendWithoutSound.setTextColor(getThemedColor(Theme.key_voipgroup_nameText));
-@@ -2405,16 +2446,38 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2405,16 +2446,45 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          return true;
      }
  
@@ -271,13 +271,20 @@ index d75c688f95..460614dbc9 100644
 +        inu_sendInternal(withSound, 0, 0);
 +    }
 +
++    public EditTextCaption inu_commentEditor() {
++        return commentTextView == null ? null : commentTextView.getEditText();
++    }
++
 +    private void inu_sendInternal(boolean withSound, int scheduleDate, int repeat) {
 +        final boolean inu_rawComment = frameLayout2.getTag() != null && commentTextView.length() > 0;
 +        final ForwardProHelper.Payload inu_payload = inu_forwardPro == null ? null : inu_forwardPro.prepare(inu_rawComment ? commentTextView.getText() : null);
 +        if (inu_forwardPro != null && (inu_payload == null || selectedDialogs.isEmpty())) return;
 +        final ForwardProHelper.Content inu_comment = inu_payload == null ? null : inu_payload.getComment();
 +        final boolean inu_hasComment = inu_payload == null ? inu_rawComment : inu_comment != null;
-+        final int inu_forwardDate = inu_hasComment && scheduleDate > 0 && scheduleDate != 0x7ffffffe ? scheduleDate + 1 : scheduleDate;
++        final boolean inu_after = inu_comment != null && inu_forwardPro.getCommentAfter();
++        final int inu_later = inu_hasComment && scheduleDate > 0 && scheduleDate < 0x7ffffffd ? scheduleDate + 1 : scheduleDate;
++        final int inu_forwardDate = inu_after ? scheduleDate : inu_later;
++        final int inu_commentDate = inu_after ? inu_later : scheduleDate;
 +        final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
          for (int a = 0; a < selectedDialogs.size(); a++) {
              long key = selectedDialogs.keyAt(a);
@@ -297,7 +304,7 @@ index d75c688f95..460614dbc9 100644
          final int video_timestamp;
          if (timestampCheckbox != null && timestampCheckbox.isChecked()) {
              video_timestamp = timestamp;
-@@ -2432,12 +2495,13 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2432,12 +2502,13 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  if (thisPrice <= 0) {
                      thisPrice = DialogObject.getMessagesStarsPrice(MessagesController.getInstance(currentAccount).isUserContactBlocked(did));
                  }
@@ -314,7 +321,7 @@ index d75c688f95..460614dbc9 100644
                  if (thisPrice > 0 && !paidDialogIds.contains(did)) {
                      paidDialogIds.add(did);
                  }
-@@ -2494,6 +2558,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2494,6 +2565,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  List<Long> removeKeys = new ArrayList<>();
                  for (int a = 0; a < selectedDialogs.size(); a++) {
                      long key = selectedDialogs.keyAt(a);
@@ -325,26 +332,32 @@ index d75c688f95..460614dbc9 100644
                      boolean isMonoForum = MessagesController.getInstance(currentAccount).isMonoForum(key);
                      final Long price = prices == null ? (Long) 0L : prices.get(key);
                      if (price != null && price > 0) hadPaid = true;
-@@ -2505,13 +2573,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2505,13 +2580,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                          replyTopMsg.isTopicMainMessage = true;
                      }
                      int result;
 -                    if (frameLayout2.getTag() != null && commentTextView.length() > 0) {
 -                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, true, entities, null, null, withSound, 0, 0, null, false);
++                    SendMessagesHelper.SendMessageParams inu_deferred = null;
 +                    if (inu_payload == null ? frameLayout2.getTag() != null && commentTextView.length() > 0 : inu_hasComment) {
-+                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), entities, null, null, inu_notify, scheduleDate, repeat, null, false);
++                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), entities, null, null, inu_notify, inu_commentDate, repeat, null, false);
                          params.payStars = price == null ? 0 : price;
                          params.monoForumPeer = monoForumPeerId;
-                         SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
-                     }
--                    result = SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, 0, 0, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null);
+-                        SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
++                        if (inu_after) inu_deferred = params;
++                        else SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
++                    }
 +                    result = inu_payload == null
 +                        ? SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, inu_forwardDate, repeat, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null)
 +                        : inu_payload.send(key, inu_notify, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, inu_forwardDate, repeat);
++                    if (result == 0 && inu_deferred != null) {
++                        SendMessagesHelper.getInstance(currentAccount).sendMessage(inu_deferred);
+                     }
+-                    result = SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, 0, 0, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null);
                      if (result != 0) {
                          removeKeys.add(key);
                      }
-@@ -2531,7 +2601,8 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2531,7 +2613,8 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                      }
                  }
                  if (!selectedDialogs.isEmpty()) {
@@ -354,7 +367,7 @@ index d75c688f95..460614dbc9 100644
                  }
              } else {
                  int num;
-@@ -2971,6 +3042,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2971,6 +3054,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  }
              }
              dialogs.addAll(archivedDialogs);
@@ -362,7 +375,7 @@ index d75c688f95..460614dbc9 100644
              if (parentFragment != null) {
                  switch (parentFragment.shareAlertDebugMode) {
                      case ChatActivity.DEBUG_SHARE_ALERT_MODE_LESS:
-@@ -2991,7 +3063,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2991,7 +3075,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          @Override
          public int getItemCount() {
              int count = dialogs.size();
@@ -371,7 +384,7 @@ index d75c688f95..460614dbc9 100644
                  count++;
              }
              return count;
-@@ -3033,7 +3105,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3033,7 +3117,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  case 1:
                  default: {
                      view = new View(context);
@@ -380,7 +393,7 @@ index d75c688f95..460614dbc9 100644
                      break;
                  }
              }
-@@ -3107,7 +3179,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3107,7 +3191,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  case 1:
                  default: {
                      view = new View(context);
@@ -389,7 +402,7 @@ index d75c688f95..460614dbc9 100644
                      break;
                  }
              }
-@@ -3580,7 +3652,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3580,7 +3664,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  default:
                  case 1: {
                      view = new View(context);
@@ -398,7 +411,7 @@ index d75c688f95..460614dbc9 100644
                      break;
                  }
                  case 2: {
-@@ -3925,6 +3997,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3925,6 +4009,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  listAdapter.dialogsMap.put(dialog.id, dialog);
                  listAdapter.dialogs.add(listAdapter.dialogs.isEmpty() ? 0 : 1, dialog);
              }
@@ -406,7 +419,7 @@ index d75c688f95..460614dbc9 100644
              listAdapter.notifyDataSetChanged();
              updateSearchAdapter = false;
              searchView.editText.setText("");
-@@ -3963,6 +4036,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3963,6 +4048,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  listAdapter.dialogsMap.put(dialog.id, dialog);
                  listAdapter.dialogs.add(listAdapter.dialogs.isEmpty() ? 0 : 1, dialog);
              }
