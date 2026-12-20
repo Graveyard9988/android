@@ -114,12 +114,12 @@ object ForwardProHelper {
     ) {
         val account = owner.currentAccount
         private val generation = InuHooks.slotGeneration(account)
+        private var sendCommentLast = false
+        val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
         private val edits = HashMap<Int, CharSequence>()
         private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
         private var folder: MessagesController.DialogFilter? = null
         private var silent = false
-        private var sendCommentLast = false
-        val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
         private var hideCaption = false
         private var stripLinks = false
         private var refreshEditButton: (() -> Unit)? = null
@@ -196,7 +196,7 @@ object ForwardProHelper {
                     if (LocaleController.isRTL) setCompoundDrawables(null, null, glyph, null)
                     else setCompoundDrawables(glyph, null, null, null)
                 }
-                val refresh = {
+                val refreshState = {
                     button.isSelected = active()
                     val color = if (button.isSelected) accent else textColor
                     glyph?.setTint(color)
@@ -207,23 +207,24 @@ object ForwardProHelper {
                 button.setOnClickListener {
                     haptic(button)
                     toggle()
-                    refresh()
+                    refreshState()
                 }
-                refresh()
+                refreshState()
                 buttons.addView(button, if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
-                return refresh
+                return refreshState
             }
-            button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
-            button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
-            refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
-            button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
-            button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
+
             button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
                 sendCommentLast = !commentAfter
             }
             button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
                 formatComment(alert)
             }
+            button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
+            button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
+            refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
+            button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
+            button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
             return controls
         }
 
