@@ -109,6 +109,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
 | FE238 | profile restrictions | active | an optional profile row says that voice messages or calls are blocked, writing needs Premium or Stars, or the read time is hidden; off by default |
+| FE240 | joined channel search | active | optionally include joined channels from personal results in Channels search | |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
@@ -1167,6 +1168,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E584 | profile-restrictions | active | show what writing or calling a person will run into in their profile |  |
 | E585 | preview-read-guard | active | guard preview mentions, contact sign-ups and voice or round video playback |  |
 | E586 | voice-chat-identity | active | optionally ask which identity to use when joining voice chats |  |
+| E587 | joined-channel-results | active | optionally show joined channels returned by personal channel search |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |

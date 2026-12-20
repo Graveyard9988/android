@@ -267,6 +267,7 @@ internal object ChatSchemas {
                 visible = { InuConfig.MENTION_SEPARATOR.value.isNotEmpty() },
             )
             toggle(InuConfig.SEARCH_FROM_GLOBAL, R.string.InuSearchFromGlobal, R.string.InuSearchFromGlobalInfo)
+            toggle(InuConfig.SEARCH_JOINED_CHANNELS, R.string.InuSearchJoinedChannels)
             toggle(InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN, R.string.InuSendToDiscussWithoutJoin, R.string.InuSendToDiscussWithoutJoinInfo)
         }
         section(R.string.InuMapsHeader) {
