@@ -1170,7 +1170,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E585 | preview-read-guard | active | guard preview mentions, contact sign-ups and voice or round video playback |  |
 | E586 | voice-chat-identity | active | optionally ask which identity to use when joining voice chats |  |
 | E587 | joined-channel-results | active | optionally show joined channels returned by personal channel search |  |
-| E588 | incomplete-media-downloads | active | make download completion checks opt-in |  |
+| E588 | incomplete-media-downloads | active | optionally reject short or gapped downloads and late chunks after cancel, off by default |  |
+| E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
 | E540 | closed-screen-leaks | active | release closed chats, dialog lists and profiles held by listeners, the photo viewer, navigation and thumbnail or link caches | |
