@@ -16,6 +16,7 @@ import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.BaseFragment
+import java.util.WeakHashMap
 
 data class MenuItemVisibilityEntry(
     val key: String,
@@ -159,7 +160,7 @@ object MenuItemVisibilityHelper {
             hidden = hidden || hideRow
             visible = visible || row.visibility == View.VISIBLE
         }
-        if (root is ActionBarPopupWindow.ActionBarPopupWindowLayout) root.inu_trimMenuGaps(hidden)
+        if (root is ActionBarPopupWindow.ActionBarPopupWindowLayout) trimMenuGaps(root, hidden)
         flush()
         return !hidden || visible
     }
@@ -315,6 +316,40 @@ object MenuItemVisibilityHelper {
         if (dirty) AndroidUtilities.runOnUIThread({ flush() }, 250)
     }
 
+    private val hiddenMenuGaps = WeakHashMap<ActionBarPopupWindow.ActionBarPopupWindowLayout, ArrayList<View>>()
+
+    @JvmStatic
+    fun trimMenuGaps(layout: ActionBarPopupWindow.ActionBarPopupWindowLayout, hasHiddenRows: Boolean) {
+        val hidden = hiddenMenuGaps[layout]
+        if (hidden != null && hidden.isNotEmpty()) {
+            for (gap in hidden) gap.visibility = View.VISIBLE
+            hidden.clear()
+        }
+        if (!hasHiddenRows) return
+        var hasVisibleRow = false
+        var pendingGap: View? = null
+        for (i in 0 until layout.itemsCount) {
+            val row = layout.getItemAt(i) ?: continue
+            if (row.visibility != View.VISIBLE) continue
+            if (row is ActionBarPopupWindow.GapView) {
+                if (hasVisibleRow && pendingGap == null) {
+                    pendingGap = row
+                } else {
+                    hideMenuGap(layout, row)
+                }
+            } else {
+                hasVisibleRow = true
+                pendingGap = null
+            }
+        }
+        if (pendingGap != null) hideMenuGap(layout, pendingGap)
+    }
+
+    private fun hideMenuGap(layout: ActionBarPopupWindow.ActionBarPopupWindowLayout, gap: View) {
+        gap.visibility = View.GONE
+        hiddenMenuGaps.getOrPut(layout) { ArrayList() }.add(gap)
+    }
+
     @JvmStatic
     fun flush() = synchronized(this) {
         if (!dirty) return@synchronized
@@ -326,5 +361,99 @@ object MenuItemVisibilityHelper {
         }
         InuConfig.prefs.edit().putString(PREF_KEY, array.toString()).apply()
         dirty = false
+    }
+}
+
+class ActionBarMenuVisibility {
+    private var explicitSurface: String? = null
+    private var fallbackSurface: String? = null
+    private val requestedVisibility = HashMap<Int, Boolean>()
+    private val hiddenSubItems = HashSet<Int>()
+
+    fun clear() {
+        requestedVisibility.clear()
+        hiddenSubItems.clear()
+    }
+
+    fun setSurface(surface: String?) {
+        explicitSurface = surface
+    }
+
+    fun resolveSurface(menu: ActionBarMenuItem, fragment: BaseFragment?): String {
+        val explicit = explicitSurface
+        if (!explicit.isNullOrEmpty()) return explicit
+        if (fragment != null) return fragment.javaClass.simpleName
+        return fallbackSurface ?: MenuItemVisibilityHelper.sourceSurface(ActionBarMenuItem::class.java)
+            .ifEmpty { menu.context.javaClass.simpleName }
+            .also { fallbackSurface = it }
+    }
+
+    fun setRequested(id: Int, visible: Boolean) {
+        requestedVisibility[id] = visible
+    }
+
+    fun hideAll(popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout?) {
+        if (popupLayout == null) return
+        for (i in 0 until popupLayout.itemsCount) {
+            val item = popupLayout.getItemAt(i) ?: continue
+            val tag = item.tag
+            if (tag is Int && requestedVisibility.containsKey(tag)) {
+                requestedVisibility[tag] = false
+            }
+            item.visibility = View.GONE
+        }
+    }
+
+    fun register(menu: ActionBarMenuItem, id: Int, view: View?, iconRes: Int) {
+        val title = when (view) {
+            is ActionBarMenuSubItem -> view.textView.text
+            is android.widget.TextView -> view.text
+            else -> null
+        }
+        register(menu, id, title, iconRes)
+    }
+
+    fun register(menu: ActionBarMenuItem, id: Int, title: CharSequence?, iconRes: Int) {
+        if (!requestedVisibility.containsKey(id)) requestedVisibility[id] = true
+        MenuItemVisibilityHelper.onActionBarItemAdded(menu, id, title, iconRes)
+    }
+
+    fun refresh(menu: ActionBarMenuItem): Boolean {
+        val popupLayout = menu.popupLayout ?: return false
+        var hasHidden = false
+        var hasVisibleItems = false
+        for (i in 0 until popupLayout.itemsCount) {
+            val item = popupLayout.getItemAt(i)
+            val tag = item?.tag
+            if (tag is Int && requestedVisibility.containsKey(tag)) {
+                apply(menu, tag, item)
+            } else if (item is ActionBarMenuSubItem) {
+                MenuItemVisibilityHelper.filterAnonymousActionBarRow(menu, item)
+            }
+            if (item == null || item is ActionBarPopupWindow.GapView) continue
+            hasHidden = hasHidden || when {
+                item is ActionBarMenuSubItem -> item.inu_isMenuHidden()
+                tag is Int -> hiddenSubItems.contains(tag)
+                else -> false
+            }
+            hasVisibleItems = hasVisibleItems || item.visibility == View.VISIBLE
+        }
+        MenuItemVisibilityHelper.trimMenuGaps(popupLayout, hasHidden)
+        MenuItemVisibilityHelper.flush()
+        return !hasHidden || hasVisibleItems
+    }
+
+    fun apply(menu: ActionBarMenuItem, id: Int, view: View?) {
+        if (view == null) return
+        val previousVisibility = view.visibility
+        val hidden = MenuItemVisibilityHelper.actionBarItemHidden(menu, id)
+        if (view is ActionBarMenuSubItem) {
+            view.inu_setMenuHidden(hidden)
+        } else if (hidden || hiddenSubItems.remove(id)) {
+            if (hidden) hiddenSubItems.add(id)
+            val wanted = requestedVisibility[id] ?: true
+            view.visibility = if (hidden || !wanted) View.GONE else View.VISIBLE
+        }
+        if (previousVisibility != view.visibility) menu.measurePopup = true
     }
 }

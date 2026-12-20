@@ -130,10 +130,10 @@ index 3384a459f0..87ab4dda66 100644
                  currentAnimation.addListener(new AnimatorListenerAdapter() {
                      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index e63668ed6f..e5fad30cea 100644
+index fc636b12ba..128da8b225 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -439,7 +439,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -408,7 +408,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                          }
                      }
                  });
@@ -142,7 +142,7 @@ index e63668ed6f..e5fad30cea 100644
                  animatorSet.start();
                  if (itemAnimators == null) {
                      itemAnimators = new ArrayList<>();
-@@ -1025,6 +1025,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -994,6 +994,7 @@ public class ActionBarPopupWindow extends PopupWindow {
          );
          windowAnimatorSet.setDuration(150 + 16 * visibleCount);
          }
@@ -150,7 +150,7 @@ index e63668ed6f..e5fad30cea 100644
          windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
              @Override
              public void onAnimationEnd(Animator animation) {
-@@ -1097,6 +1098,7 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -1066,6 +1067,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                      ObjectAnimator.ofFloat(content, "backScaleY", 0.0f, finalScaleY),
                      ObjectAnimator.ofInt(content, "backAlpha", 0, 255));
              windowAnimatorSet.setDuration(150 + 16 * visibleCount);
@@ -158,7 +158,7 @@ index e63668ed6f..e5fad30cea 100644
              }
              windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                  @Override
-@@ -1203,6 +1205,9 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -1172,6 +1174,9 @@ public class ActionBarPopupWindow extends PopupWindow {
                          ObjectAnimator.ofFloat(viewGroup, View.ALPHA, 0.0f));
                  windowAnimatorSet.setDuration(dismissAnimationDuration);
              }
@@ -419,10 +419,10 @@ index e6d2c03d6d..8e412f154c 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index ff792a9f93..bd553b5129 100644
+index 5ab96fd646..4724e5c59b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -1679,6 +1679,7 @@ public class ItemOptions {
+@@ -1680,6 +1680,7 @@ public class ItemOptions {
              } else {
                  dimAnimator.setDuration(150);
              }
@@ -430,7 +430,7 @@ index ff792a9f93..bd553b5129 100644
              dimAnimator.start();
          }
          if (allowMoveScrim && dimView != null) {
-@@ -2252,6 +2253,7 @@ public class ItemOptions {
+@@ -2253,6 +2254,7 @@ public class ItemOptions {
          } else {
              dimAnimator.setDuration(150);
          }

@@ -130,10 +130,10 @@ index 87ab4dda66..0ef9b6b261 100644
                  currentFragment.onTransitionAnimationEnd(false, true);
                  previousFragment.onTransitionAnimationEnd(true, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index e5fad30cea..d019f1f44d 100644
+index 128da8b225..10878cfc9f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-@@ -223,13 +223,13 @@ public class ActionBarPopupWindow extends PopupWindow {
+@@ -192,13 +192,13 @@ public class ActionBarPopupWindow extends PopupWindow {
  
              if ((flags & FLAG_DONT_USE_SCROLLVIEW) == 0) {
                  try {
