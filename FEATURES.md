@@ -595,6 +595,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI213 | disable volume keys playing visible video with sound in chat | inherited | disable volume keys playing visible video with sound in chat |
 | FI214 | disable quick share | inherited | disable quick share (long-tap share button → send to frequent contact without confirmation) |
 | FI215 | disable auto-play when opening the pinned music player… | inherited | disable auto-play when opening the pinned music player on a profile |
+| FI216 | translate button on the "What's new" page | inherited | translate button on the "What's new" page |
 
 ## patch list
 

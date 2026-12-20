@@ -14,7 +14,7 @@ object ReleaseNotes {
     private const val UPDATE_TIMEOUT_MS = 3500
     private const val TTL_MS = 10L * 60 * 1000
 
-    data class Release(val date: String, val lines: List<String>)
+    data class Release(val date: String, val lines: List<String>, val lang: String)
 
     private val DATE_RE = Regex("""^(\d{4})-(\d{2})-(\d{2})""")
     private val VER_RE = Regex("""(?:entinyGram\s+)?(\d+(?:\.\d+)+)""", RegexOption.IGNORE_CASE)
@@ -71,16 +71,16 @@ object ReleaseNotes {
             val sameDate = isoDate.isNotEmpty() && pub.startsWith(isoDate)
             val sameVer = appVerName.isNotEmpty() && ver.startsWith(appVerName)
             if (sameDate && sameVer) {
-                return formatForDialog(extractLines(obj, currentLang()))
+                return formatForDialog(extractLines(obj, currentLang()).second)
             }
             if (sameDate && dateMatch == null) dateMatch = obj
             if (sameVer && verMatch == null) verMatch = obj
         }
         val chosen = dateMatch ?: verMatch ?: return null
-        return formatForDialog(extractLines(chosen, currentLang()))
+        return formatForDialog(extractLines(chosen, currentLang()).second)
     }
 
-    private fun currentLang(): String =
+    fun currentLang(): String =
         if (LocaleController.getInstance().currentLocale?.language == "uk") "uk" else "en"
 
     private fun fetchJson(timeoutMs: Int): JSONArray? {
@@ -100,11 +100,11 @@ object ReleaseNotes {
         for (i in 0 until entries.length()) {
             if (releases.size >= LIMIT) break
             val obj = entries.optJSONObject(i) ?: continue
-            val lines = extractLines(obj, lang)
+            val (linesLang, lines) = extractLines(obj, lang)
             if (lines.isEmpty()) continue
             val label = formatHeader(obj.optString("version"), obj.optString("published_at"))
             if (label.isEmpty()) continue
-            releases.add(Release(date = label, lines = lines))
+            releases.add(Release(date = label, lines = lines, lang = linesLang))
         }
         return releases
     }
@@ -121,14 +121,14 @@ object ReleaseNotes {
         }
     }
 
-    private fun extractLines(obj: JSONObject, lang: String): List<String> {
+    private fun extractLines(obj: JSONObject, lang: String): Pair<String, List<String>> {
         val other = if (lang == "uk") "en" else "uk"
         val md = obj.optJSONObject("md")
-        val raw = md?.optString(lang).orEmpty().ifBlank { md?.optString(other).orEmpty() }
-        val parsed = parseMarkdown(raw)
-        if (parsed.isNotEmpty()) return parsed
-        val card = obj.optJSONObject(lang) ?: obj.optJSONObject(other) ?: return emptyList()
-        return parseCard(card)
+        val own = md?.optString(lang).orEmpty()
+        val parsed = parseMarkdown(own.ifBlank { md?.optString(other).orEmpty() })
+        if (parsed.isNotEmpty()) return (if (own.isBlank()) other else lang) to parsed
+        obj.optJSONObject(lang)?.let { return lang to parseCard(it) }
+        return other to obj.optJSONObject(other)?.let(::parseCard).orEmpty()
     }
 
     private fun parseMarkdown(raw: String): List<String> {
