@@ -154,6 +154,7 @@ object InuHooks {
         }
         KeptMedia.invalidateSlot(account)
         PinHelper.resetSlot(account)
+        desu.inugram.helpers.media.TransferProfile.resetSlot(account)
         HiddenDialogsHelper.resetSlot(account)
         FolderMembershipHelper.resetSlot(account)
         RecentChatsHelper.resetSlot(account)

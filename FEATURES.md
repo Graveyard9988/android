@@ -558,7 +558,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI182 | hide wallet balance chip in profile | inherited | hide wallet balance chip in profile |
 | FI183 | recyclerlistview instant-tap | inherited | 🐶 recyclerlistview instant-tap |
 | FI184 | open bottom-tab menus early by swiping up; open header… | inherited | open bottom-tab menus early by swiping up; open header menus by dragging down from the button and release on an item; flat highlight (not ripple) on menu hover |
-| FI185 | faster downloads/uploads | inherited | faster downloads/uploads |
+| FI185 | faster downloads/uploads | inherited | faster downloads and uploads. optional transfer profiles in System → Downloads add per-network settings, Smart and Custom limits, live statistics and local history (E592) |
 | FI186 | auto-disable the configured proxy while a VPN is active | removed | auto-disable the configured proxy while a VPN is active; removed with the proxy page (2026-12-15) |
 | FI187 | batch import proxy links from clipboard | removed | batch import proxy links from clipboard (one per line); removed with the proxy page (2026-12-15) |
 | FI188 | send MP4 files attached through Files as playable videos… | inherited | send MP4 files attached through Files as playable videos without conversion |
@@ -1175,6 +1175,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E588 | incomplete-media-downloads | active | optionally reject short or gapped downloads and late chunks after cancel, off by default |  |
 | E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
 | E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
+| E592 | transfer-profiles | active | opt-in network profiles, custom limits, adaptive downloads, battery and failure protection, live rates and optional per-account transfer history | |
 | E591 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E538 | kept-photo-loading | active | open saved group photos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |

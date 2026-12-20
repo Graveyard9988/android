@@ -151,6 +151,59 @@ internal object SystemNetworkSchemas {
             toggle(InuConfig.STRICT_DOWNLOADS, R.string.InuStrictDownloads)
             toggle(InuConfig.FASTER_UPLOADS, R.string.InuFasterUploads)
         }
+        section(R.string.InuTransferProfiles, R.string.InuTransferInfo) {
+            toggle(InuConfig.TRANSFER_ENABLED, R.string.InuTransferEnabled, onChange = { page, _ -> page.refresh() })
+            button("transfer-stats", R.string.InuTransferStats, click = { page, _ -> TransferStatsDialog.show(page) })
+        }
+        val enabled = { InuConfig.TRANSFER_ENABLED.value }
+        val downloads = listOf(R.string.InuTransferDefault, R.string.InuTransferBalanced, R.string.InuTransferExtreme,
+            R.string.InuTransferUltra, R.string.InuTransferMaximum, R.string.InuTransferCustom, R.string.InuTransferSmart)
+        val uploads = listOf(R.string.InuTransferDefault, R.string.InuTransferBalanced, R.string.InuTransferFast,
+            R.string.InuTransferMaximum, R.string.InuTransferCustom)
+        section(visible = enabled) {
+            toggle(InuConfig.TRANSFER_WIFI_ONLY, R.string.InuTransferWifiOnly, onChange = { page, _ -> page.refresh() })
+            toggle(InuConfig.TRANSFER_NETWORKS, R.string.InuTransferNetworks, onChange = { page, _ -> page.refresh() })
+            choice(InuConfig.TRANSFER_DL, R.string.InuTransferDl, downloads,
+                visible = { !InuConfig.TRANSFER_NETWORKS.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_UL, R.string.InuTransferUl, uploads,
+                visible = { !InuConfig.TRANSFER_NETWORKS.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_WIFI_DL, R.string.InuTransferWifiDl, downloads,
+                visible = { InuConfig.TRANSFER_NETWORKS.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_WIFI_UL, R.string.InuTransferWifiUl, uploads,
+                visible = { InuConfig.TRANSFER_NETWORKS.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_MOBILE_DL, R.string.InuTransferMobileDl, downloads,
+                visible = { InuConfig.TRANSFER_NETWORKS.value && !InuConfig.TRANSFER_WIFI_ONLY.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_MOBILE_UL, R.string.InuTransferMobileUl, uploads,
+                visible = { InuConfig.TRANSFER_NETWORKS.value && !InuConfig.TRANSFER_WIFI_ONLY.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_ROAM_DL, R.string.InuTransferRoamDl, downloads,
+                visible = { InuConfig.TRANSFER_NETWORKS.value && !InuConfig.TRANSFER_WIFI_ONLY.value }, onChange = { it.refresh() })
+            choice(InuConfig.TRANSFER_ROAM_UL, R.string.InuTransferRoamUl, uploads,
+                visible = { InuConfig.TRANSFER_NETWORKS.value && !InuConfig.TRANSFER_WIFI_ONLY.value }, onChange = { it.refresh() })
+        }
+        section(R.string.InuTransferLimits, visible = enabled) {
+            slider(InuConfig.TRANSFER_DL_MIN, R.string.InuTransferDlMin, 10f, 250f, 5f, format = { "${it.toInt()} MiB" })
+            slider(InuConfig.TRANSFER_UL_MIN, R.string.InuTransferUlMin, 1f, 50f, format = { "${it.toInt()} MiB" })
+            val customDl = { if (InuConfig.TRANSFER_NETWORKS.value) {
+                5 in listOf(InuConfig.TRANSFER_WIFI_DL.value, InuConfig.TRANSFER_MOBILE_DL.value, InuConfig.TRANSFER_ROAM_DL.value)
+            } else InuConfig.TRANSFER_DL.value == 5 }
+            val customUl = { if (InuConfig.TRANSFER_NETWORKS.value) {
+                4 in listOf(InuConfig.TRANSFER_WIFI_UL.value, InuConfig.TRANSFER_MOBILE_UL.value, InuConfig.TRANSFER_ROAM_UL.value)
+            } else InuConfig.TRANSFER_UL.value == 4 }
+            slider(InuConfig.TRANSFER_CHUNK, R.string.InuTransferChunk, 0f, 2f, format = { "${256 shl it.toInt()} KiB" }, visible = customDl)
+            slider(InuConfig.TRANSFER_DL_REQUESTS, R.string.InuTransferDlRequests, 4f, 32f, visible = customDl)
+            slider(InuConfig.TRANSFER_DL_SLOTS, R.string.InuTransferDlSlots, 0f, 2f, format = { (2 shl it.toInt()).toString() }, visible = customDl)
+            slider(InuConfig.TRANSFER_UL_REQUESTS, R.string.InuTransferUlRequests, 4f, 16f, visible = customUl)
+            slider(InuConfig.TRANSFER_UL_SLOTS, R.string.InuTransferUlSlots, 0f, 2f, format = { (2 shl it.toInt()).toString() }, visible = customUl)
+        }
+        section(R.string.InuTransferSafety, visible = enabled) {
+            toggle(InuConfig.TRANSFER_STREAMING, R.string.InuTransferStreaming)
+            toggle(InuConfig.TRANSFER_COUNT, R.string.InuTransferCount, R.string.InuTransferBudgetInfo, experimental = true)
+            toggle(InuConfig.TRANSFER_POWER, R.string.InuTransferPower)
+            toggle(InuConfig.TRANSFER_ADAPTIVE, R.string.InuTransferAdaptive)
+            toggle(InuConfig.TRANSFER_BACKOFF, R.string.InuTransferBackoff)
+            toggle(InuConfig.TRANSFER_HISTORY, R.string.InuTransferHistory)
+            button("transfer-reset", R.string.InuTransferReset, click = { page, _ -> TransferStatsDialog.reset(page) })
+        }
         section(R.string.InuDownloadsPage) {
             button(
                 "download-directory", R.string.InuDownloadDirectory, R.drawable.entiny_download_folder,

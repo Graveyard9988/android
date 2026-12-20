@@ -327,6 +327,15 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         listView?.adapter?.update(true)
     }
 
+    internal fun refreshSliders() {
+        for (section in schema.sections) {
+            for (row in section.rows) {
+                if (row is Row.Slider) sliders[row.id]?.updateValue(row.item.value.toFloat())
+            }
+        }
+        refresh()
+    }
+
     fun showRestart() = showRestartBulletin()
 
     fun rebuildSoft() = softRebuild()

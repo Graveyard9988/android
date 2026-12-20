@@ -1,0 +1,162 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+index bc8310be3f..9a149f9a1a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+@@ -8,6 +8,8 @@
+ 
+ package org.telegram.messenger;
+ 
++import desu.inugram.helpers.media.TransferProfile;
++
+ import android.os.SystemClock;
+ 
+ import org.telegram.messenger.utils.ImmutableByteArrayOutputStream;
+@@ -47,6 +49,7 @@ public class FileLoadOperation {
+     public static volatile DispatchQueue2 filesQueue = new DispatchQueue2("writeFileQueue");
+     public static ImmutableByteArrayOutputStream filesQueueByteBuffer;
+     private boolean forceSmallChunk;
++    private TransferProfile inu_transfer;
+     private boolean useDownloadByteBudget;
+     private int downloadConnectionsCount = 2;
+     private boolean paceDocumentRequests;
+@@ -314,7 +317,7 @@ public class FileLoadOperation {
+             downloadChunkSizeBig = 1024 * 128;
+             maxDownloadRequestsBig = 8;
+         }
+-        maxCdnParts = (int) (FileLoader.DEFAULT_MAX_FILE_SIZE / downloadChunkSizeBig);
++        maxCdnParts = (int) (FileLoader.DEFAULT_MAX_FILE_SIZE / (inu_transfer == null ? downloadChunkSizeBig : currentDownloadChunkSize));
+     }
+ 
+     public FileLoadOperation(ImageLocation imageLocation, Object parent, String extension, long size) {
+@@ -895,10 +898,22 @@ public class FileLoadOperation {
+                 currentDownloadChunkSize = bigChunk ? downloadChunkSizeBig : downloadChunkSize;
+                 currentMaxDownloadRequests = bigChunk ? maxDownloadRequestsBig : maxDownloadRequests;
+                 updateDownloadByteBudget();
++                if (bigChunk && useDownloadByteBudget) {
++                    inu_transfer = TransferProfile.select(currentAccount, false, totalBytesCount, stream != null || this.stream != null);
++                    if (inu_transfer != null) {
++                        currentDownloadChunkSize = inu_transfer.getChunk();
++                        maxCdnParts = (int) (FileLoader.DEFAULT_MAX_FILE_SIZE / currentDownloadChunkSize);
++                        updateDownloadByteBudget();
++                        currentMaxDownloadRequests = inu_transfer.configure(currentMaxDownloadRequests, currentDownloadChunkSize);
++                        downloadConnectionsCount = Math.min(ConnectionsManager.DownloadConnectionsCount, inu_transfer.getSlots());
++                        if (inu_transfer.getCountMode()) useDownloadByteBudget = false;
++                    }
++                }
+             }
+         }
+         final boolean alreadyStarted = state != stateIdle;
+         final boolean wasPaused = paused;
++        if (wasPaused && inu_transfer != null) inu_transfer.resume();
+         paused = false;
+         if (stream != null) {
+             Utilities.stageQueue.postRunnable(() -> {
+@@ -1768,6 +1783,7 @@ public class FileLoadOperation {
+                             }
+                         }
+                     }
++                    if (inu_transfer != null) inu_transfer.finish(TransferProfile.DONE);
+                     delegate.didFinishLoadingFile(FileLoadOperation.this, cacheFileFinal);
+                 });
+             });
+@@ -1984,6 +2000,10 @@ public class FileLoadOperation {
+                     }
+                 } else {
+                     downloadedBytes += currentBytesSize;
++                    if (inu_transfer != null && requestToken != 0 && !forceSmallChunk) {
++                        currentMaxDownloadRequests = inu_transfer.progress(currentBytesSize,
++                                paused || requestingReference || reuploadingCdn || !delayedRequestInfos.isEmpty());
++                    }
+                     if (totalBytesCount > 0) {
+                         finishedDownloading = downloadedBytes >= totalBytesCount || (preloadPrefixSize > 0 && downloadedBytes >= preloadPrefixSize && canFinishPreload() && requestInfos.isEmpty());
+                         if (downloadedBytes < totalBytesCount) {
+@@ -2146,6 +2166,12 @@ public class FileLoadOperation {
+                 removePart(notRequestedBytesRanges, requestInfo.offset, requestInfo.offset + requestInfo.chunkSize);
+                 if (!forceSmallChunk) {
+                     forceSmallChunk = true;
++                    if (inu_transfer != null) {
++                        inu_transfer.finish(TransferProfile.FAILED);
++                        inu_transfer = null;
++                        downloadConnectionsCount = UserConfig.getInstance(currentAccount).isPremium() ? ConnectionsManager.DownloadConnectionsCount : 2;
++                        useDownloadByteBudget = true;
++                    }
+                     currentDownloadChunkSize =  1024 * 32;
+                     currentMaxDownloadRequests = 4;
+                 }
+@@ -2205,6 +2231,7 @@ public class FileLoadOperation {
+     protected void onFail(boolean thread, final int reason) {
+         cleanup();
+         state = reason == 1 ? stateCanceled : stateFailed;
++        if (inu_transfer != null) inu_transfer.finish(reason == 1 ? TransferProfile.CANCELLED : TransferProfile.FAILED);
+         if (delegate != null) {
+             if (BuildVars.LOGS_ENABLED) {
+                 long time = startTime == 0 ? 0 : (System.currentTimeMillis() - startTime);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
+index d5afbc70db..765965943e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
+@@ -8,6 +8,8 @@
+ 
+ package org.telegram.messenger;
+ 
++import desu.inugram.helpers.media.TransferProfile;
++
+ import android.annotation.SuppressLint;
+ import android.app.Activity;
+ import android.content.SharedPreferences;
+@@ -51,6 +53,7 @@ public class FileUploadOperation {
+     private static final int maxUploadingSlowNetworkKBytes = 32;
+ 
+     private int maxRequestsCount;
++    private TransferProfile inu_transfer;
+     private UploadPacing inu_uploadPacing;
+     private int uploadConnectionsCount = 4;
+     private final int[] uploadRequestsPerConnection = new int[ConnectionsManager.UploadConnectionsCountPremium];
+@@ -205,6 +208,12 @@ public class FileUploadOperation {
+     }
+ 
+     private void cleanup() {
++        TransferProfile profile = inu_transfer;
++        inu_transfer = null;
++        if (profile != null) {
++            profile.finish(state == 3 ? TransferProfile.DONE : state == 2 ? TransferProfile.CANCELLED :
++                    state == 1 ? TransferProfile.RESTART : TransferProfile.FAILED);
++        }
+         if (preferences == null) {
+             preferences = ApplicationLoader.applicationContext.getSharedPreferences("uploadinfo", Activity.MODE_PRIVATE);
+         }
+@@ -342,9 +351,14 @@ public class FileUploadOperation {
+                     uploadChunkSize = chunkSize;
+                 }
+                 maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes) / uploadChunkSize);
+-                inu_uploadPacing = !slowNetwork && fasterUploads ? new UploadPacing(maxRequestsCount) : null;
+                 // TDLib uploads premium files over 8 sessions.
+                 uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ? ConnectionsManager.UploadConnectionsCountPremium : 4;
++                inu_transfer = slowNetwork || isEncrypted ? null : TransferProfile.select(currentAccount, true, totalFileSize, false);
++                if (inu_transfer != null) {
++                    maxRequestsCount = inu_transfer.configure(maxRequestsCount, uploadChunkSize * 1024);
++                    uploadConnectionsCount = Math.min(uploadRequestsPerConnection.length, inu_transfer.getSlots());
++                }
++                inu_uploadPacing = !slowNetwork && fasterUploads ? new UploadPacing(maxRequestsCount) : null;
+ 
+                 if (isEncrypted) {
+                     freeRequestIvs = new ArrayList<>(maxRequestsCount);
+@@ -483,7 +497,8 @@ public class FileUploadOperation {
+                 }
+             }
+ 
+-            if (inu_uploadPacing != null && currentUploadRequetsCount >= inu_uploadPacing.getLimit()) {
++            if ((inu_transfer != null && currentUploadRequetsCount >= maxRequestsCount) ||
++                    (inu_uploadPacing != null && currentUploadRequetsCount >= inu_uploadPacing.getLimit())) {
+                 return;
+             }
+             if (estimatedSize != 0) {
+@@ -623,6 +638,8 @@ public class FileUploadOperation {
+                     inu_uploadPacing.onPartUploaded(requestNumFinal, requestNum, SystemClock.elapsedRealtime() - sentAt);
+                 }
+                 uploadedBytesCount += currentRequestBytes;
++                TransferProfile profile = inu_transfer;
++                if (profile != null) profile.progress(currentRequestBytes, false);
+                 long size;
+                 if (estimatedSize != 0) {
+                     size = Math.max(availableSize, estimatedSize);
