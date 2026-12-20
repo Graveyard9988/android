@@ -20,6 +20,8 @@ class ExpandableBoolGroup(
         val id: Int = InuUtils.generateId(),
     )
 
+    var pinnedValue: (Option) -> Boolean? = { null }
+
     var expanded = false
     var enabled = true
 
@@ -29,8 +31,8 @@ class ExpandableBoolGroup(
 
     /** [info] is a row of its own shown first while the group is open, for a note that belongs to the group */
     fun addTo(items: ArrayList<UItem>, info: UItem? = null, onChange: (options: List<Option>) -> Unit) {
-        val checkedCount = options.count { it.config.value }
-        val isChecked = checkedCount > 0
+        val checkedCount = options.count { pinnedValue(it) ?: it.config.value }
+        val isChecked = options.any { pinnedValue(it) == null && it.config.value }
         val hasNew = options.any { NewFeatureBadges.isNew(it.config.key.replace('_', '-')) }
         items.add(
             // entiny: stock cell does toString() on the subtitle and its AnimatedTextView ignores spans, so the pill rides in the title; " " keeps the arrow
@@ -42,7 +44,7 @@ class ExpandableBoolGroup(
                     val enable = !isChecked
                     val changed = arrayListOf<Option>()
                     for (opt in options) {
-                        if (opt.config.value != enable) {
+                        if (pinnedValue(opt) == null && opt.config.value != enable) {
                             changed.add(opt)
                             opt.config.value = enable
                         }
@@ -67,7 +69,9 @@ class ExpandableBoolGroup(
             info?.let { items.add(it) }
             for (opt in options) {
                 val label = SettingsBadge.title(LocaleController.getString(opt.labelRes), slug = opt.config.key.replace('_', '-'))
-                items.add(WrapCheckCell.Factory.of(opt.id, label, opt.config.value, enabled))
+                val pinned = pinnedValue(opt)
+                val title = if (pinned == null) label else android.text.TextUtils.concat("🔒 ", label)
+                items.add(WrapCheckCell.Factory.of(opt.id, title, pinned ?: opt.config.value, enabled))
             }
         }
     }

@@ -27,7 +27,16 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
             ExpandableBoolGroup.Option(R.string.InuGhostLiveAnonymous, InuConfig.GHOST_LIVE_ANONYMOUS, TOGGLE_LIVE_ANONYMOUS),
         ),
         sectionId = SECTION_GHOST_MODE,
-    ).apply { expanded = true }
+    ).apply {
+        expanded = true
+        pinnedValue = { option ->
+            when (GhostHelper.lockState(option.config)) {
+                GhostHelper.OVERRIDE_ALWAYS -> true
+                GhostHelper.OVERRIDE_NEVER -> false
+                else -> null
+            }
+        }
+    }
 
     // entiny: the overrides page, the pill and the drawer change state this page renders (master switch, live fallback availability)
     override fun onResume() {
@@ -52,8 +61,7 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostModeInfo)))
         val masterOn = GhostHelper.isGhostActive()
-        ghostGroup.enabled = masterOn
-        scopeGroup.enabled = masterOn
+        scopeGroup.enabled = masterOn || InuConfig.GHOST_LOCKS.value.isNotEmpty()
         ghostGroup.addTo(items) {
             notifyGhostChanged()
             listView?.adapter?.update(true)
@@ -129,11 +137,11 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
     // entiny: the main title listens for mainUserInfoChanged, chat list rows only rebind their ghost icon on updateInterfaces
     private fun notifyGhostChanged() {
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
+        GhostHelper.postInterfacesUpdate()
     }
 
     private fun liveFallbackEnabled(): Boolean =
-        (GhostHelper.isGhostActive() && InuConfig.GHOST_LIVE_ANONYMOUS.value) || GhostHelper.hasLiveAlwaysOverride()
+        GhostHelper.hides(InuConfig.GHOST_LIVE_ANONYMOUS) || GhostHelper.hasLiveAlwaysOverride()
 
     private fun liveFallbackLabel(): String = liveFallbackLabels()[InuConfig.GHOST_LIVE_FALLBACK.value.coerceIn(0, 2)]
 
@@ -154,7 +162,29 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         else -> LocaleController.getString(R.string.InuGhostSilentSendGhost)
     }
 
+    override fun onLongClick(item: UItem, view: View, position: Int, x: Float, y: Float): Boolean {
+        val option = ghostGroup.options.firstOrNull { it.id == item.id }
+            ?: return super.onLongClick(item, view, position, x, y)
+        val menu = org.telegram.ui.Components.ItemOptions.makeOptions(this, view).setLongPressSelectionEnabled(false)
+        val current = GhostHelper.lockState(option.config)
+        for (state in GhostHelper.OVERRIDE_DEFAULT..GhostHelper.OVERRIDE_NEVER) {
+            menu.addChecked(state == current, GhostHelper.overrideLabel(state)) {
+                GhostHelper.setLock(option.config, state)
+                notifyGhostChanged()
+                listView?.adapter?.update(true)
+            }
+        }
+        if (hasTruncatedText(view)) addFullTextOption(menu, item)
+        addCopyLinkOption(menu, item)
+        menu.show()
+        return true
+    }
+
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (ghostGroup.options.any { it.id == item.id && ghostGroup.pinnedValue(it) != null }) {
+            onLongClick(item, view, position, x, y)
+            return
+        }
         if (ghostGroup.handleClick(item, view) { _ ->
             notifyGhostChanged()
             listView?.adapter?.update(true)
