@@ -1,37 +1,5 @@
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-index 94b3053129..e3d016ce4d 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
-@@ -807,10 +807,6 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
-         return !inu_forceDisableCenterTitle && desu.inugram.helpers.InuUtils.shouldCenterTitle(parentFragment);
-     }
- 
--    private boolean inu_isRealDialogsMainScreen() {
--        return parentFragment != null && parentFragment.getClass().getSimpleName().equals("DialogsActivity");
--    }
--
-     private void syncInuCenteredGravities() {
-         if (titleTextView != null) {
-             for (int a = 0; a < titleTextView.length; a++) {
-@@ -1865,15 +1861,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
-                 inu_centerRightBound = menuLeft;
-             }
-         }
--        // entiny: on the main dialogs screen, blend the (structurally lopsided) free-band center with the true screen center so the title still reacts to icon count without sitting off-center; elsewhere just use true center.
--        int inu_trueCenter = (right - left) / 2;
--        int inu_centerX;
--        if (inu_isRealDialogsMainScreen()) {
--            int inu_bandCenter = (textLeft + inu_centerRightBound) / 2;
--            inu_centerX = (inu_bandCenter + inu_trueCenter) / 2;
--        } else {
--            inu_centerX = inu_trueCenter;
--        }
-+        int inu_centerX = (right - left) / 2;
- 
-         for (int i = 0; i < 2; i++) {
-             if (titleTextView[i] != null && titleTextView[i].getVisibility() != GONE) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 85dda4e56b..7c39b9410b 100644
+index 545684e543..378f0e9213 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -3562,7 +3562,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

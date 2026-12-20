@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index cad9b08a76..0a95be3832 100644
+index 0655a931aa..42d1f4a9de 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 @@ -5744,7 +5744,17 @@ public class MessagesStorage extends BaseController {
@@ -146,7 +146,7 @@ index 47c34bb34c..c2d9141f76 100644
              !pinnedTop && drawName && isChat && (!currentMessageObject.isOutOwner() || currentMessageObject.isSupergroup() && currentMessageObject.isFromGroup() || currentMessageObject.isRepostPreview) ||
              currentMessageObject.isImportedForward() && currentMessageObject.messageOwner.fwd_from.from_id == null
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index fbd71b4923..257d7c287c 100644
+index 0745acd242..400d9f916d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -548,7 +548,7 @@ public class ChatActivity extends BaseFragment implements
@@ -349,7 +349,7 @@ index fbd71b4923..257d7c287c 100644
              actionBar.setVisibility(View.GONE);
          }
          actionBarBackgroundPaint.setColor(getThemedColor(Theme.key_actionBarDefault));
-@@ -7324,7 +7334,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -7295,7 +7305,9 @@ public class ChatActivity extends BaseFragment implements
                  if (!inu_localMediaSearch || inu_scrollingToOlderMessages) {
                      checkScrollForLoad(true);
                  }
@@ -360,7 +360,7 @@ index fbd71b4923..257d7c287c 100644
                      int totalItemCount = chatAdapter.getItemCount();
                      if (firstVisibleItem == 0 && forwardEndReached[0]) {
                          if (dy >= 0) {
-@@ -7546,7 +7558,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7517,7 +7529,7 @@ public class ChatActivity extends BaseFragment implements
          floatingDateView.setInvalidateColors(true);
          contentView.addView(floatingDateView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 4, 0, 0));
          floatingDateView.setOnActionClickListener(view -> {
@@ -369,7 +369,7 @@ index fbd71b4923..257d7c287c 100644
                  return;
              }
              Calendar calendar = Calendar.getInstance();
-@@ -7594,6 +7606,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7565,6 +7577,7 @@ public class ChatActivity extends BaseFragment implements
          // contentView.addView(topButtonsLayout, LayoutHelper.createFrame(57, 300, Gravity.RIGHT | Gravity.TOP));
  
          sideControlsButtonsLayout = new ChatActivitySideControlsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
@@ -377,7 +377,7 @@ index fbd71b4923..257d7c287c 100644
          sideControlsButtonsLayout.setOnClickListener(this::onSideControlButtonOnClick);
          sideControlsButtonsLayout.setOnLongClickListener(this::onSideControlButtonOnLongClick);
          {
-@@ -8100,7 +8113,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -8071,7 +8084,11 @@ public class ChatActivity extends BaseFragment implements
                          if (!loading && !endReached[0]) {
                              loading = true;
                              waitingForLoad.add(lastLoadIndex);
@@ -390,7 +390,7 @@ index fbd71b4923..257d7c287c 100644
                          }
                      } else if (SearchFilterHelper.scanForGuid(currentAccount, classGuid) == null || dy > 0 && recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
                          getMediaDataController().loadMoreSearchMessages(true);
-@@ -8530,7 +8547,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -8501,7 +8518,7 @@ public class ChatActivity extends BaseFragment implements
              chatActivityEnterView.setFieldText(textToSet);
              textToSet = null;
          }
@@ -399,7 +399,7 @@ index fbd71b4923..257d7c287c 100644
              chatActivityEnterView.setVisibility(View.INVISIBLE);
          }
          if (!ChatObject.isChannel(currentChat) || currentChat.megagroup) {
-@@ -9502,7 +9519,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -9473,7 +9490,7 @@ public class ChatActivity extends BaseFragment implements
              .setRadius(dp(NonIslandHelper.chatElements() ? 0 : 18))
              .setPadding(dp(NonIslandHelper.chatElements() ? 0 : 7)));
  
@@ -408,7 +408,7 @@ index fbd71b4923..257d7c287c 100644
              animatorSearchResultAsListVisibility.setValue(true, false);
              searchExpandList.setText(LocaleController.getString(R.string.SearchAsChat), false);
              updateSearchListEmptyView();
-@@ -11696,13 +11713,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -11667,13 +11684,20 @@ public class ChatActivity extends BaseFragment implements
              scrollToMessageId(createUnreadMessageAfterId, 0, false, returnToLoadIndex, true, 0, null, inCaseLoading);
          } else if (returnToMessageId > 0) {
              scrollToMessageId(returnToMessageId, 0, true, returnToLoadIndex, true, 0, null, inCaseLoading);
@@ -430,7 +430,7 @@ index fbd71b4923..257d7c287c 100644
          }
      }
  
-@@ -13261,7 +13285,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13232,7 +13256,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
  
@@ -439,7 +439,7 @@ index fbd71b4923..257d7c287c 100644
          if (parentLayout == null) {
              return null;
          }
-@@ -14085,7 +14109,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -14056,7 +14080,7 @@ public class ChatActivity extends BaseFragment implements
          return animatorSearchResultAsListVisibility.getValue();
      }
  
@@ -448,7 +448,7 @@ index fbd71b4923..257d7c287c 100644
          if (messagesSearchListContainer == null || animatorSearchResultAsListVisibility.getValue() == show) {
              return;
          }
-@@ -15118,7 +15142,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -15089,7 +15113,11 @@ public class ChatActivity extends BaseFragment implements
                  if (!endReached[0]) {
                      loading = true;
                      waitingForLoad.add(lastLoadIndex);
@@ -461,7 +461,7 @@ index fbd71b4923..257d7c287c 100644
                  }
              }
  
-@@ -17158,7 +17186,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17129,7 +17157,7 @@ public class ChatActivity extends BaseFragment implements
          return () -> getMessagesController().doDeleteShowOnceTask(taskId, dialog_id, messageObject.getId());
      }
  
@@ -470,7 +470,7 @@ index fbd71b4923..257d7c287c 100644
          releaseNewsAnchor();
          if (newsPreviewShown) {
              newsPreviewShown = false;
-@@ -17388,7 +17416,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17359,7 +17387,7 @@ public class ChatActivity extends BaseFragment implements
                              if (checkTextureViewPosition || MediaController.getInstance().isPiPShown()) {
                                  MediaController.getInstance().setCurrentVideoVisible(false);
                              } else if (needScroll) {
@@ -479,7 +479,7 @@ index fbd71b4923..257d7c287c 100644
                              }
                          }
                      }
-@@ -17604,6 +17632,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -17575,6 +17603,13 @@ public class ChatActivity extends BaseFragment implements
                      top - (int) chatListViewPaddingTop
                  );
  
@@ -493,7 +493,7 @@ index fbd71b4923..257d7c287c 100644
                  if (messageObject.isSponsored()) {
                      final float rTop = ViewPositionWatcher.computeYCoordinateInParent(messageCell, contentView);
                      final boolean isVisible = messageObject.viewsReloaded || rTop < contentView.getMeasuredHeight() - dp(9 + 32) - windowInsetsStateHolder.getAnimatedMaxBottomInset() - getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM) - inputIslandHeightCurrent;
-@@ -18162,6 +18197,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18133,6 +18168,9 @@ public class ChatActivity extends BaseFragment implements
          if (progressView2 != null) {
              progressView2.invalidate();
          }
@@ -503,7 +503,7 @@ index fbd71b4923..257d7c287c 100644
      }
  
      private float getServiceTop(View view) {
-@@ -18177,14 +18215,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -18148,14 +18186,14 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void inlineUpdate1() {
@@ -520,7 +520,7 @@ index fbd71b4923..257d7c287c 100644
              prevSetUnreadCount = newUnreadMessageCount;
              sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
          }
-@@ -18926,13 +18964,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -18897,13 +18935,13 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -536,7 +536,7 @@ index fbd71b4923..257d7c287c 100644
                  animated = false;
              }
              pagedownButtonShowedByScroll = false;
-@@ -20846,7 +20884,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20815,7 +20853,7 @@ public class ChatActivity extends BaseFragment implements
              if (avatarContainer != null) {
                  avatarContainer.hideTimeItem(animated);
              }
@@ -545,7 +545,7 @@ index fbd71b4923..257d7c287c 100644
              if (timeItem2 != null) {
                  timeItem2.setVisibility(View.GONE);
              }
-@@ -21450,7 +21488,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -21419,7 +21457,10 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void updateTitle(boolean animated) {
@@ -557,7 +557,7 @@ index fbd71b4923..257d7c287c 100644
              return;
          }
          if (chatMode == MODE_SUGGESTIONS && currentChat != null) {
-@@ -22595,6 +22636,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -22564,6 +22605,14 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          int queryLoadIndex = (Integer) args[11];
@@ -572,7 +572,7 @@ index fbd71b4923..257d7c287c 100644
          boolean doNotRemoveLoadIndex;
          if (queryLoadIndex < 0) {
              doNotRemoveLoadIndex = true;
-@@ -22613,6 +22662,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -22582,6 +22631,10 @@ public class ChatActivity extends BaseFragment implements
              }
          }
          int index = waitingForLoad.indexOf(queryLoadIndex);
@@ -583,7 +583,7 @@ index fbd71b4923..257d7c287c 100644
          long currentUserId = getUserConfig().getClientUserId();
          int mode = (Integer) args[14];
          boolean isCache = (Boolean) args[3];
-@@ -23651,7 +23704,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -23620,7 +23673,7 @@ public class ChatActivity extends BaseFragment implements
                              updatePagedownButtonVisibility(true);
                              if (unread_to_load != 0) {
                                  if (sideControlsButtonsLayout != null) {
@@ -592,7 +592,7 @@ index fbd71b4923..257d7c287c 100644
                                          sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount = unread_to_load, openAnimationEnded);
                                          prevSetUnreadCount = newUnreadMessageCount;
                                      }
-@@ -23925,6 +23978,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -23894,6 +23947,11 @@ public class ChatActivity extends BaseFragment implements
          if (chatMode == MODE_SEARCH) {
              updateSearchUpDownButtonVisibility(true);
          }
@@ -604,7 +604,7 @@ index fbd71b4923..257d7c287c 100644
          if (startReplyTo != 0) {
              MessageObject msg = messagesDict[0].get(startReplyTo);
              if (msg != null) {
-@@ -23949,6 +24007,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -23918,6 +23976,9 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
          }
@@ -614,7 +614,7 @@ index fbd71b4923..257d7c287c 100644
      }
  
      private void didReceivedNotification2(int id, int account, final Object... args) {
-@@ -24141,7 +24202,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24110,7 +24171,7 @@ public class ChatActivity extends BaseFragment implements
              FileLog.d("ChatActivity didReceiveNewMessages start");
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
@@ -623,7 +623,7 @@ index fbd71b4923..257d7c287c 100644
              if (did == dialog_id && (Integer) args[3] == MODE_SCHEDULED && chatMode != MODE_SCHEDULED && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS && desu.inugram.helpers.security.GhostScheduleHelper.justScheduled(dialog_id)) return;
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
-@@ -24330,7 +24391,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24299,7 +24360,7 @@ public class ChatActivity extends BaseFragment implements
                      newUnreadMessageCount = 0;
                  }
                  if (sideControlsButtonsLayout != null) {
@@ -632,7 +632,7 @@ index fbd71b4923..257d7c287c 100644
                          prevSetUnreadCount = newUnreadMessageCount;
                          sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
                      }
-@@ -24357,6 +24418,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -24326,6 +24387,14 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.historyCleared) {
              long did = (Long) args[0];
@@ -647,7 +647,7 @@ index fbd71b4923..257d7c287c 100644
              if (did != dialog_id) {
                  return;
              }
-@@ -24448,6 +24517,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -24417,6 +24486,15 @@ public class ChatActivity extends BaseFragment implements
              }
              ArrayList<Integer> markAsDeletedMessages = (ArrayList<Integer>) args[0];
              long channelId = (Long) args[1];
@@ -663,7 +663,7 @@ index fbd71b4923..257d7c287c 100644
              if (inu_searchFilter != null && (channelId == 0 || -channelId == dialog_id || -channelId == mergeDialogId)) inu_searchFilter.invalidateCacheForDeletion(markAsDeletedMessages);
              boolean update = args.length > 2 && (boolean) args[2];
              boolean sent = args.length > 3 && (boolean) args[3];
-@@ -24491,7 +24569,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -24460,7 +24538,11 @@ public class ChatActivity extends BaseFragment implements
                  scheduleNowDialog.dismiss();
                  scheduleNowDialog = null;
              }
@@ -676,7 +676,7 @@ index fbd71b4923..257d7c287c 100644
              if (movedToScheduled && chatMode != ChatActivity.MODE_SCHEDULED) {
                  getMessagesController().forceNoReload(dialog_id, ChatActivity.MODE_SCHEDULED);
                  openScheduledMessages(scheduledMessageId, true);
-@@ -25362,12 +25444,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -25331,12 +25413,12 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
@@ -691,7 +691,7 @@ index fbd71b4923..257d7c287c 100644
                  }
              });
          } else if (id == NotificationCenter.didUpdateReactions) {
-@@ -25378,7 +25460,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25347,7 +25429,7 @@ public class ChatActivity extends BaseFragment implements
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
                  getMessagesController().inu_keepReadReactions(did, msgId, (TLRPC.TL_messageReactions) args[2]);
@@ -700,7 +700,7 @@ index fbd71b4923..257d7c287c 100644
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
                          MessageObject.updateReactions(currentAccount, messageObject.messageOwner, (TLRPC.TL_messageReactions) args[2]);
-@@ -25386,15 +25468,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -25355,15 +25437,13 @@ public class ChatActivity extends BaseFragment implements
                          messageObject.reactionsChanged = true;
                      }
                  }
@@ -718,7 +718,7 @@ index fbd71b4923..257d7c287c 100644
                      invalidateMessagesVisiblePart();
                      if (did == dialog_id) {
                          inu_consumePendingJumpReactions(messageObject);
-@@ -25454,7 +25534,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25423,7 +25503,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.updateMessageMedia) {
              TLRPC.Message message = (TLRPC.Message) args[0];
@@ -727,7 +727,7 @@ index fbd71b4923..257d7c287c 100644
              if (existMessageObject != null) {
                  existMessageObject.messageOwner.media = message.media;
                  existMessageObject.messageOwner.attachPath = message.attachPath;
-@@ -25606,6 +25686,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -25575,6 +25655,13 @@ public class ChatActivity extends BaseFragment implements
              if (messagePreviewParams != null) {
                  messagePreviewParams.checkEdits(messageObjects);
              }
@@ -741,7 +741,7 @@ index fbd71b4923..257d7c287c 100644
              if (did != dialog_id && did != mergeDialogId) {
                  return;
              }
-@@ -25621,7 +25708,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25590,7 +25677,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.replyMessagesDidLoad) {
              long did = (Long) args[0];
@@ -750,7 +750,7 @@ index fbd71b4923..257d7c287c 100644
                  ArrayList<MessageObject> loadedMessages = (ArrayList<MessageObject>) args[1];
                  LongSparseArray<SparseArray<ArrayList<MessageObject>>> replyMessageOwners = (LongSparseArray<SparseArray<ArrayList<MessageObject>>>) args[2];
                  for (int a = 0, N = loadedMessages.size(); a < N; a++) {
-@@ -26003,6 +26090,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -25972,6 +26059,11 @@ public class ChatActivity extends BaseFragment implements
              LongSparseArray<SparseIntArray> channelForwards = (LongSparseArray<SparseIntArray>) args[1];
              LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies = (LongSparseArray<SparseArray<TLRPC.MessageReplies>>) args[2];
              boolean addingReplies = (Boolean) args[3];
@@ -762,7 +762,7 @@ index fbd71b4923..257d7c287c 100644
              boolean updated = false;
              LongSparseArray<MessageObject.GroupedMessages> newGroups = null;
              ArrayList<Integer> updatedRows = null;
-@@ -26631,7 +26723,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26600,7 +26692,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.messageTranslated) {
              final MessageObject messageObject = (MessageObject) args[0];
              final boolean summary = args.length > 1 && (boolean) args[1];
@@ -771,7 +771,7 @@ index fbd71b4923..257d7c287c 100644
                  return;
              }
              updateMessageTranslation(messageObject, summary);
-@@ -26640,7 +26732,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26609,7 +26701,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.messageTranslating) {
              MessageObject messageObject = (MessageObject) args[0];
@@ -780,7 +780,7 @@ index fbd71b4923..257d7c287c 100644
                  return;
              }
              if (chatListView == null || chatAdapter == null) {
-@@ -26763,6 +26855,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26732,6 +26824,9 @@ public class ChatActivity extends BaseFragment implements
  
              int count = (Integer) args[1];
              endReached[0] = (Boolean) args[2];
@@ -790,7 +790,7 @@ index fbd71b4923..257d7c287c 100644
              int mask = (Integer) args[3];
              hashtagSearchSelectedIndex = (Integer) args[4];
              int jumpToMessageId = (Integer) args[5];
-@@ -27025,7 +27120,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26994,7 +27089,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -799,7 +799,7 @@ index fbd71b4923..257d7c287c 100644
          FileLog.d("getScrollingOffsetForView view=" + v + " results in {"+(chatListView.getMeasuredHeight() - v.getBottom() - chatListView.getPaddingBottom())+"} chatHeight=" + chatListView.getMeasuredHeight() + " bottom=" + v.getBottom() + " paddingBottom=" + chatListView.getPaddingBottom());
          return chatListView.getMeasuredHeight() - v.getBottom() - chatListView.getPaddingBottom();
      }
-@@ -27427,7 +27522,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -27396,7 +27491,7 @@ public class ChatActivity extends BaseFragment implements
              }
              newUnreadMessageCount = differenceTooLong.dialog.unread_count;
              newMentionsCount = differenceTooLong.dialog.unread_mentions_count;
@@ -808,7 +808,7 @@ index fbd71b4923..257d7c287c 100644
                  if (sideControlsButtonsLayout != null) {
                      sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, openAnimationEnded);
                  }
-@@ -27595,7 +27690,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -27564,7 +27659,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -817,7 +817,7 @@ index fbd71b4923..257d7c287c 100644
          ArrayList<Integer> ids = replyMessageOwners.get(id);
          if (ids == null) {
              return;
-@@ -27987,7 +28082,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -27956,7 +28051,7 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
              if (newUnreadMessageCount != 0 && sideControlsButtonsLayout != null) {
@@ -826,7 +826,7 @@ index fbd71b4923..257d7c287c 100644
                      prevSetUnreadCount = newUnreadMessageCount;
                      sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
                  }
-@@ -28423,7 +28518,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28392,7 +28487,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                      } else {
                          if (newUnreadMessageCount != 0 && sideControlsButtonsLayout != null) {
@@ -835,7 +835,7 @@ index fbd71b4923..257d7c287c 100644
                                  prevSetUnreadCount = newUnreadMessageCount;
                                  sideControlsButtonsLayout.setButtonCount(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN,  newUnreadMessageCount, true);
                              }
-@@ -28651,7 +28746,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28620,7 +28715,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -844,7 +844,7 @@ index fbd71b4923..257d7c287c 100644
          int id = dateObjectsStableIds.get(date, -1);
          if (id == -1) {
              id = lastStableId++;
-@@ -28737,7 +28832,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28706,7 +28801,7 @@ public class ChatActivity extends BaseFragment implements
      public void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {
          processDeletedMessages(markAsDeletedMessages, channelId, sent, true);
      }
@@ -853,7 +853,7 @@ index fbd71b4923..257d7c287c 100644
          ArrayList<Integer> removedIndexes = new ArrayList<>();
          ArrayList<Integer> thanosMessagesIndexes = new ArrayList<>();
          final int currentTime = getConnectionsManager().getCurrentTime();
-@@ -29144,6 +29239,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -29113,6 +29208,9 @@ public class ChatActivity extends BaseFragment implements
              desu.inugram.helpers.translate.TranslateHelper.carryTranslation(old, messageObject);
  
              addToPolls(messageObject, old);
@@ -863,7 +863,7 @@ index fbd71b4923..257d7c287c 100644
              if (MediaController.getInstance().isPlayingMessage(messageObject)) {
                  MessageObject player = MediaController.getInstance().getPlayingMessageObject();
                  messageObject.audioProgress = player.audioProgress;
-@@ -30516,6 +30614,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -30485,6 +30583,16 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  topViewWasVisible = 2;
              }
@@ -880,16 +880,16 @@ index fbd71b4923..257d7c287c 100644
          } else if (chatMode == MODE_SEARCH) {
              createSearchContainer();
              if (searchContainer == null) {
-@@ -32410,7 +32518,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32379,7 +32487,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
 -    Bulletin.Delegate bulletinDelegate;
 +    public Bulletin.Delegate bulletinDelegate;
  
-     // entiny: only ever set once the avatar-in-menu-slot option has been on, so an untouched chat leaves stock icons alone.
-     private boolean inu_menuSlotAvatarActive;
-@@ -32597,6 +32705,9 @@ public class ChatActivity extends BaseFragment implements
+     public boolean inu_hasMenuSlotForAvatar() {
+         return desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.hasMenuSlot(this, headerItem, isTopicsSidebarEnabled(), inPreviewMode, inMenuMode);
+@@ -32527,6 +32635,9 @@ public class ChatActivity extends BaseFragment implements
  
          paused = false;
          pausedOnLastMessage = false;
@@ -899,7 +899,7 @@ index fbd71b4923..257d7c287c 100644
          checkScrollForLoad(false);
          if (wasPaused) {
              wasPaused = false;
-@@ -36831,6 +36942,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -36761,6 +36872,10 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_COPY_LINK: {
@@ -910,7 +910,7 @@ index fbd71b4923..257d7c287c 100644
                  TLRPC.TL_channels_exportMessageLink req = new TLRPC.TL_channels_exportMessageLink();
                  if (selectedObject == replyingMessageObject && isComments) {
                      req.id = replyOriginalMessageId;
-@@ -37286,6 +37401,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -37216,6 +37331,11 @@ public class ChatActivity extends BaseFragment implements
          }
          if (chatMode == inu_MODE_PLUGIN_HISTORY) {
              desu.inugram.helpers.plugins.ui.PluginChatHistory.realMessages(fmessages);
@@ -922,7 +922,7 @@ index fbd71b4923..257d7c287c 100644
          }
          final boolean inuCrossAccount = fragment.getCurrentAccount() != currentAccount;
          for (int j = 0; j < dids.size(); j++) {
-@@ -37336,7 +37456,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -37266,7 +37386,13 @@ public class ChatActivity extends BaseFragment implements
                          params.suggestionParams = messageSuggestionParams;
                          getSendMessagesHelper().sendMessage(params);
                      }
@@ -937,7 +937,7 @@ index fbd71b4923..257d7c287c 100644
                  }
                  ChatHelper.clearForwardFlags();
                  fragment.finishFragment();
-@@ -37795,7 +37921,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -37725,7 +37851,12 @@ public class ChatActivity extends BaseFragment implements
  
                  if (messageObject != null && (!messageObject.deleted || cell.linkedChatId != linkedChatId) && !suppressUpdateMessageObject) {
                      cell.setIsUpdating(true);
@@ -951,7 +951,7 @@ index fbd71b4923..257d7c287c 100644
                      cell.setMessageObject(messageObject, cell.getCurrentMessagesGroup(), cell.isPinnedBottom(), cell.isPinnedTop(), cell.isFirstInChat(), cell.isLastInChatList());
                      cell.setIsUpdating(false);
                  }
-@@ -38041,7 +38172,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -37971,7 +38102,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void openHashtagSearch(String hashtag, boolean forcePublic) {
@@ -960,7 +960,7 @@ index fbd71b4923..257d7c287c 100644
              return;
          }
  
-@@ -38262,8 +38393,17 @@ public class ChatActivity extends BaseFragment implements
+@@ -38192,8 +38323,17 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
      }
  
@@ -979,7 +979,7 @@ index fbd71b4923..257d7c287c 100644
          if (searchingHashtag != null) {
              hashtagSearchEmptyView.subtitle.setText(LocaleController.formatString(R.string.HashtagSearchEmptyViewFilteredSubtitle, searchingHashtag));
              messagesSearchListView.setEmptyView(hashtagSearchEmptyView);
-@@ -38318,7 +38458,52 @@ public class ChatActivity extends BaseFragment implements
+@@ -38248,7 +38388,52 @@ public class ChatActivity extends BaseFragment implements
          return currentEncryptedChat == null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (!isThreadChat() || isTopic);
      }
  
@@ -1032,7 +1032,7 @@ index fbd71b4923..257d7c287c 100644
          return currentEncryptedChat == null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE);
      }
  
-@@ -38715,7 +38900,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -38645,7 +38830,8 @@ public class ChatActivity extends BaseFragment implements
                  }
                  final boolean[] chatOpened = new boolean[] { false };
                  Runnable openCommentsChat = () -> {
@@ -1042,7 +1042,7 @@ index fbd71b4923..257d7c287c 100644
                          return;
                      }
                      chatOpened[0] = true;
-@@ -38770,7 +38956,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38700,7 +38886,7 @@ public class ChatActivity extends BaseFragment implements
                  commentLoadingMessageId = 0;
                  hideCommentLoading = false;
                  chatListView.invalidateViews();
@@ -1051,7 +1051,7 @@ index fbd71b4923..257d7c287c 100644
                      openOriginalReplyChat(fallbackMessage);
                  } else {
                      if (getParentActivity() != null) {
-@@ -39483,7 +39669,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39413,7 +39599,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void logSponsoredClicked(MessageObject messageObject, boolean media, boolean fullscreen) {
@@ -1060,7 +1060,7 @@ index fbd71b4923..257d7c287c 100644
              return;
          }
          TLRPC.TL_messages_clickSponsoredMessage req = new TLRPC.TL_messages_clickSponsoredMessage();
-@@ -39718,7 +39904,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -39648,7 +39834,19 @@ public class ChatActivity extends BaseFragment implements
              MediaController.getInstance().cleanupPlayer(true, true, false, playingObject.equals(message));
          }
          boolean opened;
@@ -1081,7 +1081,7 @@ index fbd71b4923..257d7c287c 100644
              PhotoViewer.getInstance().setParentChatActivity(ChatActivity.this);
              ArrayList<MessageObject> arrayList = new ArrayList<>();
              for (int a = 0, N = messages.size(); a < N; a++) {
-@@ -39753,6 +39951,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39683,6 +39881,9 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          object.viewsReloaded = true;
@@ -1091,7 +1091,7 @@ index fbd71b4923..257d7c287c 100644
          TLRPC.TL_messages_viewSponsoredMessage req = new TLRPC.TL_messages_viewSponsoredMessage();
          req.random_id = object.sponsoredId;
          getConnectionsManager().sendRequest(req, null);
-@@ -40538,9 +40739,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -40468,9 +40669,14 @@ public class ChatActivity extends BaseFragment implements
                      messageCell.isMonoForum = ChatObject.isMonoForum(currentChat);
                      messageCell.isForumGeneral = ChatObject.isForum(currentChat) && isTopic && getTopicId() == 1;
                      messageCell.isThreadChat = (threadMessageId != 0 || messageCell.isForum && isTopic) && !messageCell.isMonoForum;
@@ -1108,7 +1108,7 @@ index fbd71b4923..257d7c287c 100644
                      if (chatMode == MODE_SEARCH && searchType == SEARCH_MY_MESSAGES) {
                          messageCell.isRepliesChat = UserObject.isReplyUser(message.getDialogId());
                      } else {
-@@ -41427,12 +41633,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -41357,12 +41563,13 @@ public class ChatActivity extends BaseFragment implements
                  chatListView.setItemAnimator(chatListItemAnimator);
              }
              updateRowsInternal();
@@ -1124,7 +1124,7 @@ index fbd71b4923..257d7c287c 100644
                          notifyItemChanged(positionStart);
                      }
                  }
-@@ -42472,6 +42679,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -42402,6 +42609,10 @@ public class ChatActivity extends BaseFragment implements
                  processRowSelect(cell, true, touchX, touchY);
                  return;
              }
@@ -1135,7 +1135,7 @@ index fbd71b4923..257d7c287c 100644
              if (!asForward && chat != null && chat.signature_profiles) {
                  MessageObject msg = cell.getMessageObject();
                  if (msg != null && msg.getDialogId() != UserObject.REPLY_BOT) {
-@@ -42866,6 +43077,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -42796,6 +43007,16 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean didLongPressChannelAvatar(ChatMessageCell cell, TLRPC.Chat chat, int postId, float touchX, float touchY) {
@@ -1152,7 +1152,7 @@ index fbd71b4923..257d7c287c 100644
              if (isAvatarPreviewerEnabled()) {
                  final boolean enableMention = !TextUtils.isEmpty(ChatObject.getPublicUsername(chat)) && currentChat != null && (bottomChannelButtonsLayout == null || bottomChannelButtonsLayout.getVisibility() != View.VISIBLE) && (bottomOverlay == null || bottomOverlay.getVisibility() != View.VISIBLE);
                  final boolean enableSearchMessages = currentChat != null && (threadMessageId == 0 || isTopic) && (!ChatObject.isChannel(currentChat) || currentChat.megagroup);
-@@ -45008,14 +45229,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -44938,14 +45159,19 @@ public class ChatActivity extends BaseFragment implements
              }
              int maxReadId;
              long linkedChatId;
@@ -1176,7 +1176,7 @@ index fbd71b4923..257d7c287c 100644
          }
  
          @Override
-@@ -45567,6 +45793,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -45497,6 +45723,9 @@ public class ChatActivity extends BaseFragment implements
             // chatListView.getOnScrollListener().onScrolled(chatListView, 0, chatScrollHelper.getScrollDirection() == RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN ? 1 : -1);
  
              updateVisibleRows();
@@ -1186,7 +1186,7 @@ index fbd71b4923..257d7c287c 100644
  
              AndroidUtilities.runOnUIThread(() -> getNotificationCenter().onAnimationFinish(scrollCallbackAnimationIndex));
          }
-@@ -49246,6 +49475,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -49173,6 +49402,9 @@ public class ChatActivity extends BaseFragment implements
              options.add(OPTION_WELCOME_REVERT);
              icons.add(R.drawable.outline_revert_24);
          }
@@ -1196,7 +1196,7 @@ index fbd71b4923..257d7c287c 100644
      }
  
      private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {
-@@ -49313,7 +49545,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49240,7 +49472,7 @@ public class ChatActivity extends BaseFragment implements
              pollAddVisibility = animatorPollAddAnswerVisibility.getFloatValue();
          }
  
@@ -1205,7 +1205,7 @@ index fbd71b4923..257d7c287c 100644
              return lerp(Math.max(lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility, dp(ChatActivityEnterView.DEFAULT_HEIGHT)), -dp(7), pollAddVisibility);
          } else {
              return lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility;
-@@ -49841,6 +50073,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -49768,6 +50000,9 @@ public class ChatActivity extends BaseFragment implements
          inu_replyStack.clear();
          inu_updatePageDownIcon();
          if (chatMode == MODE_SEARCH) {
@@ -1215,7 +1215,7 @@ index fbd71b4923..257d7c287c 100644
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
              getMediaDataController().searchMessagesInChat(null, dialog_id, mergeDialogId, classGuid, searchUp ? (reversed ? 2 : 1) : (reversed ? 1 : 2), threadMessageId, searchingUserMessages, searchingChatMessages, searchingReaction);
-@@ -50182,6 +50417,35 @@ public class ChatActivity extends BaseFragment implements
+@@ -50109,6 +50344,35 @@ public class ChatActivity extends BaseFragment implements
          return topicsTabs != null ? topicsTabs.getTabsVisibleSpaceWithPadding(position, dp(NonIslandHelper.chatElements() ? 0 : 7)) : 0;
      }
  
@@ -1251,7 +1251,7 @@ index fbd71b4923..257d7c287c 100644
      private void invalidateBlurCaptures(int flags) {
          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || scrollableViewNoiseSuppressor == null) {
              return;
-@@ -50195,6 +50459,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -50122,6 +50386,9 @@ public class ChatActivity extends BaseFragment implements
          }
  
          scrollableViewNoiseSuppressor.invalidateResultRenderNodes(contentView.mDrawList, contentView.getWidth(), contentView.getHeight());
@@ -1262,10 +1262,10 @@ index fbd71b4923..257d7c287c 100644
  
      private final Rect clipBoundsTmp = new Rect();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 0b6b0b9cbb..f5dcdecb22 100644
+index 4727200d23..9bb4f9016c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -680,6 +680,18 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -679,6 +679,18 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          occupyStatusBar = value;
      }
  
@@ -1284,7 +1284,7 @@ index 0b6b0b9cbb..f5dcdecb22 100644
      public void setTitleColors(int title, int subtitle) {
          // caller-owned colors (re-applied by the caller's theme hook): drop the default-key bindings
          ThemeBind.clear(titleTextView);
-@@ -1457,6 +1469,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1137,6 +1149,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      private boolean showingSavedMessagesHint;
  
      public void updateSubtitle(boolean animated) {

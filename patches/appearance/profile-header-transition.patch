@@ -1,0 +1,112 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+index 43fcc3ae90..84612d61e2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+@@ -642,6 +642,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+                 }
+                 if (fromChatAnimation) {
+                     fragment.setPlayProfileAnimation(byAvatar ? 2 : 1);
++                    fragment.inu_captureChatHeader(this, parentFragment.getContentView());
+                 }
+                 parentFragment.presentFragment(fragment, removeLast);
+             }
+@@ -659,6 +660,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             }
+             if (fromChatAnimation) {
+                 fragment.setPlayProfileAnimation(byAvatar ? 2 : 1);
++                fragment.inu_captureChatHeader(this, parentFragment.getContentView());
+             }
+             parentFragment.presentFragment(fragment, removeLast);
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index ae93b60489..b550d19da7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -9418,9 +9418,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         nameY = AndroidUtilities.lerp(minNameY, backwardInitialValues[8], backwardDiff);
+         onlineY = AndroidUtilities.lerp(minOnlineY, backwardInitialValues[9], backwardDiff);
+ 
+-        final float minimizedX = prevAvatarTranslation - dp(109) + dp(desu.inugram.helpers.theme.NonIslandHelper.chatElements() ? 54 : 48);
+-        final float nameX = lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, minimizedX), backwardInitialValues[12], backwardDiff);
+-        final float onlineX = lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, minimizedX + customPhotoOffset) - customPhotoOffset, backwardInitialValues[13], backwardDiff);
++        final float nameX = lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, inu_headerTransition.startTitleX(prevAvatarTranslation)), backwardInitialValues[12], backwardDiff);
++        final float onlineX = lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, inu_headerTransition.startSubtitleX(prevAvatarTranslation, customPhotoOffset)) - customPhotoOffset, backwardInitialValues[13], backwardDiff);
+         nameTextView.setTranslationX(nameX);
+         nameTextView.setTranslationY(nameY);
+         onlineTextView.setTranslationX(onlineX + customPhotoOffset);
+@@ -9886,7 +9885,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
+                 nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
+                 onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
+-                final float minimizedX = openAnimationInProgress ? (prevAvatarTranslation - dp(109) + dp(desu.inugram.helpers.theme.NonIslandHelper.chatElements() ? 54 : 48)) : -dpf2(42 + 4);
++                final float minimizedX = openAnimationInProgress ? inu_headerTransition.startTitleX(prevAvatarTranslation) : -dpf2(42 + 4);
++                final float minimizedOnlineX = openAnimationInProgress ? inu_headerTransition.startSubtitleX(prevAvatarTranslation, 0) : -dpf2(42 + 4);
+ 
+                 if (showStatusButton != null) {
+                     showStatusButton.setAlpha((int) (0xFF * diff));
+@@ -9914,7 +9914,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 if (openAnimationInProgress) {
+                     // from the title of the chat's header to the centre
+                     nameX = AndroidUtilities.lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, minimizedX), nameX, diff);
+-                    onlineX = AndroidUtilities.lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, minimizedX), onlineX, diff);
++                    onlineX = AndroidUtilities.lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, minimizedOnlineX), onlineX, diff);
+                 }
+ 
+                 if (expandAnimator == null || !expandAnimator.isRunning()) {
+@@ -11084,6 +11084,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     boolean profileTransitionInProgress;
+ 
+     private float prevAvatarTranslation;
++    public final desu.inugram.helpers.profile.ProfileHeaderTransition inu_headerTransition = new desu.inugram.helpers.profile.ProfileHeaderTransition();
++
++    public void inu_captureChatHeader(ChatAvatarContainer header, View root) {
++        final float avatarLeft = inu_headerTransition.capture(header, root, previousAvatarRect);
++        if (!Float.isNaN(avatarLeft)) prevAvatarTranslation = avatarLeft;
++    }
+ 
+     @Override
+     public AnimatorSet onCustomTransitionAnimation(final boolean isOpen, final Runnable callback) {
+@@ -11151,8 +11157,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         listView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+         // no stand-in for the chat's menu in the old action bar: the glass header comes in with the transition
+ 
+-        if (isOpen) {
++        if (!(previousTransitionFragment instanceof ChatActivity)) {
+             prevAvatarTranslation = 0;
++            inu_headerTransition.reset();
++        }
++        if (previousTransitionFragment != null) {
++            inu_captureChatHeader(previousTransitionFragment.getAvatarContainer(), getPreviousTransitionRoot());
++        }
++        if (isOpen) {
+             final FrameLayout.LayoutParams onlineLayoutParams = (FrameLayout.LayoutParams) onlineTextView.getLayoutParams();
+             onlineLayoutParams.rightMargin = (int) (-21 * AndroidUtilities.density + AndroidUtilities.dp(8));
+             onlineTextView.setLayoutParams(onlineLayoutParams);
+@@ -11365,6 +11377,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             if (previousFragment instanceof ChatActivity) {
+                 ChatAvatarContainer avatarContainer = ((ChatActivity) previousFragment).getAvatarContainer();
+                 AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
++                    if (previousTransitionFragment == previousFragment) inu_captureChatHeader(avatarContainer, getPreviousTransitionRoot());
+                     fixAvatarImageInCenter();
+                 });
+                 View subtitleTextView = avatarContainer.getSubtitleTextView();
+@@ -11378,6 +11391,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 // topics, also in the side panel of the chat list: the avatar goes back to where the header shows it
+                 final ChatAvatarContainer avatarContainer = previousTransitionFragment.getAvatarContainer();
+                 AndroidUtilities.doOnPreDraw(avatarContainer, () -> {
++                    if (previousTransitionFragment != null) inu_captureChatHeader(avatarContainer, getPreviousTransitionRoot());
+                     fixAvatarImageInCenter();
+                 });
+                 if (isPreviousTopicsSubtitleDifferent(avatarContainer)) {
+@@ -11468,11 +11482,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         return animatorSet;
+     }
+ 
+-    /** Where the avatar of the previous header is on the screen: the topics in the side panel are not in their content view. */
+-    private float computePreviousAvatarX(ChatAvatarContainer avatarContainer) {
+-        return ViewPositionWatcher.computeRectInParent(avatarContainer.avatarImageView, getPreviousTransitionRoot(), previousAvatarRect) ? previousAvatarRect.left : 0;
+-    }
+-
+     private View getPreviousTransitionRoot() {
+         return previousTransitionMainFragment != null && previousTransitionMainFragment.getFragmentView() != null ? previousTransitionMainFragment.getFragmentView() : previousTransitionFragment.getContentView();
+     }

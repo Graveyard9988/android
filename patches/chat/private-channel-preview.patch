@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 924ddd2c44..22f8ea90e6 100644
+index 2f6376aed0..24af07f16d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -3480,6 +3480,7 @@ public class ChatActivity extends BaseFragment implements
@@ -10,7 +10,7 @@ index 924ddd2c44..22f8ea90e6 100644
          if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
-@@ -8994,6 +8995,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -8965,6 +8966,7 @@ public class ChatActivity extends BaseFragment implements
              if (getParentActivity() == null || pullingDownOffset != 0) {
                  return;
              }
@@ -18,7 +18,7 @@ index 924ddd2c44..22f8ea90e6 100644
              if (chatMode == inu_MODE_ARCHIVE) {
                  desu.inugram.helpers.archive.ArchiveChatHistory.onButtonClick(this);
              } else if (chatMode == MODE_SAVED) {
-@@ -30585,6 +30587,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -30554,6 +30556,11 @@ public class ChatActivity extends BaseFragment implements
  
  
  

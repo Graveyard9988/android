@@ -11,10 +11,10 @@ index 10388dafc5..2fdec88353 100644
                      TLRPC.User user = getUser(update.peer.user_id);
                      if (user != null && user.status != null && user.status.expires <= 0 && Math.abs(getConnectionsManager().getCurrentTime() - date) < 30) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e8cb9e597f..da872958bf 100644
+index 61f2fdbe85..339d9d200b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -25333,7 +25333,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25302,7 +25302,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -23,7 +23,7 @@ index e8cb9e597f..da872958bf 100644
                      existMessageObject.setType();
                      if (chatAdapter != null) {
                          chatAdapter.updateRowWithMessageObject(existMessageObject, false, false);
-@@ -30743,7 +30743,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30712,7 +30712,7 @@ public class ChatActivity extends BaseFragment implements
          String callLink = callLink(pinnedMessageObject);
          pinnedMessageButtonShown = botButton != null || !TextUtils.isEmpty(callLink);
          SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
@@ -33,7 +33,7 @@ index e8cb9e597f..da872958bf 100644
          } else {
              if (pinnedMessageView == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 63bf871bed..0add86a8d2 100644
+index afaec0435d..1714930a86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -6059,6 +6059,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -128,7 +128,7 @@ index 63bf871bed..0add86a8d2 100644
  
      @Override
      public void onParentScrollToTop() {
-+        if (desu.inugram.InuConfig.IOS_CHATS_TAB_RETURNS_TO_FIRST_FOLDER.getValue()
++        if (MainTabsHelper.isIos() && desu.inugram.InuConfig.IOS_CHATS_TAB_RETURNS_TO_FIRST_FOLDER.getValue()
 +                && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE
 +                && !tabsAnimationInProgress && !filterTabsView.isAnimatingIndicator() && !startedTracking
 +                && !filterTabsView.isFirstTabSelected()

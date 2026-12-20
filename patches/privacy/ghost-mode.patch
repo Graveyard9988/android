@@ -169,10 +169,10 @@ index ce5a32792a..dafd65140d 100644
                              onComplete.run(finalResponse, finalError);
                          } else if (onCompleteTimestamp != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 48ca6894a8..a252fd1b0d 100644
+index 1c3053302b..2152af76fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -49892,7 +49892,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49819,7 +49819,7 @@ public class ChatActivity extends BaseFragment implements
              onRead = () -> {
                  for (int a = 0; a < messages.size(); a++) {
                      MessageObject messageObject = messages.get(a);
@@ -182,10 +182,10 @@ index 48ca6894a8..a252fd1b0d 100644
                      }
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 65d0b64293..7bab96992f 100644
+index 199f5d34d7..25a575e8be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2943,6 +2943,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2947,6 +2947,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              currentConnectionState = getConnectionsManager().getConnectionState();
  
              observersGroup.addGlobal(NotificationCenter.emojiLoaded);
@@ -203,10 +203,10 @@ index 65d0b64293..7bab96992f 100644
              Integer mask = (Integer) args[0];
              updateVisibleRows(mask);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index f0e2097da6..991958bb5a 100644
+index ef84854046..b36c9b500f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -12782,7 +12782,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12750,7 +12750,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0) {
                          newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
                      } else {

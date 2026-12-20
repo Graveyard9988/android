@@ -175,10 +175,10 @@ index 8bde741389..940c1822b4 100644
  
              if (isForumCell()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5ef66d7f04..f904b83ad0 100644
+index 627118f900..7499bf6854 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18915,6 +18915,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -18886,6 +18886,9 @@ public class ChatActivity extends BaseFragment implements
          if (sideControlsButtonsLayout == null) {
              return;
          }
@@ -188,7 +188,7 @@ index 5ef66d7f04..f904b83ad0 100644
  
          sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, show && !ChatObject.isMonoForum(currentChat), animated);
          if (!show) {
-@@ -24078,6 +24081,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24047,6 +24050,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
              if (isInsideContainer) return;
@@ -196,7 +196,7 @@ index 5ef66d7f04..f904b83ad0 100644
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
                  int mode = (Integer) args[3];
-@@ -26282,6 +26286,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26251,6 +26255,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];
@@ -207,10 +207,10 @@ index 5ef66d7f04..f904b83ad0 100644
                      FileLog.d("InuMn[" + classGuid + "] counter notification did=" + dialogId + " " + newMentionsCount + " -> " + count);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index 651c5d9b6d..0b6b0b9cbb 100644
+index d45b279134..4727200d23 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -1262,7 +1262,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -943,7 +943,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      private String rightDrawable2ContentDescription = null;
  
      public void setTitleIcons(Drawable leftIcon, Drawable mutedIcon) {
@@ -224,7 +224,7 @@ index 651c5d9b6d..0b6b0b9cbb 100644
          if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
              if (mutedIcon != null) {
                  rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
-@@ -1351,6 +1356,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1031,6 +1036,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              titleTextView.setRightDrawable(null);
              rightDrawableContentDescription = null;
          }

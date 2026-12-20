@@ -438,10 +438,10 @@ index 5ea17379b1..5ed4a11f64 100644
          if (text != null) {
              item.textView.setText(text);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c6cfa42614..41bfb74d2e 100644
+index 07d54d60dd..a145da8d02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10593,9 +10593,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -10564,9 +10564,11 @@ public class ChatActivity extends BaseFragment implements
      private void showSidebarMenu(View button) {
          if (headerItem == null || topicsPanel == null) return;
          headerItem.prepareSubMenu();
@@ -454,10 +454,10 @@ index c6cfa42614..41bfb74d2e 100644
          for (int i = 0; i < layout.getItemsCount(); i++) {
              final View child = layout.getItemAt(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index d14b3cf429..2f1589219e 100644
+index 9f94f13671..39d372ee63 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7969,7 +7969,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7968,7 +7968,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
              });
              aiItem = true;
@@ -597,7 +597,7 @@ index 4db5c59416..ff792a9f93 100644
              return this;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 991958bb5a..eb1e5513e2 100644
+index b36c9b500f..29a9e445be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -603,6 +603,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -625,7 +625,7 @@ index 991958bb5a..eb1e5513e2 100644
                      if (actionsView != null) {
                          actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
                      }
-@@ -11668,7 +11670,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11636,7 +11638,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          inu_fetchLinkedChannelMessage();
          if (chatId != 0) {
              boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -634,7 +634,7 @@ index 991958bb5a..eb1e5513e2 100644
              if (actionsView != null) {
                  actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
              }
-@@ -13490,9 +13492,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13458,9 +13460,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
                      if (!user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -644,7 +644,7 @@ index 991958bb5a..eb1e5513e2 100644
                          giftAction = true;
                      }
                      if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
-@@ -13548,13 +13548,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13516,13 +13516,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      callItemVisible = call != null;
                      voiceChatAction = call != null || voiceChatAction;
                  }
@@ -658,7 +658,7 @@ index 991958bb5a..eb1e5513e2 100644
                      otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
                  }
                  if (chat.megagroup) {
-@@ -13587,10 +13584,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13555,10 +13552,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      }
                      if (!getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -669,7 +669,7 @@ index 991958bb5a..eb1e5513e2 100644
                          giftAction = true;
                      }
                      if (chatInfo != null && chatInfo.linked_chat_id != 0) {
-@@ -13733,7 +13728,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13701,7 +13696,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              ttl = userInfo != null ? userInfo.ttl_period : chatInfo.ttl_period;
          }
          autoDeleteItemDrawable = TimerDrawable.getTtlIcon(ttl);

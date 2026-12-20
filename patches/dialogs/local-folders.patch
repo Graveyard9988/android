@@ -30,7 +30,7 @@ index a6a32b7674..9b15895f76 100644
                      }
                      continue;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 678054824d..15dfa97f76 100644
+index add09df902..0104a06c7e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 @@ -4084,6 +4084,9 @@ public class MessagesStorage extends BaseController {
@@ -84,7 +84,7 @@ index 678054824d..15dfa97f76 100644
          }
          int remote = anythingChanged ? 1 : 2;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 8f7d1718de..e7fd0119dc 100644
+index dae63b1f4d..e6d2c03d6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -1934,6 +1934,9 @@ public class FilterTabsView extends FrameLayout {
@@ -98,14 +98,23 @@ index 8f7d1718de..e7fd0119dc 100644
                      req.order.add(0);
                  } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-index 3d113d0152..8930696749 100644
+index 1ee075be50..8930696749 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
+@@ -247,7 +247,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+             }
+         });
+         listView.setOnItemClickListener((view, position) -> {
+-            if (adapter.getItem(position) == null && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
++            if (adapter.getItem(position) == null && !desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() && desu.inugram.helpers.dialogs.FolderHelper.isFolderLimitReached(currentAccount)) {
+                 dismiss();
+                 fragment.showDialog(new org.telegram.ui.Components.Premium.LimitReachedBottomSheet(fragment, fragment.getParentActivity(), org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_FOLDERS, currentAccount, null));
+                 return;
 @@ -425,7 +425,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
          @Override
          public int getItemCount() {
              int count = dialogFilters.size();
--            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().dialogFiltersLimitPremium) {
+-            if (fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().dialogFiltersLimitPremium) {
 +            if (desu.inugram.InuConfig.LOCAL_FOLDERS.getValue() || fragment.getMessagesController().getDialogFilters().size() < fragment.getMessagesController().config.dialogFiltersLimitPremium.get()) {
                  count++;
              }
@@ -201,7 +210,7 @@ index 98557fcd1a..97ffc08fb8 100644
              final float rInner = dpf2(8f);
              tmpRectF.set(
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a9babfd404..e3e28ff1dc 100644
+index 5bacde5c19..aa43db1128 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -3859,7 +3859,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

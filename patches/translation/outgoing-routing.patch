@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 45470d5082..4b4a314250 100644
+index 943ea98011..fe1f53749c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -9488,6 +9488,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9487,6 +9487,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private org.telegram.ui.Dictation.DictationRebuild aiRebuild;
      private int aiReqId = -1;
      private boolean aiBusy, aiBypass;
@@ -10,7 +10,7 @@ index 45470d5082..4b4a314250 100644
      private Runnable aiSendRunnable;
      private long aiSentUptime;
  
-@@ -9762,14 +9763,20 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9761,14 +9762,20 @@ public class ChatActivityEnterView extends FrameLayout implements
                      return;
                  }
                  aiSendRunnable = null;
@@ -31,7 +31,7 @@ index 45470d5082..4b4a314250 100644
                      // the send button fades out now: keep the sparkles away until it is gone (no 1-frame flash)
                      AndroidUtilities.runOnUIThread(ChatActivityEnterView.this::aiEndFlow, 450);
                  }
-@@ -11311,6 +11318,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11310,6 +11317,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      public void onDestroy() {
          inu_glass.recording.finish(this);
          aiAlwaysCancel(); // [AI-ALWAYS]
@@ -39,7 +39,7 @@ index 45470d5082..4b4a314250 100644
          if (voiceLive != null) { // [VOICE-LIVE]
              voiceLive.onDestroy();
              voiceLive = null;
-@@ -12214,6 +12222,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12213,6 +12221,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
          final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
@@ -47,7 +47,7 @@ index 45470d5082..4b4a314250 100644
  
          final Runnable send = () -> {
              if (slowModeTimer == Integer.MAX_VALUE && !isInScheduleMode()) {
-@@ -12322,7 +12331,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12321,7 +12330,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  return;
              }
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
@@ -56,7 +56,7 @@ index 45470d5082..4b4a314250 100644
                  final int inu_account = currentAccount;
                  final long inu_dialogId = dialog_id;
                  final long inu_topicId = parentFragment != null ? parentFragment.getTopicId() : 0;
-@@ -12330,7 +12339,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12329,7 +12338,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  final ChatActivity.ReplyQuote inu_quote = replyingQuote;
                  final TL_stories.StoryItem inu_story = delegate != null ? delegate.getReplyToStory() : null;
                  final String inu_draft = message.toString();

@@ -1,0 +1,484 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
+index d5f51ef596..7e79ef317d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
+@@ -212,6 +212,17 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+ 
+     private ChatAvatarContainer chatAvatarContainer;
+     public boolean doNotDrawCenterGlass;
++    public desu.inugram.helpers.chat.ChatHeaderPill inu_pill;
++
++    public boolean inu_backPillMode() {
++        return false;
++    }
++
++    public int inu_backPillExtra() {
++        return 0;
++    }
++
++    public desu.inugram.helpers.chat.BackButtonBadge inu_backBadge;
+ 
+     public void setGlassOnlyBack() {
+         glassOnlyBack = true;
+@@ -338,7 +349,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+     @Override
+     public boolean getMenuItemGlassRect(ActionBarMenuItem item, RectF out) {
+         final int p = dp(6);
+-        if (item.getParent() == menu && glassDrawableMenu != null && !doNotDrawGlassMenu && !glassOnlyBack
++        if (item.getParent() == menu && glassDrawableMenu != null && !doNotDrawGlassMenu && !glassOnlyBack && !inu_isAvatarMenuAnchor(item)
+                 && searchFactor == 0 && getActionModeFactor() == 0 && !glassDrawableMenu.getBounds().isEmpty()) {
+             out.set(glassDrawableMenu.getBounds());
+             out.inset(p, p);
+@@ -375,6 +386,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+         return resourcesProvider;
+     }
+ 
++    boolean inu_isAvatarMenuAnchor(ActionBarMenuItem item) {
++        return desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.isAvatarMenuAnchor(item, menu, chatAvatarContainer);
++    }
++
+     /** A menu growing out of the pill of the buttons takes over its glass and its buttons. */
+     private boolean isMenuPillInOverlay() {
+         return openMenuItem != null && openMenuItem.getParent() == menu && getMenuItemGlassRect(openMenuItem, menuItemRect);
+@@ -1597,6 +1612,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+         ignoreLayoutRequest = false;
+ 
+         setMeasuredDimension(width, actionBarHeight + (occupyStatusBar ? getStatusBarInset() : 0) + extraHeight);
++        updateGlassBounds(width, getMeasuredHeight());
+ 
+         int textLeft;
+         if (backButtonImageView != null && backButtonImageView.getVisibility() != GONE) {
+@@ -1720,6 +1736,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+ 
+     @Override
+     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
++        updateGlassBounds(right - left, bottom - top);
+         int additionalTop = occupyStatusBar ? getStatusBarInset() : 0;
+         if (prevWidth != getMeasuredWidth()) {
+             prevWidth = getMeasuredWidth();
+@@ -1844,6 +1861,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+             }
+             child.layout(childLeft, childTop, childLeft + width, childTop + height);
+         }
++        updateGlassBounds(right - left, bottom - top);
+     }
+ 
+     public void onMenuButtonPressed() {
+@@ -2141,7 +2159,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+                     contains |= glassDrawableMenu != null && glassDrawableMenu.getBounds().contains(x, y);
+                 }
+ 
+-                if (!contains) {
++                if (!contains && (chatAvatarContainer == null || !chatAvatarContainer.inu_isIosMenuSlotAvatar())) {
+                     return false;
+                 }
+             }
+@@ -2512,8 +2530,31 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+         super.draw(canvas);
+     }
+ 
++    public void updateGlassBounds(int width, int height) {
++        if (glassDrawable == null && chatAvatarContainer == null) return;
++        if (inu_pill == null) inu_pill = new desu.inugram.helpers.chat.ChatHeaderPill(this);
++        final int p = dp(6);
++        final int menuWidth = hasForcedMenuWidth ? forcedMenuWidth : (int) animatorMenuItemsWidth.getFactor();
++        final int menuWidthWithPadding = menuWidth + (hasForcedMenuWidth ? (menuWidth > 0 ? p : 0) : (int) (p * animatorHasMenuItems.getFloatValue()));
++        final float hasAvatarFactor = animatorAvatarContainerHasAvatar != null ? animatorAvatarContainerHasAvatar.getFloatValue() : 1f;
++        inu_pill.update(width, height, extraHeight, menuWidthWithPadding, hasAvatarFactor, chatAvatarContainer);
++    }
++
++    private boolean inu_needsUpdateGlassBounds() {
++        if (glassDrawable == null && chatAvatarContainer == null) return false;
++        if (inu_pill == null) return true;
++        final boolean anims = (animatorMenuItemsWidth != null && animatorMenuItemsWidth.isAnimating())
++                || (animatorHasMenuItems != null && animatorHasMenuItems.isAnimating())
++                || (animatorAvatarContainerWidth != null && animatorAvatarContainerWidth.isAnimating())
++                || (animatorAvatarContainerHasAvatar != null && animatorAvatarContainerHasAvatar.isAnimating());
++        return inu_pill.needsUpdate(chatAvatarContainer, anims);
++    }
++
+     @Override
+     protected void dispatchDraw(Canvas canvas) {
++        if (inu_needsUpdateGlassBounds()) {
++            updateGlassBounds(getWidth(), getHeight());
++        }
+         if (drawSectionsBackground) {
+             final int color = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), customHeaderAlpha / 255f);
+ 
+@@ -2570,33 +2611,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+                     glassDrawable.draw(canvas);
+                 }
+             } else {
+-                final int menuWidthWithPadding = menuWidth + ((hasForcedMenuWidth || hasForcedMenuMinWidth) ? (menuWidth > 0 ? p : 0) : (int) (p * animatorHasMenuItems.getFloatValue()));
+-                final int rightOffset = lerp(menuWidthWithPadding, Math.max(menuWidthWithPadding, p + s), chatAvatarContainer == null ? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
+-
+-                final int leftDefault = lerp(hasBackButton ? s + p : 0, s + p, chatAvatarContainer == null? 0f : 1f - animatorAvatarContainerHasAvatar.getFloatValue());
+-                final int rightDefault = getWidth() - rightOffset;
+-                final int widthDefault = rightDefault - leftDefault;
+-                final int left, right;
+-                if (chatAvatarContainer != null && !inu_nonIsland) {
+-                    final int width = lerp(Math.min(widthDefault, (int) animatorAvatarContainerWidth.getFactor() + p * 2), widthDefault, Math.max(searchFactor, actionModeFactor));
+-                    left = (rightDefault + leftDefault - width) / 2;
+-                    right = left + width;
+-
+-                    final float translationX = left
+-                            - ((MarginLayoutParams)(chatAvatarContainer.getLayoutParams())).leftMargin
+-                            - chatAvatarContainer.getLeftPadding()
+-                            + p + dp(3);
+-                    chatAvatarContainer.setTranslationX(translationX);
+-                    chatAvatarContainer.setPivotX((chatAvatarContainer.getMeasuredWidth()) / 2f - translationX );
+-                } else {
+-                    left = leftDefault;
+-                    right = rightDefault;
+-                }
+-
+                 if (inu_nonIsland) {
+                     glassDrawable.setBounds(0, 0, getWidth(), getHeight());
+-                } else {
+-                    glassDrawable.setBounds(left, t, right, b);
++                } else if (inu_pill != null) {
++                    glassDrawable.setBounds(inu_pill.glassTitleLeft, t, inu_pill.glassTitleRight, b);
+                 }
+                 if (!doNotDrawCenterGlass) {
+                     glassDrawable.draw(canvas);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 546762f460..6f970c136d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -4299,6 +4299,11 @@ public class ChatActivity extends BaseFragment implements
+                 return false;
+             }
+ 
++            @Override
++            public boolean onAvatarLongClick() {
++                return desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.openMenu(headerItem);
++            }
++
+             @Override
+             protected boolean useAnimatedSubtitle() {
+                 return chatMode == MODE_SAVED;
+@@ -4452,6 +4457,7 @@ public class ChatActivity extends BaseFragment implements
+         );
+         otherIcon.setIconTranslate(-dp(6), dp(6.66f));
+ 
++        desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.reset(this);
+         if (chatMode == MODE_SAVED && isSavedMessagesSidebar()) {
+             createTopicsPanelItem(menu);
+         }
+@@ -4478,6 +4484,7 @@ public class ChatActivity extends BaseFragment implements
+             headerItem.inu_reorderable = true;
+             otherIcon.addView(headerItem.getIconView());
+             headerItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
++            desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.wireHeaderItem(this, actionBar, menu, headerItem, avatarContainer, attachItem == null ? null : attachItem.getView());
+ 
+             if (currentUser != null && currentUser.self && chatMode != MODE_SAVED) {
+                 savedChatsItem = headerItem.lazilyAddSubItem(view_as_topics, R.drawable.msg_topics, LocaleController.getString(R.string.SavedViewAsChats));
+@@ -4699,7 +4706,10 @@ public class ChatActivity extends BaseFragment implements
+ 
+         if (chatMode == 0 && (!isThreadChat() || isTopic) && !isReport()) {
+             attachItem = menu.lazilyAddItem(chat_menu_attach, otherIcon, themeDelegate);
+-            attachItem.onView(cell -> otherIcon.addView(cell.getIconView()));
++            attachItem.onView(cell -> {
++                otherIcon.addView(cell.getIconView());
++                inu_updateMenuSlotAvatar();
++            });
+             attachItem.setOverrideMenuClick(true);
+             attachItem.setAllowCloseAnimation(false);
+             attachItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
+@@ -4766,6 +4776,9 @@ public class ChatActivity extends BaseFragment implements
+             avatarContainer.setActionBar(actionBar);
+         }
+ 
++        actionBar.setChatAvatarContainer(avatarContainer);
++        avatarContainer.setActionBar(actionBar);
++
+         chatInputViewsContainer = new ChatInputViewsContainer(context);
+         chatInputViewsContainer.setClipChildren(false);
+         chatInputViewsContainer.setWindowInsetsProvider(windowInsetsStateHolder);
+@@ -10403,6 +10416,7 @@ public class ChatActivity extends BaseFragment implements
+         topicsPanelItem.setVisibility(visible ? View.VISIBLE : View.GONE);
+         updateHeaderItemCollapsed(visible);
+         updateSideButtonsForAttach();
++        inu_updateMenuSlotAvatar();
+     }
+ 
+     /** With the sidebar's button in the action bar, the attach button stays in the input (and over it) instead of the action bar's menu. */
+@@ -32027,6 +32041,7 @@ public class ChatActivity extends BaseFragment implements
+                 attachItem.setAlpha(!value ? 1.0f : 0.0f);
+             }
+         }
++        inu_updateMenuSlotAvatar();
+ 
+         if (chatListView != null) {
+             int count = chatListView.getChildCount();
+@@ -32081,10 +32096,19 @@ public class ChatActivity extends BaseFragment implements
+ 
+     Bulletin.Delegate bulletinDelegate;
+ 
++    public boolean inu_hasMenuSlotForAvatar() {
++        return desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.hasMenuSlot(this, headerItem, isTopicsSidebarEnabled(), inPreviewMode, inMenuMode);
++    }
++
++    public void inu_updateMenuSlotAvatar() {
++        desu.inugram.helpers.chat.ChatHeaderMenuSlotHelper.syncVisibility(this, actionBar, avatarContainer, headerItem, attachItem == null ? null : attachItem.getView());
++    }
++
+     @Override
+     public void onResume() {
+         super.onResume();
+         checkShowBlur(false);
++        inu_updateMenuSlotAvatar();
+         desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
+         activityResumeTime = System.currentTimeMillis();
+         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+index 924861c07f..ac39eb0b85 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+@@ -80,7 +80,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+ 
+     public boolean allowDrawStories;
+     private Integer storiesForceState;
+-    private int avatarSizeInDp = 42;
++    public int avatarSizeInDp = 42;
+     public BackupImageView avatarImageView;
+     private boolean avatarImageIsHidden;
+     private SimpleTextView titleTextView;
+@@ -272,25 +272,21 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             if (chat != null && chat.linked_community_id != 0) {
+                 ScaleStateListAnimator.apply(avatarImageView, .05f, 1.2f);
+             }
+-            avatarImageView.setOnClickListener(v -> {
+-                if (!onAvatarClick()) {
+-                    openProfile(true);
+-                }
+-            });
++            avatarImageView.setOnClickListener(v -> inu_onAvatarTap());
++            avatarImageView.setOnLongClickListener(v -> inu_onAvatarHold());
+         }
+ 
+         boolean marquee = desu.inugram.InuConfig.CHAT_TITLE_MARQUEE.getValue();
+ 
+         titleTextView = new SimpleTextConnectedView(context, titleTextLargerCopyView);
+         titleTextView.setScrollNonFitText(marquee);
+-        titleTextView.setEllipsizeByGradient(!marquee, false);
++        titleTextView.setEllipsizeByGradient(!marquee && !isCenteredTitle(), false);
+         ThemeBind.textColor(titleTextView, Theme.key_actionBarDefaultTitle, resourcesProvider);
+         titleTextView.setTextSize(18);
+-        titleTextView.setGravity(Gravity.LEFT);
+         titleTextView.setTypeface(AndroidUtilities.bold());
+         titleTextView.setLeftDrawableTopPadding(-dp(1.3f));
+         titleTextView.setCanHideRightDrawable(false);
+-        titleTextView.setRightDrawableOutside(true);
++        titleTextView.setRightDrawableOutside(desu.inugram.helpers.chat.ChatHeaderLayoutHelper.titleRightDrawableOutside(isCenteredTitle(), marquee));
+         titleTextView.setPadding(0, dp(6), 0, dp(12));
+         addView(titleTextView);
+ 
+@@ -301,7 +297,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             ThemeBind.textColor(animatedSubtitleTextView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
+             animatedSubtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
+             animatedSubtitleTextView.setTextSize(dp(14));
+-            animatedSubtitleTextView.setGravity(Gravity.LEFT);
+             animatedSubtitleTextView.setPadding(0, 0, dp(10), 0);
+             animatedSubtitleTextView.setTranslationY(-dp(1));
+             addView(animatedSubtitleTextView);
+@@ -312,7 +307,6 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             ThemeBind.textColor(subtitleTextView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
+             subtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
+             subtitleTextView.setTextSize(14);
+-            subtitleTextView.setGravity(Gravity.LEFT);
+             subtitleTextView.setPadding(0, 0, dp(10), 0);
+             addView(subtitleTextView);
+         }
+@@ -480,6 +474,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         return false;
+     }
+ 
++    public boolean onAvatarLongClick() {
++        return false;
++    }
++
+     public void setOverrideSubtitleColor(Integer overrideSubtitleColor) {
+         this.overrideSubtitleColor = overrideSubtitleColor;
+     }
+@@ -679,14 +677,20 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         subtitleTextView.setTag(subtitle);
+     }
+ 
++    private boolean inu_lastMeasureCentered;
++
+     @Override
+     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+         final int width = MeasureSpec.getSize(widthMeasureSpec);
+-        final int availableWidth = width - dp((avatarImageView.getVisibility() == VISIBLE ? 54 : 0) + 16);
++        final boolean centerChatTitle = isCenteredTitle();
++        inu_lastMeasureCentered = centerChatTitle;
++        final int availableWidth = desu.inugram.helpers.chat.ChatHeaderLayoutHelper.computeAvailableWidth(this, actionBar, parentFragment, width, centerChatTitle, glassMode, rightAvatarPadding);
+         avatarImageView.measure(MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY));
+-        titleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24 + 8), MeasureSpec.AT_MOST));
++        titleTextView.setWidthWrapContent(false);
++        titleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, centerChatTitle ? MeasureSpec.EXACTLY : MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24 + 8), MeasureSpec.AT_MOST));
+         if (subtitleTextView != null) {
+-            subtitleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.AT_MOST));
++            subtitleTextView.setWidthWrapContent(false);
++            subtitleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, centerChatTitle ? MeasureSpec.EXACTLY : MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.AT_MOST));
+         } else if (animatedSubtitleTextView != null) {
+             animatedSubtitleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.AT_MOST));
+         }
+@@ -703,7 +707,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             starFgItem.measure(MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
+         }
+         setMeasuredDimension(width, MeasureSpec.getSize(heightMeasureSpec));
+-        if (lastWidth != -1 && lastWidth != width && lastWidth > width) {
++        if (!centerChatTitle && lastWidth > width) {
+             fadeOutToLessWidth(lastWidth);
+         }
+         SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
+@@ -761,7 +765,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+             if (subtitleTextLargerCopyView2 != null) {
+                 removeView(subtitleTextLargerCopyView2);
+                 this.subtitleTextLargerCopyView.set(null);
+-                if (!allowDrawStories) {
++                if (!allowDrawStories && !inu_isIosMenuSlotAvatar() && !inu_isStaticAvatar()) {
+                     setClipChildren(true);
+                 }
+             }
+@@ -783,56 +787,55 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         glassMode = true;
+     }
+ 
+-    @Override
+-    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+-        final int actionBarHeight = ActionBar.getCurrentActionBarHeight();
+-        final int viewTop = (actionBarHeight - avatarImageView.getMeasuredHeight() - 2) / 2 + (occupyStatusBar ? AndroidUtilities.statusBarHeight : 0);
+-        final int subtitleTop = viewTop + dp(glassMode ? 23.66f : 24);
++    public boolean inu_isRealChatHeader() {
++        return desu.inugram.helpers.chat.ChatHeaderLayoutHelper.isRealChatHeader(parentFragment);
++    }
+ 
+-        avatarImageView.layout(1 + leftPadding, 1 + viewTop, 1 + leftPadding + avatarImageView.getMeasuredWidth(), 1 + viewTop + avatarImageView.getMeasuredHeight());
+-        int l = leftPadding + (avatarImageView.getVisibility() == VISIBLE ? dp(glassMode ? 49.66f : 55) : dp(glassMode ? 13 : 1)) + rightAvatarPadding;
+-        SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
+-        if (getSubtitleTextView().getVisibility() != GONE) {
+-            titleTextView.layout(l, viewTop + dp(1.66f) - titleTextView.getPaddingTop(), l + titleTextView.getMeasuredWidth(), viewTop + titleTextView.getTextHeight() + dp(1.66f) - titleTextView.getPaddingTop() + titleTextView.getPaddingBottom());
+-            if (titleTextLargerCopyView != null) {
+-                titleTextLargerCopyView.layout(l, viewTop + dp(1.66f), l + titleTextLargerCopyView.getMeasuredWidth(), viewTop + titleTextLargerCopyView.getTextHeight() + dp(1.66f));
+-            }
+-        } else {
+-            titleTextView.layout(l, viewTop + dp(11) - titleTextView.getPaddingTop(), l + titleTextView.getMeasuredWidth(), viewTop + titleTextView.getTextHeight() + dp(11) - titleTextView.getPaddingTop() + titleTextView.getPaddingBottom());
+-            if (titleTextLargerCopyView != null) {
+-                titleTextLargerCopyView.layout(l, viewTop + dp(10), l + titleTextLargerCopyView.getMeasuredWidth(), viewTop + titleTextLargerCopyView.getTextHeight() + dp(10));
+-            }
+-        }
+-        if (communityItem != null) {
+-            communityItem.layout(
+-                leftPadding + dp(29f),
+-                viewTop + dp(27.33f),
+-                leftPadding + dp(29f) + communityItem.getMeasuredWidth(),
+-                viewTop + dp(27.33f) + communityItem.getMeasuredHeight());
+-        }
+-        if (timeItem != null) {
+-            timeItem.layout(
+-                leftPadding + dp(19.333f),
+-                viewTop - dp(8),
+-                leftPadding + dp(19.333f) + timeItem.getMeasuredWidth(),
+-                viewTop - dp(8) + timeItem.getMeasuredHeight()
+-            );
+-        }
+-        if (starBgItem != null) {
+-            starBgItem.layout(leftPadding + dp(28), viewTop + dp(24), leftPadding + dp(28) + starBgItem.getMeasuredWidth(), viewTop + dp(24) + starBgItem.getMeasuredHeight());
+-        }
+-        if (starFgItem != null) {
+-            starFgItem.layout(leftPadding + dp(28), viewTop + dp(24), leftPadding + dp(28) + starFgItem.getMeasuredWidth(), viewTop + dp(24) + starFgItem.getMeasuredHeight());
++    public boolean inu_isCenteredCandidate() {
++        return desu.inugram.helpers.chat.ChatHeaderLayoutHelper.isCenteredCandidate(this);
++    }
++
++    private boolean isCenteredTitle() {
++        return desu.inugram.helpers.chat.ChatHeaderLayoutHelper.isCenteredTitle(this, actionBar, parentFragment);
++    }
++
++    public boolean isRightAvatar() {
++        return desu.inugram.helpers.chat.ChatHeaderLayoutHelper.isRightAvatar(this, actionBar, parentFragment);
++    }
++
++    public boolean inu_isIosMenuSlotAvatar() {
++        return desu.inugram.helpers.chat.ChatHeaderLayoutHelper.isIosMenuSlotAvatar(this, actionBar, parentFragment);
++    }
++
++    public boolean inu_isStaticAvatar() {
++        return desu.inugram.helpers.chat.ChatHeaderLayoutHelper.isStaticAvatar(this, actionBar, parentFragment);
++    }
++
++    public void inu_onAvatarTap() {
++        if (desu.inugram.helpers.chat.ChatHeaderLayoutHelper.shouldSwapTapAndHold(this)) {
++            onAvatarLongClick();
++        } else if (!onAvatarClick()) {
++            openProfile(true);
+         }
+-        if (subtitleTextView != null) {
+-            subtitleTextView.layout(l, subtitleTop, l + subtitleTextView.getMeasuredWidth(), subtitleTop + subtitleTextView.getTextHeight());
+-        } else if (animatedSubtitleTextView != null) {
+-            animatedSubtitleTextView.layout(l, subtitleTop, l + animatedSubtitleTextView.getMeasuredWidth(), subtitleTop + animatedSubtitleTextView.getTextHeight());
++    }
++
++    public boolean inu_onAvatarHold() {
++        if (!inu_isIosMenuSlotAvatar()) return false;
++        if (desu.inugram.helpers.chat.ChatHeaderLayoutHelper.shouldSwapTapAndHold(this)) {
++            if (!onAvatarClick()) openProfile(true);
++            return true;
+         }
+-        SimpleTextView subtitleTextLargerCopyView = this.subtitleTextLargerCopyView.get();
+-        if (subtitleTextLargerCopyView != null) {
+-            subtitleTextLargerCopyView.layout(l, subtitleTop, l + subtitleTextLargerCopyView.getMeasuredWidth(), subtitleTop + subtitleTextLargerCopyView.getTextHeight());
++        return onAvatarLongClick();
++    }
++
++    @Override
++    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
++        final boolean centerChatTitle = isCenteredTitle();
++        if (centerChatTitle != inu_lastMeasureCentered) {
++            requestLayout();
++            return;
+         }
++        desu.inugram.helpers.chat.ChatHeaderLayoutHelper.layoutChildren(this, actionBar, parentFragment, left, right, centerChatTitle, glassMode, occupyStatusBar, rightAvatarPadding, titleTextLargerCopyView.get(), subtitleTextLargerCopyView.get(), communityItem, timeItem, starBgItem, starFgItem);
+     }
+ 
+     public void setLeftPadding(int value) {
+@@ -965,7 +968,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         }
+         boolean marquee = desu.inugram.InuConfig.CHAT_TITLE_MARQUEE.getValue();
+         titleTextView.setScrollNonFitText(marquee);
+-        titleTextView.setEllipsizeByGradient(!marquee, false);
++        titleTextView.setEllipsizeByGradient(!marquee && !isCenteredTitle(), false);
++        titleTextView.setRightDrawableOutside(desu.inugram.helpers.chat.ChatHeaderLayoutHelper.titleRightDrawableOutside(isCenteredTitle(), marquee));
+         titleTextView.setText(value);
+         rightDrawableIsScam = false;
+         if (scam || fake || spam) {
+@@ -1560,6 +1564,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
++        post(this::requestLayout);
+         if (parentFragment != null) {
+             NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
+             NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
+@@ -1778,6 +1783,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     private void checkActionBar(boolean animated) {
+         if (actionBar != null) {
+             actionBar.checkAvatarContainerWidth(animated);
++            if (actionBar.getWidth() > 0 && desu.inugram.helpers.InuUtils.centerChatTitle()) {
++                actionBar.updateGlassBounds(actionBar.getWidth(), actionBar.getHeight());
++            }
+         }
+     }
+ 
+@@ -1797,7 +1805,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         if (hasVisibleAvatar()) {
+             width += dp(52 + 18);
+         } else {
+-            width += dp(34);
++            width += dp(44);
+         }
+         return (int) width;
+     }

@@ -241,10 +241,10 @@ index c2e3c74649..c7c66c9fa6 100644
              if (DialogObject.isEncryptedDialog(dialogId)) {
                  builder.setLocalOnly(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index 1675be7b2d..a8a69d7f63 100644
+index 7679ee2146..e9617c93d3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -413,7 +413,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -412,7 +412,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
      }
  
      protected boolean createLayout(int width) {
@@ -710,10 +710,10 @@ index 8ca7175e33..2317cfd83d 100644
                      if (descriptionLayout2 != null && descriptionLayout2.getLineCount() != 0) {
                          linkY += descriptionLayout2.getLineBottom(descriptionLayout2.getLineCount() - 1) + dp(5);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 727cc5cf8d..a82d734ca1 100644
+index e64737ba75..26ea6ced9f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18023,6 +18023,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -17994,6 +17994,12 @@ public class ChatActivity extends BaseFragment implements
          invalidateChatListViewTopPadding();
          if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
              int scheduledRead = 0;
@@ -739,7 +739,7 @@ index 7ebbcae67f..31483e8d6e 100644
                  animated = false;
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 073101f348..8f7d1718de 100644
+index a5b21952e4..dae63b1f4d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -174,7 +174,7 @@ public class FilterTabsView extends FrameLayout {

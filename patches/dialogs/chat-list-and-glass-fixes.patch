@@ -46,10 +46,10 @@ index 0116170d4c..6387f5a762 100644
                      downsample
                  );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 061f5916f4..fc9ccad713 100644
+index b6c9e85094..7434f429a5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2567,6 +2567,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2571,6 +2571,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (dialog == null || !isDialogPinned(dialog) || DialogObject.isFolderDialogId(dialogId)) {
                  return false;
              }

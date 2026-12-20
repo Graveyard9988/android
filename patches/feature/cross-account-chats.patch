@@ -425,10 +425,10 @@ index d25796cd01..0028d1132b 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index fc9ccad713..63bf871bed 100644
+index 7434f429a5..afaec0435d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -730,6 +730,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -734,6 +734,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private final static int remove_from_folder = 110;
      private final static int community_ungroup = 111;
      private final static int inu_select_all = 900;
@@ -436,7 +436,7 @@ index fc9ccad713..63bf871bed 100644
  
      private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
      private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
-@@ -2407,6 +2408,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2411,6 +2412,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              return super.onInterceptTouchEvent(e);
          }
  
@@ -448,7 +448,7 @@ index fc9ccad713..63bf871bed 100644
          @Override
          protected boolean allowSelectChildAtPosition(View child) {
              if (child instanceof HeaderCell && !child.isClickable()) {
-@@ -2506,6 +2512,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2510,6 +2516,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
@@ -458,7 +458,7 @@ index fc9ccad713..63bf871bed 100644
              if (waitingForDialogsAnimationEnd(parentPage) || parentLayout != null && parentLayout.isInPreviewMode() || rightSlidingDialogContainer.hasFragment() || communityId != 0) {
                  return 0;
              }
-@@ -2558,7 +2567,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2562,7 +2571,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, RecyclerView.ViewHolder target) {
@@ -467,7 +467,7 @@ index fc9ccad713..63bf871bed 100644
                  return false;
              }
              DialogCell dialogCell = (DialogCell) target.itemView;
-@@ -2926,6 +2935,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2930,6 +2939,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  observersGroup.add(NotificationCenter.filterSettingsUpdated);
                  observersGroup.add(NotificationCenter.dialogsUnreadCounterChanged);
              }
@@ -475,7 +475,7 @@ index fc9ccad713..63bf871bed 100644
              observersGroup
                  .add(NotificationCenter.dialogsNeedReload)
                  .add(NotificationCenter.dialogFiltersUpdated)
-@@ -3107,6 +3117,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3111,6 +3121,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              observersGroup.removeAllObservers();
              observersGroup = null;
          }

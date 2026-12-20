@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 15f3be75c9..45470d5082 100644
+index c664671e88..943ea98011 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -9717,7 +9717,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9716,7 +9716,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (aiBusy) return true; // a rewrite is running: taps are no-ops
          if (messageEditText == null || editingMessageObject != null || richDraftActive || isInScheduleMode()) return false;
          if (parentFragment != null && parentFragment.isSecretChat()) return false;
@@ -13,7 +13,7 @@ index 15f3be75c9..45470d5082 100644
          if (setting == null) return false;
          final Editable ed = messageEditText.getText();
          final String original = ed == null ? "" : ed.toString();
-@@ -9738,12 +9740,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9737,12 +9739,13 @@ public class ChatActivityEnterView extends FrameLayout implements
              aiReqId = -1;
              if (!aiBusy) return; // cancelled
              final Editable now = messageEditText != null ? messageEditText.getText() : null;
@@ -30,7 +30,7 @@ index 15f3be75c9..45470d5082 100644
                  return;
              }
              final long dur = aiRebuildTo(result);
-@@ -9776,7 +9779,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9775,7 +9778,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          return true;
      }
  
@@ -39,7 +39,7 @@ index 15f3be75c9..45470d5082 100644
          if (aiReqId >= 0) {
              ConnectionsManager.getInstance(currentAccount).cancelRequest(aiReqId, true);
              aiReqId = -1;
-@@ -9788,9 +9791,6 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9787,9 +9790,6 @@ public class ChatActivityEnterView extends FrameLayout implements
          aiBusy = false;
          if (aiFx != null) aiFx.setBusy(false);
          aiEndFlow();
@@ -49,7 +49,7 @@ index 15f3be75c9..45470d5082 100644
      }
  
      private void aiEndFlow() {
-@@ -11310,7 +11310,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11309,7 +11309,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      public void onDestroy() {
          inu_glass.recording.finish(this);
@@ -58,7 +58,7 @@ index 15f3be75c9..45470d5082 100644
          if (voiceLive != null) { // [VOICE-LIVE]
              voiceLive.onDestroy();
              voiceLive = null;
-@@ -20770,7 +20770,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -20769,7 +20769,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
              updateColors();
              checkBackgroundRect();

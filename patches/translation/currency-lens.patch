@@ -26,10 +26,10 @@ index 7de4e7455b..a12652dc9d 100644
              return false;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2f5c9e2b89..5ef66d7f04 100644
+index fde63808e2..627118f900 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -39425,6 +39425,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -39355,6 +39355,15 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {
@@ -45,7 +45,7 @@ index 2f5c9e2b89..5ef66d7f04 100644
          if (url == null || getParentActivity() == null) {
              return;
          }
-@@ -43638,7 +43647,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43568,7 +43577,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didPressUrl(ChatMessageCell cell, final CharacterStyle url, boolean longPress) {

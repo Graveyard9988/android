@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-index 1736bfc0f4..e1a0eb686e 100644
+index 1736bfc0f4..182898f9d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-@@ -254,18 +254,18 @@ public class ApplicationLoader extends Application {
+@@ -254,19 +254,18 @@ public class ApplicationLoader extends Application {
  
          SharedConfig.loadConfig();
          SharedPrefsHelper.init(applicationContext);
@@ -18,6 +18,7 @@ index 1736bfc0f4..e1a0eb686e 100644
 -            if (user != null) {
 -                MessagesController.getInstance(a).putUser(user, true);
 -                SendMessagesHelper.getInstance(a).checkUnsentMessages();
+-                FeedReports.resume(a);
 +        initAccount(0); //TODO improve account
 +        Thread[] accountInitThreads = new Thread[UserConfig.MAX_ACCOUNT_COUNT - 1];
 +        for (int a = 1; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -30,10 +31,10 @@ index 1736bfc0f4..e1a0eb686e 100644
 +            try {
 +                thread.join();
 +            } catch (InterruptedException ignore) {
-                 FeedReports.resume(a);
              }
          }
-@@ -278,8 +278,10 @@ public class ApplicationLoader extends Application {
+ 
+@@ -278,8 +277,10 @@ public class ApplicationLoader extends Application {
  
          MediaController.getInstance();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
@@ -46,7 +47,7 @@ index 1736bfc0f4..e1a0eb686e 100644
          }
          BillingController.getInstance().startConnection();
          // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
-@@ -296,6 +298,24 @@ public class ApplicationLoader extends Application {
+@@ -296,6 +297,25 @@ public class ApplicationLoader extends Application {
          }
      }
  
@@ -65,6 +66,7 @@ index 1736bfc0f4..e1a0eb686e 100644
 +        if (user != null) {
 +            MessagesController.getInstance(a).putUser(user, true);
 +            SendMessagesHelper.getInstance(a).checkUnsentMessages();
++            FeedReports.resume(a);
 +        }
 +    }
 +

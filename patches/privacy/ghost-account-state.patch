@@ -25,10 +25,10 @@ index 766a92f6df..3789872246 100644
                              onComplete.run(finalResponse, finalError);
                          } else if (onCompleteTimestamp != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9fb2130a40..e7011a3dc5 100644
+index 4f42031e4a..6eeb725083 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17158,7 +17158,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17129,7 +17129,7 @@ public class ChatActivity extends BaseFragment implements
              return null;
          }
          if (desu.inugram.helpers.security.SelfDestructHelper.shouldAllowMediaViewRead(dialog_id, messageObject)) {
@@ -37,7 +37,7 @@ index 9fb2130a40..e7011a3dc5 100644
          }
          if (readNow) {
              final boolean delete = messageObject.messageOwner.ttl != 0x7FFFFFFF;
-@@ -24219,7 +24219,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24188,7 +24188,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
              if (isInsideContainer || isFeedSearch()) return;

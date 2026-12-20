@@ -176,7 +176,7 @@ index f0cb8f2c31..5754e067dd 100644
  
          if (oldItemsCount < newItemsCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c4c231ad54..27b81eb76e 100644
+index 7ab17b5a90..baaf203cf1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -387,6 +387,7 @@ import desu.inugram.InuConfig;
@@ -511,7 +511,7 @@ index c4c231ad54..27b81eb76e 100644
          public RecyclerListViewInternal(Context context, ThemeDelegate themeDelegate) {
              super(context, themeDelegate);
          }
-@@ -49473,7 +49549,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49461,7 +49537,7 @@ public class ChatActivity extends BaseFragment implements
          );
      }
  

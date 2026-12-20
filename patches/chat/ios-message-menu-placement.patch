@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 17dd48cebe..fbd71b4923 100644
+index 47210323e0..0745acd242 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1074,9 +1074,7 @@ public class ChatActivity extends BaseFragment implements
@@ -13,7 +13,7 @@ index 17dd48cebe..fbd71b4923 100644
      private Bitmap scrimBlurBitmap;
      private BitmapShader scrimBlurBitmapShader;
      private Paint scrimBlurBitmapPaint;
-@@ -11907,6 +11905,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11878,6 +11876,7 @@ public class ChatActivity extends BaseFragment implements
          scrimPaintAlphaAnimator.addUpdateListener(a -> {
              scrimPaintAlpha = (float) a.getAnimatedValue();
              scrimViewProgress = scrimPaintAlpha / max;
@@ -21,7 +21,7 @@ index 17dd48cebe..fbd71b4923 100644
              if (fragmentView != null) {
                  fragmentView.invalidate();
              }
-@@ -11917,7 +11916,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -11888,7 +11887,8 @@ public class ChatActivity extends BaseFragment implements
              }
          }
          scrimAnimatorSet.playTogether(animators);
@@ -31,7 +31,7 @@ index 17dd48cebe..fbd71b4923 100644
          scrimAnimatorSet.setDuration(320);
          final ChatMessageCell cell = scrimView instanceof ChatMessageCell ? (ChatMessageCell) scrimView : null;
          scrimAnimatorSet.addListener(new AnimatorListenerAdapter() {
-@@ -11933,9 +11933,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11904,9 +11904,7 @@ public class ChatActivity extends BaseFragment implements
                      if (cell != null) {
                          cell.invalidate();
                      }
@@ -42,7 +42,7 @@ index 17dd48cebe..fbd71b4923 100644
                      setScrimView(null);
                      scrimViewTask = null;
                      scrimViewReaction = null;
-@@ -19769,10 +19767,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19738,10 +19736,7 @@ public class ChatActivity extends BaseFragment implements
                  } else {
                      float listTop = chatListView.getY() + chatListViewPaddingTop - chatListViewPaddingVisibleOffset - AndroidUtilities.dp(4);
                      final int inu_save = canvas.save();
@@ -54,7 +54,7 @@ index 17dd48cebe..fbd71b4923 100644
                      MessageObject.GroupedMessages scrimGroup;
                      if (scrimView instanceof ChatMessageCell) {
                          scrimGroup = ((ChatMessageCell) scrimView).getCurrentMessagesGroup();
-@@ -19871,7 +19866,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19840,7 +19835,7 @@ public class ChatActivity extends BaseFragment implements
                          }
                          viewClipTop += clipTop;
                          viewClipBottom -= clipBottom;
@@ -63,7 +63,7 @@ index 17dd48cebe..fbd71b4923 100644
                              viewClipTop = -1e6f;
                              viewClipBottom = 1e6f;
                          }
-@@ -35121,11 +35116,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -35051,11 +35046,6 @@ public class ChatActivity extends BaseFragment implements
                      : null;
              if (inu_column != null) {
                  inu_messageMenuBackground.setColorProvider(BlurredBackgroundProviderImpl.inu_messageMenuBackground(resourceProvider, true));
@@ -75,7 +75,7 @@ index 17dd48cebe..fbd71b4923 100644
              }
              scrimPopupWindow = new ActionBarPopupWindow(inu_column != null ? inu_column.getView() : scrimPopupContainerLayout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT) {
                  @Override
-@@ -35230,16 +35220,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -35160,16 +35150,11 @@ public class ChatActivity extends BaseFragment implements
                  if (scrimPopupWindow == null || fragmentView == null || scrimPopupWindow.isShowing() || !AndroidUtilities.isActivityRunning(getParentActivity())) {
                      return;
                  }

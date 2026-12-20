@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index c78d6e7d7c..65d0b64293 100644
+index 87f1830d14..199f5d34d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2296,7 +2296,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2300,7 +2300,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                          } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                                              ArrayList<Long> selectedDialogs = new ArrayList<>();
                                              selectedDialogs.add(dialogId);
@@ -11,7 +11,7 @@ index c78d6e7d7c..65d0b64293 100644
                                              performSelectedDialogsAction(selectedDialogs, read, true, false);
                                          } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_MUTE) {
                                              if (!getMessagesController().isDialogMuted(dialogId, 0)) {
-@@ -2636,7 +2636,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2640,7 +2640,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (!getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                      ArrayList<Long> selectedDialogs = new ArrayList<>();
                      selectedDialogs.add(dialogId);

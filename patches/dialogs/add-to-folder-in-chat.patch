@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ee3a24845c..6dfd02622c 100644
+index 349ccf3265..bc25f2fdd7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1729,6 +1729,7 @@ public class ChatActivity extends BaseFragment implements
@@ -19,7 +19,7 @@ index ee3a24845c..6dfd02622c 100644
                  } else if (id == chat_enc_timer) {
                      if (getParentActivity() == null) {
                          return;
-@@ -4676,6 +4679,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4648,6 +4651,9 @@ public class ChatActivity extends BaseFragment implements
              if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                  headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
              }

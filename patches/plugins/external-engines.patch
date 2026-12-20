@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 84807510cf..309523a6d6 100644
+index 84807510cf..dd4388d31a 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -140,6 +140,7 @@ dependencies {
@@ -28,7 +28,15 @@ index 84807510cf..309523a6d6 100644
          minSdk 23
  
          ndk {
-@@ -383,7 +395,7 @@ task checkVisibility {
+@@ -331,6 +343,7 @@ android {
+             shrinkResources false
+             multiDexEnabled true
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
++            if (externalEngines) proguardFile '../../tools/engine-packs/host.pro'
+             ndk.debugSymbolLevel = 'NONE'
+             buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
+             buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
+@@ -383,7 +396,7 @@ task checkVisibility {
  
  preBuild.dependsOn checkVisibility, preprocessInuSources
  

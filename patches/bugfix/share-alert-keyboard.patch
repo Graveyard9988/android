@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index da872958bf..6d5e93996d 100644
+index 339d9d200b..3b6b2624ff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9516,8 +9516,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -9487,8 +9487,8 @@ public class ChatActivity extends BaseFragment implements
  
      @Nullable
      private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat insets) {
@@ -13,7 +13,7 @@ index da872958bf..6d5e93996d 100644
              // The attachment sheet owns this IME; it must not move the chat behind it.
              return new WindowInsetsCompat.Builder(insets)
                  .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
-@@ -9527,6 +9527,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -9498,6 +9498,12 @@ public class ChatActivity extends BaseFragment implements
          return insets;
      }
  
