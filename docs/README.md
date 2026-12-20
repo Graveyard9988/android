@@ -26,7 +26,7 @@ Use the Engine commit in the `repository: entinyGram/engine` checkout step of th
 
 ## building an Android host
 
-The APK contains the Android app, plugin UI and bridge, and the trusted public key from [`src/engine/public-key.spki`](../src/engine/public-key.spki). The inugram JavaScript and exteraGram Python runtimes ship separately as signed engine packs. The app looks up packs for its exact host build identifier in the Engine release named `engines-<hostBuild>`.
+The APK contains the Android app, plugin UI and bridge, and the trusted public key from [`src/engine/public-key.spki`](../src/engine/public-key.spki). The inugram JavaScript and exteraGram Python runtimes ship separately as signed engine packs. The app reads the signed catalog from the latest Engine release and picks packs by host API, ABI and Android version, not by app commit. A new build uses the published packs while `HOST_API` in [`EnginePackRepository.kt`](../src/fork/helpers/update/EnginePackRepository.kt) is unchanged; raise it when a host change breaks them.
 
 ### local preview
 
@@ -35,7 +35,7 @@ Build only when requested. Use JDK 21, Android SDK platform 36, build-tools 36.0
 - Seed `out/b/worktree/` once from the prepared `worktree/`, as a real copy with its Gradle wrapper and native dependencies. Preserve relative symlinks; do not point the stage back at the source tree. `build-apk` expects `out/b/worktree/TMessagesProj_Modules/` and does not create the initial staging checkout. Refresh the stage when the underlying stock base or native dependencies change.
 - Make the pinned bridge source cache available. The local build uses `ENTINY_ENGINE_CACHE` or the bridge's default cache under `engine/exteragram/var/cache/`. The current local prepare path consumes existing cache entries; it does not fetch them.
 - Run `cargo entiny build-apk` from the Android root. It defaults to ARM64; use `--beta` for a beta preview or `--abi armeabi-v7a` for 32-bit ARM. See the [wrapper's options](../tools/entiny/src/build_apk.rs).
-- Use `--host-build` with the full 40-hex identifier if testing against a matching signed engine pack. Otherwise the wrapper uses `out/engine-validation/host.txt` if available, then the full Android commit SHA. A build with a different identifier needs matching packs.
+- `--host-build` sets the full 40-hex identifier recorded in the APK. Without it the wrapper uses `out/engine-validation/host.txt` if available, then the full Android commit SHA. The identifier does not limit which published packs the app installs.
 
 The wrapper checks the bridge, syncs local sources into `out/b/`, and prepares the bridge in the staging copy using Rust. It builds `:TMessagesProj_App:assembleRelease` with `-Pinu.external.engines=true`, `-Pinu.engine.hostBuild` and `-Pinu.engine.publicKey`. It verifies the APK with `cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk` and copies it to `out/`. For local previews, the synced sources can include uncommitted edits. Do not use bare Gradle in the canonical `worktree/` or run the bridge CLI with `--apply` or `--fetch` there.
 
