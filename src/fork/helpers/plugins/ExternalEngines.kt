@@ -36,6 +36,8 @@ internal object ExternalEngines {
     private val statuses = EnumMap<PluginEngine, Status>(PluginEngine::class.java)
     private val repository get() = InuExternalRuntime.repository
     private var python: PythonHost? = null
+    @Volatile var pythonBackup: PythonPluginBackup? = null
+        private set
     private var availableUpdates = emptySet<PluginEngine>()
     private var checkingUpdates = false
 
@@ -216,6 +218,7 @@ internal object ExternalEngines {
                             checkNotNull(python).start(checkNotNull(loader)) { ok ->
                                 AndroidUtilities.runOnUIThread {
                                     if (ok && (!store.marker(engine).exists() || store.marker(engine).delete())) {
+                                        pythonBackup = runCatching { PythonPluginBackup(checkNotNull(loader)) }.getOrNull()
                                         update(engine, Phase.INSTALLED)
                                         PluginDevServer.sync(ApplicationLoader.applicationContext)
                                     } else {
@@ -239,6 +242,7 @@ internal object ExternalEngines {
                 InuConfig.PLUGINS_ENABLED.value = false
             }
             PluginEngine.EXTERA -> {
+                pythonBackup = null
                 python?.stop()
                 InuConfig.PYTHON_PLUGINS.value = false
             }

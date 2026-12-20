@@ -119,6 +119,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             LocaleController.getString(R.string.InuPluginsReviewPermissions),
         )
         updateReviewItem()
+        otherItem.addSubItem(MENU_EXPORT, R.drawable.msg_shareout, LocaleController.getString(R.string.InuBackupExportPlugins))
+        otherItem.addSubItem(MENU_IMPORT, R.drawable.msg_download, LocaleController.getString(R.string.InuBackupImportPlugins))
         removeAllItem = otherItem.addSubItem(
             MENU_REMOVE_ALL,
             R.drawable.msg_delete,
@@ -134,6 +136,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
                     -1 -> if (!hasMainTabs) finishFragment()
                     MENU_COMPACT -> toggleCompactList()
                     MENU_REVIEW -> confirmReview()
+                    MENU_EXPORT -> BackupFiles.export(this@PluginsActivity)
+                    MENU_IMPORT -> BackupFiles.pick(this@PluginsActivity)
                     MENU_REMOVE_ALL -> confirmRemoveAll()
                 }
             }
@@ -626,6 +630,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     }
 
     override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        BackupFiles.onResult(this, requestCode, resultCode, data)
         if (requestCode != REQ_LOAD || resultCode != Activity.RESULT_OK) return
         val uri = data?.data ?: return
         val ctx = context ?: parentActivity ?: return
@@ -665,6 +670,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private const val MENU_COMPACT = 1
         private const val MENU_REMOVE_ALL = 2
         private const val MENU_REVIEW = 3
+        private const val MENU_EXPORT = 4
+        private const val MENU_IMPORT = 5
         private const val ITEM_BASE = 20000
         private const val REQ_LOAD = 31010
 

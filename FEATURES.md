@@ -309,6 +309,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE188 | android 6 support | active | the default APK requires Android 6.0 or later; plugins still need Android 8 |
 | FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. install and update compatible stable engines independently of app builds, manage Python plugins through adb developer mode, download engines from Telegram by default with GitHub as a fallback, verify each download, see Xposed startup errors and keep plugins when removing the engine |
 | FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile |
+| FE244 | settings and plugin backups | active | share a .entiny archive or save it to Downloads. Review scanner results and choose which JavaScript and exteraGram plugins to install with their settings. Existing plugins are skipped. |
 
 ### debloat & premium noise
 

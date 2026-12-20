@@ -262,6 +262,17 @@
     <string name="InuBackupArchiveLimitsMessage">This backup sets stricter archive limits:\n\n%1$s\n\nOlder archived messages or media may be permanently removed on the next cleanup.</string>
     <string name="InuBackupArchiveLimitsTitle">Stricter archive limits</string>
     <string name="InuBackupExport">Export settings</string>
+    <string name="InuBackupExportPlugins">Export plugins</string>
+    <string name="InuBackupImportPlugins">Import plugins</string>
+    <string name="InuBackupPluginWarning">Include installed plugins and their settings? The archive is unencrypted and may contain API keys or tokens. Share it only with people you trust.</string>
+    <string name="InuBackupWithPlugins">Include plugins</string>
+    <string name="InuBackupSettingsOnly">Settings only</string>
+    <string name="InuBackupPythonSkipped">Python plugins skipped. Enable or update the exteraGram engine.</string>
+    <string name="InuBackupPluginConsent">Choose plugins to review and install. Plugins can run code. Existing installations will be skipped.</string>
+    <string name="InuBackupPluginCount">Plugins: %1$d · Blocked: %2$d</string>
+    <string name="InuBackupUnchecked">Not fully checked</string>
+    <string name="InuBackupPluginUnavailable">Already installed or unavailable</string>
+    <string name="InuBackupPluginsRestored">Plugins installed: %1$d of %2$d</string>
     <string name="InuBackupExportError">Failed to export settings: %1$s</string>
     <string name="InuBackupImport">Import settings</string>
     <string name="InuBackupImportBadFormat">File is not a valid settings backup</string>

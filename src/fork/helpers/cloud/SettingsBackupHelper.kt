@@ -30,6 +30,8 @@ object SettingsBackupHelper {
     const val FORMAT_VERSION = 1
     const val FILENAME_SUFFIX = ".entiny-settings.json"
 
+    fun handles(name: String) = name.endsWith(FILENAME_SUFFIX, true) || name.endsWith(SettingsArchive.SUFFIX, true)
+
     internal const val STOCK_PREF_NAME = "mainconfig"
     private val STOCK_KEY_TYPES: Map<String, InuConfig.PrefType> = mapOf(
         "direct_share" to InuConfig.PrefType.BOOL,
@@ -107,6 +109,7 @@ object SettingsBackupHelper {
         val stockRemovals: Set<String>,
         val changedCount: Int,
         val stricterArchive: StricterArchiveLimits?,
+        val plugins: List<SettingsArchive.Plugin> = emptyList(),
     ) {
         fun withoutStricterArchive(): ImportPlan {
             val limits = stricterArchive ?: return this
@@ -129,10 +132,11 @@ object SettingsBackupHelper {
         data class Ok(
             val mergePlan: ImportPlan,
             val replacePlan: ImportPlan,
+            val plugins: List<SettingsArchive.Plugin> = emptyList(),
         ) : ParseResult() {
             val changedMerge: Int get() = mergePlan.changedCount
             val changedReplace: Int get() = replacePlan.changedCount
-            val hasAnyChanges: Boolean get() = changedMerge > 0 || changedReplace > 0
+            val hasAnyChanges: Boolean get() = changedMerge > 0 || changedReplace > 0 || plugins.isNotEmpty()
         }
     }
 
@@ -599,12 +603,15 @@ object SettingsBackupHelper {
         }
     }
 
-    fun startImportFromFile(fragment: BaseFragment, file: File) {
+    fun startImportFromFile(fragment: BaseFragment, file: File) = startImport(fragment) { file.inputStream() }
+
+    fun startImport(fragment: BaseFragment, open: () -> java.io.InputStream?) {
         Utilities.globalQueue.postRunnable {
             val parsed = try {
-                parse(file.readText(Charsets.UTF_8))
-            } catch (e: Exception) {
-                FileLog.e("SettingsBackupHelper: failed to read backup file", e)
+                open()?.use(SettingsArchive::read) ?: ParseResult.BadFormat
+            } catch (_: StackOverflowError) {
+                ParseResult.BadFormat
+            } catch (_: Exception) {
                 ParseResult.BadFormat
             }
             AndroidUtilities.runOnUIThread {
@@ -632,8 +639,9 @@ object SettingsBackupHelper {
                         ctx,
                         parsed.changedMerge,
                         parsed.changedReplace,
-                        onConfirm = { confirmAndApply(fragment, parsed.mergePlan) },
-                        onReplace = { confirmAndApply(fragment, parsed.replacePlan) },
+                        parsed.plugins,
+                        onConfirm = { confirmAndApply(fragment, parsed.mergePlan.copy(plugins = it)) },
+                        onReplace = { confirmAndApply(fragment, parsed.replacePlan.copy(plugins = it)) },
                     )
                     fragment.showDialog(sheet, true, null)
                 }
@@ -643,6 +651,18 @@ object SettingsBackupHelper {
 
     private fun confirmAndApply(fragment: BaseFragment, plan: ImportPlan) {
         if (!isFragmentAlive(fragment)) return
+        // #if PLUGINS
+        if (plan.plugins.isNotEmpty()) {
+            desu.inugram.ui.settings.PluginTrustSheet.requireConsent(fragment.parentActivity ?: return, fragment.resourceProvider) {
+                confirmArchiveLimits(fragment, plan)
+            }
+            return
+        }
+        // #endif
+        confirmArchiveLimits(fragment, plan)
+    }
+
+    private fun confirmArchiveLimits(fragment: BaseFragment, plan: ImportPlan) {
         val stricter = plan.stricterArchive
         if (stricter == null) {
             applyPlanAndPromptRestart(fragment, plan)
@@ -692,7 +712,7 @@ object SettingsBackupHelper {
 
     private fun applyPlanAndPromptRestart(fragment: BaseFragment, plan: ImportPlan) {
         if (!isFragmentAlive(fragment)) return
-        if (plan.changedCount == 0) {
+        if (plan.changedCount == 0 && plan.plugins.isEmpty()) {
             BulletinFactory.of(fragment).createSimpleBulletin(
                 R.raw.chats_infotip,
                 LocaleController.getString(R.string.InuBackupImportNoChanges)
@@ -709,10 +729,17 @@ object SettingsBackupHelper {
                 ).show()
                 return@runPrefWrite
             }
-            showRestartBulletin(
-                fragment,
-                LocaleController.formatString(R.string.InuBackupImportSuccess, plan.changedCount)
-            )
+            val message = LocaleController.formatString(R.string.InuBackupImportSuccess, plan.changedCount)
+            // #if PLUGINS
+            if (plan.plugins.isNotEmpty()) {
+                desu.inugram.helpers.plugins.PluginBackup.restore(fragment, plan.plugins) { count ->
+                    if (isFragmentAlive(fragment)) showRestartBulletin(fragment, message + "\n" +
+                        LocaleController.formatString(R.string.InuBackupPluginsRestored, count, plan.plugins.size))
+                }
+                return@runPrefWrite
+            }
+            // #endif
+            showRestartBulletin(fragment, message)
         }
     }
 }

@@ -22,15 +22,16 @@ object PluginStore {
     /** a file that failed to load this boot must still be persisted */
     private var unloaded: List<PluginInstall> = emptyList()
 
+    internal fun installs() = dir.list()?.let { PluginInstalls.reconcile(readPersisted(), it.asList()) }
+
     /** null is not "no plugins": persisted state is kept and missing installs must not be treated as gone */
     fun load(): List<Plugin>? {
-        val files = dir.list()
-        if (files == null) {
+        val installs = installs()
+        if (installs == null) {
             PluginLog.HOST.e("store", "could not list $dir; keeping the persisted installs and skipping plugins")
             unloaded = readPersisted()
             return null
         }
-        val installs = PluginInstalls.reconcile(readPersisted(), files.asList())
         val loaded = ArrayList<Plugin>()
         for (install in installs) {
             val file = File(dir, install.file)

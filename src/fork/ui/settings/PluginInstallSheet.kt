@@ -84,6 +84,8 @@ class PluginInstallSheet(
     private var seenEnd = false
     private var scanResult: PluginGuard.Result? = null
     private val unscanned = scanCandidate?.takeIf { PluginScanner.disabled }
+    private var uncheckedBackup: PluginGuard.Candidate? = null
+    private val refreshScan: () -> Unit
     private var scanFinished = false
     private var scanClosed = false
     private var scanCard: android.view.View? = null
@@ -121,6 +123,7 @@ class PluginInstallSheet(
             bold = true,
         ) {
             val result = scanResult
+            val unchecked = uncheckedBackup ?: unscanned?.takeIf { PluginScanner.disabled }
             if (!canInstall()) return@createSheetButton
             if (!seenEnd) {
                 scrollAhead()
@@ -128,8 +131,8 @@ class PluginInstallSheet(
             }
             val finish = {
                 if (result != null) completeInstall(result.approve(true), onInstall)
-                else if (unscanned != null && PluginScanner.disabled) {
-                    completeInstall(PluginGuard.confirmUnscannedInstall(unscanned), onInstall)
+                else if (unchecked != null && (uncheckedBackup != null || PluginScanner.disabled)) {
+                    completeInstall(PluginGuard.confirmUnscannedInstall(unchecked), onInstall)
                 }
             }
             if (result?.decision() == Decision.NO_FINDINGS) {
@@ -137,7 +140,7 @@ class PluginInstallSheet(
             } else {
                 AlertDialog.Builder(context)
                     .setTitle(LocaleController.getString(R.string.InuPluginScanConfirm))
-                    .setMessage(LocaleController.getString(if (unscanned != null) R.string.InuScannerWarning else R.string.InuPluginScanConfirmInfo))
+                    .setMessage(LocaleController.getString(if (unchecked != null) R.string.InuScannerWarning else R.string.InuPluginScanConfirmInfo))
                     .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                     .setPositiveButton(LocaleController.getString(if (previous != null) R.string.InuPluginUpdate else R.string.InuPluginInstall)) { _, _ -> finish() }
                     .create().show()
@@ -164,7 +167,7 @@ class PluginInstallSheet(
         )
         recyclerListView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> checkScrolledToEnd() }
 
-        fun refreshScan() {
+        refreshScan = {
             install.isEnabled = canInstall()
             install.alpha = if (install.isEnabled) 1f else 0.45f
             scanCard = null
@@ -196,10 +199,19 @@ class PluginInstallSheet(
         super.dismiss()
     }
 
+    internal fun prepareRestore(review: desu.inugram.helpers.plugins.PluginBackup.Review) {
+        enableNow = review.enabled
+        scanResult = review.result
+        if (review.result == null) uncheckedBackup = review.candidate
+        refreshScan()
+    }
+
     private fun canInstall(): Boolean =
-        (unscanned != null && PluginScanner.disabled) || scanResult?.let { it.reportJson() != null && it.decision() != Decision.BLOCK } == true
+        uncheckedBackup != null || (unscanned != null && PluginScanner.disabled) ||
+            scanResult?.let { it.reportJson() != null && it.decision() != Decision.BLOCK } == true
 
     private fun scanLabel(): String = LocaleController.getString(when {
+        uncheckedBackup != null -> R.string.InuBackupUnchecked
         unscanned != null -> R.string.InuScannerOff
         !scanFinished && !PluginScanner.installed -> R.string.InuScannerDownloading
         !scanFinished -> R.string.InuPluginScanPending
@@ -219,7 +231,7 @@ class PluginInstallSheet(
         if (!scanFinished) return
         if (unscanned != null || scanResult == null) {
             AlertDialog.Builder(context).setTitle(scanLabel())
-                .setMessage(LocaleController.getString(if (unscanned != null) R.string.InuScannerWarning else R.string.InuScannerError))
+                .setMessage(LocaleController.getString(if (unscanned != null || uncheckedBackup != null) R.string.InuScannerWarning else R.string.InuScannerError))
                 .setPositiveButton(LocaleController.getString(R.string.OK), null).show()
             return
         }

@@ -1,7 +1,6 @@
 package desu.inugram.ui.settings
 
 
-import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -11,23 +10,19 @@ import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.cloud.CloudSettingsHelper
 import desu.inugram.helpers.InuUtils
-import desu.inugram.helpers.SharePicker
 import desu.inugram.helpers.cloud.SettingsBackupHelper
 import desu.inugram.ui.createAccountPopup
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
-import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -245,8 +240,8 @@ class BackupSettingsActivity : SettingsPageActivity(), NotificationCenter.Notifi
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
-            BUTTON_EXPORT -> launchExport()
-            BUTTON_IMPORT -> launchImport()
+            BUTTON_EXPORT -> BackupFiles.export(this)
+            BUTTON_IMPORT -> BackupFiles.pick(this)
             BUTTON_RESET -> confirmReset()
             BUTTON_SYNC_NOW -> onSyncClick()
             BUTTON_RESTORE -> if (syncAccount >= 0 && !loading) onRestoreClick()
@@ -399,64 +394,8 @@ class BackupSettingsActivity : SettingsPageActivity(), NotificationCenter.Notifi
         b.show()
     }
 
-    private fun launchExport() {
-        Utilities.globalQueue.postRunnable {
-            val date = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-            val file = File(AndroidUtilities.getCacheDir(), "$date${SettingsBackupHelper.FILENAME_SUFFIX}")
-            val err: String? = try {
-                file.parentFile?.mkdirs()
-                file.writeText(SettingsBackupHelper.export(), Charsets.UTF_8)
-                null
-            } catch (e: Exception) {
-                e.message ?: e.javaClass.simpleName
-            }
-            AndroidUtilities.runOnUIThread {
-                if (err != null) {
-                    bulletin().createErrorBulletin(
-                        LocaleController.formatString(R.string.InuBackupExportError, err)
-                    ).show()
-                    return@runOnUIThread
-                }
-                openSharePicker(file)
-            }
-        }
-    }
-
-    private fun openSharePicker(file: File) {
-        SharePicker.showShareSheet(this, file, "application/json")
-    }
-
-    private fun launchImport() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
-        }
-        try {
-            startActivityForResult(intent, REQ_IMPORT)
-        } catch (e: Exception) {
-            bulletin().createErrorBulletin(e.message ?: "").show()
-        }
-    }
-
     override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (resultCode != Activity.RESULT_OK) return
-        val uri = data?.data ?: return
-        val ctx = context ?: parentActivity ?: return
-        if (requestCode == REQ_IMPORT) {
-            Utilities.globalQueue.postRunnable {
-                val parsed = try {
-                    val text = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                    if (text != null) SettingsBackupHelper.parse(text) else SettingsBackupHelper.ParseResult.BadFormat
-                } catch (e: Exception) {
-                    FileLog.e("BackupSettingsActivity: failed to read backup uri", e)
-                    SettingsBackupHelper.ParseResult.BadFormat
-                }
-                AndroidUtilities.runOnUIThread {
-                    SettingsBackupHelper.showImportConfirm(this, parsed)
-                }
-            }
-        }
+        BackupFiles.onResult(this, requestCode, resultCode, data)
     }
 
     private fun confirmReset() {
@@ -482,8 +421,6 @@ class BackupSettingsActivity : SettingsPageActivity(), NotificationCenter.Notifi
         private val BUTTON_EXPORT = InuUtils.generateId()
         private val BUTTON_IMPORT = InuUtils.generateId()
         private val BUTTON_RESET = InuUtils.generateId()
-
-        private const val REQ_IMPORT = 31002
 
         @JvmField
         val PAGE = SearchRegistry.Page(
