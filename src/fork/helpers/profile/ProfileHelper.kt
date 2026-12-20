@@ -294,14 +294,14 @@ object ProfileHelper {
         }
         // entiny: per-chat overrides work without the global mode, so the entry is always offered
         if (!isSelf && dialogId != 0L) {
-            val ghosted = GhostHelper.isGhostActiveForDialog(dialogId)
+            val ghosted = GhostHelper.isGhostActiveForDialog(currentAccount, dialogId)
             otherItem.addSubItem(
                 ACTION_TOGGLE_GHOST_DIALOG,
                 if (ghosted) R.drawable.inu_ghost_filled else R.drawable.inu_ghost,
                 LocaleController.getString(R.string.InuGhostMode),
             )
 
-            if (GhostHelper.shouldSuppressRead(dialogId)) {
+            if (GhostHelper.shouldSuppressRead(dialogId, currentAccount)) {
                 otherItem.addSubItem(
                     ACTION_MARK_AS_READ,
                     R.drawable.msg_markread,
