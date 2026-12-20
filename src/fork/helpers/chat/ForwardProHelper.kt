@@ -118,8 +118,8 @@ object ForwardProHelper {
         private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
         private var folder: MessagesController.DialogFilter? = null
         private var silent = false
-        var commentAfter = false
-            private set
+        private var sendCommentLast = false
+        val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
         private var hideCaption = false
         private var stripLinks = false
         private var refreshEditButton: (() -> Unit)? = null
@@ -219,7 +219,7 @@ object ForwardProHelper {
             button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
             button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
             button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
-                commentAfter = !commentAfter
+                sendCommentLast = !commentAfter
             }
             button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
                 formatComment(alert)
@@ -229,7 +229,8 @@ object ForwardProHelper {
 
         private fun formatComment(alert: ShareAlert) {
             val field = alert.inu_commentEditor() ?: return
-            val original = field.text?.toString() ?: return
+            val editable = field.text ?: return
+            val original = editable.toString()
             if (original.isBlank()) {
                 android.widget.Toast.makeText(alert.context, getString(R.string.InuForwardProCommentHint), android.widget.Toast.LENGTH_SHORT).show()
                 field.requestFocus()
@@ -237,7 +238,8 @@ object ForwardProHelper {
             }
             val a = field.selectionStart
             val b = field.selectionEnd
-            val selected = a >= 0 && b >= 0 && a != b
+            if (a !in 0..original.length || b !in 0..original.length) return
+            val selected = a != b
             val start = if (selected) minOf(a, b) else 0
             val end = if (selected) maxOf(a, b) else original.length
             val styles = listOf(
@@ -247,17 +249,24 @@ object ForwardProHelper {
                 R.string.Strike to TextStyleSpan.FLAG_STYLE_STRIKE,
                 R.string.Mono to TextStyleSpan.FLAG_STYLE_MONO,
                 R.string.Spoiler to TextStyleSpan.FLAG_STYLE_SPOILER,
-                R.string.Regular to 0,
+                R.string.InuForwardProCommentClear to 0,
             )
             AlertDialog.Builder(alert.context, owner.resourceProvider)
-                .setTitle(getString(R.string.InuForwardProCommentFormat))
+                .setTitle(getString(if (selected) R.string.InuForwardProCommentSelection else R.string.InuForwardProCommentWhole))
                 .setItems(styles.map { getString(it.first) }.toTypedArray()) { _, index ->
-                    if (!field.isAttachedToWindow || field.text?.toString() != original ||
+                    if (!alert.isShowing || !field.isAttachedToWindow || field.text !== editable ||
+                        editable.toString() != original || !InuConfig.FORWARD_PRO_ENABLED.value ||
+                        !InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
                         !InuHooks.isCurrentSlot(account, generation)) return@setItems
                     val flag = styles.getOrNull(index)?.second ?: return@setItems
-                    field.setSelection(start, end)
-                    if (flag == 0) field.makeSelectedRegular() else field.toggleStyleForSelection(flag)
-                    if (!selected) field.setSelection(if (a in 0..original.length) a else end)
+                    if (flag == 0) {
+                        val mask = styles.fold(0) { bits, style -> bits or style.second }
+                        field.removeStyle(mask, start, end)
+                    } else {
+                        field.setSelection(start, end)
+                        field.toggleStyleForSelection(flag)
+                    }
+                    if (field.text === editable && end <= editable.length) field.setSelection(a, b)
                 }
                 .show()
         }

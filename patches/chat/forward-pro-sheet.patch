@@ -78,7 +78,7 @@ index 09fa8edf72..94c27adaa5 100644
              args.putBoolean("onlySelect", true);
              args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index d75c688f95..0310480674 100644
+index d75c688f95..6ae24cbbdb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 @@ -93,6 +93,8 @@ import org.telegram.tgnet.NativeByteBuffer;
@@ -340,7 +340,7 @@ index d75c688f95..0310480674 100644
 -                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, true, entities, null, null, withSound, 0, 0, null, false);
 +                    SendMessagesHelper.SendMessageParams inu_deferred = null;
 +                    if (inu_payload == null ? frameLayout2.getTag() != null && commentTextView.length() > 0 : inu_hasComment) {
-+                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), entities, null, null, inu_notify, inu_commentDate, repeat, null, false);
++                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), inu_comment == null ? entities : new ArrayList<>(entities), null, null, inu_notify, inu_commentDate, repeat, null, false);
                          params.payStars = price == null ? 0 : price;
                          params.monoForumPeer = monoForumPeerId;
 -                        SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
