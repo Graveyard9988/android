@@ -133,8 +133,8 @@ object ArchiveStore {
         if (mids.isEmpty()) return emptyMap()
         val result = HashMap<Int, TLRPC.Message>()
         db.queryFinalized(
-            "SELECT mid, data FROM news_feed_messages WHERE uid = ? AND mid IN (${mids.joinToString(",")}) ORDER BY date DESC, feed_type DESC",
-            dialogId,
+            "SELECT mid, data FROM news_feed_messages WHERE uid = ? AND mid IN (${mids.joinToString(",") { "?" }}) ORDER BY date DESC, feed_type DESC",
+            dialogId, *mids.toTypedArray(),
         ).useCursor { cursor ->
             while (cursor.next()) {
                 val mid = cursor.intValue(0)
@@ -281,7 +281,7 @@ object ArchiveStore {
     internal fun loadEditHistory(db: SQLiteDatabase, dialogId: Long, ids: List<Int>): List<EditEntry> =
         db.readList(
             "SELECT date, text, media_path, entities, media, id, msg_id, from_id FROM inu_edit_history " +
-                "WHERE dialog_id = ? AND msg_id IN (${ids.joinToString(",")}) ORDER BY date, id", dialogId,
+                "WHERE dialog_id = ? AND msg_id IN (${ids.joinToString(",") { "?" }}) ORDER BY date, id", dialogId, *ids.toTypedArray(),
         ) { c ->
             EditEntry(
                 c.longValue(0), c.stringValue(1).orEmpty(), c.stringValue(2),
@@ -292,7 +292,7 @@ object ArchiveStore {
         }
 
     fun deleteEditHistoryRevision(db: SQLiteDatabase, dialogId: Long, msgId: Int, rowId: Long) {
-        val mediaPaths = collectMediaPaths(db, "inu_edit_history", "dialog_id = $dialogId AND msg_id = $msgId AND id = $rowId")
+        val mediaPaths = collectMediaPaths(db, "inu_edit_history", "dialog_id = ? AND msg_id = ? AND id = ?", listOf(dialogId, msgId, rowId))
         db.exec("DELETE FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND id = ?", dialogId, msgId, rowId)
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
@@ -315,7 +315,7 @@ object ArchiveStore {
             cutoffUnixSec, limit,
         ) { it.longValue(0) to it.stringValue(1) }
         if (rows.isEmpty()) return 0
-        db.exec("DELETE FROM inu_edit_history WHERE id IN (${rows.joinToString(",") { it.first.toString() }})")
+        db.exec("DELETE FROM inu_edit_history WHERE id IN (${rows.joinToString(",") { "?" }})", *rows.map { it.first }.toTypedArray())
         deleteUnreferencedMediaFiles(db, rows.mapNotNull { it.second })
         return rows.size
     }
@@ -346,21 +346,22 @@ object ArchiveStore {
     }
 
     fun clearDeletedMessages(db: SQLiteDatabase, dialogIds: Collection<Long>? = null, includeHistory: Boolean = true) {
-        val where = dialogFilter(dialogIds)
-        val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where) +
-            if (includeHistory) collectMediaPaths(db, "inu_edit_history", where) else emptyList()
-        db.exec("DELETE FROM inu_deleted_messages WHERE $where")
-        db.exec("DELETE FROM inu_archive_media_tasks WHERE $where")
-        db.exec("DELETE FROM inu_kept_media WHERE $where")
-        if (includeHistory) db.exec("DELETE FROM inu_edit_history WHERE $where")
+        val (where, args) = dialogFilter(dialogIds)
+        val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where, args) +
+            if (includeHistory) collectMediaPaths(db, "inu_edit_history", where, args) else emptyList()
+        db.exec("DELETE FROM inu_deleted_messages WHERE $where", *args.toTypedArray())
+        db.exec("DELETE FROM inu_archive_media_tasks WHERE $where", *args.toTypedArray())
+        db.exec("DELETE FROM inu_kept_media WHERE $where", *args.toTypedArray())
+        if (includeHistory) db.exec("DELETE FROM inu_edit_history WHERE $where", *args.toTypedArray())
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
 
-    private fun dialogFilter(dialogIds: Collection<Long>?): String =
-        if (dialogIds == null) "1" else if (dialogIds.isEmpty()) "0" else "dialog_id IN (${dialogIds.joinToString(",")})"
+    private fun dialogFilter(dialogIds: Collection<Long>?): Pair<String, List<Any>> =
+        if (dialogIds == null) "1" to emptyList() else if (dialogIds.isEmpty()) "0" to emptyList()
+        else "dialog_id IN (${dialogIds.joinToString(",") { "?" }})" to dialogIds.toList()
 
-    private fun collectMediaPaths(db: SQLiteDatabase, table: String, where: String): List<String> = try {
-        db.readList("SELECT DISTINCT media_path FROM $table WHERE media_path IS NOT NULL AND media_path != '' AND ($where)") { it.stringValue(0) }
+    private fun collectMediaPaths(db: SQLiteDatabase, table: String, where: String, args: List<Any> = emptyList()): List<String> = try {
+        db.readList("SELECT DISTINCT media_path FROM $table WHERE media_path IS NOT NULL AND media_path != '' AND ($where)", *args.toTypedArray()) { it.stringValue(0) }
     } catch (e: Throwable) {
         Log.e("ArchiveStore", "mediaPaths failed", e)
         emptyList()
@@ -410,14 +411,17 @@ object ArchiveStore {
     }
 
     fun getDeletedMessageIds(db: SQLiteDatabase, dialogIds: Collection<Long>? = null): Map<Long, List<Int>> =
-        db.queryFinalized("SELECT dialog_id, msg_id FROM inu_deleted_messages WHERE ${dialogFilter(dialogIds)}").messageIdsByDialog()
+        dialogFilter(dialogIds).let { (where, args) ->
+            db.queryFinalized("SELECT dialog_id, msg_id FROM inu_deleted_messages WHERE $where", *args.toTypedArray()).messageIdsByDialog()
+        }
 
     fun deleteDeletedMessageEntries(db: SQLiteDatabase, dialogId: Long, mids: List<Int>) {
         if (mids.isEmpty()) return
-        val where = "dialog_id = $dialogId AND msg_id IN (${mids.joinToString(",")})"
-        val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where)
+        val where = "dialog_id = ? AND msg_id IN (${mids.joinToString(",") { "?" }})"
+        val args = listOf<Any>(dialogId) + mids
+        val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where, args)
         for (table in arrayOf("inu_deleted_messages", "inu_archive_media_tasks", "inu_kept_media")) {
-            db.exec("DELETE FROM $table WHERE $where")
+            db.exec("DELETE FROM $table WHERE $where", *args.toTypedArray())
         }
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
@@ -425,8 +429,8 @@ object ArchiveStore {
     // entiny: delete directly from messages_v2 because markMessagesAsDeleted skips rows while save-deleted is enabled
     fun deleteSavedMessages(db: SQLiteDatabase, dialogId: Long, mids: List<Int>) {
         if (mids.isEmpty()) return
-        val idsStr = mids.joinToString(",")
-        db.exec("DELETE FROM messages_v2 WHERE uid = $dialogId AND mid IN ($idsStr)")
-        db.exec("DELETE FROM messages_topics WHERE uid = $dialogId AND mid IN ($idsStr)")
+        val idsStr = mids.joinToString(",") { "?" }
+        db.exec("DELETE FROM messages_v2 WHERE uid = ? AND mid IN ($idsStr)", dialogId, *mids.toTypedArray())
+        db.exec("DELETE FROM messages_topics WHERE uid = ? AND mid IN ($idsStr)", dialogId, *mids.toTypedArray())
     }
 }
