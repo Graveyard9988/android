@@ -4,6 +4,11 @@ import org.telegram.SQLite.SQLiteCursor
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
 
+// Stay below SQLite's legacy 999-variable limit, including fixed parameters.
+// Deduplicate before splitting so an IN query never returns a row twice.
+internal fun <T> Collection<T>.sqlIdBatches(): List<List<T>> =
+    if (size <= 500) listOfNotNull(toList().takeIf { it.isNotEmpty() }) else distinct().chunked(500)
+
 object InuDatabaseHelper {
     @JvmStatic
     fun migrate(messagesStorage: MessagesStorage) {
@@ -22,8 +27,10 @@ object InuDatabaseHelper {
 
     fun removeBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
         if (msgIds.isEmpty()) return
-        val placeholders = msgIds.joinToString(",") { "?" }
-        db.exec("DELETE FROM inu_bookmarks WHERE dialog_id = ? AND msg_id IN ($placeholders)", dialogId, *msgIds.toTypedArray())
+        for (batch in msgIds.sqlIdBatches()) {
+            val placeholders = batch.joinToString(",") { "?" }
+            db.exec("DELETE FROM inu_bookmarks WHERE dialog_id = ? AND msg_id IN ($placeholders)", dialogId, *batch.toTypedArray())
+        }
     }
 
     fun clearBookmarks(db: SQLiteDatabase) {
@@ -154,8 +161,10 @@ object InuDatabaseHelper {
         if (userIds == null) {
             db.exec("DELETE FROM inu_presence_logs")
         } else if (userIds.isNotEmpty()) {
-            val placeholders = userIds.joinToString(",") { "?" }
-            db.exec("DELETE FROM inu_presence_logs WHERE user_id IN ($placeholders)", *userIds.toTypedArray())
+            for (batch in userIds.sqlIdBatches()) {
+                val placeholders = batch.joinToString(",") { "?" }
+                db.exec("DELETE FROM inu_presence_logs WHERE user_id IN ($placeholders)", *batch.toTypedArray())
+            }
         }
     }
 
