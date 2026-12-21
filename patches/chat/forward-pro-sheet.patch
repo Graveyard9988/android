@@ -78,7 +78,7 @@ index 09fa8edf72..94c27adaa5 100644
              args.putBoolean("onlySelect", true);
              args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index d75c688f95..460614dbc9 100644
+index d75c688f95..093a9f9f57 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 @@ -93,6 +93,8 @@ import org.telegram.tgnet.NativeByteBuffer;
@@ -123,7 +123,19 @@ index d75c688f95..460614dbc9 100644
              final MessageObject message = messages.get(0);
              final String username = DialogObject.getPublicUsername(MessagesController.getInstance(currentAccount).getUserOrChat(message.getDialogId()));
              if (!TextUtils.isEmpty(username)) {
-@@ -667,9 +678,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -534,10 +545,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+ 
+                     @Override
+                     protected int startOffset() {
+-                        if (keyboardVisible || measureKeyboardHeight() > dp(20) || AndroidUtilities.isInMultiwindow) {
+-                            return 0;
+-                        }
+-                        return Math.max(systemInsets.bottom, commentTextView.getEmojiPadding());
++                        return inu_bottomPadding();
+                     }
+ 
+                     @Override
+@@ -667,9 +675,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  int availableHeight = totalHeight - getPaddingTop();
  
                  int size = Math.max(searchAdapter.getItemCount(), listAdapter.getItemCount() - 1);
@@ -135,7 +147,21 @@ index d75c688f95..460614dbc9 100644
                      if (topicsSize > contentSize) {
                          contentSize = AndroidUtilities.lerp(contentSize, topicsSize, topicsGridView.getAlpha());
                      }
-@@ -1153,14 +1164,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -781,12 +789,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 final int count = getChildCount();
+ 
+                 int keyboardSize = measureKeyboardHeight();
+-                int paddingBottom;
+-                if (keyboardVisible) {
+-                    paddingBottom = 0;
+-                } else {
+-                    paddingBottom = keyboardSize <= dp(20) && !AndroidUtilities.isInMultiwindow ? Math.max(systemInsets.bottom, commentTextView.getEmojiPadding()) : 0;
+-                }
++                int paddingBottom = inu_bottomPadding();
+                 setBottomClip(paddingBottom);
+ 
+                 for (int i = 0; i < count; i++) {
+@@ -1153,14 +1156,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
  
              @Override
              protected boolean allowSelectChildAtPosition(float x, float y) {
@@ -152,7 +178,7 @@ index d75c688f95..460614dbc9 100644
                  }
                  super.draw(canvas);
                  if (topicsGridView.getVisibility() != View.GONE) {
-@@ -1233,14 +1244,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1233,14 +1236,14 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
  
              @Override
              protected boolean allowSelectChildAtPosition(float x, float y) {
@@ -169,7 +195,7 @@ index d75c688f95..460614dbc9 100644
                  }
                  super.draw(canvas);
                  if (topicsGridView.getVisibility() != View.GONE) {
-@@ -1318,7 +1329,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1318,7 +1321,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          searchGridView.setEmptyView(searchEmptyView);
          searchGridView.setHideIfEmpty(false);
          searchGridView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
@@ -178,7 +204,7 @@ index d75c688f95..460614dbc9 100644
          containerView.addView(searchGridView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 0, 0, 0, 0));
  
          bottomFadeView = new View(context) {
-@@ -1334,14 +1345,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1334,14 +1337,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          containerView.addView(bottomFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 300, Gravity.BOTTOM));
  
          FrameLayout.LayoutParams frameLayoutParams = new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, AndroidUtilities.getShadowHeight(), Gravity.TOP | Gravity.LEFT);
@@ -201,7 +227,26 @@ index d75c688f95..460614dbc9 100644
  
          frameLayoutParams = new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, AndroidUtilities.getShadowHeight(), Gravity.BOTTOM | Gravity.LEFT);
          frameLayoutParams.bottomMargin = dp(48);
-@@ -2113,6 +2130,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1893,12 +1902,18 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+     }
+ 
+     private Insets systemInsets = Insets.NONE;
++    private boolean inu_imeVisible;
++
++    private int inu_bottomPadding() {
++        return inu_imeVisible ? 0 : Math.max(systemInsets.bottom, AndroidUtilities.isInMultiwindow ? 0 : commentTextView.getEmojiPadding());
++    }
+ 
+     @NonNull
+     private WindowInsetsCompat onApplyWindowInsets(@NonNull View ignoredV, @NonNull WindowInsetsCompat insets) {
+         processLegacyContainerInsets(insets.toWindowInsets());
+ 
+         final Insets systemInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
++        inu_imeVisible = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom > systemInsets.bottom;
+         if (!this.systemInsets.equals(systemInsets)) {
+             this.systemInsets = systemInsets;
+             container.requestLayout();
+@@ -2113,6 +2128,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                      listAdapter.dialogs.remove(existingDialog);
                      listAdapter.dialogs.add(listAdapter.dialogs.isEmpty() ? 0 : 1, existingDialog);
                  }
@@ -209,7 +254,7 @@ index d75c688f95..460614dbc9 100644
                  listAdapter.notifyDataSetChanged();
                  updateSearchAdapter = false;
                  searchView.editText.setText("");
-@@ -2251,6 +2269,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2251,6 +2267,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          return containerView.getMeasuredHeight() - containerViewTop;
      }
  
@@ -220,7 +265,7 @@ index d75c688f95..460614dbc9 100644
      private boolean showSendersName = true;
      private ActionBarPopupWindow sendPopupWindow;
      private boolean onSendLongClick(View view) {
-@@ -2259,7 +2281,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2259,7 +2279,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          }
          LinearLayout layout = new LinearLayout(getContext());
          layout.setOrientation(LinearLayout.VERTICAL);
@@ -229,7 +274,7 @@ index d75c688f95..460614dbc9 100644
              ActionBarPopupWindow.ActionBarPopupWindowLayout sendPopupLayout1 = new ActionBarPopupWindow.ActionBarPopupWindowLayout(parentActivity, resourcesProvider);
              if (darkTheme) {
                  ThemeBind.backgroundColor(sendPopupLayout1, Theme.key_voipgroup_inviteMembersBackground, resourcesProvider);
-@@ -2344,6 +2366,25 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2344,6 +2364,25 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          });
          sendPopupLayout2.setShownFromBottom(false);
  
@@ -255,7 +300,7 @@ index d75c688f95..460614dbc9 100644
          ActionBarMenuSubItem sendWithoutSound = new ActionBarMenuSubItem(getContext(), true, true, resourcesProvider);
          if (darkTheme) {
              sendWithoutSound.setTextColor(getThemedColor(Theme.key_voipgroup_nameText));
-@@ -2405,16 +2446,38 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2405,16 +2444,38 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          return true;
      }
  
@@ -297,7 +342,7 @@ index d75c688f95..460614dbc9 100644
          final int video_timestamp;
          if (timestampCheckbox != null && timestampCheckbox.isChecked()) {
              video_timestamp = timestamp;
-@@ -2432,12 +2495,13 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2432,12 +2493,13 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  if (thisPrice <= 0) {
                      thisPrice = DialogObject.getMessagesStarsPrice(MessagesController.getInstance(currentAccount).isUserContactBlocked(did));
                  }
@@ -314,7 +359,7 @@ index d75c688f95..460614dbc9 100644
                  if (thisPrice > 0 && !paidDialogIds.contains(did)) {
                      paidDialogIds.add(did);
                  }
-@@ -2494,6 +2558,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2494,6 +2556,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  List<Long> removeKeys = new ArrayList<>();
                  for (int a = 0; a < selectedDialogs.size(); a++) {
                      long key = selectedDialogs.keyAt(a);
@@ -325,7 +370,7 @@ index d75c688f95..460614dbc9 100644
                      boolean isMonoForum = MessagesController.getInstance(currentAccount).isMonoForum(key);
                      final Long price = prices == null ? (Long) 0L : prices.get(key);
                      if (price != null && price > 0) hadPaid = true;
-@@ -2505,13 +2573,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2505,13 +2571,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                          replyTopMsg.isTopicMainMessage = true;
                      }
                      int result;
@@ -344,7 +389,7 @@ index d75c688f95..460614dbc9 100644
                      if (result != 0) {
                          removeKeys.add(key);
                      }
-@@ -2531,7 +2601,8 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2531,7 +2599,8 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                      }
                  }
                  if (!selectedDialogs.isEmpty()) {
@@ -354,7 +399,7 @@ index d75c688f95..460614dbc9 100644
                  }
              } else {
                  int num;
-@@ -2971,6 +3042,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2971,6 +3040,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  }
              }
              dialogs.addAll(archivedDialogs);
@@ -362,7 +407,7 @@ index d75c688f95..460614dbc9 100644
              if (parentFragment != null) {
                  switch (parentFragment.shareAlertDebugMode) {
                      case ChatActivity.DEBUG_SHARE_ALERT_MODE_LESS:
-@@ -2991,7 +3063,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2991,7 +3061,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          @Override
          public int getItemCount() {
              int count = dialogs.size();
@@ -371,7 +416,7 @@ index d75c688f95..460614dbc9 100644
                  count++;
              }
              return count;
-@@ -3033,7 +3105,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3033,7 +3103,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  case 1:
                  default: {
                      view = new View(context);
@@ -380,7 +425,7 @@ index d75c688f95..460614dbc9 100644
                      break;
                  }
              }
-@@ -3107,7 +3179,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3107,7 +3177,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  case 1:
                  default: {
                      view = new View(context);
@@ -389,7 +434,7 @@ index d75c688f95..460614dbc9 100644
                      break;
                  }
              }
-@@ -3580,7 +3652,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3580,7 +3650,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  default:
                  case 1: {
                      view = new View(context);
@@ -398,7 +443,7 @@ index d75c688f95..460614dbc9 100644
                      break;
                  }
                  case 2: {
-@@ -3925,6 +3997,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3925,6 +3995,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  listAdapter.dialogsMap.put(dialog.id, dialog);
                  listAdapter.dialogs.add(listAdapter.dialogs.isEmpty() ? 0 : 1, dialog);
              }
@@ -406,7 +451,7 @@ index d75c688f95..460614dbc9 100644
              listAdapter.notifyDataSetChanged();
              updateSearchAdapter = false;
              searchView.editText.setText("");
-@@ -3963,6 +4036,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -3963,6 +4034,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                  listAdapter.dialogsMap.put(dialog.id, dialog);
                  listAdapter.dialogs.add(listAdapter.dialogs.isEmpty() ? 0 : 1, dialog);
              }

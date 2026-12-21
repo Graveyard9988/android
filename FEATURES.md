@@ -1108,7 +1108,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E495 | min-sdk-23 | merged | set the app and native minimum to Android 6 and enable core library desugaring | folded into `build/inu-build-support`, `build/build-configuration` and `notifications/push-service-foreground` (2026-12-20) |
 | E496 | reply-swipe-both-ways | active | let a message be swiped either way to reply |  |
 | E497 | ghost-content-reads | merged | apply ghost mode chat exceptions to listened and viewed marks in private chats and small groups | squashed into `privacy/ghost-mode` (2026-12-16) |
-| E498 | forward-pro-sheet | active | use the share sheet for configurable Forward Pro entry points and send options | restores FE115 with a new implementation (2026-12-08) |
+| E498 | forward-pro-sheet | active | use the share sheet for Forward Pro, resolve original channel posts in the feed and keep send controls above system navigation | restores FE115 with a new implementation (2026-12-08) |
 | E499 | native-profile-icons | active | use entiny icons for the redesigned profile actions and music pill |  |
 | E500 | ghost-seen-mentions | merged | clear unread mention flags when marking all mentions read | squashed into `privacy/ghost-mode` (2026-12-16) |
 | E501 | instant-reactions-button | merged | mark reactions read immediately when the side button is tapped | squashed into `chat/instant-mark-reactions-read` (2026-12-20) |
