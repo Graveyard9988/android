@@ -161,9 +161,9 @@ object DeletedMessagesHelper {
         if (ids.isEmpty() || !isSaveDeletedEnabled()) return
         val existing = HashSet<Int>()
         val cursor = if (dialogId != 0L) {
-            db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN (${ids.joinToString(",")})", dialogId)
+            db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN (${ids.joinToString(",") { "?" }})", dialogId, *ids.toTypedArray())
         } else {
-            db.queryFinalized("SELECT mid FROM messages_v2 WHERE mid IN (${ids.joinToString(",")}) AND is_channel = 0")
+            db.queryFinalized("SELECT mid FROM messages_v2 WHERE mid IN (${ids.joinToString(",") { "?" }}) AND is_channel = 0", *ids.toTypedArray())
         }
         try {
             while (cursor.next()) existing.add(cursor.intValue(0))
@@ -211,12 +211,12 @@ object DeletedMessagesHelper {
     private fun rescueFromPushRows(storage: MessagesStorage, account: Int, dialogId: Long, ids: ArrayList<Int>) {
         val db = storage.database ?: return
         try {
-            val joined = ids.joinToString(",")
+            val joined = ids.joinToString(",") { "?" }
             val inChat = HashSet<Int>()
-            db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN ($joined)", dialogId).let { c ->
+            db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN ($joined)", dialogId, *ids.toTypedArray()).let { c ->
                 try { while (c.next()) inChat.add(c.intValue(0)) } finally { c.dispose() }
             }
-            val cursor = db.queryFinalized("SELECT data, mid, date FROM unread_push_messages WHERE uid = ? AND mid IN ($joined) AND is_reaction = 0", dialogId)
+            val cursor = db.queryFinalized("SELECT data, mid, date FROM unread_push_messages WHERE uid = ? AND mid IN ($joined) AND is_reaction = 0", dialogId, *ids.toTypedArray())
             try {
                 while (cursor.next()) {
                     val mid = cursor.intValue(1)
