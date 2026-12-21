@@ -1,0 +1,34 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 48a1941f1f..18dfa9fbd3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -12193,9 +12193,6 @@ public class ChatActivity extends BaseFragment implements
+             protected void selectAnotherChat(boolean forward) {
+                 dismiss(false);
+                 if (messagePreviewParams != null) {
+-                    if (!forward) {
+-                        ignoreDraft = true;
+-                    }
+                     int hasPoll = 0;
+                     boolean hasInvoice = false;
+                     if (messagePreviewParams.forwardMessages != null) {
+@@ -37380,9 +37377,16 @@ public class ChatActivity extends BaseFragment implements
+                 if (presentFragment(chatActivity, true)) {
+                     if (fragment.isQuote && replyingMessageObject != null) {
+                         if (chatActivityEnterView != null && chatActivity.chatActivityEnterView != null) {
+-                            chatActivity.chatActivityEnterView.setFieldText(
+-                                chatActivityEnterView.getFieldText()
+-                            );
++                            final CharSequence inu_text = chatActivityEnterView.getFieldText();
++                            final boolean inu_moveText = inu_text != null && chatActivity.chatActivityEnterView.getFieldText() == null && !chatActivity.chatActivityEnterView.isRichDraftActive();
++                            if (inu_moveText) {
++                                chatActivity.chatActivityEnterView.setFieldText(inu_text);
++                            }
++                            if (pausedDraftSaved && (inu_text == null || inu_moveText)) {
++                                ignoreDraft = true;
++                                saveDraft();
++                                ignoreDraft = false;
++                            }
+                         }
+                         if (replyingQuoteGroup != null) {
+                             chatActivity.replyingQuoteGroup = replyingQuoteGroup;

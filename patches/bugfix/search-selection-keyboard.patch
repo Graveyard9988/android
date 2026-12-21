@@ -1,0 +1,54 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index a830291cd3..d22b406fa4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -915,7 +915,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 return true;
+             }
+             if (child == actionBar && fragmentSearchField != null && fragmentSearchField.inu_classicBackground != null
+-                    && fragmentSearchField.getVisibility() == View.VISIBLE
++                    && fragmentSearchField.getVisibility() == View.VISIBLE && fragmentSearchField.getAlpha() > 0
+                     && Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue()) > 0) {
+                 canvas.save();
+                 canvas.translate(fragmentSearchField.getX(), fragmentSearchField.getY());
+@@ -3521,6 +3521,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ 
+             @Override
+             public void onTextChanged(EditText editText) {
++                if (searchIsShowed && !selectedDialogs.isEmpty() && actionBar.isActionModeShowed()) {
++                    hideActionMode(true);
++                }
+                 String text = editText.getText().toString();
+                 if (!text.isEmpty() || (searchViewPager != null && searchViewPager.dialogsSearchAdapter != null && searchViewPager.dialogsSearchAdapter.hasRecentSearch()) || searchFiltersWasShowed || hasStories) {
+                     searchWas = true;
+@@ -9721,10 +9724,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                     }
+                 }
+                 fragmentView.requestLayout();
+-                if (fragmentSearchField != null && animatorSearchVisible.getValue()) {
+-                    fragmentSearchField.editText.requestFocus();
+-                    AndroidUtilities.showKeyboard(fragmentSearchField.editText);
+-                }
+             }
+         });
+         actionBarColorAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
+@@ -10860,7 +10859,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             } else {
+                 createActionMode(null);
+             }
+-            AndroidUtilities.hideKeyboard(fragmentView.findFocus());
++            if (!searchIsShowed) {
++                AndroidUtilities.hideKeyboard(fragmentView.findFocus());
++            }
+             actionBar.setActionModeOverrideColor(getThemedColor(Theme.key_windowBackgroundWhite));
+             actionBar.showActionMode();
+             if (getPinnedCount() > 1) {
+@@ -14777,7 +14778,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         final float alpha = factor0 * factor1 * factor2;
+ 
+         fragmentSearchField.setAlpha(alpha);
+-        fragmentSearchField.setVisibility(alpha > 0 ? View.VISIBLE : View.GONE);
++        fragmentSearchField.setVisibility(alpha > 0 || animatorSearchVisible.getValue() ? View.VISIBLE : View.GONE);
+         animatorSearchButtonVisible.setValue(alpha <= 0.01f, true);
+     }
+ 

@@ -1,21 +1,23 @@
 package desu.inugram.ui.settings
 
 import android.content.Context
-import android.util.TypedValue
 import android.view.View
-import android.widget.TextView
 import desu.inugram.helpers.update.ReleaseNotes
-import org.telegram.messenger.AndroidUtilities
+import desu.inugram.ui.ChangelogView
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.ActionBar.ActionBar
+import org.telegram.ui.ActionBar.ActionBarMenuSubItem
+import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
 class WhatsNewActivity : SettingsPageActivity() {
     private var loaded = false
     private var failed = false
-    private var releases: List<Pair<String, View>> = emptyList()
+    private var releases: List<Pair<String, ChangelogView>> = emptyList()
+    private var showTranslation = false
+    private var translateItem: ActionBarMenuSubItem? = null
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuWhatsNew)
 
@@ -26,10 +28,47 @@ class WhatsNewActivity : SettingsPageActivity() {
         ReleaseNotes.load { list ->
             loaded = true
             failed = list.isNullOrEmpty()
-            releases = list.orEmpty().map { it.date to buildBody(context, it.lines) }
+            releases = list.orEmpty().map { release ->
+                release.date to ChangelogView(context, currentAccount, release.lines, release.lang, ::onTranslationFailed)
+                    .also { it.showTranslation = showTranslation }
+            }
             listView?.adapter?.update(true)
         }
-        return super.createView(context)
+        return super.createView(context).also {
+            if (ChangelogView.canTranslate(ReleaseNotes.currentLang())) addTranslateMenu()
+        }
+    }
+
+    private fun addTranslateMenu() {
+        val otherItem = simpleActionBar.createMenu().addItem(0, R.drawable.ic_ab_other)
+        otherItem.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
+        translateItem = otherItem.addSubItem(MENU_TRANSLATE, 0, null)
+        setShowTranslation(showTranslation)
+        simpleActionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
+            override fun onItemClick(id: Int) {
+                when (id) {
+                    -1 -> finishFragment()
+                    MENU_TRANSLATE -> setShowTranslation(!showTranslation)
+                }
+            }
+        })
+    }
+
+    private fun setShowTranslation(show: Boolean) {
+        showTranslation = show
+        translateItem?.setTextAndIcon(
+            LocaleController.getString(if (show) R.string.InuInstantViewShowOriginal else R.string.TranslateMessage),
+            if (show) R.drawable.msg_reset else R.drawable.msg_translate,
+        )
+        releases.forEach { it.second.showTranslation = show }
+    }
+
+    private fun onTranslationFailed() {
+        if (!showTranslation || isFinished) return
+        setShowTranslation(false)
+        BulletinFactory.of(this)
+            .createErrorBulletin(LocaleController.getString(R.string.TranslationFailedAlert1))
+            .show()
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
@@ -50,17 +89,7 @@ class WhatsNewActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) = Unit
 
-    private fun buildBody(context: Context, lines: List<String>): View =
-        TextView(context).apply {
-            text = lines.joinToString("\n") { "– $it" }
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
-            setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
-            setLineSpacing(AndroidUtilities.dp(3f).toFloat(), 1f)
-            setPadding(
-                AndroidUtilities.dp(23f),
-                AndroidUtilities.dp(4f),
-                AndroidUtilities.dp(23f),
-                AndroidUtilities.dp(12f),
-            )
-        }
+    companion object {
+        private const val MENU_TRANSLATE = 1
+    }
 }

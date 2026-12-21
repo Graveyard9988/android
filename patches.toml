@@ -3847,6 +3847,121 @@ author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-18T15:31:53+03:30"
 message = "Optionally select loaded items between two selections in shared media."
 
+[patches."bugfix/story-search-pager-crash.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-18T23:53:32+04:00"
+message = "fix: story viewer crash when more search results load"
+
+[patches."bugfix/cross-chat-reply-draft-loss.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T02:56:44+04:00"
+message = "fix: reply in another chat erasing the target chat's draft"
+
+[patches."bugfix/video-play-icon-streaming-off.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T03:52:16+04:00"
+message = "fix: play icon on videos that only download when streaming is disabled"
+
+[patches."bugfix/forwarded-music-reactions-offset.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T04:05:10+04:00"
+message = "fix: reactions sticking out of the bubble on own forwarded music with a caption"
+
+[patches."bugfix/live-captions-codec-crash.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T06:26:06+04:00"
+message = "fix: native crash in live captions when quickly swiping through videos"
+
+[patches."bugfix/lost-notification-alerts.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T06:49:05+04:00"
+message = "fix: messages arriving without a heads-up after a reaction or when another chat is read"
+
+[patches."bugfix/sent-message-read-race.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T06:54:12+04:00"
+message = "fix: sent message staying unread when it was read before the send was confirmed"
+
+[patches."bugfix/restored-chat-animations.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-19T07:01:14+04:00"
+message = "fix: no message animations in a chat restored after activity recreation"
+
+[patches."bugfix/search-selection-keyboard.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T01:16:01+04:00"
+message = "fix: keyboard closing when selecting chats in search results"
+
+[patches."bugfix/round-video-overscroll.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T04:48:03+04:00"
+message = "fix: playing round video not following the overscroll stretch"
+
+[patches."bugfix/round-video-black.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T04:48:06+04:00"
+message = "fix: round video playing as a black circle after the floating player closes"
+
+[patches."bugfix/converted-video-upload.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T16:09:24+04:00"
+message = "fix converted videos failing to upload when they come out larger than estimated"
+
+[patches."bugfix/video-size-estimate.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T16:09:24+04:00"
+message = "include audio in the estimated size of converted videos"
+
+[patches."bugfix/archived-secret-chats-in-folders.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T17:15:25+04:00"
+message = "hide archived secret chats from folders that exclude archived chats"
+
+[patches."bugfix/attach-hd-chip-deselect.patch"]
+author = "alina sireneva alina@tei.pet"
+date = "2026-12-20T17:43:13+04:00"
+message = "fix: HD chip staying on photos after deselecting them in the attach menu"
+
+[patches."bugfix/dictation-and-pkpass-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:16:55+03:00"
+message = "fix DictationController listener, DictationModels/PkPassParser stream, and LiveCaptions speaker leaks"
+
+[patches."bugfix/image-loader-fd-and-progress-leak.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:16:07+03:00"
+message = "close RandomAccessFile in fillPhotoSizeWithBytes and clear HttpFileTask fileProgresses"
+
+[patches."bugfix/mediacodec-video-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:17:44+03:00"
+message = "release MediaCodec, AudioRecoder, MediaMuxer, OutputSurface SurfaceTexture, and CameraView write queue"
+
+[patches."bugfix/storage-cursor-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:13:54+03:00"
+message = "fix SQLite statement, cursor, NativeByteBuffer, and RandomAccessFile leaks"
+
+[patches."bugfix/story-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:19:22+03:00"
+message = "fix StoryWaveEffectView GL/SurfaceTexture/window and StoryCaptions stream/codec leaks"
+
+[patches."bugfix/ui-emoji-and-spoiler-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:12:43+03:00"
+message = "fix detached emoji, avatar span, and paused SpoilerEffect2 thread leaks"
+
+[patches."bugfix/jni-native-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:22:36+03:00"
+message = "fix native JNI resource, bitmap lock, and local ref leaks"
+
+[patches."bugfix/webm-encoder-leaks.patch"]
+author = "w2ppx very@eepy.today"
+date = "2026-12-12T22:23:41+03:00"
+message = "fix WebmEncoder native FFmpeg and FrameDrawer resource leaks"
+
 [patches."chat/forward-pro-comments.patch"]
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-20T20:47:41+03:30"

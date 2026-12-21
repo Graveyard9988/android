@@ -13,6 +13,7 @@ import android.widget.TextView
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.dialogs.FolderHelper
+import desu.inugram.helpers.feed.FeedMessageUtils
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.vibration.VibrationHelper
 import desu.inugram.ui.MessageEditorFragment
@@ -93,7 +94,10 @@ object ForwardProHelper {
                     DialogObject.isEncryptedDialog(it.dialogId) || (it.messageOwner.media?.ttl_seconds ?: 0) != 0 ||
                     (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && RestrictedFeaturesHelper.isSourceNoForwards(controller, it))
             }) return false
-        val units = messages.sortedWith(compareBy<MessageObject>({ it.messageOwner.date }, { it.dialogId }, { it.id }))
+        val sources = if (owner is ChatActivity && owner.isFeedSearch()) {
+            ArrayList(messages).also { FeedMessageUtils.resolveForForward(owner.currentAccount, it) }
+        } else messages
+        val units = sources.sortedWith(compareBy<MessageObject>({ it.messageOwner.date }, { it.dialogId }, { it.id }))
             .groupBy { Triple(it.dialogId, it.groupId, if (it.groupId == 0L) it.id else 0) }
         val ordered = ArrayList(units.values.flatten())
         val state = Sheet(owner, ordered, hide, onSend)

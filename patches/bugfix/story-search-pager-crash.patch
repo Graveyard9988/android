@@ -1,0 +1,22 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+index fd4b3fcc3f..34e49f5c71 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+@@ -3027,7 +3027,7 @@ public class StoriesController {
+ 
+         @Override
+         protected ArrayList<ArrayList<Integer>> getDays() {
+-            return fakeDays;
++            return new ArrayList<>(fakeDays);
+         }
+ 
+         @Override
+@@ -3244,7 +3244,7 @@ public class StoriesController {
+ 
+         @Override
+         protected ArrayList<ArrayList<Integer>> getDays() {
+-            return fakeDays;
++            return new ArrayList<>(fakeDays);
+         }
+ 
+         @Override
