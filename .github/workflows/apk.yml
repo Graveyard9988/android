@@ -506,19 +506,21 @@ jobs:
           RICH_POST:             ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && '0' || '1' }}
           RELEASE_COVER_URL:     ${{ inputs.release_cover_url }}
           GH_TOKEN:              ${{ github.token }}
+          LAST_BUILD_SHA:        ${{ vars.LAST_BUILD_SHA }}
+          INPUT_MODE:            ${{ inputs.mode }}
         run: |
           # Tags for the compare link. The release step is skipped for pre-releases,
           # so use the commit SHA as the diff endpoint (the tag never exists on GitHub).
           if [ -z "${RELEASE_TAG:-}" ]; then
             # Pre-release diffs start at the previous build (pre-release or stable), not the last stable tag.
-            export PREV_RELEASE_TAG='${{ vars.LAST_BUILD_SHA }}'
+            export PREV_RELEASE_TAG="$LAST_BUILD_SHA"
             if [ -z "$PREV_RELEASE_TAG" ]; then
               export PREV_RELEASE_TAG=$(gh release list --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
             fi
             export RELEASE_TAG="$GITHUB_SHA"
           fi
           # CI channel always. Main channel only for stable release+tg.
-          if [ '${{ inputs.mode }}' = 'release+tg' ] && [ '${{ inputs.prerelease }}' != 'true' ]; then
+          if [ "$INPUT_MODE" = 'release+tg' ] && [ "$PRE_RELEASE" != 'true' ]; then
             cargo entiny release-send out
           else
             cargo entiny release-send out --ci-only

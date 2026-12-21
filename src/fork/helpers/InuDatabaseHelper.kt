@@ -4,6 +4,11 @@ import org.telegram.SQLite.SQLiteCursor
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
 
+// Stay below SQLite's legacy 999-variable limit, including fixed parameters.
+// Deduplicate before splitting so an IN query never returns a row twice.
+internal fun <T> Collection<T>.sqlIdBatches(): List<List<T>> =
+    if (size <= 500) listOfNotNull(toList().takeIf { it.isNotEmpty() }) else distinct().chunked(500)
+
 object InuDatabaseHelper {
     @JvmStatic
     fun migrate(messagesStorage: MessagesStorage) {
@@ -21,7 +26,11 @@ object InuDatabaseHelper {
     }
 
     fun removeBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
-        db.exec("DELETE FROM inu_bookmarks WHERE dialog_id = $dialogId AND msg_id IN (${msgIds.joinToString(",")})")
+        if (msgIds.isEmpty()) return
+        for (batch in msgIds.sqlIdBatches()) {
+            val placeholders = batch.joinToString(",") { "?" }
+            db.exec("DELETE FROM inu_bookmarks WHERE dialog_id = ? AND msg_id IN ($placeholders)", dialogId, *batch.toTypedArray())
+        }
     }
 
     fun clearBookmarks(db: SQLiteDatabase) {
@@ -152,7 +161,10 @@ object InuDatabaseHelper {
         if (userIds == null) {
             db.exec("DELETE FROM inu_presence_logs")
         } else if (userIds.isNotEmpty()) {
-            db.exec("DELETE FROM inu_presence_logs WHERE user_id IN (${userIds.joinToString(",")})")
+            for (batch in userIds.sqlIdBatches()) {
+                val placeholders = batch.joinToString(",") { "?" }
+                db.exec("DELETE FROM inu_presence_logs WHERE user_id IN ($placeholders)", *batch.toTypedArray())
+            }
         }
     }
 
@@ -161,6 +173,8 @@ object InuDatabaseHelper {
     }
 
     fun getTableStat(db: SQLiteDatabase, table: String, textColumn: String?, rowBytes: Long): DialogCacheStat {
+        require(table.matches(Regex("^[a-zA-Z0-9_]+$"))) { "Invalid input" }
+        require(textColumn == null || textColumn.matches(Regex("^[a-zA-Z0-9_]+$"))) { "Invalid input" }
         val sum = if (textColumn != null) "SUM(LENGTH($textColumn))" else "0"
         val cursor = db.queryFinalized("SELECT COUNT(*), $sum FROM $table")
         try {
