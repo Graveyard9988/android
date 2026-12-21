@@ -112,22 +112,37 @@ object TranscribeHelper {
         if (!InuHooks.isCurrentSlot(account, generation) || inFlight.putIfAbsent(key, job) != null) return
         notifyStateChange(account, messageObject, generation)
 
-        val owner = messageObject.messageOwner
-        val audioFile = FileLoader.getInstance(account).getPathToMessage(owner)
-
-        if (audioFile != null && audioFile.exists() && audioFile.length() > 0) {
+        val loader = FileLoader.getInstance(account)
+        val doc = messageObject.document
+        val audioFile = resolveAudio(loader, messageObject, doc)
+        if (audioFile != null) {
             processAudioFile(job, messageObject, audioFile)
+        } else if (doc != null) {
+            loader.loadFile(doc, messageObject, 1, 0)
+            pollFileDownload(job, messageObject, doc)
         } else {
-            val doc = messageObject.document
-            if (doc != null) {
-                FileLoader.getInstance(account).loadFile(doc, messageObject, 1, 0)
-                pollFileDownload(job, messageObject, doc)
-            } else {
-                job.finish()
-                notifyStateChange(account, messageObject, generation)
-                showError(LocaleController.getString(R.string.InuAiTranscribeErrorNoAudio))
-            }
+            job.finish()
+            notifyStateChange(account, messageObject, generation)
+            showError(LocaleController.getString(R.string.InuAiTranscribeErrorNoAudio))
         }
+    }
+
+    private fun readyAudio(file: File?, expected: Long): Boolean {
+        if (file == null || !file.isFile || !file.canRead()) return false
+        val size = file.length()
+        return size > 0 && (expected <= 0 || size == expected)
+    }
+
+    private fun resolveAudio(loader: FileLoader, message: MessageObject, doc: TLRPC.Document?): File? {
+        val expected = doc?.size ?: 0L
+        if (doc != null && expected <= 0 && loader.isLoadingFile(FileLoader.getAttachFileName(doc))) return null
+
+        fun candidate(file: File?) = file?.takeIf { readyAudio(it, expected) }
+        candidate(loader.getPathToMessage(message.messageOwner))?.let { return it }
+        if (doc == null) return null
+        // A normal download can finish outside the forced cache directory.
+        return candidate(loader.getPathToAttach(doc, false))
+            ?: candidate(loader.getPathToAttach(doc, true))
     }
 
     private fun pollFileDownload(job: Job, messageObject: MessageObject, doc: TLRPC.Document, attempts: Int = 0) {
@@ -141,8 +156,8 @@ object TranscribeHelper {
         val check = Runnable {
             job.downloadCheck = null
             if (!job.isCurrent()) return@Runnable
-            val file = FileLoader.getInstance(job.account).getPathToAttach(doc, true)
-            if (file != null && file.exists() && file.length() > 0) {
+            val file = resolveAudio(FileLoader.getInstance(job.account), messageObject, doc)
+            if (file != null) {
                 processAudioFile(job, messageObject, file)
             } else {
                 pollFileDownload(job, messageObject, doc, attempts + 1)
@@ -169,6 +184,9 @@ object TranscribeHelper {
 
                 val transcribedText = withRetry {
                     if (!job.isCurrent()) throw java.util.concurrent.CancellationException()
+                    if (!readyAudio(file, messageObject.document?.size ?: 0L)) {
+                        throw IOException(LocaleController.getString(R.string.InuAiTranscribeErrorDownload))
+                    }
                     when (provider.kind) {
                         InuConfig.TRANSCRIBE_PROVIDER_GROQ -> transcribeGroq(provider, file, fileName, mime, customPrompt)
                         InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> transcribeGemini(provider, file, mime, customPrompt)
