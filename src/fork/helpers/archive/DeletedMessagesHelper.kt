@@ -4,6 +4,7 @@ import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.exec
 import desu.inugram.helpers.savepoint
+import desu.inugram.helpers.sqlIdBatches
 import java.io.File
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.SQLite.SQLiteException
@@ -160,15 +161,17 @@ object DeletedMessagesHelper {
     fun restoreMissingMessages(storage: MessagesStorage, db: SQLiteDatabase, account: Int, dialogId: Long, ids: ArrayList<Int>, userInitiated: Boolean) {
         if (ids.isEmpty() || !isSaveDeletedEnabled()) return
         val existing = HashSet<Int>()
-        val cursor = if (dialogId != 0L) {
-            db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN (${ids.joinToString(",") { "?" }})", dialogId, *ids.toTypedArray())
-        } else {
-            db.queryFinalized("SELECT mid FROM messages_v2 WHERE mid IN (${ids.joinToString(",") { "?" }}) AND is_channel = 0", *ids.toTypedArray())
-        }
-        try {
-            while (cursor.next()) existing.add(cursor.intValue(0))
-        } finally {
-            cursor.dispose()
+        for (batch in ids.sqlIdBatches()) {
+            val cursor = if (dialogId != 0L) {
+                db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN (${batch.joinToString(",") { "?" }})", dialogId, *batch.toTypedArray())
+            } else {
+                db.queryFinalized("SELECT mid FROM messages_v2 WHERE mid IN (${batch.joinToString(",") { "?" }}) AND is_channel = 0", *batch.toTypedArray())
+            }
+            try {
+                while (cursor.next()) existing.add(cursor.intValue(0))
+            } finally {
+                cursor.dispose()
+            }
         }
         val restored = ArrayList<TLRPC.Message>()
         val missingFromNews = ArrayList<Int>()
@@ -211,29 +214,31 @@ object DeletedMessagesHelper {
     private fun rescueFromPushRows(storage: MessagesStorage, account: Int, dialogId: Long, ids: ArrayList<Int>) {
         val db = storage.database ?: return
         try {
-            val joined = ids.joinToString(",") { "?" }
-            val inChat = HashSet<Int>()
-            db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN ($joined)", dialogId, *ids.toTypedArray()).let { c ->
-                try { while (c.next()) inChat.add(c.intValue(0)) } finally { c.dispose() }
-            }
-            val cursor = db.queryFinalized("SELECT data, mid, date FROM unread_push_messages WHERE uid = ? AND mid IN ($joined) AND is_reaction = 0", dialogId, *ids.toTypedArray())
-            try {
-                while (cursor.next()) {
-                    val mid = cursor.intValue(1)
-                    if (mid in inChat) continue
-                    val data = cursor.byteBufferValue(0) ?: continue
-                    val message = try { TLRPC.Message.TLdeserialize(data, data.readInt32(false), false) } finally { data.reuse() } ?: continue
-                    if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) continue
-                    message.id = mid
-                    message.date = cursor.intValue(2)
-                    message.dialog_id = dialogId
-                    if (message.from_id == null && DialogObject.isUserDialog(dialogId)) {
-                        message.from_id = TLRPC.TL_peerUser().also { it.user_id = dialogId }
-                    }
-                    archiveMessage(db, account, dialogId, message)
+            for (batch in ids.sqlIdBatches()) {
+                val joined = batch.joinToString(",") { "?" }
+                val inChat = HashSet<Int>()
+                db.queryFinalized("SELECT mid FROM messages_v2 WHERE uid = ? AND mid IN ($joined)", dialogId, *batch.toTypedArray()).let { c ->
+                    try { while (c.next()) inChat.add(c.intValue(0)) } finally { c.dispose() }
                 }
-            } finally {
-                cursor.dispose()
+                val cursor = db.queryFinalized("SELECT data, mid, date FROM unread_push_messages WHERE uid = ? AND mid IN ($joined) AND is_reaction = 0", dialogId, *batch.toTypedArray())
+                try {
+                    while (cursor.next()) {
+                        val mid = cursor.intValue(1)
+                        if (mid in inChat) continue
+                        val data = cursor.byteBufferValue(0) ?: continue
+                        val message = try { TLRPC.Message.TLdeserialize(data, data.readInt32(false), false) } finally { data.reuse() } ?: continue
+                        if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) continue
+                        message.id = mid
+                        message.date = cursor.intValue(2)
+                        message.dialog_id = dialogId
+                        if (message.from_id == null && DialogObject.isUserDialog(dialogId)) {
+                            message.from_id = TLRPC.TL_peerUser().also { it.user_id = dialogId }
+                        }
+                        archiveMessage(db, account, dialogId, message)
+                    }
+                } finally {
+                    cursor.dispose()
+                }
             }
         } catch (e: Throwable) {
             android.util.Log.d("DeletedMessagesHelper", "push rescue failed", e)
