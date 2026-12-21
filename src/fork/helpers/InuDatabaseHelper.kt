@@ -21,7 +21,9 @@ object InuDatabaseHelper {
     }
 
     fun removeBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
-        db.exec("DELETE FROM inu_bookmarks WHERE dialog_id = $dialogId AND msg_id IN (${msgIds.joinToString(",")})")
+        if (msgIds.isEmpty()) return
+        val placeholders = msgIds.joinToString(",") { "?" }
+        db.exec("DELETE FROM inu_bookmarks WHERE dialog_id = ? AND msg_id IN ($placeholders)", dialogId, *msgIds.toTypedArray())
     }
 
     fun clearBookmarks(db: SQLiteDatabase) {
@@ -152,7 +154,8 @@ object InuDatabaseHelper {
         if (userIds == null) {
             db.exec("DELETE FROM inu_presence_logs")
         } else if (userIds.isNotEmpty()) {
-            db.exec("DELETE FROM inu_presence_logs WHERE user_id IN (${userIds.joinToString(",")})")
+            val placeholders = userIds.joinToString(",") { "?" }
+            db.exec("DELETE FROM inu_presence_logs WHERE user_id IN ($placeholders)", *userIds.toTypedArray())
         }
     }
 
@@ -161,6 +164,8 @@ object InuDatabaseHelper {
     }
 
     fun getTableStat(db: SQLiteDatabase, table: String, textColumn: String?, rowBytes: Long): DialogCacheStat {
+        require(table.matches(Regex("^[a-zA-Z0-9_]+$"))) { "Invalid input" }
+        require(textColumn == null || textColumn.matches(Regex("^[a-zA-Z0-9_]+$"))) { "Invalid input" }
         val sum = if (textColumn != null) "SUM(LENGTH($textColumn))" else "0"
         val cursor = db.queryFinalized("SELECT COUNT(*), $sum FROM $table")
         try {
