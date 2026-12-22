@@ -32,8 +32,7 @@ object GhostScheduleHelper {
         return true
     }
 
-    private fun date(account: Int, peer: Long): Int {
-        val date = ConnectionsManager.getInstance(account).currentTime + AHEAD
+    private fun date(account: Int, peer: Long, date: Int = ConnectionsManager.getInstance(account).currentTime + AHEAD): Int {
         synchronized(scheduledAt) {
             val key = Ticket(account, peer, date)
             scheduledAt.remove(key)
@@ -67,6 +66,47 @@ object GhostScheduleHelper {
     }
 
     @JvmStatic
+    fun shareDate(account: Int, peer: Long, scheduleDate: Int, repeat: Int, stars: Long, mono: Long, comment: Boolean): Int {
+        val first = forwardDate(account, peer, scheduleDate, repeat, stars, mono, null)
+        if (comment && scheduleDate == 0 && first > 0) date(account, peer, first + 1)
+        return first
+    }
+
+    internal fun prepareRichRequest(account: Int, request: TLObject) {
+        if (!InuConfig.GHOST_SCHEDULE_SEND.value) return
+        fun schedule(peer: TLRPC.InputPeer?, reply: TLRPC.InputReplyTo?, current: Int, repeat: Int, stars: Long): Int {
+            if (current != 0 || repeat != 0 || stars != 0L || reply?.monoforum_peer_id != null || peer == null) return 0
+            val id = DialogObject.getPeerDialogId(peer)
+            return if (suits(account, id)) date(account, id) else 0
+        }
+        when (request) {
+            is TLRPC.TL_messages_sendMessage -> {
+                val next = schedule(request.peer, request.reply_to, request.schedule_date, request.schedule_repeat_period, request.allow_paid_stars)
+                if (next != 0) {
+                    request.schedule_date = next
+                    request.flags = request.flags or 1024
+                }
+            }
+            is TLRPC.TL_messages_sendMedia -> {
+                val next = schedule(request.peer, request.reply_to, request.schedule_date, request.schedule_repeat_period, request.allow_paid_stars)
+                if (next != 0) {
+                    request.schedule_date = next
+                    request.flags = request.flags or 1024
+                }
+            }
+            is TLRPC.TL_messages_sendMultiMedia -> {
+                val next = schedule(request.peer, request.reply_to, request.schedule_date, 0, request.allow_paid_stars)
+                if (next != 0) {
+                    request.schedule_date = next
+                    request.flags = request.flags or 1024
+                }
+            }
+            else -> return
+        }
+        keepAhead(account, request, true)
+    }
+
+    @JvmStatic
     fun justScheduled(account: Int, dialogId: Long): Boolean = synchronized(scheduledAt) {
         val now = SystemClock.elapsedRealtime()
         scheduledAt.entries.any { (key, at) ->
@@ -91,13 +131,13 @@ object GhostScheduleHelper {
         // Explicit schedules and repeating sends must keep the user's date.
         fun refresh(date: Int): Boolean = date > 0 && date < now + MIN &&
             synchronized(scheduledAt) { scheduledAt.containsKey(Ticket(account, peer, date)) }
-        val ahead = now + AHEAD
+        fun ahead() = date(account, peer, now + AHEAD)
         when (request) {
-            is TLRPC.TL_messages_sendMessage -> if (request.schedule_repeat_period == 0 && refresh(request.schedule_date)) request.schedule_date = ahead
-            is TLRPC.TL_messages_sendMedia -> if (request.schedule_repeat_period == 0 && refresh(request.schedule_date)) request.schedule_date = ahead
-            is TLRPC.TL_messages_sendMultiMedia -> if (refresh(request.schedule_date)) request.schedule_date = ahead
-            is TLRPC.TL_messages_forwardMessages -> if (request.schedule_repeat_period == 0 && refresh(request.schedule_date)) request.schedule_date = ahead
-            is TLRPC.TL_messages_sendInlineBotResult -> if (refresh(request.schedule_date)) request.schedule_date = ahead
+            is TLRPC.TL_messages_sendMessage -> if (request.schedule_repeat_period == 0 && refresh(request.schedule_date)) request.schedule_date = ahead()
+            is TLRPC.TL_messages_sendMedia -> if (request.schedule_repeat_period == 0 && refresh(request.schedule_date)) request.schedule_date = ahead()
+            is TLRPC.TL_messages_sendMultiMedia -> if (refresh(request.schedule_date)) request.schedule_date = ahead()
+            is TLRPC.TL_messages_forwardMessages -> if (request.schedule_repeat_period == 0 && refresh(request.schedule_date)) request.schedule_date = ahead()
+            is TLRPC.TL_messages_sendInlineBotResult -> if (refresh(request.schedule_date)) request.schedule_date = ahead()
         }
     }
 }
