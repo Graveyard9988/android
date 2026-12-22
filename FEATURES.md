@@ -291,6 +291,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE151 | entiny scanner | active | downloadable local scanner enabled by default, with a findings report, blocking for critical results and a 10-second confirmation to turn it off and remove the module. |
 | FE152 | experimental proxy page | removed | ping all and delete failed proxies, sort by ping or addition order, proxy list menu with TXT import and export, copy and share all links, save a proxy without connecting, custom proxy link sheet with status check, aggressive rotation, websocket tunnel and leak guard; removed in favor of plugins (2026-12-15) |
 | FE153 | plugin market | active | themed catalog with filters, version badges, authors and tags, a dedicated page and automatic sdk installation |
+| FE248 | exteraGram plugins in repositories | active | channel repositories and the market also list exteraGram `.plugin`, `.elyx` and `.eaf` files on devices that can run the engine, with an engine filter, a badge, installation through the exteraGram install window and updates from the channel a plugin came from |
 | FE154 | osmdroid map view | active | optional pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
 | FE155 | **faster cold start** | active | **faster cold start**, locale caching and a smaller apk without android auto |
 | FE156 | adaptive faster uploads | active | adjusts the number of parallel upload requests based on how quickly the server acknowledges file parts |

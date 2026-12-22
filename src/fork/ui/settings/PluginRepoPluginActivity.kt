@@ -26,7 +26,7 @@ internal class PluginRepoPluginActivity(
 
     private val versions: List<Pair<PluginRepoPost, PluginManifest>> by lazy {
         val id = manifest.id ?: return@lazy listOf(post to manifest)
-        repoPosts.filter { it.second.id == id && PluginManager.incompatibility(it.second, checkDependencies = false) == null }.sortedByDescending { it.first.messageId }
+        repoPosts.filter { it.first.extera == post.extera && it.second.id == id && PluginRepos.runnable(it.first, it.second) }.sortedByDescending { it.first.messageId }
     }
 
     override fun getTitle(): CharSequence = manifest.name
@@ -57,7 +57,7 @@ internal class PluginRepoPluginActivity(
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val repo = post.repo
-        val installed = PluginManager.findUpdateTarget(manifest)
+        val installed = PluginRepos.installed(post, manifest)
         val version = manifest.version?.let { " v$it" }.orEmpty()
 
         items.add(UItem.asHeader(str(R.string.InuPluginRepoAbout)))
@@ -89,7 +89,8 @@ internal class PluginRepoPluginActivity(
         )
         items.add(UItem.asShadow(null))
 
-        addPluginPermissions(items, context, manifest, grantRows)
+        // entiny: the exteraGram engine shows its own permission list when installing
+        if (!post.extera) addPluginPermissions(items, context, manifest, grantRows)
 
         items.add(UItem.asHeader(str(R.string.InuPluginRepoVersions)))
         versions.forEachIndexed { i, (versionPost, versionManifest) ->
@@ -107,7 +108,7 @@ internal class PluginRepoPluginActivity(
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             BUTTON_INSTALL -> installRepoPost(this, post)
-            BUTTON_OPEN -> PluginManager.findUpdateTarget(manifest)?.let { presentFragment(PluginInfoActivity(it)) }
+            BUTTON_OPEN -> PluginRepos.installed(post, manifest)?.let { presentFragment(PluginInfoActivity(it)) }
             SOURCE -> messagesController.openByUserName(post.repo.username, this, 0)
             PLUGIN_ID -> manifest.id?.let {
                 AndroidUtilities.addToClipboard(it)
@@ -115,7 +116,7 @@ internal class PluginRepoPluginActivity(
             }
             in VERSION_BASE until VERSION_BASE + versions.size -> {
                 val (versionPost, versionManifest) = versions[item.id - VERSION_BASE]
-                val installed = PluginManager.findUpdateTarget(versionManifest)
+                val installed = PluginRepos.installed(versionPost, versionManifest)
                 if (installed != null && installed.manifest.version == versionManifest.version) presentFragment(PluginInfoActivity(installed))
                 else installRepoPost(this, versionPost)
             }

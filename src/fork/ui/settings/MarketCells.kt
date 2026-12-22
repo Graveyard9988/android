@@ -181,11 +181,15 @@ internal class MarketTagPills(context: Context) : HorizontalScrollView(context) 
         addView(pills, FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
 
-    fun bind(ids: List<String>) {
+    fun bind(ids: List<String>, extera: Boolean = false) {
         pills.removeAllViews()
+        if (extera) {
+            val pill = PluginPill(context, accent = true).apply { text = "exteraGram" }
+            pills.addView(pill, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT).apply { marginEnd = AndroidUtilities.dp(6f) })
+        }
         val tags = ids.mapNotNull { MarketTags.get(it) }.distinctBy { it.id }.take(MarketTags.MAX_PER_PLUGIN)
         tags.forEachIndexed { index, tag ->
-            val pill = PluginPill(context, accent = index == 0).apply {
+            val pill = PluginPill(context, accent = index == 0 && !extera).apply {
                 text = LocaleController.getString(tag.nameRes)
                 bindMarketPillIcon(this, tag.iconRes, 12f)
                 compoundDrawablePadding = AndroidUtilities.dp(4f)
@@ -194,7 +198,7 @@ internal class MarketTagPills(context: Context) : HorizontalScrollView(context) 
                 marginEnd = if (index == tags.lastIndex) 0 else AndroidUtilities.dp(6f)
             })
         }
-        visibility = if (tags.isEmpty()) GONE else VISIBLE
+        visibility = if (tags.isEmpty() && !extera) GONE else VISIBLE
     }
 }
 
@@ -288,7 +292,7 @@ internal class MarketFeaturedCell(context: Context) : LinearLayout(context) {
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText))
         }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 10f, 0f, 0f))
-        val tags = MarketTagPills(context).apply { bind(entry.tags) }
+        val tags = MarketTagPills(context).apply { bind(entry.tags, entry.extera) }
         card.addView(tags, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 4f, 0f, 0f))
         card.addView(TextView(context).apply {
             text = entry.manifest.author.orEmpty()
@@ -380,7 +384,7 @@ internal class MarketRow(context: Context) : LinearLayout(context) {
         description.visibility = if (text.isEmpty()) GONE else VISIBLE
         author.text = entry.manifest.author.orEmpty()
         author.visibility = if (author.text.isBlank()) GONE else VISIBLE
-        tags.bind(entry.tags)
+        tags.bind(entry.tags, entry.extera)
         styleMarketAction(button, action)
         button.setOnClickListener { onAction() }
         setOnClickListener { onOpen() }

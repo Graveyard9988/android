@@ -122,7 +122,8 @@ internal class MarketPluginActivity(
         addPluginDependencies(items, manifest)
         items.add(UItem.asShadow(null))
 
-        addPluginPermissions(items, context, manifest, grantRows)
+        // entiny: the exteraGram engine shows its own permission list when installing
+        if (!entry.extera) addPluginPermissions(items, context, manifest, grantRows)
 
         entry.post?.let {
             items.add(mkTwoLineEntry(DISCUSSION, R.drawable.msg_discussion, str(R.string.InuMarketDiscussion), str(R.string.InuMarketDiscussionInfo)))
@@ -200,7 +201,7 @@ internal class MarketHeroCell(context: Context) : LinearLayout(context) {
         PluginManifestIcons.bindIcon(icon, entry.manifest.icon, placeholder)
         name.text = entry.name
         meta.text = listOfNotNull(entry.manifest.author?.takeIf { it.isNotEmpty() }, entry.manifest.version?.let { "v$it" }).joinToString(" · ")
-        tags.bind(entry.tags)
+        tags.bind(entry.tags, entry.extera)
         styleMarketAction(button, action, compact = false)
         button.textSize = 15f
         button.setPadding(AndroidUtilities.dp(16f), AndroidUtilities.dp(12f), AndroidUtilities.dp(16f), AndroidUtilities.dp(12f))

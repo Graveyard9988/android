@@ -262,6 +262,7 @@ object InuConfig {
     @JvmField val ENGINE_TELEGRAM_MIRROR = flag("engine_telegram_mirror")
     @JvmField val PYTHON_PLUGINS = flag("python_plugins")
     @JvmField val PYTHON_PLUGIN_ORDER = strFlag("python_plugin_order", "", exportable = false)
+    @JvmField val EXTERA_PLUGIN_ORIGINS = strFlag("extera_plugin_origins", "", exportable = false)
 
     // json: ordered [{id, file, enabled}] — install id + source file + middleware order + per-plugin
     // enabled. the install ids live here and nowhere else, so losing it wipes every plugin's storage.

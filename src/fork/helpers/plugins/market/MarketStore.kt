@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins.market
 
 import desu.inugram.InuConfig
+import desu.inugram.helpers.plugins.ExteraPlugins
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginManager
 import desu.inugram.helpers.plugins.PluginRepos
@@ -35,6 +36,7 @@ object MarketStore {
     fun ensureLoaded(account: Int, force: Boolean = false) {
         if (state == State.LOADING || (state == State.READY && !force)) return
         state = State.LOADING
+        ExteraPlugins.invalidate()
         notifyListeners()
         var catalog: List<MarketEntry>? = null
         var posts: List<MarketEntry>? = null
@@ -44,7 +46,7 @@ object MarketStore {
             val official = catalog.orEmpty()
             val known = official.map { it.id }.toSet()
             val merged = official.filter { PluginManager.incompatibility(it.manifest, checkDependencies = false) == null } +
-                posts.orEmpty().filter { it.id !in known }
+                posts.orEmpty().filter { it.extera || it.id !in known }
             entries = merged.filter { isListed(it.id) }
             state = if (catalog == null && posts == null) State.FAILED else State.READY
             notifyListeners()
@@ -94,7 +96,8 @@ object MarketStore {
         for (listener in ArrayList(listeners)) listener()
     }
 
-    fun installed(entry: MarketEntry): Plugin? = PluginManager.findUpdateTarget(entry.manifest)
+    fun installed(entry: MarketEntry): Plugin? =
+        if (entry.extera) ExteraPlugins.find(entry.id) else PluginManager.findUpdateTarget(entry.manifest)
 
     fun sorted(entries: List<MarketEntry>): List<MarketEntry> {
         val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }

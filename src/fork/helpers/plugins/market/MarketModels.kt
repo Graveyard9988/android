@@ -16,7 +16,10 @@ class MarketEntry(
     val changelog: String? = null,
     val file: MarketFile? = null,
     val post: PluginRepoPost? = null,
+    val extera: Boolean = post?.extera == true,
 ) {
+    /** ids of the two engines are separate namespaces */
+    val key: String get() = if (extera) "extera:$id" else id
     val slug: String = id.removePrefix(OFFICIAL_PREFIX)
     val name: String get() = manifest.name
     val official: Boolean get() = source == MarketSource.OFFICIAL || id.startsWith(OFFICIAL_PREFIX)

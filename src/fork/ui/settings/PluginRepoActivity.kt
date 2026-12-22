@@ -10,6 +10,7 @@ import android.widget.TextView
 import desu.inugram.InuConfig
 import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.ExteraPlugins
 import desu.inugram.helpers.plugins.PluginImportHelper
 import desu.inugram.helpers.plugins.PluginManager
 import desu.inugram.helpers.plugins.PluginRepo
@@ -138,14 +139,17 @@ class PluginRepoActivity(private val repo: PluginRepo) : SettingsPageActivity() 
 
     private fun buildRow(post: PluginRepoPost, manifest: PluginManifest): UItem {
         val row = rows.getOrPut(post.messageId) { PluginRepoRow(context) }
-        val installed = PluginManager.findUpdateTarget(manifest)
+        val installed = PluginRepos.installed(post, manifest)
         val update = installed != null && PluginRepos.isUpdate(installed, post, manifest)
         val status = when {
             installed == null -> null
             update -> R.string.InuPluginRepoUpdate
             else -> R.string.InuPluginsInstalled
         }
-        val author = manifest.author?.let { LocaleController.formatString(R.string.InuPluginsByAuthor, it) }.orEmpty()
+        val author = listOfNotNull(
+            manifest.author?.let { LocaleController.formatString(R.string.InuPluginsByAuthor, it) },
+            "exteraGram".takeIf { post.extera },
+        ).joinToString(" · ")
         row.bind(
             manifest,
             author,
@@ -186,18 +190,33 @@ class PluginRepoActivity(private val repo: PluginRepo) : SettingsPageActivity() 
 /** downloads the post, then hands it to the regular install flow with its origin */
 internal fun installRepoPost(fragment: BaseFragment, post: PluginRepoPost) {
     val ctx = fragment.parentActivity ?: return
+    if (post.extera && !ExteraPlugins.ready()) {
+        fragment.showDialog(
+            AlertDialog.Builder(ctx)
+                .setTitle(LocaleController.getString(R.string.InuExternalEngineExtera))
+                .setMessage(LocaleController.getString(R.string.InuMarketExteraNeeded))
+                .setPositiveButton(LocaleController.getString(R.string.InuPlugins)) { _, _ -> fragment.presentFragment(PluginsActivity()) }
+                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                .create()
+        )
+        return
+    }
     var cancelled = false
     val progress = AlertDialog(ctx, AlertDialog.ALERT_TYPE_SPINNER).apply {
         setOnCancelListener { cancelled = true }
         showDelayed(300)
     }
-    PluginRepos.downloadSource(fragment.currentAccount, post) { source ->
+    fun fail() = BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.InuPluginRepoErrorDownload)).show()
+    PluginRepos.download(fragment.currentAccount, post) { bytes ->
         progress.dismiss()
-        if (cancelled) return@downloadSource
-        if (source == null) {
-            BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.InuPluginRepoErrorDownload)).show()
+        if (cancelled) return@download
+        if (bytes == null) {
+            fail()
+        } else if (!post.extera) {
+            PluginImportHelper.startImport(fragment, bytes.toString(Charsets.UTF_8), post.origin)
         } else {
-            PluginImportHelper.startImport(fragment, source, post.origin)
+            val id = ExteraPlugins.parse(post.fileName, if (ExteraPlugins.isArchive(post.fileName)) ExteraPlugins.metainfo(bytes).orEmpty() else bytes.toString(Charsets.UTF_8))?.id
+            if (!ExteraPlugins.install(fragment, post.fileName, bytes, id, post.repo.channelId)) fail()
         }
     }
 }
