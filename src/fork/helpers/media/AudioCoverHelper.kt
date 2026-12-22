@@ -12,7 +12,10 @@ import java.util.Optional
 import java.util.function.Consumer
 
 object AudioCoverHelper {
-    private val covers = LruCache<String, Optional<Bitmap>>(64)
+    private val covers = object : LruCache<String, Optional<Bitmap>>(2 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Optional<Bitmap>): Int =
+            (value.orElse(null)?.allocationByteCount ?: 0).coerceAtLeast(32 * 1024)
+    }
     private val pending = HashMap<String, MutableList<Consumer<Bitmap>>>()
 
     @JvmStatic
