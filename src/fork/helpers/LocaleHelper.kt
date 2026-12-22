@@ -3,6 +3,7 @@ package desu.inugram.helpers
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.annotation.PluralsRes
+import desu.inugram.InuConfig
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import java.util.Locale
