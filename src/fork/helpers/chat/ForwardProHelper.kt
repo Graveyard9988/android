@@ -29,6 +29,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
@@ -122,10 +123,16 @@ object ForwardProHelper {
         val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
         private val edits = HashMap<Int, CharSequence>()
         private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
-        private var folder: MessagesController.DialogFilter? = null
-        private var silent = false
-        private var hideCaption = false
-        private var stripLinks = false
+        private val destinations = if (InuConfig.FORWARD_PRO_DESTINATIONS.value) ForwardDestinations(account) else null
+        private var tabKey = destinations?.last()?.takeIf { key ->
+            destinations != null && key in destinations.tabs || folders.any { key == "folder:${it.id}" }
+        } ?: "all"
+        private var silent = InuConfig.FORWARD_PRO_SILENT.value && destinations?.saved("silent") == true
+        private var hideCaption = InuConfig.FORWARD_PRO_CAPTION.value && destinations?.saved("caption") == true
+        private var stripLinks = InuConfig.FORWARD_PRO_LINKS.value && destinations?.saved("links") == true
+        init {
+            if (InuConfig.FORWARD_PRO_SENDER.value && destinations?.saved("sender") == true) hideAuthor = true
+        }
         private var refreshEditButton: (() -> Unit)? = null
         private val controller get() = owner.messagesController
         // entiny: a single rich post has no text to edit, so it opens the rich editor and goes out as a copy
@@ -137,7 +144,17 @@ object ForwardProHelper {
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
             InuConfig.FORWARD_PRO_COMMENT_ORDER.value || InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
             InuConfig.FORWARD_PRO_EDIT.value && canEdit
-        val headerHeight = (if (folders.isEmpty()) 0 else 48) + (if (hasButtons) 48 else 0)
+        private val showTabs = destinations != null || folders.isNotEmpty()
+        val headerHeight = (if (showTabs) 48 else 0) + (if (hasButtons) 48 else 0)
+
+        fun activeFor(accountId: Int): Boolean =
+            accountId == account && account == UserConfig.selectedAccount &&
+                InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value
+
+        fun bulkEnabled() = destinations != null && InuConfig.FORWARD_PRO_DESTINATIONS.value
+
+        fun allowsBulkChat(chat: TLRPC.Chat): Boolean =
+            messages.all { SendMessagesHelper.canSendMessageToChat(chat, it) == 0 }
 
         fun controls(alert: ShareAlert, refreshDialogs: Runnable): View {
             val context = alert.context
@@ -146,7 +163,7 @@ object ForwardProHelper {
             val textColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, provider)
             val activeBackground = (accent and 0x00ffffff) or 0x24000000
             val controls = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            if (folders.isNotEmpty()) {
+            if (showTabs) {
                 val tabs = row(context, controls)
                 fun styleTab(tab: TextView, selected: Boolean) {
                     tab.isSelected = selected
@@ -154,18 +171,20 @@ object ForwardProHelper {
                     tab.background = if (selected) Theme.createRoundRectDrawable(dp(18f), activeBackground) else null
                 }
                 var selectedTab: TextView? = null
-                for (filter in listOf(null) + folders) {
+                fun addTab(key: String, icon: String, name: CharSequence) {
                     val tab = TextView(context).apply {
-                        text = if (filter == null) getString(R.string.FilterAllChats) else FolderHelper.getTabInfo(filter).first
+                        text = destinations?.title(icon, name) ?: name
+                        contentDescription = name
                         textSize = 14f
                         gravity = Gravity.CENTER
                         setSingleLine()
                         setPadding(dp(12f), 0, dp(12f), 0)
-                        styleTab(this, filter == folder)
+                        styleTab(this, key == tabKey)
                         if (isSelected) selectedTab = this
                         setOnClickListener {
-                            if (folder == filter) return@setOnClickListener
-                            folder = filter
+                            if (tabKey == key || !alert.inu_canChangeForwardTab()) return@setOnClickListener
+                            tabKey = key
+                            destinations?.remember(key)
                             haptic(this)
                             selectedTab?.let { styleTab(it, false) }
                             selectedTab = this
@@ -175,6 +194,28 @@ object ForwardProHelper {
                     }
                     tabs.addView(tab, if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
                 }
+                addTab("all", "💬", getString(R.string.FilterAllChats))
+                if (destinations != null) for ((key, pair) in destinations.tabs) addTab(key, pair.first, pair.second)
+                for (filter in folders) addTab("folder:${filter.id}", "📁", FolderHelper.getTabInfo(filter).first)
+                selectedTab?.let { tab -> tab.post { tab.requestRectangleOnScreen(android.graphics.Rect(0, 0, tab.width, tab.height), true) } }
+                fun action(label: String, description: String, callback: () -> Unit) {
+                    val view = TextView(context).apply {
+                        text = label
+                        contentDescription = description
+                        setTextColor(accent)
+                        gravity = Gravity.CENTER
+                        textSize = 18f
+                        setOnClickListener {
+                            if (activeFor(account) && !alert.isDismissed()) {
+                                haptic(this)
+                                callback()
+                            }
+                        }
+                    }
+                    tabs.addView(view, if (LocaleController.isRTL) -1 else 0, LayoutHelper.createLinear(44, 36))
+                }
+                if (destinations != null) action("☑", destinations.bulkLabel) { alert.inu_toggleForwardTab(destinations.bulkPrompt) }
+                if (destinations != null) action("⚙", destinations.settingsLabel) { destinations.settings(context, provider) { activeFor(account) && !alert.isDismissed() } }
             }
             if (!hasButtons) return controls
             val buttons = row(context, controls)
@@ -209,6 +250,7 @@ object ForwardProHelper {
                     button.background = Theme.createRoundRectDrawable(dp(18f), fill)
                 }
                 button.setOnClickListener {
+                    if (!activeFor(account) || alert.isDismissed()) return@setOnClickListener
                     haptic(button)
                     toggle()
                     refreshState()
@@ -224,11 +266,11 @@ object ForwardProHelper {
             button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
                 formatComment(alert)
             }
-            button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
-            button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
+            button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor; destinations?.save("sender", hideAuthor) }
+            button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption; destinations?.save("caption", hideCaption) }
             refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
-            button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
-            button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
+            button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks; destinations?.save("links", stripLinks) }
+            button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent; destinations?.save("silent", silent) }
             return controls
         }
 
@@ -292,14 +334,19 @@ object ForwardProHelper {
         }
 
         fun filter(dialogs: MutableList<TLRPC.Dialog>) {
-            val selected = folder ?: return
+            val selected = folders.firstOrNull { tabKey == "folder:${it.id}" }
+            if (selected == null) {
+                destinations?.filter(tabKey, dialogs)
+                return
+            }
             val instance = AccountInstance.getInstance(account)
             dialogs.retainAll { selected.includesDialog(instance, it.id, it) }
         }
 
         fun notify(default: Boolean): Boolean = default && !silent
 
-        fun accepted(view: View) {
+        fun accepted(view: View, ids: LongArray) {
+            if (activeFor(account)) runCatching { destinations?.record(ids) }
             onSend?.run()
             haptic(view, HapticFeedbackConstants.LONG_PRESS)
             if (InuConfig.FORWARD_PRO_NOTICE.value) {
@@ -322,7 +369,7 @@ object ForwardProHelper {
                 }
                 .setOnEditorClosed {
                     AndroidUtilities.runOnUIThread {
-                        if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
+                        if (activeFor(account) &&
                             owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed()) {
                             owner.setVisibleDialog(alert)
                             alert.show()
@@ -359,7 +406,7 @@ object ForwardProHelper {
                     edits.putAll(result)
                     refreshEditButton?.invoke()
                 }
-                if (InuHooks.isCurrentSlot(account, generation) && InuConfig.FORWARD_PRO_ENABLED.value &&
+                if (activeFor(account) &&
                     owner.isLastFragment && owner.parentActivity != null && owner.visibleDialog == null && !alert.isDismissed()) {
                     owner.setVisibleDialog(alert)
                     alert.show()
@@ -377,7 +424,7 @@ object ForwardProHelper {
         }
 
         fun prepare(comment: CharSequence?): Payload? {
-            if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return null
+            if (!activeFor(account)) return null
             val note = comment?.let { readContent(it) }
             val preparedNote = if (stripLinks && note != null) withoutLinks(note) ?: return invalid() else note
             val richEdited = richSource?.let { source -> richEdit?.takeUnless { hideCaption && RichCopyHelper.hasRichMedia(source) } }
@@ -476,7 +523,7 @@ object ForwardProHelper {
         }
 
         fun canSend(did: Long): Boolean {
-            if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
+            if (UserConfig.selectedAccount != account || !InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
             if (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && messages.any {
                     RestrictedFeaturesHelper.isSourceNoForwards(owner.messagesController, it)
                 }) return false
