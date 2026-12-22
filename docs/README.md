@@ -12,7 +12,7 @@ cd entinyGram
 git clone https://github.com/entinyGram/engine.git engine
 ```
 
-Use the Engine commit in the `repository: entinyGram/engine` checkout step of the [APK workflow](../.github/workflows/apk.yml). Check out that commit in `engine/`, then run `cargo entiny setup` from the Android repository root. This prepares the stock stack over [the pinned Telegram commit](../patches.toml) (`upstream`), sets up native dependencies, generates resources and bindings, and links fork code. Run other `cargo entiny` commands from the same root.
+The Engine is not tied to an Android commit: use its current `main`, as the [APK workflow](../.github/workflows/apk.yml) does. Then run `cargo entiny setup` from the Android repository root. This prepares the stock stack over [the pinned Telegram commit](../patches.toml) (`upstream`), sets up native dependencies, generates resources and bindings, and links fork code. Run other `cargo entiny` commands from the same root.
 
 ## where work belongs
 
@@ -41,7 +41,7 @@ The wrapper checks the bridge, syncs local sources into `out/b/`, and prepares t
 
 ### release CI
 
-The [APK workflow](../.github/workflows/apk.yml) checks out the pinned Engine files, runs `cargo entiny setup --ci`, then runs `cargo entiny prepare-host --apply --fetch` in its disposable runner. It builds and verifies one host APK per selected ABI: ARM64 by default, with an optional ARMv7 build. CI uses the full Android commit as `hostBuild` and signs the APK in a separate job. Engine packs are built and published separately by the Engine repository. See [release workflow and versioning](skills/release/SKILL.md) and the [engine bridge guide](https://github.com/entinyGram/engine/blob/main/bridge/README.md).
+The [APK workflow](../.github/workflows/apk.yml) checks out the Engine files from its current `main`, runs `cargo entiny setup --ci`, then runs `cargo entiny prepare-host --apply --fetch` in its disposable runner. It builds and verifies one host APK per selected ABI: ARM64 by default, with an optional ARMv7 build. CI uses the full Android commit as `hostBuild` and signs the APK in a separate job. Engine packs are built and published separately by the Engine repository. See [release workflow and versioning](skills/release/SKILL.md) and the [engine bridge guide](https://github.com/entinyGram/engine/blob/main/bridge/README.md).
 
 ## plugin development
 
