@@ -61,7 +61,7 @@ index b7ae0c9ef8..e914e901e5 100644
                      LongSparseIntArray dialogsToUpdate = new LongSparseIntArray(1);
                      dialogsToUpdate.put(dialogId, 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index aaca829e7c..f6b92ebacd 100644
+index 53242e6479..d812e5309d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2259,6 +2259,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -77,7 +77,7 @@ index aaca829e7c..f6b92ebacd 100644
          long myId = getUserConfig().getClientUserId();
          boolean isChannel = false;
          if (!DialogObject.isEncryptedDialog(peer)) {
-@@ -4497,6 +4503,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4496,6 +4502,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          String message = sendMessageParams.message;
@@ -85,7 +85,7 @@ index aaca829e7c..f6b92ebacd 100644
          String caption = sendMessageParams.caption;
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
-@@ -7818,6 +7825,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -7817,6 +7824,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      protected void performSendMessageRequestMulti(final TLObject request, final ArrayList<MessageObject> msgObjs, final ArrayList<String> originalPaths, final ArrayList<Object> parentObjects, DelayedMessage delayedMessage, boolean scheduled) {
@@ -93,7 +93,7 @@ index aaca829e7c..f6b92ebacd 100644
          for (int a = 0, size = msgObjs.size(); a < size; a++) {
              putToSendingMessages(msgObjs.get(a).messageOwner, scheduled);
          }
-@@ -8167,6 +8175,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8166,6 +8174,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      protected void performSendMessageRequest(final TLObject req, final MessageObject msgObj, final String originalPath, DelayedMessage parentMessage, boolean check, DelayedMessage delayedMessage, Object parentObject, HashMap<String, String> params, boolean scheduled) {

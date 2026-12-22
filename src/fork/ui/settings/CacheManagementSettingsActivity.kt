@@ -68,6 +68,8 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
                         LocaleController.getString(R.string.InuArchiveMediaNoAccess)
                     media?.inaccessible == true ->
                         LocaleController.formatString(R.string.InuArchiveMediaPartialAccess, bytes)
+                    media?.accounts.orEmpty().any { (id, usage) -> ArchiveQuota.isPaused(id, usage.bytes) } ->
+                        bytes + " · " + LocaleController.getString(R.string.InuArchiveQuotaPause)
                     else -> bytes
                 }
                 items.add(UItem.asButton(ROW_IDS.getValue(kind), kindIcon(kind), kindTitle(kind), status)
@@ -150,7 +152,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun offerCopies(id: Long, usage: ArchiveMediaHelper.FolderUsage): Boolean {
         val size = AndroidUtilities.formatFileSize(usage.copyBytes)
         val folder = ArchiveMediaHelper.SavedFolder(id)
-        val paused = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value == ArchiveQuota.PAUSE && usage.bytes >= ArchiveQuota.PAUSE_BYTES
+        val paused = ArchiveQuota.isPaused(id, usage.bytes)
         val message = LocaleController.formatString(R.string.InuArchiveMediaSpaceOffer, size)
         val dialog = AlertDialog.Builder(parentActivity ?: return false)
             .setTitle("${kindTitle(Kind.MEDIA)} · $id")

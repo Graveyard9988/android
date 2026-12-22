@@ -3,13 +3,19 @@ package desu.inugram.helpers.archive
 import android.os.SystemClock
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.ui.settings.CacheManagementSettingsActivity
 import java.io.File
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
+import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.LaunchActivity
 
 // entiny: per account; the oldest attachments go first, the message rows and their text stay
 object ArchiveQuota {
@@ -25,6 +31,8 @@ object ArchiveQuota {
     }
     private val usage = HashMap<Long, Usage>()
     private val waiting = HashMap<Long, ArrayList<() -> Unit>>()
+    private val refused = Collections.newSetFromMap(ConcurrentHashMap<Long, Boolean>())
+    private var refusalShown = false
 
     fun options(): IntArray = OPTIONS_GB
 
@@ -37,12 +45,32 @@ object ArchiveQuota {
     internal fun pauseInfo(): String =
         LocaleController.formatString(R.string.InuArchiveQuotaPauseInfo, AndroidUtilities.formatFileSize(PAUSE_BYTES))
 
+    internal fun isPaused(userId: Long, bytes: Long): Boolean =
+        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value == PAUSE && (bytes >= PAUSE_BYTES || userId in refused)
+
+    // entiny: once per app start, and only when there is a screen to show it on
+    private fun reportRefusal(userId: Long) {
+        refused.add(userId)
+        AndroidUtilities.runOnUIThread {
+            if (refusalShown || ApplicationLoader.mainInterfacePaused) return@runOnUIThread
+            val fragment = LaunchActivity.getSafeLastFragment() ?: return@runOnUIThread
+            refusalShown = true
+            BulletinFactory.global().createSimpleBulletin(
+                R.raw.info, LocaleController.getString(R.string.InuArchiveMediaRefused), LocaleController.getString(R.string.InuArchiveMediaReview),
+            ) { fragment.presentFragment(CacheManagementSettingsActivity()) }.show()
+        }
+    }
+
     private fun limitBytes(): Long = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value.coerceAtLeast(0) * GIB
 
     // entiny: only the serial media queue measures and charges saved files, including those still waiting for a database write.
     internal fun whenMeasured(account: Int, userId: Long, size: Long, block: (Boolean) -> Unit) = ArchiveMediaHelper.postMediaWork {
         if (InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value != PAUSE) return@postMediaWork block(true)
-        val answer = { block(size > 0 && size <= PAUSE_BYTES - (usage[userId]?.bytes ?: PAUSE_BYTES)) }
+        val answer = {
+            val fits = size <= PAUSE_BYTES - (usage[userId]?.bytes ?: PAUSE_BYTES)
+            if (size > 0 && !fits) reportRefusal(userId)
+            block(size > 0 && fits)
+        }
         if (usage[userId]?.fresh(0L) == true) return@postMediaWork answer()
         val queued = waiting[userId]
         if (queued != null) {
@@ -79,6 +107,7 @@ object ArchiveQuota {
 
     internal fun forgetUsage(userId: Long) {
         usage.remove(userId)
+        refused.remove(userId)
     }
 
     @JvmStatic

@@ -2,6 +2,7 @@ package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.security.SelfDestructHelper
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
@@ -16,7 +17,7 @@ import org.telegram.ui.Components.BulletinFactory
 
 object EditHistoryHelper {
     private const val TAG = "EditHistoryHelper"
-    private data class Pending(val account: Int, val generation: Long, val dialogId: Long, val msgId: Int, val date: Long)
+    private data class Pending(val account: Int, val generation: Long, val dialogId: Long, val msgId: Int, val date: Long, val text: String, val fileId: Long)
     private val pending = HashSet<Pending>()
 
     internal fun invalidateSlot(account: Int) {
@@ -48,7 +49,18 @@ object EditHistoryHelper {
         return (owner.flags and TLRPC.MESSAGE_FLAG_EDITED) != 0 || owner.edit_date != 0
     }
 
-    // entiny: a revision is identified by the date of that version, so every source of the same edit lands on one row
+    // entiny: a revision is identified by its date, text and file: dates have one-second precision, and every source of the same edit lands on one row
+    internal fun sameRevision(a: EditEntry, b: EditEntry): Boolean = a.text == b.text && !fileReplaced(a.media, b.media)
+
+    // entiny: a file that only appeared or vanished is an expired or refreshed attachment, not an edit
+    private fun fileReplaced(a: TLRPC.MessageMedia?, b: TLRPC.MessageMedia?): Boolean {
+        val old = fileId(a)
+        val new = fileId(b)
+        return old != 0L && new != 0L && old != new
+    }
+
+    private fun fileId(media: TLRPC.MessageMedia?): Long = media?.photo?.id ?: media?.document?.id ?: 0L
+
     private fun revisionOf(message: TLRPC.Message): EditEntry =
         EditEntry(revisionDate(message.edit_date, message.date), message.message ?: "", null, message.entities, message.media)
 
@@ -70,9 +82,12 @@ object EditHistoryHelper {
         val dialogId = MessageObject.getDialogId(newMessage)
         val source = oldMessage ?: ArchiveCache.shadow(account, dialogId, newMessage.id)
         ArchiveCache.updateShadow(account, newMessage)
-        val old = source?.let { revisionOf(it) }
-        if (old == null || newMessage.edit_date <= old.timestamp) return
-        val change = change(old, revisionOf(newMessage))
+        // entiny: a pending edit of our own is not a version the chat ever showed, recordSentEdit saves the real one
+        if (source == null || source.send_state == MessageObject.MESSAGE_SEND_STATE_EDITING) return
+        val old = revisionOf(source)
+        val new = revisionOf(newMessage)
+        if (newMessage.edit_date < old.timestamp || newMessage.edit_date.toLong() == old.timestamp && sameRevision(old, new)) return
+        val change = change(old, new)
         if (change == Change.NONE) return
         record(account, dialogId, newMessage.id, old, source, change == Change.MEDIA, messageAuthor(account, newMessage))
     }
@@ -86,7 +101,10 @@ object EditHistoryHelper {
         if (candidates.isEmpty()) return
         try {
             val stored = ArchiveStore.storedMessages(db, dialogId, candidates.map { it.id })
-            for (message in candidates) onStoredEdit(account, stored[message.id] ?: continue, message)
+            for (message in candidates) {
+                val old = stored[message.id] ?: continue
+                runCatching { onStoredEdit(account, old, message) }.onFailure { org.telegram.messenger.FileLog.e("Edit history save failed", it) }
+            }
         } catch (e: Throwable) {
             android.util.Log.d(TAG, "history edit check failed", e)
         }
@@ -102,12 +120,31 @@ object EditHistoryHelper {
         record(account, obj.dialogId, obj.id, old, owner, false, messageAuthor(account, owner))
     }
 
+    // entiny: the sender already swapped the media in place, only the previous* fields still hold the replaced version
+    @JvmStatic
+    fun recordSentEdit(account: Int, obj: MessageObject) {
+        if (!isSaveEditedEnabled() || obj.scheduled || obj.isQuickReply) return
+        val owner = obj.messageOwner ?: return
+        val text = obj.previousMessage ?: return
+        val source = InuUtils.cloneTLObject(owner, TLRPC.Message::TLdeserialize) ?: return
+        source.id = owner.id
+        source.dialog_id = obj.dialogId
+        source.message = text
+        source.entities = obj.previousMessageEntities ?: ArrayList()
+        source.media = obj.previousMedia
+        source.attachPath = obj.previousAttachPath
+        val old = revisionOf(source)
+        val change = change(old, revisionOf(owner))
+        if (change == Change.NONE) return
+        record(account, obj.dialogId, obj.id, old, source, change == Change.MEDIA, messageAuthor(account, owner))
+    }
+
     private fun record(account: Int, dialogId: Long, msgId: Int, revision: EditEntry, source: TLRPC.Message?, copyMedia: Boolean, authorId: Long) {
         if (!ArchiveScope.allows(account, dialogId, source, ArchiveScope.Kind.EDITED)) return
         if (revision.text.isEmpty() && !hasMedia(revision.media)) return
         val storage = MessagesStorage.getInstance(account) ?: return
         val generation = InuHooks.slotGeneration(account)
-        val key = Pending(account, generation, dialogId, msgId, revision.timestamp)
+        val key = Pending(account, generation, dialogId, msgId, revision.timestamp, revision.text, fileId(revision.media))
         val kept = revision.copy(
             entities = revision.entities?.takeIf { it.isNotEmpty() }?.let { ArrayList(it) },
             media = ArchiveStore.cloneMedia(revision.media),

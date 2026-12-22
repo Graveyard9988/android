@@ -3,6 +3,7 @@ package desu.inugram.helpers.archive
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.exec
+import desu.inugram.helpers.readList
 import desu.inugram.helpers.savepoint
 import desu.inugram.helpers.sqlIdBatches
 import java.io.File
@@ -46,11 +47,7 @@ object DeletedMessagesHelper {
         return true
     }
 
-    @JvmStatic
-    fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean): Boolean =
-        keepInChat(account, dialogId, message, userInitiated, remoteSecretDelete = false)
-
-    private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean): Boolean {
+    private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean = false): Boolean {
         if (message == null || !hasValidId(dialogId, message.id) || userInitiated) return false
         if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) return false
         if (InuConfig.SKIP_DELETED_BOT_MESSAGES.value && isFromBot(account, dialogId, message)) return false
@@ -133,12 +130,57 @@ object DeletedMessagesHelper {
         return isKept(msg.currentAccount, msg.getDialogId(), msg.id)
     }
 
-    // entiny: storage decides on the deletion; the row survives unless it was already kept once
-    @JvmStatic
-    fun archiveMessage(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message?): Boolean {
+    private fun archiveMessage(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message?): Boolean {
         if (!shouldArchive(account, dialogId, message)) return false
         persist(db, account, dialogId, message!!.id, archiveText(message.message, message), message.date, message)
         return true
+    }
+
+    private fun tryArchive(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message) {
+        runCatching { archiveMessage(db, account, dialogId, message) }.onFailure { FileLog.e("Deleted message was not archived", it) }
+    }
+
+    // entiny: a message the archive could not take stays in the chat, unless the user deleted it
+    private inline fun archiveOrKeep(
+        account: Int, dialogId: Long, message: TLRPC.Message, userInitiated: Boolean, keep: () -> Unit, archive: () -> Boolean,
+    ): Boolean = try {
+        archive()
+    } catch (e: Throwable) {
+        if (!isSaveDeletedEnabled()) throw e
+        FileLog.e("Deleted message was not archived", e)
+        val wanted = !userInitiated && runCatching { shouldArchive(account, dialogId, message) }.getOrDefault(true)
+        if (wanted) {
+            keep()
+            ArchiveCache.rememberKept(account, dialogId, message.id, System.currentTimeMillis() / 1000L)
+        }
+        wanted
+    }
+
+    // entiny: one unreadable row must not leave the rest of a deleted batch unarchived
+    @JvmStatic
+    fun skipBroken(error: Exception) {
+        if (!isSaveDeletedEnabled()) throw error
+        FileLog.e("Deleted message was skipped", error)
+    }
+
+    // entiny: the other side wiped a secret chat; queued before stock drops its rows and files, which never pass onStorageDelete
+    @JvmStatic
+    fun archiveSecretChat(account: Int, dialogId: Long) {
+        if (!isSaveDeletedEnabled()) return
+        val generation = InuHooks.slotGeneration(account)
+        val storage = MessagesStorage.getInstance(account)
+        storage.storageQueue.postRunnable {
+            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+            val db = storage.database ?: return@postRunnable
+            try {
+                val ids = db.readList("SELECT mid FROM messages_v2 WHERE uid = ?", dialogId) { it.intValue(0) }
+                for (batch in ids.sqlIdBatches()) {
+                    for (message in ArchiveStore.storedMessages(db, dialogId, batch).values) tryArchive(db, account, dialogId, message)
+                }
+            } catch (e: Throwable) {
+                FileLog.e("Secret chat was not archived", e)
+            }
+        }
     }
 
     @JvmStatic
@@ -187,7 +229,7 @@ object DeletedMessagesHelper {
             if (keepInChat(account, did, message, userInitiated)) {
                 restored.add(message)
             } else {
-                archiveMessage(db, account, did, message)
+                tryArchive(db, account, did, message)
             }
         }
         if (restored.isNotEmpty()) storage.putMessages(restored, true, false, false, 0, 0, 0)
@@ -198,7 +240,7 @@ object DeletedMessagesHelper {
             return
         }
         for (message in cachedNews.values) {
-            archiveMessage(db, account, dialogId, message)
+            tryArchive(db, account, dialogId, message)
         }
     }
 
@@ -234,7 +276,7 @@ object DeletedMessagesHelper {
                         if (message.from_id == null && DialogObject.isUserDialog(dialogId)) {
                             message.from_id = TLRPC.TL_peerUser().also { it.user_id = dialogId }
                         }
-                        archiveMessage(db, account, dialogId, message)
+                        tryArchive(db, account, dialogId, message)
                     }
                 } finally {
                     cursor.dispose()
@@ -245,23 +287,37 @@ object DeletedMessagesHelper {
         }
     }
 
+    // entiny: storage decides on the deletion; the row survives unless it was already kept once
     @JvmStatic
     fun onStorageDelete(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message, userInitiated: Boolean, remoteSecretDelete: Boolean, kept: androidx.collection.LongSparseArray<ArrayList<Int>>): Boolean {
-        val was = ArchiveStore.isDeletedMessageArchived(db, dialogId, message.id)
-        if (was && userInitiated) {
-            ArchiveStore.deleteDeletedMessageEntries(db, dialogId, listOf(message.id))
-            ArchiveCache.forgetKept(account, dialogId, message.id)
-            KeptMedia.releaseSoon(account, InuHooks.slotGeneration(account))
-            return false
-        }
-        val archived = was || archiveMessage(db, account, dialogId, message)
-        if (keepInChat(account, dialogId, message, userInitiated, remoteSecretDelete)) {
-            (kept.get(dialogId) ?: ArrayList<Int>().also { kept.put(dialogId, it) }).add(message.id)
-            if (remoteSecretDelete && DialogObject.isEncryptedDialog(dialogId) && (message.ttl > 0 || (message.media?.ttl_seconds ?: 0) != 0)) {
-                clearStoredTimer(db, dialogId, message)
+        val keep = { (kept.get(dialogId) ?: ArrayList<Int>().also { kept.put(dialogId, it) }).add(message.id); Unit }
+        return archiveOrKeep(account, dialogId, message, userInitiated, keep) {
+            val was = ArchiveStore.isDeletedMessageArchived(db, dialogId, message.id)
+            if (was && userInitiated) {
+                ArchiveStore.deleteDeletedMessageEntries(db, dialogId, listOf(message.id))
+                ArchiveCache.forgetKept(account, dialogId, message.id)
+                KeptMedia.releaseSoon(account, InuHooks.slotGeneration(account))
+                return false
             }
+            val archived = was || archiveMessage(db, account, dialogId, message)
+            if (keepInChat(account, dialogId, message, userInitiated, remoteSecretDelete)) {
+                keep()
+                if (remoteSecretDelete && DialogObject.isEncryptedDialog(dialogId) && (message.ttl > 0 || (message.media?.ttl_seconds ?: 0) != 0)) {
+                    clearStoredTimer(db, dialogId, message)
+                }
+            }
+            archived
         }
-        return archived
+    }
+
+    @JvmStatic
+    fun onHistoryCleared(db: SQLiteDatabase, account: Int, dialogId: Long, message: TLRPC.Message, kept: ArrayList<Int>): Boolean {
+        val keep = { kept.add(message.id); Unit }
+        return archiveOrKeep(account, dialogId, message, false, keep) {
+            val archived = archiveMessage(db, account, dialogId, message)
+            if (archived && keepInChat(account, dialogId, message, false)) keep()
+            archived
+        }
     }
 
     // entiny: secret chats load ttl from the serialized message, while read tasks use the column
@@ -308,21 +364,22 @@ object DeletedMessagesHelper {
         val deletedAt = (System.currentTimeMillis() / 1000L).toInt()
         val storedPath = ArchiveStore.deletedMessageMediaPath(db, dialogId, msgId)
         val savedPath = storedPath?.takeIf { ArchiveMediaHelper.isUsable(File(it), message) }
-        if (storedPath != null && savedPath == null) {
-            ArchiveStore.clearDeletedMessageMediaPath(db, dialogId, msgId)
-            ArchiveCache.forgetDeletedMediaPath(account, dialogId, msgId)
-        }
-        ArchiveStore.saveDeletedMessage(db, dialogId, msgId, fromId, text, date, deletedAt, savedPath, message)
-        ArchiveCache.rememberKept(account, dialogId, msgId, deletedAt.toLong())
+        val staleMedia = storedPath != null && savedPath == null
         val hasMedia = hasArchivableMedia(message)
-        if (hasMedia) KeptMedia.protect(account, db, dialogId, msgId, message)
+        db.savepoint {
+            if (staleMedia) ArchiveStore.clearDeletedMessageMediaPath(db, dialogId, msgId)
+            ArchiveStore.saveDeletedMessage(db, dialogId, msgId, fromId, text, date, deletedAt, savedPath, message)
+            if (hasMedia) KeptMedia.protect(account, db, dialogId, msgId, message)
+            if (hasMedia && savedPath == null) ArchiveStore.putMediaTask(db, dialogId, msgId)
+        }
+        if (staleMedia) ArchiveCache.forgetDeletedMediaPath(account, dialogId, msgId)
+        ArchiveCache.rememberKept(account, dialogId, msgId, deletedAt.toLong())
         if (savedPath != null) {
             ArchiveCache.rememberDeletedMediaPath(account, dialogId, msgId, savedPath)
-            return
+        } else if (hasMedia) {
+            // entiny: the text is already archived, and the task row brings the attachment back after a restart
+            runCatching { saveMedia(account, dialogId, msgId, message) }.onFailure { FileLog.e("Archive media save failed", it) }
         }
-        if (!hasMedia) return
-        ArchiveStore.putMediaTask(db, dialogId, msgId)
-        saveMedia(account, dialogId, msgId, message)
     }
 
     private fun hasArchivableMedia(message: TLRPC.Message): Boolean {

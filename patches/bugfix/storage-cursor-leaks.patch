@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index fd04163c33..88660f3024 100644
+index 002cca273b..c750ddb95e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 @@ -2493,9 +2493,12 @@ public class MessagesStorage extends BaseController {
@@ -172,7 +172,7 @@ index fd04163c33..88660f3024 100644
              }
          });
      }
-@@ -18052,6 +18063,10 @@ public class MessagesStorage extends BaseController {
+@@ -18054,6 +18065,10 @@ public class MessagesStorage extends BaseController {
                      }
                      state_media.dispose();
                      state_media = null;
@@ -183,7 +183,7 @@ index fd04163c33..88660f3024 100644
                      if (state_webpage != null) {
                          state_webpage.dispose();
                          state_webpage = null;
-@@ -18127,6 +18142,9 @@ public class MessagesStorage extends BaseController {
+@@ -18129,6 +18144,9 @@ public class MessagesStorage extends BaseController {
                  if (state_media != null) {
                      state_media.dispose();
                  }

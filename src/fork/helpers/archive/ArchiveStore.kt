@@ -123,7 +123,7 @@ object ArchiveStore {
         val result = HashMap<Int, TLRPC.Message>()
         if (mids.isEmpty()) return result
         for (batch in mids.sqlIdBatches()) {
-            db.queryFinalized("SELECT mid, data FROM messages_v2 WHERE uid = ? AND mid IN (${batch.joinToString(",") { "?" }})", dialogId, *batch.toTypedArray()).useCursor { cursor ->
+            db.queryFinalized("SELECT mid, data, send_state FROM messages_v2 WHERE uid = ? AND mid IN (${batch.joinToString(",") { "?" }})", dialogId, *batch.toTypedArray()).useCursor { cursor ->
                 while (cursor.next()) {
                     val mid = cursor.intValue(0)
                     readTl(cursor, 1) { data ->
@@ -131,6 +131,7 @@ object ArchiveStore {
                     }?.let {
                         it.id = mid
                         it.dialog_id = dialogId
+                        if (cursor.intValue(2) == MessageObject.MESSAGE_SEND_STATE_EDITING) it.send_state = MessageObject.MESSAGE_SEND_STATE_EDITING
                         result[mid] = it
                     }
                 }
@@ -234,7 +235,10 @@ object ArchiveStore {
 
     internal fun saveEditHistory(db: SQLiteDatabase, dialogId: Long, msgId: Int, entry: EditEntry, needId: Boolean): Long {
         val date = entry.timestamp.toInt()
-        if (db.executeInt("SELECT 1 FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND date = ?", dialogId, msgId, date) == 1) return 0L
+        val saved = db.readList("SELECT date, text, media FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND date = ?", dialogId, msgId, date) { c ->
+            EditEntry(c.longValue(0), c.stringValue(1).orEmpty(), media = readTl(c, 2) { data -> TLRPC.MessageMedia.TLdeserialize(data, data.readInt32(false), false) })
+        }
+        if (saved.any { EditHistoryHelper.sameRevision(it, entry) }) return 0L
         val query = db.executeFast(
             "INSERT INTO inu_edit_history(dialog_id, msg_id, text, date, entities, media, archived_at, from_id) VALUES(?, ?, ?, ?, ?, ?, ?, ?)" +
                 (if (needId) " RETURNING id" else "")
