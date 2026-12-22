@@ -55,15 +55,28 @@ object ForwardProHelper {
         SEARCH(InuConfig.FORWARD_PRO_SEARCH),
     }
 
+    private fun unrestricted(controller: MessagesController, user: TLRPC.User): Boolean {
+        if (user.min || user.deleted || user.contact_require_premium || user.send_paid_messages_stars != 0L) return false
+        if (controller.blockePeers.indexOfKey(user.id) >= 0) return false
+        val full = controller.getUserFull(user.id)
+        if (full != null && (full.blocked || full.contact_require_premium || full.send_paid_messages_stars != 0L)) return false
+        val requirement = controller.isUserContactBlocked(user.id)
+        return !DialogObject.isPremiumBlocked(requirement) && DialogObject.getMessagesStarsPrice(requirement) == 0L
+    }
+
     @JvmStatic
     fun canSchedule(account: Int, did: Long, hasTopic: Boolean): Boolean {
         if (!InuConfig.FORWARD_PRO_ENABLED.value || !InuHooks.isSlotReady(account)) return false
         val controller = MessagesController.getInstance(account)
         if (DialogObject.isEncryptedDialog(did) || controller.isMonoForum(did) || controller.isForum(did) && !hasTopic) return false
-        if (controller.getSendPaidMessagesStars(did) > 0 || DialogObject.getMessagesStarsPrice(controller.isUserContactBlocked(did)) > 0) return false
-        if (DialogObject.isUserDialog(did)) return controller.getUser(did)?.bot == false
+        if (controller.getSendPaidMessagesStars(did) > 0) return false
+        if (DialogObject.isUserDialog(did)) {
+            val user = controller.getUser(did) ?: return false
+            return !user.bot && unrestricted(controller, user)
+        }
+        if (!DialogObject.isChatDialog(did)) return false
         val chat = controller.getChat(-did) ?: return false
-        return ChatObject.canWriteToChat(chat)
+        return !chat.min && chat.send_paid_messages_stars == 0L && ChatObject.canWriteToChat(chat)
     }
 
     @JvmStatic
@@ -153,14 +166,7 @@ object ForwardProHelper {
 
         fun bulkEnabled() = destinations != null && InuConfig.FORWARD_PRO_DESTINATIONS.value
 
-        fun allowsBulkUser(user: TLRPC.User): Boolean {
-            if (user.min || user.deleted || user.contact_require_premium || user.send_paid_messages_stars != 0L) return false
-            if (controller.blockePeers.indexOfKey(user.id) >= 0) return false
-            val full = controller.getUserFull(user.id)
-            if (full != null && (full.blocked || full.contact_require_premium || full.send_paid_messages_stars != 0L)) return false
-            val requirement = controller.isUserContactBlocked(user.id)
-            return !DialogObject.isPremiumBlocked(requirement) && DialogObject.getMessagesStarsPrice(requirement) == 0L
-        }
+        fun allowsBulkUser(user: TLRPC.User) = unrestricted(controller, user)
 
         fun allowsBulkChat(chat: TLRPC.Chat): Boolean =
             !chat.min && chat.send_paid_messages_stars == 0L &&
@@ -555,6 +561,32 @@ object ForwardProHelper {
             groups.count { it.second == 0L } + groups.filter { it.second != 0L }.distinct().size
         }
 
+        private val edited = batches.singleOrNull()?.rich
+        val hasRichEdit get() = edited != null
+        private var converted = false
+
+        fun confirmConversion(resume: Runnable): Boolean {
+            val rich = edited ?: return false
+            if (owner.messagesController.richEditorAllowed()) return false
+            RichCopyHelper.askToConvert(rich) {
+                if (!converted) {
+                    converted = true
+                    resume.run()
+                }
+            }
+            return true
+        }
+
+        fun prepareEditedSend(
+            did: Long, topic: MessageObject?, notify: Boolean, date: Int, repeat: Int, stars: Long, mono: Long,
+        ): Runnable? {
+            val rich = edited ?: return null
+            val source = messages.single()
+            if (converted) return RichCopyHelper.prepareText(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+            if (!owner.messagesController.richEditorAllowed()) return null
+            return RichCopyHelper.prepareRichCopy(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+        }
+
         fun canSend(did: Long): Boolean {
             if (UserConfig.selectedAccount != account || !InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
             if (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && messages.any {
@@ -580,11 +612,7 @@ object ForwardProHelper {
         ): Int {
             val sender = SendMessagesHelper.getInstance(account)
             for (batch in batches) {
-                val rich = batch.rich
-                if (rich != null) {
-                    RichCopyHelper.sendEdited(account, rich, batch.messages[0], did, topic, notify, scheduleDate, mono)
-                    continue
-                }
+                if (batch.rich != null) return -1
                 val outgoing = if (batch.copy) CopyList(batch.messages) else batch.messages
                 val result = sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, scheduleDate, repeat, topic, timestamp, stars, mono, null)
                 if (result != 0) return result
