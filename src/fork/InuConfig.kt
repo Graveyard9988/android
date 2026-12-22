@@ -452,6 +452,7 @@ object InuConfig {
 
     @JvmField val PULL_DOWN_ACTION = PullDownActionItem()
     @JvmField val CHAT_ALWAYS_SHOW_DOWN = flag("chat_always_show_down")
+    @JvmField val CHAT_KEEP_POSITION_ON_REPLY = flag("chat_keep_position_on_reply")
     @JvmField val CHAT_TWO_FINGER_SELECT = flag("chat_two_finger_select")
     @JvmField val CHAT_REMEMBER_ALL_REPLIES = flag("chat_remember_all_replies")
     val FORWARD_PRO_ENABLED = flag("forward_pro_enabled")

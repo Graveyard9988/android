@@ -3966,3 +3966,8 @@ message = "fix WebmEncoder native FFmpeg and FrameDrawer resource leaks"
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-20T20:47:41+03:30"
 message = "Add optional comment order and inline formatting to Forward Pro."
+
+[patches."chat/keep-position-on-reply.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-22T09:46:16+02:00"
+message = "Keep the reading position after replying while unread messages remain."

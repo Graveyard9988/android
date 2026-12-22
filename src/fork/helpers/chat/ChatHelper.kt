@@ -67,6 +67,11 @@ import org.telegram.ui.LaunchActivity
 
 object ChatHelper {
     @JvmStatic
+    fun keepsPositionAfterReply(message: MessageObject, unreadBelow: Int, threadId: Long): Boolean =
+        InuConfig.CHAT_KEEP_POSITION_ON_REPLY.value && unreadBelow > 0 && message.wasJustSent &&
+            message.isReply && message.replyMsgId.toLong() != threadId
+
+    @JvmStatic
     fun shouldUseEditedDate(currentAccount: Int): Boolean = when (InuConfig.EDITED_MESSAGE_DATE_MODE.value) {
         InuConfig.EditedMessageDateModeItem.EDIT_DATE -> true
         InuConfig.EditedMessageDateModeItem.SEND_DATE -> false
