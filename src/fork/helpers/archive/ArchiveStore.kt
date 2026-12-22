@@ -6,6 +6,7 @@ import desu.inugram.helpers.archive.EditHistoryHelper.EditEntry
 import desu.inugram.helpers.exec
 import desu.inugram.helpers.readList
 import desu.inugram.helpers.savepoint
+import desu.inugram.helpers.sqlIdBatches
 import desu.inugram.helpers.useCursor
 import java.io.File
 import org.telegram.SQLite.SQLiteCursor
@@ -16,9 +17,11 @@ import org.telegram.tgnet.TLRPC
 
 object ArchiveStore {
     fun clearEditHistory(db: SQLiteDatabase, dialogIds: Collection<Long>? = null) {
-        val where = dialogFilter(dialogIds)
-        val paths = collectMediaPaths(db, "inu_edit_history", where)
-        db.exec("DELETE FROM inu_edit_history WHERE $where")
+        val paths = ArrayList<String>()
+        for ((where, args) in dialogFilters(dialogIds)) {
+            paths.addAll(collectMediaPaths(db, "inu_edit_history", where, args))
+            db.exec("DELETE FROM inu_edit_history WHERE $where", *args.toTypedArray())
+        }
         deleteUnreferencedMediaFiles(db, paths)
     }
 
@@ -103,8 +106,8 @@ object ArchiveStore {
     fun loadMessagesForArchive(db: SQLiteDatabase, dialogId: Long, mids: Collection<Int>): Map<Int, TLRPC.Message> {
         val result = storedMessages(db, dialogId, mids)
         val missing = mids.filter { it !in result }
-        if (missing.isNotEmpty()) {
-            db.queryFinalized("SELECT msg_id, message FROM inu_deleted_messages WHERE dialog_id = ? AND msg_id IN (${missing.joinToString(",")}) AND message IS NOT NULL", dialogId).useCursor { c ->
+        for (batch in missing.sqlIdBatches()) {
+            db.queryFinalized("SELECT msg_id, message FROM inu_deleted_messages WHERE dialog_id = ? AND msg_id IN (${batch.joinToString(",") { "?" }}) AND message IS NOT NULL", dialogId, *batch.toTypedArray()).useCursor { c ->
                 while (c.next()) readMessageBlob(c, 1)?.let { result[c.intValue(0)] = it }
             }
         }
@@ -114,15 +117,17 @@ object ArchiveStore {
     fun storedMessages(db: SQLiteDatabase, dialogId: Long, mids: Collection<Int>): HashMap<Int, TLRPC.Message> {
         val result = HashMap<Int, TLRPC.Message>()
         if (mids.isEmpty()) return result
-        db.queryFinalized("SELECT mid, data FROM messages_v2 WHERE uid = ? AND mid IN (${mids.joinToString(",")})", dialogId).useCursor { cursor ->
-            while (cursor.next()) {
-                val mid = cursor.intValue(0)
-                readTl(cursor, 1) { data ->
-                    TLRPC.Message.TLdeserialize(data, data.readInt32(false), false)?.also { it.readAttachPath(data, 0) }
-                }?.let {
-                    it.id = mid
-                    it.dialog_id = dialogId
-                    result[mid] = it
+        for (batch in mids.sqlIdBatches()) {
+            db.queryFinalized("SELECT mid, data FROM messages_v2 WHERE uid = ? AND mid IN (${batch.joinToString(",") { "?" }})", dialogId, *batch.toTypedArray()).useCursor { cursor ->
+                while (cursor.next()) {
+                    val mid = cursor.intValue(0)
+                    readTl(cursor, 1) { data ->
+                        TLRPC.Message.TLdeserialize(data, data.readInt32(false), false)?.also { it.readAttachPath(data, 0) }
+                    }?.let {
+                        it.id = mid
+                        it.dialog_id = dialogId
+                        result[mid] = it
+                    }
                 }
             }
         }
@@ -132,16 +137,18 @@ object ArchiveStore {
     fun cachedNewsMessages(db: SQLiteDatabase, dialogId: Long, mids: Collection<Int>): Map<Int, TLRPC.Message> {
         if (mids.isEmpty()) return emptyMap()
         val result = HashMap<Int, TLRPC.Message>()
-        db.queryFinalized(
-            "SELECT mid, data FROM news_feed_messages WHERE uid = ? AND mid IN (${mids.joinToString(",")}) ORDER BY date DESC, feed_type DESC",
-            dialogId,
-        ).useCursor { cursor ->
-            while (cursor.next()) {
-                val mid = cursor.intValue(0)
-                if (mid in result) continue
-                val message = readMessageBlob(cursor, 1) ?: continue
-                if (message is TLRPC.TL_messageEmpty || message.id != mid || MessageObject.getDialogId(message) != dialogId) continue
-                result[mid] = message
+        for (batch in mids.sqlIdBatches()) {
+            db.queryFinalized(
+                "SELECT mid, data FROM news_feed_messages WHERE uid = ? AND mid IN (${batch.joinToString(",") { "?" }}) ORDER BY date DESC, feed_type DESC",
+                dialogId, *batch.toTypedArray(),
+            ).useCursor { cursor ->
+                while (cursor.next()) {
+                    val mid = cursor.intValue(0)
+                    if (mid in result) continue
+                    val message = readMessageBlob(cursor, 1) ?: continue
+                    if (message is TLRPC.TL_messageEmpty || message.id != mid || MessageObject.getDialogId(message) != dialogId) continue
+                    result[mid] = message
+                }
             }
         }
         return result
@@ -278,10 +285,16 @@ object ArchiveStore {
                 "ORDER BY e.date DESC, e.id DESC LIMIT ?", dialogId, before.date, before.id, limit,
         ) { it.intValue(0) }
 
-    internal fun loadEditHistory(db: SQLiteDatabase, dialogId: Long, ids: List<Int>): List<EditEntry> =
+    internal fun loadEditHistory(db: SQLiteDatabase, dialogId: Long, ids: List<Int>): List<EditEntry> {
+        val batches = ids.sqlIdBatches()
+        val entries = batches.flatMap { batch -> readEditBatch(db, dialogId, batch) }
+        return if (batches.size <= 1) entries else entries.sortedWith(compareBy({ it.timestamp }, { it.rowId }))
+    }
+
+    private fun readEditBatch(db: SQLiteDatabase, dialogId: Long, ids: List<Int>): List<EditEntry> =
         db.readList(
             "SELECT date, text, media_path, entities, media, id, msg_id, from_id FROM inu_edit_history " +
-                "WHERE dialog_id = ? AND msg_id IN (${ids.joinToString(",")}) ORDER BY date, id", dialogId,
+                "WHERE dialog_id = ? AND msg_id IN (${ids.joinToString(",") { "?" }}) ORDER BY date, id", dialogId, *ids.toTypedArray(),
         ) { c ->
             EditEntry(
                 c.longValue(0), c.stringValue(1).orEmpty(), c.stringValue(2),
@@ -292,7 +305,7 @@ object ArchiveStore {
         }
 
     fun deleteEditHistoryRevision(db: SQLiteDatabase, dialogId: Long, msgId: Int, rowId: Long) {
-        val mediaPaths = collectMediaPaths(db, "inu_edit_history", "dialog_id = $dialogId AND msg_id = $msgId AND id = $rowId")
+        val mediaPaths = collectMediaPaths(db, "inu_edit_history", "dialog_id = ? AND msg_id = ? AND id = ?", listOf(dialogId, msgId, rowId))
         db.exec("DELETE FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND id = ?", dialogId, msgId, rowId)
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
@@ -315,7 +328,9 @@ object ArchiveStore {
             cutoffUnixSec, limit,
         ) { it.longValue(0) to it.stringValue(1) }
         if (rows.isEmpty()) return 0
-        db.exec("DELETE FROM inu_edit_history WHERE id IN (${rows.joinToString(",") { it.first.toString() }})")
+        for (batch in rows.map { it.first }.sqlIdBatches()) {
+            db.exec("DELETE FROM inu_edit_history WHERE id IN (${batch.joinToString(",") { "?" }})", *batch.toTypedArray())
+        }
         deleteUnreferencedMediaFiles(db, rows.mapNotNull { it.second })
         return rows.size
     }
@@ -346,21 +361,26 @@ object ArchiveStore {
     }
 
     fun clearDeletedMessages(db: SQLiteDatabase, dialogIds: Collection<Long>? = null, includeHistory: Boolean = true) {
-        val where = dialogFilter(dialogIds)
-        val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where) +
-            if (includeHistory) collectMediaPaths(db, "inu_edit_history", where) else emptyList()
-        db.exec("DELETE FROM inu_deleted_messages WHERE $where")
-        db.exec("DELETE FROM inu_archive_media_tasks WHERE $where")
-        db.exec("DELETE FROM inu_kept_media WHERE $where")
-        if (includeHistory) db.exec("DELETE FROM inu_edit_history WHERE $where")
+        val mediaPaths = ArrayList<String>()
+        for ((where, args) in dialogFilters(dialogIds)) {
+            mediaPaths.addAll(collectMediaPaths(db, "inu_deleted_messages", where, args))
+            if (includeHistory) mediaPaths.addAll(collectMediaPaths(db, "inu_edit_history", where, args))
+            db.exec("DELETE FROM inu_deleted_messages WHERE $where", *args.toTypedArray())
+            db.exec("DELETE FROM inu_archive_media_tasks WHERE $where", *args.toTypedArray())
+            db.exec("DELETE FROM inu_kept_media WHERE $where", *args.toTypedArray())
+            if (includeHistory) db.exec("DELETE FROM inu_edit_history WHERE $where", *args.toTypedArray())
+        }
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
 
-    private fun dialogFilter(dialogIds: Collection<Long>?): String =
-        if (dialogIds == null) "1" else if (dialogIds.isEmpty()) "0" else "dialog_id IN (${dialogIds.joinToString(",")})"
+    // Null selects every dialog. An empty selection produces no statements.
+    private fun dialogFilters(ids: Collection<Long>?): List<Pair<String, List<Long>>> =
+        ids?.sqlIdBatches()?.map { batch ->
+            "dialog_id IN (${batch.joinToString(",") { "?" }})" to batch
+        } ?: listOf("1" to emptyList())
 
-    private fun collectMediaPaths(db: SQLiteDatabase, table: String, where: String): List<String> = try {
-        db.readList("SELECT DISTINCT media_path FROM $table WHERE media_path IS NOT NULL AND media_path != '' AND ($where)") { it.stringValue(0) }
+    private fun collectMediaPaths(db: SQLiteDatabase, table: String, where: String, args: List<Any> = emptyList()): List<String> = try {
+        db.readList("SELECT DISTINCT media_path FROM $table WHERE media_path IS NOT NULL AND media_path != '' AND ($where)", *args.toTypedArray()) { it.stringValue(0) }
     } catch (e: Throwable) {
         Log.e("ArchiveStore", "mediaPaths failed", e)
         emptyList()
@@ -410,14 +430,22 @@ object ArchiveStore {
     }
 
     fun getDeletedMessageIds(db: SQLiteDatabase, dialogIds: Collection<Long>? = null): Map<Long, List<Int>> =
-        db.queryFinalized("SELECT dialog_id, msg_id FROM inu_deleted_messages WHERE ${dialogFilter(dialogIds)}").messageIdsByDialog()
+        buildMap {
+            for ((where, args) in dialogFilters(dialogIds)) {
+                putAll(db.queryFinalized("SELECT dialog_id, msg_id FROM inu_deleted_messages WHERE $where", *args.toTypedArray()).messageIdsByDialog())
+            }
+        }
 
     fun deleteDeletedMessageEntries(db: SQLiteDatabase, dialogId: Long, mids: List<Int>) {
         if (mids.isEmpty()) return
-        val where = "dialog_id = $dialogId AND msg_id IN (${mids.joinToString(",")})"
-        val mediaPaths = collectMediaPaths(db, "inu_deleted_messages", where)
-        for (table in arrayOf("inu_deleted_messages", "inu_archive_media_tasks", "inu_kept_media")) {
-            db.exec("DELETE FROM $table WHERE $where")
+        val mediaPaths = ArrayList<String>()
+        for (batch in mids.sqlIdBatches()) {
+            val where = "dialog_id = ? AND msg_id IN (${batch.joinToString(",") { "?" }})"
+            val args = listOf<Any>(dialogId) + batch
+            mediaPaths.addAll(collectMediaPaths(db, "inu_deleted_messages", where, args))
+            for (table in arrayOf("inu_deleted_messages", "inu_archive_media_tasks", "inu_kept_media")) {
+                db.exec("DELETE FROM $table WHERE $where", *args.toTypedArray())
+            }
         }
         deleteUnreferencedMediaFiles(db, mediaPaths)
     }
@@ -425,8 +453,10 @@ object ArchiveStore {
     // entiny: delete directly from messages_v2 because markMessagesAsDeleted skips rows while save-deleted is enabled
     fun deleteSavedMessages(db: SQLiteDatabase, dialogId: Long, mids: List<Int>) {
         if (mids.isEmpty()) return
-        val idsStr = mids.joinToString(",")
-        db.exec("DELETE FROM messages_v2 WHERE uid = $dialogId AND mid IN ($idsStr)")
-        db.exec("DELETE FROM messages_topics WHERE uid = $dialogId AND mid IN ($idsStr)")
+        for (batch in mids.sqlIdBatches()) {
+            val idsStr = batch.joinToString(",") { "?" }
+            db.exec("DELETE FROM messages_v2 WHERE uid = ? AND mid IN ($idsStr)", dialogId, *batch.toTypedArray())
+            db.exec("DELETE FROM messages_topics WHERE uid = ? AND mid IN ($idsStr)", dialogId, *batch.toTypedArray())
+        }
     }
 }

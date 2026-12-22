@@ -128,7 +128,7 @@ pub fn version(root: &Path) -> Result<bool> {
             .ok_or("failed to read APP_VERSION_NAME / APP_VERSION_CODE")?[1]
             .to_owned())
     };
-    let base = find(r"(?m)^APP_VERSION_NAME=([^\r\n]+)")?;
+    let base = find(r"(?m)^APP_VERSION_NAME=([0-9A-Za-z._-]+)\r?$")?;
     let app_code = find(r"(?m)^APP_VERSION_CODE=([0-9]+)\r?$")?;
 
     let track = if variable("PRERELEASE") == "true" {
