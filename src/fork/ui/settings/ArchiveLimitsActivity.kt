@@ -3,12 +3,11 @@ package desu.inugram.ui.settings
 import android.view.View
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
-import desu.inugram.helpers.archive.ArchiveQuota
+import desu.inugram.helpers.archive.ArchiveFiles
 import desu.inugram.helpers.archive.ArchiveScope
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -33,44 +32,42 @@ class ArchiveLimitsActivity : SettingsPageActivity() {
         }
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuArchiveLimitInfo)))
         val current = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value
-        items.add(UItem.asButton(BUTTON_QUOTA, LocaleController.getString(R.string.InuArchiveQuota), ArchiveQuota.label(current)))
-        items.add(UItem.asShadow(when (current) {
-            ArchiveQuota.PAUSE -> ArchiveQuota.pauseInfo()
-            0 -> null
-            else -> LocaleController.getString(R.string.InuArchiveQuotaInfo)
-        }))
+        items.add(UItem.asButton(BUTTON_QUOTA, LocaleController.getString(R.string.InuArchiveQuota), ArchiveFiles.limitLabel(current)))
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuArchiveQuotaInfo)))
         items.add(mkTwoLineCheckItem(TOGGLE_PUBLIC, R.string.InuArchiveMediaPublic, R.string.InuArchiveMediaPublicInfo, InuConfig.ARCHIVE_MEDIA_PUBLIC.value))
         items.add(UItem.asShadow(null))
     }
 
     private fun showQuotas() {
-        val values = ArchiveQuota.options()
-        val current = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value
-        val labels = values.map { RadioDialogBuilder.Item(ArchiveQuota.label(it)) }
+        val values = ArchiveFiles.limitOptions()
+        val current = ArchiveFiles.normalizeLimit(InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value)
+        val labels = values.map { RadioDialogBuilder.Item(ArchiveFiles.limitLabel(it)) }
         showDialog(RadioDialogBuilder(context ?: return, getResourceProvider())
             .setTitle(LocaleController.getString(R.string.InuArchiveQuota))
-            .setSubtitle(ArchiveQuota.pauseInfo())
-            .setItems(labels, values.indexOf(current)) { _, index ->
-                if (values[index] != current) chooseQuota(current, values[index])
-            }.create())
+            .setSubtitle(LocaleController.getString(R.string.InuArchiveQuotaInfo))
+            .setItems(labels, values.indexOf(current)) { _, index -> chooseQuota(values[index]) }
+            .create())
     }
 
-    private fun chooseQuota(current: Int, chosen: Int) {
+    // entiny: choosing the current limit again is how a paused archive is allowed to delete its oldest files
+    private fun chooseQuota(chosen: Int) {
         fun applyQuota() {
             InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value = chosen
             listView?.adapter?.update(true)
-            for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-                if (UserConfig.getInstance(account).isClientActivated) ArchiveQuota.schedule(account)
-            }
         }
-        if (chosen <= 0 || current > 0 && chosen >= current) return applyQuota()
-        val dialog = AlertDialog.Builder(parentActivity ?: return)
-            .setTitle(LocaleController.getString(R.string.InuArchiveQuota) + " · " + ArchiveQuota.label(chosen))
-            .setMessage(LocaleController.getString(R.string.InuArchiveQuotaInfo))
-            .setPositiveButton(LocaleController.getString(R.string.Apply)) { _, _ -> applyQuota() }
-            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-            .create()
-        showDialog(dialog)
+        ArchiveFiles.isOverLimit(chosen) { over ->
+            if (!over) return@isOverLimit applyQuota()
+            if (isFinished) return@isOverLimit
+            showDialog(AlertDialog.Builder(parentActivity ?: return@isOverLimit)
+                .setTitle(LocaleController.getString(R.string.InuArchiveQuota) + " · " + ArchiveFiles.limitLabel(chosen))
+                .setMessage(LocaleController.getString(R.string.InuArchiveQuotaInfo))
+                .setPositiveButton(LocaleController.getString(R.string.Apply)) { _, _ ->
+                    applyQuota()
+                    ArchiveFiles.applyLimit()
+                }
+                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                .create())
+        }
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {

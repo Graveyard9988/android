@@ -202,10 +202,9 @@
     <string name="InuArchiveLimitWifi">حد الحجم عند استخدام Wi-Fi</string>
     <string name="InuArchiveQuota">حد حجم الأرشيف</string>
     <string name="InuArchiveQuotaPause">إيقاف مؤقت</string>
-    <string name="InuArchiveQuotaPauseInfo">عندما تشغل المرفقات المحفوظة لهذا الحساب %1$s، سيتوقف الأرشيف عن حفظ مرفقات جديدة. ستظل الملفات المحفوظة والرسائل وسجل التعديلات متاحة.</string>
+    <string name="InuArchiveQuotaPauseInfo">الحد هو %1$s. ما دام الأرشيف يتجاوزه، لا تُحفظ المرفقات الجديدة. اختر حدًا لحذف أقدم المرفقات.</string>
     <string name="InuArchiveMediaRefused">لا توجد مساحة متبقية في الأرشيف أو تتعذر قراءة مجلده. لا يتم حفظ المرفقات الجديدة.</string>
-    <string name="InuArchiveQuotaOff">متوقف</string>
-    <string name="InuArchiveQuotaInfo">يُطبَّق الحد على كل حساب على حدة. عند تجاوزه، تُحذف أقدم المرفقات نهائيًا. تبقى الرسائل وسجل التعديلات في الأرشيف.</string>
+    <string name="InuArchiveQuotaInfo">حد واحد لجميع الحسابات. عند بلوغه، تُحذف أقدم المرفقات نهائيًا لإفساح المجال. تبقى الرسائل وسجل التعديلات في الأرشيف.</string>
     <string name="InuArchiveMediaDeleteSelected">هل تريد حذف الملفات المحددة؟ ستُحذف من الأرشيف أيضًا.</string>
     <string name="InuArchiveMediaPublic">التنزيل في المجموعات والقنوات العامة</string>
     <string name="InuArchiveMediaPublicInfo">معطّل افتراضيًا: الدردشات العامة تستهلك أكبر قدر من البيانات. الملفات الموجودة على الجهاز تُحفظ على أي حال</string>
@@ -397,8 +396,8 @@
     <string name="InuArchiveMediaCounting">جارٍ الحساب…</string>
     <string name="InuArchiveMediaNoAccess">لا يمكن الوصول</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (يتعذر الوصول إلى بعض المجلدات)</string>
-    <string name="InuArchiveMediaSpaceOffer">تشغل نسخ مرفقات هذا الحساب %1$s. يمكنك مراجعة الملفات أو حذف جميع النسخ.</string>
-    <string name="InuArchiveMediaClearCopies">هل تريد حذف نسخ مرفقات الحساب %1$s (%2$s)؟ ستبقى الرسائل وسجل التعديلات والملفات الأصلية في مجلدات Telegram. لا يمكن استعادة النسخ المحذوفة.</string>
+    <string name="InuArchiveMediaSpaceOffer">تشغل المرفقات المحفوظة %1$s. يمكنك مراجعة الملفات أو حذفها كلها.</string>
+    <string name="InuArchiveMediaClearCopies">هل تريد حذف جميع المرفقات المحفوظة لكل الحسابات (%1$s)؟ ستبقى الرسائل وسجل التعديلات. لا يمكن استعادة الملفات المحذوفة.</string>
     <string name="InuArchiveMediaReview">مراجعة</string>
     <string name="InuArchiveMediaFreeSpace">تحرير مساحة</string>
     <string name="InuArchiveMediaLater">لاحقًا</string>

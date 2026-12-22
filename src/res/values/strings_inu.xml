@@ -203,10 +203,9 @@
     <string name="InuArchiveLimitWifi">Size limit on Wi-Fi</string>
     <string name="InuArchiveQuota">Archive size limit</string>
     <string name="InuArchiveQuotaPause">Pause</string>
-    <string name="InuArchiveQuotaPauseInfo">At %1$s per account, the archive stops saving new attachments. Existing files, messages and edit history stay available.</string>
+    <string name="InuArchiveQuotaPauseInfo">The limit is %1$s. While the archive is over it, new attachments are not saved. Choose a limit to delete the oldest ones.</string>
     <string name="InuArchiveMediaRefused">The archive has no room left or its folder cannot be read. New attachments are not saved.</string>
-    <string name="InuArchiveQuotaOff">Off</string>
-    <string name="InuArchiveQuotaInfo">This limit applies separately to each account. If an account exceeds it, the oldest attachments are permanently deleted. Messages and edit history stay in the archive.</string>
+    <string name="InuArchiveQuotaInfo">One limit for all accounts. When it is reached, the oldest attachments are permanently deleted to make room. Messages and edit history stay in the archive.</string>
     <string name="InuArchiveMediaDeleteSelected">Delete the selected files? They will be removed from the archive too.</string>
     <string name="InuArchiveMediaPublic">Download in public groups and channels</string>
     <string name="InuArchiveMediaPublicInfo">Off by default: public chats use the most traffic. Files already on the device are saved anyway</string>
@@ -387,8 +386,8 @@
     <string name="InuArchiveMediaCounting">Calculating…</string>
     <string name="InuArchiveMediaNoAccess">No access</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (some folders inaccessible)</string>
-    <string name="InuArchiveMediaSpaceOffer">Attachment copies for this account take up %1$s. You can review files or clear all copies.</string>
-    <string name="InuArchiveMediaClearCopies">Delete the attachment copies for account %1$s (%2$s)? You will keep the messages, edit history and original files in Telegram folders. Deleted copies cannot be recovered.</string>
+    <string name="InuArchiveMediaSpaceOffer">Saved attachments take up %1$s. You can review the files or delete them all.</string>
+    <string name="InuArchiveMediaClearCopies">Delete all saved attachments of every account (%1$s)? Messages and edit history stay. Deleted files cannot be recovered.</string>
     <string name="InuArchiveMediaReview">Review</string>
     <string name="InuArchiveMediaFreeSpace">Free up space</string>
     <string name="InuArchiveMediaLater">Later</string>

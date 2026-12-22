@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 95bbe35c5b..02ee49e5dc 100644
+index 345a3e5772..b1e3f79ef9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -2700,6 +2700,7 @@ public class ChatActivity extends BaseFragment implements
@@ -59,7 +59,7 @@ index 95bbe35c5b..02ee49e5dc 100644
                          showChannelMembershipMenu();
                      } else {
                          toggleMute(true);
-@@ -13443,7 +13446,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13444,7 +13447,7 @@ public class ChatActivity extends BaseFragment implements
  
      public void showBottomOverlayProgress(boolean show, boolean animated) {
          if (bottomOverlayProgress != null && isNewsChannel()) {
@@ -68,7 +68,7 @@ index 95bbe35c5b..02ee49e5dc 100644
                      ? Theme.key_featuredStickers_addButton : Theme.key_featuredStickers_buttonText;
              bottomOverlayProgress.setProgressColor(getThemedColor(bottomOverlayProgressColorKey));
          }
-@@ -18146,10 +18149,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -18147,10 +18150,18 @@ public class ChatActivity extends BaseFragment implements
          return ChatObject.isChannelAndNotMegaGroup(currentChat) && !isThreadChat() && chatMode == MODE_DEFAULT && getMessagesController().newsFeedAllowed();
      }
  
@@ -88,7 +88,7 @@ index 95bbe35c5b..02ee49e5dc 100644
          addToChatsOffer = true;
          AndroidUtilities.cancelRunOnUIThread(addToChatsOfferEnd);
          AndroidUtilities.runOnUIThread(addToChatsOfferEnd, ADD_TO_CHATS_OFFER_MS);
-@@ -18236,7 +18247,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18237,7 +18248,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void showChannelMembershipMenu() {
@@ -97,7 +97,7 @@ index 95bbe35c5b..02ee49e5dc 100644
          final boolean inNews = currentChat.in_news;
          final boolean muted = getMessagesController().isDialogMuted(dialog_id, 0);
          final TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialog_id);
-@@ -30140,6 +30151,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -30141,6 +30152,15 @@ public class ChatActivity extends BaseFragment implements
          if (bottomOverlayChatText == null || chatMode == MODE_SCHEDULED || getContext() == null) {
              return;
          }
@@ -113,7 +113,7 @@ index 95bbe35c5b..02ee49e5dc 100644
          bottomOverlayChatWaitsReply = false;
          bottomOverlayLinks = false;
  
-@@ -30263,11 +30283,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -30264,11 +30284,13 @@ public class ChatActivity extends BaseFragment implements
              long requestedTime = MessagesController.getNotificationsSettings(currentAccount).getLong("dialog_join_requested_time_" + dialog_id, -1);
              boolean shouldApply = false;
              if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLRPC.TL_channelForbidden)) {
@@ -130,7 +130,7 @@ index 95bbe35c5b..02ee49e5dc 100644
                              shouldApply = true;
                              if (requestedTime > 0 && System.currentTimeMillis() - requestedTime < 1000 * 60 * 2) {
                                  bottomOverlayChatText.setText(LocaleController.getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.ChannelJoinRequestSentNoCaps : R.string.GroupJoinRequestSentNoCaps), true);
-@@ -30278,7 +30300,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30279,7 +30301,7 @@ public class ChatActivity extends BaseFragment implements
                                  accentTextButton = true;
                              }
                          } else {
@@ -139,7 +139,7 @@ index 95bbe35c5b..02ee49e5dc 100644
                              else bottomOverlayChatText.setText(LocaleController.getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.ChannelJoinNoCaps : R.string.GroupJoinNoCaps));
                              bottomOverlayChatText.setEnabled(true);
                              showGiftButton = chatInfo != null && chatInfo.stargifts_available;
-@@ -30293,7 +30315,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30294,7 +30316,7 @@ public class ChatActivity extends BaseFragment implements
                      bottomOverlayChatText.setTextInfo(LocaleController.getString(R.string.ForumReplyToMessagesInTopic));
                      bottomOverlayChatText.setEnabled(false);
                  } else if (!isThreadChat()) {
@@ -148,7 +148,7 @@ index 95bbe35c5b..02ee49e5dc 100644
                          // [NEWS-ADD-CHATS] the offer, else the joined state
                          final boolean offer = addToChatsOffer && currentChat.in_news;
                          setChannelMembershipText(offer ? addToChatsLabel() : channelMembershipLabel(true),
-@@ -32352,6 +32374,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -32353,6 +32375,9 @@ public class ChatActivity extends BaseFragment implements
      @Override
      public void onResume() {
          super.onResume();

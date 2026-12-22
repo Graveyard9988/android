@@ -291,8 +291,8 @@ object ArchiveChatHistory {
                         message.realId = message.id
                         message.id = screen.nextId--
                         if (entry.rowId > 0) screen.rowIds[message.id] = entry.rowId
-                    } else if (!entry.mediaPath.isNullOrBlank()) {
-                        ArchiveCache.rememberDeletedMediaPath(screen.account, screen.dialogId, entry.originalMessageId, entry.mediaPath)
+                    } else if (entry.fileKey != null) {
+                        ArchiveCache.rememberFile(screen.account, screen.dialogId, entry.originalMessageId, entry.fileKey)
                     }
                     val obj = localMessageObject(screen.account, message)
                     if (screen.kind == KIND_EDITED) {

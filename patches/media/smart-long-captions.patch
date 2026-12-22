@@ -46,10 +46,10 @@ index 96fbf5c45e..ba2bcf3158 100644
                                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                      int mode = scheduled ? ChatActivity.MODE_SCHEDULED : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 339a22b89b..82c80ee36b 100644
+index 80b5dc79a0..26e71a7198 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13782,6 +13782,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -13783,6 +13783,9 @@ public class ChatActivity extends BaseFragment implements
                          editingMessageObject.messageOwner.invert_media = invertMedia;
                      }
                      if (button == 8 || button == 7 || button == 4 && !chatAttachAlert.getPhotoLayout().getSelectedPhotos().isEmpty()) {
@@ -59,7 +59,7 @@ index 339a22b89b..82c80ee36b 100644
                          if (chatAttachAlert != null && button != 8) {
                              chatAttachAlert.dismiss(true);
                          }
-@@ -13823,6 +13826,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13824,6 +13827,7 @@ public class ChatActivity extends BaseFragment implements
                                      info.livePhotoTimestampUs = photoEntry.livePhotoTimestampUs;
                                      info.caption = photoEntry.caption != null ? photoEntry.caption.toString() : null;
                                      info.entities = photoEntry.entities;

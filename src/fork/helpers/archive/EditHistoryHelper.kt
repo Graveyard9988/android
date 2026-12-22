@@ -38,6 +38,7 @@ object EditHistoryHelper {
         val fromId: Long = 0L,
         val message: TLRPC.Message? = null,
         val rowId: Long = 0L,
+        val fileKey: String? = null,
     )
 
     @JvmStatic
@@ -156,16 +157,17 @@ object EditHistoryHelper {
         val persist = Runnable {
             try {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
-                val rowId = ArchiveDatabase.write(account) { ArchiveStore.saveEditHistory(it, dialogId, msgId, kept, copyMedia) }
+                val plan = if (copyMedia) ArchiveFiles.plan(account, source, ArchiveScope.Kind.EDITED) else null
+                val saved = ArchiveDatabase.write(account) { archive ->
+                    ArchiveStore.saveEditHistory(archive, dialogId, msgId, kept, plan?.key).also {
+                        if (it && plan != null) ArchiveFiles.enqueue(archive, plan)
+                    }
+                }
                 synchronized(ArchiveCache.cacheLock) {
                     if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
                     ArchiveCache.rememberEdit(account, dialogId, msgId)
                 }
-                if (rowId <= 0L) return@Runnable
-                val plan = ArchiveMediaHelper.planMediaCopy(account, source, ArchiveScope.Kind.EDITED) ?: return@Runnable
-                ArchiveMediaHelper.keepOrCopy(account, "e:$account:$rowId", plan.pin(), generation) { archive, copied ->
-                    ArchiveMediaHelper.updateMediaPath(archive, "entiny_edits", "id = $rowId", copied)
-                }
+                if (saved) plan?.start(account)
             } catch (e: Throwable) {
                 org.telegram.messenger.FileLog.e("Edit history save failed", e)
             } finally {

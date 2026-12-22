@@ -203,10 +203,9 @@
     <string name="InuArchiveLimitWifi">Limite di dimensione con Wi-Fi</string>
     <string name="InuArchiveQuota">Limite di dimensione dell\'archivio</string>
     <string name="InuArchiveQuotaPause">Pausa</string>
-    <string name="InuArchiveQuotaPauseInfo">Quando gli allegati salvati di questo account occupano %1$s, l’archivio smette di salvarne di nuovi. I file salvati, i messaggi e la cronologia delle modifiche restano disponibili.</string>
+    <string name="InuArchiveQuotaPauseInfo">Il limite è %1$s. Finché l’archivio lo supera, i nuovi allegati non vengono salvati. Scegli un limite per eliminare i più vecchi.</string>
     <string name="InuArchiveMediaRefused">Nell’archivio non c’è più spazio o la sua cartella non è leggibile. I nuovi allegati non vengono salvati.</string>
-    <string name="InuArchiveQuotaOff">Disattivato</string>
-    <string name="InuArchiveQuotaInfo">Il limite si applica separatamente a ciascun account. Se viene superato, gli allegati più vecchi vengono eliminati definitivamente. I messaggi e la cronologia delle modifiche restano disponibili.</string>
+    <string name="InuArchiveQuotaInfo">Un solo limite per tutti gli account. Quando viene raggiunto, gli allegati più vecchi vengono eliminati definitivamente per fare spazio. I messaggi e la cronologia delle modifiche restano nell’archivio.</string>
     <string name="InuArchiveMediaDeleteSelected">Eliminare i file selezionati? Verranno rimossi anche dall’archivio.</string>
     <string name="InuArchiveMediaPublic">Scarica nei gruppi e canali pubblici</string>
     <string name="InuArchiveMediaPublicInfo">Disattivato per impostazione predefinita: le chat pubbliche consumano più dati. I file già sul dispositivo vengono salvati comunque</string>
@@ -392,8 +391,8 @@
     <string name="InuArchiveMediaCounting">Calcolo in corso…</string>
     <string name="InuArchiveMediaNoAccess">Accesso non disponibile</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (alcune cartelle non sono accessibili)</string>
-    <string name="InuArchiveMediaSpaceOffer">Le copie degli allegati di questo account occupano %1$s. Puoi controllare i file o eliminare tutte le copie.</string>
-    <string name="InuArchiveMediaClearCopies">Eliminare le copie degli allegati dell’account %1$s (%2$s)? I messaggi, la cronologia delle modifiche e gli originali nelle cartelle di Telegram rimarranno disponibili. Non potrai recuperare le copie eliminate.</string>
+    <string name="InuArchiveMediaSpaceOffer">Gli allegati salvati occupano %1$s. Puoi controllare i file o eliminarli tutti.</string>
+    <string name="InuArchiveMediaClearCopies">Eliminare tutti gli allegati salvati di ogni account (%1$s)? I messaggi e la cronologia delle modifiche rimarranno. Non potrai recuperare i file eliminati.</string>
     <string name="InuArchiveMediaReview">Esamina</string>
     <string name="InuArchiveMediaFreeSpace">Libera spazio</string>
     <string name="InuArchiveMediaLater">Più tardi</string>

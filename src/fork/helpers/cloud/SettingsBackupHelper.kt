@@ -8,7 +8,7 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.InuPrefs
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ReleaseDefaultsFreeze
-import desu.inugram.helpers.archive.ArchiveQuota
+import desu.inugram.helpers.archive.ArchiveFiles
 import desu.inugram.ui.settings.SettingsImportConfirmSheet
 import org.json.JSONArray
 import org.json.JSONObject
@@ -289,7 +289,7 @@ object SettingsBackupHelper {
 
     private fun isValidInuValue(key: String, value: Any): Boolean = when (key) {
         InuConfig.DELETED_MESSAGES_TTL.key -> value is Int && value >= 0
-        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key -> value is Int && value >= ArchiveQuota.PAUSE
+        InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key -> value is Int && value >= -1
         else -> true
     }
 
@@ -350,7 +350,7 @@ object SettingsBackupHelper {
         val curQuota = (inuSnap[InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key] as? Number)?.toInt()
             ?: InuConfig.ARCHIVE_MEDIA_QUOTA_GB.default
         val incQuota = inuPuts[InuConfig.ARCHIVE_MEDIA_QUOTA_GB.key] as? Int
-        val quotaStricter = incQuota != null && isStricterLimit(curQuota, incQuota)
+        val quotaStricter = incQuota != null && isStricterLimit(ArchiveFiles.normalizeLimit(curQuota), ArchiveFiles.normalizeLimit(incQuota))
 
         if (!ttlStricter && !quotaStricter) return null
         return StricterArchiveLimits(
@@ -501,6 +501,7 @@ object SettingsBackupHelper {
             InuConfig.ACCOUNT_ORDER.key,
             InuConfig.LINKED_CHATS_LIST.key,
             InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.key,
+            InuConfig.ARCHIVE_FILES_SETTLED.key,
             InuConfig.ARCHIVE_SCOPE_MIGRATED.key,
             InuConfig.ARCHIVE_SCOPE_KINDS_MIGRATED.key,
             InuConfig.AI_PROVIDER_GROQ_KEY.key,
@@ -684,7 +685,7 @@ object SettingsBackupHelper {
         }
         if (limits.hasQuota) {
             val label = LocaleController.getString(R.string.InuArchiveQuota)
-            lines.add("• $label: ${ArchiveQuota.label(limits.currentQuotaGb!!)} → ${ArchiveQuota.label(limits.incomingQuotaGb!!)}")
+            lines.add("• $label: ${ArchiveFiles.limitLabel(limits.currentQuotaGb!!)} → ${ArchiveFiles.limitLabel(limits.incomingQuotaGb!!)}")
         }
         val dialog = AlertDialog.Builder(ctx, fragment.resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuBackupArchiveLimitsTitle))

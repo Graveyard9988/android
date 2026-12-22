@@ -202,10 +202,9 @@
     <string name="InuArchiveLimitWifi">Лимит размера по Wi-Fi</string>
     <string name="InuArchiveQuota">Лимит размера архива</string>
     <string name="InuArchiveQuotaPause">Пауза</string>
-    <string name="InuArchiveQuotaPauseInfo">Когда сохранённые вложения этого аккаунта займут %1$s, архив перестанет сохранять новые. Сохранённые файлы, сообщения и история правок останутся доступны.</string>
+    <string name="InuArchiveQuotaPauseInfo">Лимит — %1$s. Пока архив больше него, новые вложения не сохраняются. Выберите лимит, чтобы удалить самые старые.</string>
     <string name="InuArchiveMediaRefused">В архиве не осталось места или его папка недоступна. Новые вложения не сохраняются.</string>
-    <string name="InuArchiveQuotaOff">Выключен</string>
-    <string name="InuArchiveQuotaInfo">Лимит действует для каждого аккаунта отдельно. При превышении старые вложения удаляются без возможности восстановления. Сообщения и история правок остаются в архиве.</string>
+    <string name="InuArchiveQuotaInfo">Один лимит на все аккаунты. Когда он достигнут, самые старые вложения удаляются без возможности восстановления, чтобы освободить место. Сообщения и история правок остаются в архиве.</string>
     <string name="InuArchiveMediaDeleteSelected">Удалить выбранные файлы? Они пропадут и из архива.</string>
     <string name="InuArchiveMediaPublic">Загружать в публичных группах и каналах</string>
     <string name="InuArchiveMediaPublicInfo">По умолчанию выключено: публичные чаты тратят больше всего трафика. Файлы, которые уже есть на устройстве, сохраняются в любом случае</string>
@@ -391,8 +390,8 @@
     <string name="InuArchiveMediaCounting">Подсчёт…</string>
     <string name="InuArchiveMediaNoAccess">Нет доступа</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (некоторые папки недоступны)</string>
-    <string name="InuArchiveMediaSpaceOffer">Копии вложений этого аккаунта занимают %1$s. Можно просмотреть файлы или удалить все копии.</string>
-    <string name="InuArchiveMediaClearCopies">Удалить копии вложений аккаунта %1$s (%2$s)? Сообщения, история правок и оригиналы в папках Telegram останутся. Восстановить удалённые копии будет невозможно.</string>
+    <string name="InuArchiveMediaSpaceOffer">Сохранённые вложения занимают %1$s. Можно просмотреть файлы или удалить их все.</string>
+    <string name="InuArchiveMediaClearCopies">Удалить все сохранённые вложения всех аккаунтов (%1$s)? Сообщения и история правок останутся. Восстановить удалённые файлы будет невозможно.</string>
     <string name="InuArchiveMediaReview">Просмотреть</string>
     <string name="InuArchiveMediaFreeSpace">Освободить место</string>
     <string name="InuArchiveMediaLater">Позже</string>

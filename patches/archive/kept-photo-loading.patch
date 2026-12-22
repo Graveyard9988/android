@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index ec29331c82..e849a394c6 100644
+index ec29331c82..b78261f65c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 @@ -1087,7 +1087,8 @@ public class ImageLoader {
@@ -45,7 +45,7 @@ index ec29331c82..e849a394c6 100644
 -                    if (onlyCache || cacheFileExists || cacheFile.exists()) {
 +                    boolean local = onlyCache || cacheFileExists || cacheFile.exists();
 +                    if ((!local || img.size > 0) && thumb == 0 && cacheType != 2 && parentObject instanceof MessageObject) {
-+                        File archived = desu.inugram.helpers.archive.ArchiveMediaHelper.archivedImage(currentAccount, (MessageObject) parentObject, imageLocation, cacheFile);
++                        File archived = desu.inugram.helpers.archive.ArchiveFiles.archivedImage(currentAccount, (MessageObject) parentObject, imageLocation, cacheFile);
 +                        if (archived != null) {
 +                            cacheFile = archived;
 +                            img.size = 0;

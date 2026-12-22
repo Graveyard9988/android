@@ -22,9 +22,8 @@ class ArchiveException(message: String, cause: Throwable? = null) : RuntimeExcep
 
 // entiny: one file and one connection for every account, outside the folders stock and "clear cache" delete
 object ArchiveDatabase {
-    private const val VERSION = 1
-
-    private val SCHEMA = listOf(
+    // entiny: one list per version, applied in order; a released list never changes
+    private val MIGRATIONS = listOf(listOf(
         "CREATE TABLE entiny_deleted(user_id INTEGER NOT NULL, dialog_id INTEGER NOT NULL, msg_id INTEGER NOT NULL, from_id INTEGER, " +
             "date INTEGER, deleted_at INTEGER, text TEXT, media_path TEXT, message BLOB, PRIMARY KEY(user_id, dialog_id, msg_id))",
         "CREATE INDEX idx_entiny_deleted_dialog_date ON entiny_deleted(user_id, dialog_id, date, msg_id)",
@@ -44,7 +43,20 @@ object ArchiveDatabase {
             "name TEXT NOT NULL, path TEXT, PRIMARY KEY(user_id, dialog_id, msg_id, name))",
         "CREATE TABLE entiny_imports(user_id INTEGER NOT NULL, source TEXT NOT NULL, name TEXT NOT NULL, cursor INTEGER NOT NULL, " +
             "base INTEGER NOT NULL, done INTEGER NOT NULL, PRIMARY KEY(user_id, source, name))",
-    )
+    ), listOf(
+        "CREATE TABLE entiny_files(key TEXT PRIMARY KEY, path TEXT NOT NULL, source TEXT, size INTEGER NOT NULL DEFAULT 0, " +
+            "state INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, used_at INTEGER NOT NULL DEFAULT 0)",
+        "CREATE INDEX idx_entiny_files_age ON entiny_files(state, used_at, size)",
+        "CREATE INDEX idx_entiny_files_path ON entiny_files(path)",
+        "ALTER TABLE entiny_deleted RENAME COLUMN media_path TO file_key",
+        "ALTER TABLE entiny_edits RENAME COLUMN media_path TO file_key",
+        "UPDATE entiny_deleted SET file_key = NULL WHERE file_key = ''",
+        "UPDATE entiny_edits SET file_key = NULL WHERE file_key = ''",
+        "INSERT INTO entiny_files(key, path, state, used_at) SELECT file_key, file_key, ${ArchiveFiles.LEGACY}, MAX(t) FROM (" +
+            "SELECT file_key, COALESCE(deleted_at, date, 0) AS t FROM entiny_deleted WHERE file_key IS NOT NULL UNION ALL " +
+            "SELECT file_key, COALESCE(archived_at, date, 0) FROM entiny_edits WHERE file_key IS NOT NULL) GROUP BY file_key",
+    ))
+    private val VERSION = MIGRATIONS.size
 
     internal val folder: File
         get() = File(ApplicationLoader.applicationContext.noBackupFilesDir, "entiny")
@@ -58,7 +70,11 @@ object ArchiveDatabase {
     // entiny: set when stock opens the slot's database, so work queued before a login or logout never lands on the wrong user
     private val owners = AtomicLongArray(UserConfig.MAX_ACCOUNT_COUNT)
 
-    internal fun exists(): Boolean = file.exists()
+    @Volatile
+    private var opened = false
+    private val found by lazy { file.exists() }
+
+    internal fun exists(): Boolean = opened || found
 
     internal fun owner(account: Int): Long = owners.get(account)
 
@@ -74,6 +90,7 @@ object ArchiveDatabase {
         } catch (e: Throwable) {
             FileLog.e("Archive was not prepared", e)
         }
+        ArchiveFiles.onArchiveOpened(account, storage)
     }
 
     internal fun signedInUser(account: Int): Long {
@@ -142,6 +159,7 @@ object ArchiveDatabase {
             open(file)
         }
         database = db
+        opened = true
         return db
     }
 
@@ -154,8 +172,8 @@ object ArchiveDatabase {
             }
             val version = db.executeInt("PRAGMA user_version") ?: 0
             if (version > VERSION) throw ArchiveException("Archive version $version is newer than this app")
-            if (version == 0) db.savepoint {
-                SCHEMA.forEach { db.exec(it) }
+            if (version < VERSION) db.savepoint {
+                for (statements in MIGRATIONS.drop(version)) statements.forEach { db.exec(it) }
                 db.exec("PRAGMA user_version = $VERSION")
             }
             return db

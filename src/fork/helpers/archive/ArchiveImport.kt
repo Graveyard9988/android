@@ -102,42 +102,47 @@ object ArchiveImport {
         if (account >= 0) complete.add(account)
     }
 
-    private class Step(val table: String, val copy: (from: Long, to: Long, base: Long) -> String, val missing: String?)
+    private class Step(val table: String, val copy: (from: Long, to: Long, base: Long) -> List<String>, val missing: String?)
 
     private fun steps(userId: Long, first: Boolean): List<Step> {
         fun parent(extra: String = "") = "EXISTS (SELECT 1 FROM entiny_deleted d WHERE d.user_id = $userId " +
             "AND d.dialog_id = l.dialog_id AND d.msg_id = l.msg_id$extra)"
         fun page(from: Long, to: Long) = "l.rowid > $from AND l.rowid <= $to AND $HAS_KEY"
+        // entiny: the file row comes in the same transaction as the row that refers to it
+        fun files(table: String, time: String, from: Long, to: Long) = "INSERT OR IGNORE INTO entiny_files(key, path, state, used_at) " +
+            "SELECT l.media_path, l.media_path, ${ArchiveFiles.LEGACY}, COALESCE(l.$time, l.date, 0) FROM legacy.$table l " +
+            "WHERE ${page(from, to)} AND l.media_path != ''"
         val sameEdit = "e.user_id = $userId AND e.dialog_id = l.dialog_id AND e.msg_id = l.msg_id " +
             "AND e.date IS l.date AND e.text IS l.text AND e.media IS l.media"
         return listOf(
             // entiny: protection first, so a file is never unprotected while its row is already here
             Step(KEPT, { from, to, _ ->
-                "INSERT OR IGNORE INTO entiny_kept_media(user_id, dialog_id, msg_id, name, path) " +
+                listOf("INSERT OR IGNORE INTO entiny_kept_media(user_id, dialog_id, msg_id, name, path) " +
                     "SELECT $userId, l.dialog_id, l.msg_id, l.name, l.path FROM legacy.$KEPT l WHERE ${page(from, to)}" +
-                    if (first) "" else " AND NOT ${parent()}"
+                    if (first) "" else " AND NOT ${parent()}")
             }, if (!first) null else "SELECT COUNT(*) FROM legacy.$KEPT l WHERE $HAS_KEY AND NOT EXISTS (SELECT 1 FROM entiny_kept_media k " +
                 "WHERE k.user_id = $userId AND k.dialog_id = l.dialog_id AND k.msg_id = l.msg_id AND k.name = l.name)"),
             Step(DELETED, { from, to, _ ->
-                "INSERT INTO entiny_deleted(user_id, dialog_id, msg_id, from_id, date, deleted_at, text, media_path, message) " +
-                    "SELECT $userId, l.dialog_id, l.msg_id, l.from_id, l.date, l.deleted_at, l.text, l.media_path, " +
+                listOf(files(DELETED, "deleted_at", from, to), "INSERT INTO entiny_deleted(user_id, dialog_id, msg_id, from_id, date, deleted_at, text, file_key, message) " +
+                    "SELECT $userId, l.dialog_id, l.msg_id, l.from_id, l.date, l.deleted_at, l.text, NULLIF(l.media_path, ''), " +
                     "COALESCE(l.message, (SELECT m.data FROM legacy.messages_v2 m WHERE m.uid = l.dialog_id AND m.mid = l.msg_id)) " +
                     "FROM legacy.$DELETED l WHERE ${page(from, to)} " +
                     "ON CONFLICT(user_id, dialog_id, msg_id) DO UPDATE SET " +
                     "deleted_at = MIN(COALESCE(deleted_at, excluded.deleted_at), COALESCE(excluded.deleted_at, deleted_at)), " +
-                    "text = COALESCE(NULLIF(text, ''), excluded.text), media_path = COALESCE(media_path, excluded.media_path), " +
-                    "message = COALESCE(message, excluded.message)"
+                    "text = COALESCE(NULLIF(text, ''), excluded.text), " +
+                    "file_key = CASE WHEN file_key IN (SELECT key FROM entiny_files) THEN file_key ELSE excluded.file_key END, " +
+                    "message = COALESCE(message, excluded.message)")
             }, "SELECT COUNT(*) FROM legacy.$DELETED l WHERE $HAS_KEY AND NOT ${parent(" AND (l.message IS NULL OR d.message IS NOT NULL)")}"),
             Step(EDITS, { from, to, base ->
-                "INSERT INTO entiny_edits(user_id, dialog_id, msg_id, from_id, date, archived_at, text, entities, media, media_path) " +
-                    "SELECT $userId, l.dialog_id, l.msg_id, l.from_id, l.date, l.archived_at, l.text, l.entities, l.media, l.media_path " +
+                listOf(files(EDITS, "archived_at", from, to), "INSERT INTO entiny_edits(user_id, dialog_id, msg_id, from_id, date, archived_at, text, entities, media, file_key) " +
+                    "SELECT $userId, l.dialog_id, l.msg_id, l.from_id, l.date, l.archived_at, l.text, l.entities, l.media, NULLIF(l.media_path, '') " +
                     "FROM legacy.$EDITS l WHERE ${page(from, to)} " +
-                    "AND NOT EXISTS (SELECT 1 FROM entiny_edits e WHERE e.id <= $base AND $sameEdit) ORDER BY l.rowid"
+                    "AND NOT EXISTS (SELECT 1 FROM entiny_edits e WHERE e.id <= $base AND $sameEdit) ORDER BY l.rowid")
             }, "SELECT COUNT(*) FROM legacy.$EDITS l WHERE $HAS_KEY AND NOT EXISTS (SELECT 1 FROM entiny_edits e WHERE $sameEdit)"),
             Step(TASKS, { from, to, _ ->
-                "INSERT OR IGNORE INTO entiny_media_tasks(user_id, dialog_id, msg_id, attempts) " +
+                listOf("INSERT OR IGNORE INTO entiny_media_tasks(user_id, dialog_id, msg_id, attempts) " +
                     "SELECT $userId, l.dialog_id, l.msg_id, l.attempts FROM legacy.$TASKS l " +
-                    "WHERE ${page(from, to)} AND ${parent(" AND COALESCE(d.media_path, '') = ''")}"
+                    "WHERE ${page(from, to)} AND ${parent(" AND d.file_key IS NULL")}")
             }, null),
         )
     }
@@ -182,7 +187,7 @@ object ArchiveImport {
             ).useCursor { if (it.next() && !it.isNull(0)) it.longValue(0) else null } ?: break
             if (ArchiveDatabase.folder.usableSpace < MIN_FREE_BYTES) throw ArchiveException("Not enough space to import the archive")
             db.savepoint {
-                db.finish(step.copy(position, last, base))
+                step.copy(position, last, base).forEach { db.finish(it) }
                 db.finish("UPDATE entiny_imports SET cursor = $last $key", *state)
             }
             position = last

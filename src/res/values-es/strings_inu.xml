@@ -203,10 +203,9 @@
     <string name="InuArchiveLimitWifi">Límite de tamaño con Wi-Fi</string>
     <string name="InuArchiveQuota">Límite de tamaño del archivo</string>
     <string name="InuArchiveQuotaPause">Pausa</string>
-    <string name="InuArchiveQuotaPauseInfo">Al llegar a %1$s por cuenta, el archivo dejará de guardar adjuntos nuevos. Se conservarán los archivos guardados, los mensajes y el historial de ediciones.</string>
+    <string name="InuArchiveQuotaPauseInfo">El límite es de %1$s. Mientras el archivo lo supere, no se guardarán adjuntos nuevos. Elige un límite para borrar los más antiguos.</string>
     <string name="InuArchiveMediaRefused">No queda espacio en el archivo o no se puede leer su carpeta. Los adjuntos nuevos no se guardan.</string>
-    <string name="InuArchiveQuotaOff">Desactivado</string>
-    <string name="InuArchiveQuotaInfo">El límite se aplica por separado a cada cuenta. Al superarlo, se eliminan definitivamente los adjuntos más antiguos. Los mensajes y el historial de ediciones se conservan en el archivo.</string>
+    <string name="InuArchiveQuotaInfo">Un único límite para todas las cuentas. Al alcanzarlo, se eliminan definitivamente los adjuntos más antiguos para hacer sitio. Los mensajes y el historial de ediciones se conservan en el archivo.</string>
     <string name="InuArchiveMediaDeleteSelected">¿Eliminar los archivos seleccionados? También se eliminarán del archivo.</string>
     <string name="InuArchiveMediaPublic">Descargar en grupos y canales públicos</string>
     <string name="InuArchiveMediaPublicInfo">Desactivado por defecto: los chats públicos gastan más datos. Los archivos que ya están en el dispositivo se guardan igualmente</string>
@@ -392,8 +391,8 @@
     <string name="InuArchiveMediaCounting">Calculando…</string>
     <string name="InuArchiveMediaNoAccess">Sin acceso</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (algunas carpetas son inaccesibles)</string>
-    <string name="InuArchiveMediaSpaceOffer">Las copias de adjuntos de esta cuenta ocupan %1$s. Puedes revisar los archivos o borrar todas las copias.</string>
-    <string name="InuArchiveMediaClearCopies">¿Borrar las copias de adjuntos de la cuenta %1$s (%2$s)? Se conservarán los mensajes, el historial de ediciones y los originales en las carpetas de Telegram. No podrás recuperar las copias borradas.</string>
+    <string name="InuArchiveMediaSpaceOffer">Los adjuntos guardados ocupan %1$s. Puedes revisar los archivos o borrarlos todos.</string>
+    <string name="InuArchiveMediaClearCopies">¿Borrar todos los adjuntos guardados de todas las cuentas (%1$s)? Se conservarán los mensajes y el historial de ediciones. No podrás recuperar los archivos borrados.</string>
     <string name="InuArchiveMediaReview">Revisar</string>
     <string name="InuArchiveMediaFreeSpace">Liberar espacio</string>
     <string name="InuArchiveMediaLater">Más tarde</string>

@@ -5,7 +5,7 @@ import desu.inugram.helpers.archive.ArchiveDatabase
 import desu.inugram.helpers.archive.ArchiveStore
 import desu.inugram.InuConfig
 import desu.inugram.helpers.archive.ArchiveCache
-import desu.inugram.helpers.archive.ArchiveMediaHelper
+import desu.inugram.helpers.archive.ArchiveFiles
 import desu.inugram.helpers.dialogs.RecentChatsHelper
 import desu.inugram.helpers.pillstack.ExchangeRates
 import desu.inugram.helpers.pillstack.GoldPrice
@@ -23,15 +23,15 @@ object CacheStatsHelper {
 
     data class Stat(val kind: Kind, val count: Int, val size: Long)
 
-    internal class Snapshot(val stats: List<Stat>, val media: ArchiveMediaHelper.SavedUsage)
+    internal class Snapshot(val stats: List<Stat>, val media: ArchiveFiles.Usage)
 
     internal fun load(account: Int, onResult: (Snapshot?) -> Unit) {
         val generation = InuHooks.slotGeneration(account)
         val userId = UserConfig.getInstance(account).clientUserId
-        fun scan(rows: List<Stat>, paths: List<String>) {
-            ArchiveMediaHelper.postMediaWork {
-                val media = ArchiveMediaHelper.scanSavedUsage(userId, paths)
-                val aggregate = Stat(Kind.MEDIA, media.accounts.values.sumOf { it.count }, media.accounts.values.sumOf { it.bytes })
+        fun scan(rows: List<Stat>) {
+            ArchiveFiles.post {
+                val media = ArchiveFiles.measure()
+                val aggregate = Stat(Kind.MEDIA, media.count, media.bytes)
                 AndroidUtilities.runOnUIThread {
                     val current = InuHooks.isCurrentSlot(account, generation) &&
                         UserConfig.getInstance(account).clientUserId == userId
@@ -41,16 +41,15 @@ object CacheStatsHelper {
         }
         val storage = MessagesStorage.getInstance(account)
         if (storage == null) {
-            scan(emptyList(), emptyList())
+            scan(emptyList())
             return
         }
         storage.storageQueue.postRunnable {
             val db = storage.database
             if (db == null || !InuHooks.isCurrentSlot(account, generation)) {
-                scan(emptyList(), emptyList())
+                scan(emptyList())
                 return@postRunnable
             }
-            val paths = runCatching { ArchiveDatabase.read(account) { ArchiveStore.externalMediaPaths(it) }.orEmpty() }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
             val rows = runCatching {
                 val deleted = ArchiveDatabase.read(account) { ArchiveStore.rowStat(it, edits = false) }
                 val edits = ArchiveDatabase.read(account) { ArchiveStore.rowStat(it, edits = true) }
@@ -69,7 +68,7 @@ object CacheStatsHelper {
                     Stat(Kind.LOGS, logs.size, logs.sumOf { it.length() }),
                 )
             }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
-            scan(rows, paths)
+            scan(rows)
         }
     }
 

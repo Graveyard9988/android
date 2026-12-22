@@ -9,7 +9,6 @@ import desu.inugram.helpers.readList
 import desu.inugram.helpers.savepoint
 import desu.inugram.helpers.sqlIdBatches
 import desu.inugram.helpers.useCursor
-import java.io.File
 import org.telegram.SQLite.SQLiteCursor
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessageObject
@@ -18,69 +17,72 @@ import org.telegram.tgnet.TLRPC
 
 object ArchiveStore {
     fun clearEditHistory(archive: Archive, dialogIds: Collection<Long>? = null) {
-        val paths = ArrayList<String>()
-        for ((where, args) in dialogFilters(archive, dialogIds)) {
-            paths.addAll(collectMediaPaths(archive, "entiny_edits", where, args))
-            erase(archive, "entiny_edits", where, args)
+        for ((where, args) in dialogFilters(archive, dialogIds)) erase(archive, "entiny_edits", where, args)
+        ArchiveFiles.sweepSoon()
+    }
+
+    // entiny: a message of the tables that only protected files by name; attempts is null when no download was pending
+    internal class LegacyMedia(
+        val userId: Long, val dialogId: Long, val msgId: Int, val archived: Boolean, val fileKey: String?, val message: TLRPC.Message?,
+        val deletedAt: Long, val attempts: Int?, val paths: List<String>,
+    )
+
+    internal fun legacyMedia(db: SQLiteDatabase, limit: Int): List<LegacyMedia> = db.readList(
+        "SELECT t.user_id, t.dialog_id, t.msg_id, d.file_key, d.message, COALESCE(d.deleted_at, d.date, 0), m.attempts, d.msg_id FROM (" +
+            "SELECT user_id, dialog_id, msg_id FROM entiny_kept_media UNION SELECT user_id, dialog_id, msg_id FROM entiny_media_tasks LIMIT ?) t " +
+            "LEFT JOIN entiny_deleted d ON d.user_id = t.user_id AND d.dialog_id = t.dialog_id AND d.msg_id = t.msg_id " +
+            "LEFT JOIN entiny_media_tasks m ON m.user_id = t.user_id AND m.dialog_id = t.dialog_id AND m.msg_id = t.msg_id", limit,
+    ) { c ->
+        val paths = db.readList(
+            "SELECT path FROM entiny_kept_media WHERE user_id = ? AND dialog_id = ? AND msg_id = ? AND path IS NOT NULL",
+            c.longValue(0), c.longValue(1), c.intValue(2),
+        ) { it.stringValue(0) }
+        LegacyMedia(
+            c.longValue(0), c.longValue(1), c.intValue(2), !c.isNull(7), c.stringValue(3), readArchivedMessage(c, 4, c.longValue(1), c.intValue(2)),
+            c.longValue(5), if (c.isNull(6)) null else c.intValue(6), paths,
+        )
+    }
+
+    internal fun setFileKey(db: SQLiteDatabase, item: LegacyMedia, key: String) =
+        db.exec("UPDATE entiny_deleted SET file_key = ? WHERE user_id = ? AND dialog_id = ? AND msg_id = ?", key, item.userId, item.dialogId, item.msgId)
+
+    internal fun deleteLegacyMedia(db: SQLiteDatabase, item: LegacyMedia) {
+        for (table in arrayOf("entiny_media_tasks", "entiny_kept_media")) {
+            db.exec("DELETE FROM $table WHERE user_id = ? AND dialog_id = ? AND msg_id = ?", item.userId, item.dialogId, item.msgId)
         }
-        deleteUnreferencedMediaFiles(archive, paths)
     }
 
-    // entiny: a removed attachment drops its pending task and its protection too, so a restart does not bring it back
-    fun detachMediaPaths(archive: Archive, paths: Collection<String>) = archive.db.savepoint<Unit> {
-        paths.chunked(250) { batch ->
-            val args = batch.toTypedArray()
-            val filter = "${archive.own} AND media_path IN (${batch.joinToString(",") { "?" }})"
-            for (table in arrayOf("entiny_media_tasks", "entiny_kept_media")) {
-                archive.db.exec("DELETE FROM $table WHERE ${archive.own} AND (dialog_id, msg_id) IN (SELECT dialog_id, msg_id FROM entiny_deleted WHERE $filter)", *args)
-            }
-            for (table in arrayOf("entiny_deleted", "entiny_edits")) {
-                archive.db.exec("UPDATE $table SET media_path = NULL WHERE $filter", *args)
-            }
+    internal class PendingDownload(val key: String, val attempts: Int, val userId: Long, val message: TLRPC.Message?)
+
+    internal fun pendingDownloads(db: SQLiteDatabase, after: String, limit: Int): List<PendingDownload> = db.readList(
+        "SELECT f.key, f.attempts, d.user_id, d.message, d.dialog_id, d.msg_id FROM entiny_files f JOIN entiny_deleted d ON d.file_key = f.key " +
+            "WHERE f.state = ${ArchiveFiles.PENDING} AND f.source IS NULL AND f.key > ? GROUP BY f.key ORDER BY f.key LIMIT ?", after, limit,
+    ) { c -> PendingDownload(c.stringValue(0), c.intValue(1), c.longValue(2), readArchivedMessage(c, 3, c.longValue(4), c.intValue(5))) }
+
+    private fun readArchivedMessage(cursor: SQLiteCursor, column: Int, dialogId: Long, msgId: Int): TLRPC.Message? =
+        readMessageBlob(cursor, column)?.also {
+            it.id = msgId
+            it.dialog_id = dialogId
         }
+
+    private const val FILE_JOIN = "LEFT JOIN entiny_files f ON f.key = file_key"
+    private const val FILE_COLUMNS = "file_key, f.path, f.source"
+    // entiny: a file that is still being moved is shown where it is now
+    private const val FILE_PATH = "CASE f.state WHEN ${ArchiveFiles.PENDING} THEN COALESCE(f.source, f.path) ELSE f.path END"
+
+    // entiny: reads FILE_COLUMNS; a key without a file row means the attachment is gone
+    private fun readFileKey(cursor: SQLiteCursor, column: Int): String? {
+        if (cursor.isNull(column) || cursor.isNull(column + 1)) return null
+        val key = cursor.stringValue(column)
+        ArchiveFiles.remember(key, cursor.stringValue(column + 1), if (cursor.isNull(column + 2)) null else cursor.stringValue(column + 2))
+        return key
     }
 
-    fun putMediaTask(archive: Archive, dialogId: Long, msgId: Int) {
-        archive.db.exec("INSERT OR IGNORE INTO entiny_media_tasks(user_id, dialog_id, msg_id, attempts) VALUES(${archive.userId}, $dialogId, $msgId, 0)")
-    }
-
-    fun hasMediaTask(archive: Archive, dialogId: Long, msgId: Int): Boolean =
-        archive.db.executeInt("SELECT 1 FROM entiny_media_tasks WHERE ${archive.own} AND dialog_id = ? AND msg_id = ?", dialogId, msgId) == 1
-
-    fun deleteMediaTask(archive: Archive, dialogId: Long, msgId: Int) {
-        archive.db.exec("DELETE FROM entiny_media_tasks WHERE ${archive.own} AND dialog_id = $dialogId AND msg_id = $msgId")
-    }
-
-    fun skipMediaTask(archive: Archive, dialogId: Long, msgId: Int): Boolean {
-        if (!hasMediaTask(archive, dialogId, msgId)) return false
-        val unsaved = deletedMessageMediaPath(archive, dialogId, msgId) == null
-        if (unsaved) deleteKeptMedia(archive, dialogId, msgId)
-        deleteMediaTask(archive, dialogId, msgId)
-        return unsaved
-    }
-
-    fun deleteKeptMedia(archive: Archive, dialogId: Long, msgId: Int) {
-        archive.db.exec("DELETE FROM entiny_kept_media WHERE ${archive.own} AND dialog_id = ? AND msg_id = ?", dialogId, msgId)
-    }
-
-    fun bumpMediaTask(archive: Archive, dialogId: Long, msgId: Int) {
-        archive.db.exec("UPDATE entiny_media_tasks SET attempts = attempts + 1 WHERE ${archive.own} AND dialog_id = $dialogId AND msg_id = $msgId")
-    }
-
-    class MediaTask(val rowId: Long, val dialogId: Long, val msgId: Int, val attempts: Int, val mediaPath: String?, val message: TLRPC.Message?)
-
-    fun loadMediaTasks(archive: Archive, limit: Int, afterRowId: Long): List<MediaTask> =
-        archive.db.readList(
-            "SELECT t.dialog_id, t.msg_id, t.attempts, d.media_path, d.message, t.rowid FROM entiny_media_tasks t " +
-                "LEFT JOIN entiny_deleted d ON d.user_id = t.user_id AND d.dialog_id = t.dialog_id AND d.msg_id = t.msg_id " +
-                "WHERE t.${archive.own} AND t.rowid > ? ORDER BY t.rowid LIMIT ?", afterRowId, limit,
-        ) { c -> MediaTask(c.longValue(5), c.longValue(0), c.intValue(1), c.intValue(2), c.stringValue(3), readMessageBlob(c, 4)) }
-
-    fun saveDeletedMessage(archive: Archive, dialogId: Long, msgId: Int, fromId: Long, text: String, date: Int, deletedAt: Int, mediaPath: String?, message: TLRPC.Message) {
+    fun saveDeletedMessage(archive: Archive, dialogId: Long, msgId: Int, fromId: Long, text: String, date: Int, deletedAt: Int, fileKey: String?, message: TLRPC.Message) {
         val query = archive.db.executeFast(
-            "INSERT OR REPLACE INTO entiny_deleted(user_id, dialog_id, msg_id, from_id, text, date, deleted_at, media_path, message) " +
+            "INSERT OR REPLACE INTO entiny_deleted(user_id, dialog_id, msg_id, from_id, text, date, deleted_at, file_key, message) " +
                 "SELECT ${archive.userId}, ?1, ?2, COALESCE(NULLIF(?3, 0), d.from_id, 0), COALESCE(NULLIF(?4, ''), d.text, ''), " +
-                "COALESCE(d.date, ?5), COALESCE(d.deleted_at, ?6), COALESCE(?7, d.media_path), COALESCE(?8, d.message) " +
+                "COALESCE(d.date, ?5), COALESCE(d.deleted_at, ?6), COALESCE(?7, d.file_key), COALESCE(?8, d.message) " +
                 "FROM (SELECT 1) LEFT JOIN entiny_deleted d ON d.${archive.own} AND d.dialog_id = ?1 AND d.msg_id = ?2"
         )
         try {
@@ -90,7 +92,7 @@ object ArchiveStore {
             query.bindString(4, text)
             query.bindInteger(5, if (date > 0) date else deletedAt)
             query.bindInteger(6, deletedAt)
-            if (mediaPath != null) query.bindString(7, mediaPath) else query.bindNull(7)
+            if (fileKey != null) query.bindString(7, fileKey) else query.bindNull(7)
             query.bindTlObject(8, message)
             query.step()
         } finally {
@@ -98,13 +100,10 @@ object ArchiveStore {
         }
     }
 
-    fun deletedMessageMediaPath(archive: Archive, dialogId: Long, msgId: Int): String? =
-        archive.db.queryFinalized("SELECT media_path FROM entiny_deleted WHERE ${archive.own} AND dialog_id = ? AND msg_id = ?", dialogId, msgId)
-            .useCursor { if (it.next()) it.stringValue(0)?.takeIf(String::isNotBlank) else null }
-
-    fun clearDeletedMessageMediaPath(archive: Archive, dialogId: Long, msgId: Int) {
-        archive.db.exec("UPDATE entiny_deleted SET media_path = NULL WHERE ${archive.own} AND dialog_id = ? AND msg_id = ?", dialogId, msgId)
-    }
+    internal fun deletedFileKey(archive: Archive, dialogId: Long, msgId: Int): String? =
+        archive.db.readList("SELECT $FILE_COLUMNS FROM entiny_deleted $FILE_JOIN WHERE ${archive.own} AND dialog_id = ? AND msg_id = ?", dialogId, msgId) {
+            readFileKey(it, 0)
+        }.firstOrNull()
 
     fun isDeletedMessageArchived(archive: Archive, dialogId: Long, msgId: Int): Boolean =
         archive.db.executeInt("SELECT 1 FROM entiny_deleted WHERE ${archive.own} AND dialog_id = ? AND msg_id = ?", dialogId, msgId) == 1
@@ -168,14 +167,14 @@ object ArchiveStore {
     private fun readMessageBlob(cursor: SQLiteCursor, column: Int): TLRPC.Message? =
         readTl(cursor, column) { data -> TLRPC.Message.TLdeserialize(data, data.readInt32(false), false) }
 
-    internal class IndexRow(val dialogId: Long, val msgId: Int, val date: Long, val path: String?)
+    internal class IndexRow(val dialogId: Long, val msgId: Int, val date: Long, val fileKey: String?)
 
     internal fun readIndexPage(archive: Archive, edits: Boolean, dialogId: Long, msgId: Int, limit: Int): List<IndexRow> {
         val select = if (edits) "SELECT DISTINCT dialog_id, msg_id FROM entiny_edits"
-            else "SELECT dialog_id, msg_id, COALESCE(deleted_at, date), media_path FROM entiny_deleted"
+            else "SELECT dialog_id, msg_id, COALESCE(deleted_at, date), $FILE_COLUMNS FROM entiny_deleted $FILE_JOIN"
         return archive.db.readList(
             "$select WHERE ${archive.own} AND (dialog_id, msg_id) > (?, ?) ORDER BY dialog_id, msg_id LIMIT ?", dialogId, msgId, limit,
-        ) { c -> IndexRow(c.longValue(0), c.intValue(1), if (edits) 0L else c.longValue(2), if (edits) null else c.stringValue(3)) }
+        ) { c -> IndexRow(c.longValue(0), c.intValue(1), if (edits) 0L else c.longValue(2), if (edits) null else readFileKey(c, 3)) }
     }
 
     fun writeArchiveJson(archive: Archive, out: java.io.Writer): Int {
@@ -183,8 +182,8 @@ object ArchiveStore {
         fun q(s: String?): String = if (s == null) "null" else org.json.JSONObject.quote(s)
         out.write("{\n\"deleted\": [")
         fun writeRows(table: String, authors: Boolean) {
-            val columns = if (authors) "dialog_id, msg_id, date, text, media_path, from_id" else "dialog_id, msg_id, date, text, media_path"
-            archive.db.queryFinalized("SELECT $columns FROM $table WHERE ${archive.own} ORDER BY date ASC").useCursor { c ->
+            val columns = "dialog_id, msg_id, date, text, $FILE_PATH" + if (authors) ", from_id" else ""
+            archive.db.queryFinalized("SELECT $columns FROM $table $FILE_JOIN WHERE ${archive.own} ORDER BY date ASC").useCursor { c ->
                 var first = true
                 while (c.next()) {
                     if (!first) out.write(",")
@@ -207,12 +206,12 @@ object ArchiveStore {
 
     internal fun deletedMessagesInDialog(archive: Archive, dialogId: Long, before: PageKey, limit: Int): List<EditEntry> =
         archive.db.readList(
-            "SELECT msg_id, text, date, media_path, from_id, message FROM entiny_deleted " +
+            "SELECT msg_id, text, date, $FILE_PATH, from_id, message, $FILE_COLUMNS FROM entiny_deleted $FILE_JOIN " +
                 "WHERE ${archive.own} AND dialog_id = ? AND (date, msg_id) < (?, ?) ORDER BY date DESC, msg_id DESC LIMIT ?",
             dialogId, before.date, before.id, limit,
         ) { c ->
             EditEntry(c.longValue(2), c.stringValue(1).orEmpty(), c.stringValue(3), originalMessageId = c.intValue(0),
-                fromId = c.longValue(4), message = readMessageBlob(c, 5))
+                fromId = c.longValue(4), message = readMessageBlob(c, 5), fileKey = readFileKey(c, 6))
         }
 
     internal fun withStoredMessages(db: SQLiteDatabase, dialogId: Long, rows: List<EditEntry>): List<EditEntry> {
@@ -240,15 +239,14 @@ object ArchiveStore {
     internal fun hasEditHistory(archive: Archive, dialogId: Long, msgId: Int): Boolean =
         archive.db.executeInt("SELECT 1 FROM entiny_edits WHERE ${archive.own} AND dialog_id = ? AND msg_id = ? LIMIT 1", dialogId, msgId) == 1
 
-    internal fun saveEditHistory(archive: Archive, dialogId: Long, msgId: Int, entry: EditEntry, needId: Boolean): Long {
+    internal fun saveEditHistory(archive: Archive, dialogId: Long, msgId: Int, entry: EditEntry, fileKey: String?): Boolean {
         val date = entry.timestamp.toInt()
         val saved = archive.db.readList("SELECT date, text, media FROM entiny_edits WHERE ${archive.own} AND dialog_id = ? AND msg_id = ? AND date = ?", dialogId, msgId, date) { c ->
             EditEntry(c.longValue(0), c.stringValue(1).orEmpty(), media = readTl(c, 2) { data -> TLRPC.MessageMedia.TLdeserialize(data, data.readInt32(false), false) })
         }
-        if (saved.any { EditHistoryHelper.sameRevision(it, entry) }) return 0L
+        if (saved.any { EditHistoryHelper.sameRevision(it, entry) }) return false
         val query = archive.db.executeFast(
-            "INSERT INTO entiny_edits(user_id, dialog_id, msg_id, text, date, entities, media, archived_at, from_id) VALUES(${archive.userId}, ?, ?, ?, ?, ?, ?, ?, ?)" +
-                (if (needId) " RETURNING id" else "")
+            "INSERT INTO entiny_edits(user_id, dialog_id, msg_id, text, date, entities, media, archived_at, from_id, file_key) VALUES(${archive.userId}, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         )
         try {
             query.bindLong(1, dialogId)
@@ -262,12 +260,9 @@ object ArchiveStore {
             if (entry.media == null) query.bindNull(6) else query.bindTlObject(6, entry.media)
             query.bindLong(7, System.currentTimeMillis() / 1000L)
             query.bindLong(8, entry.fromId)
-            if (needId) {
-                val cursor = SQLiteCursor(query)
-                return if (cursor.next()) cursor.longValue(0) else 0L
-            }
+            if (fileKey != null) query.bindString(9, fileKey) else query.bindNull(9)
             query.step()
-            return 0L
+            return true
         } finally {
             query.dispose()
         }
@@ -309,7 +304,7 @@ object ArchiveStore {
 
     private fun readEditBatch(archive: Archive, dialogId: Long, ids: List<Int>): List<EditEntry> =
         archive.db.readList(
-            "SELECT date, text, media_path, entities, media, id, msg_id, from_id FROM entiny_edits " +
+            "SELECT date, text, $FILE_PATH, entities, media, id, msg_id, from_id FROM entiny_edits $FILE_JOIN " +
                 "WHERE ${archive.own} AND dialog_id = ? AND msg_id IN (${ids.joinToString(",") { "?" }}) ORDER BY date, id", dialogId, *ids.toTypedArray(),
         ) { c ->
             EditEntry(
@@ -321,12 +316,11 @@ object ArchiveStore {
         }
 
     fun deleteEditHistoryRevision(archive: Archive, dialogId: Long, msgId: Int, rowId: Long) {
-        val mediaPaths = collectMediaPaths(archive, "entiny_edits", "${archive.own} AND dialog_id = ? AND msg_id = ? AND id = ?", listOf(dialogId, msgId, rowId))
         archive.db.readList("SELECT date, text FROM entiny_edits WHERE id = ?", rowId) { it.longValue(0) to it.stringValue(1) }.forEach { (date, text) ->
             archive.forgetLegacy("DELETE FROM inu_edit_history WHERE dialog_id = ? AND msg_id = ? AND date = ? AND text IS ?", dialogId, msgId, date, text)
         }
         archive.db.exec("DELETE FROM entiny_edits WHERE ${archive.own} AND dialog_id = ? AND msg_id = ? AND id = ?", dialogId, msgId, rowId)
-        deleteUnreferencedMediaFiles(archive, mediaPaths)
+        ArchiveFiles.sweepSoon()
     }
 
     private fun SQLiteCursor.messageIdsByDialog(): Map<Long, List<Int>> = useCursor { c ->
@@ -343,15 +337,15 @@ object ArchiveStore {
 
     fun pruneEditHistory(archive: Archive, cutoffUnixSec: Long, limit: Int): Int {
         val rows = archive.db.readList(
-            "SELECT id, media_path FROM entiny_edits WHERE ${archive.own} AND archived_at > 0 AND archived_at < ? ORDER BY archived_at, id LIMIT ?",
+            "SELECT id FROM entiny_edits WHERE ${archive.own} AND archived_at > 0 AND archived_at < ? ORDER BY archived_at, id LIMIT ?",
             cutoffUnixSec, limit,
-        ) { it.longValue(0) to it.stringValue(1) }
+        ) { it.longValue(0) }
         if (rows.isEmpty()) return 0
         archive.forgetLegacy("DELETE FROM inu_edit_history WHERE archived_at > 0 AND archived_at < ?", cutoffUnixSec)
-        for (batch in rows.map { it.first }.sqlIdBatches()) {
+        for (batch in rows.sqlIdBatches()) {
             archive.db.exec("DELETE FROM entiny_edits WHERE id IN (${batch.joinToString(",") { "?" }})", *batch.toTypedArray())
         }
-        deleteUnreferencedMediaFiles(archive, rows.mapNotNull { it.second })
+        ArchiveFiles.sweepSoon()
         return rows.size
     }
 
@@ -395,14 +389,11 @@ object ArchiveStore {
     }
 
     fun clearDeletedMessages(archive: Archive, dialogIds: Collection<Long>? = null, includeHistory: Boolean = true) {
-        val mediaPaths = ArrayList<String>()
         for ((where, args) in dialogFilters(archive, dialogIds)) {
-            mediaPaths.addAll(collectMediaPaths(archive, "entiny_deleted", where, args))
-            if (includeHistory) mediaPaths.addAll(collectMediaPaths(archive, "entiny_edits", where, args))
             for (table in DELETED_TABLES) erase(archive, table, where, args)
             if (includeHistory) erase(archive, "entiny_edits", where, args)
         }
-        deleteUnreferencedMediaFiles(archive, mediaPaths)
+        ArchiveFiles.sweepSoon()
     }
 
     // entiny: everything of one user, the import state included
@@ -428,57 +419,6 @@ object ArchiveStore {
             "${archive.own} AND dialog_id IN (${batch.joinToString(",") { "?" }})" to batch
         } ?: listOf(archive.own to emptyList())
 
-    private fun collectMediaPaths(archive: Archive, table: String, where: String, args: List<Any> = emptyList()): List<String> = try {
-        archive.db.readList("SELECT DISTINCT media_path FROM $table WHERE media_path IS NOT NULL AND media_path != '' AND ($where)", *args.toTypedArray()) { it.stringValue(0) }
-    } catch (e: Throwable) {
-        Log.e("ArchiveStore", "mediaPaths failed", e)
-        emptyList()
-    }
-
-    fun replaceSavedMediaPath(archive: Archive, oldPath: String, newPath: String) = archive.db.savepoint<Unit> {
-        for (table in arrayOf("entiny_deleted", "entiny_edits")) {
-            archive.db.exec("UPDATE $table SET media_path = ? WHERE ${archive.own} AND media_path = ?", newPath, oldPath)
-        }
-    }
-
-    internal fun externalMediaPaths(archive: Archive, excluded: List<File> = ArchiveMediaHelper.archiveRoots()): List<String> {
-        val skip = excluded.indices.joinToString("") { " AND instr(media_path, ?${it + 1}) != 1" }
-        val filter = "${archive.own} AND media_path IS NOT NULL AND media_path != ''$skip"
-        return archive.db.readList(
-            "SELECT media_path FROM entiny_deleted WHERE $filter UNION SELECT media_path FROM entiny_edits WHERE $filter",
-            *excluded.map { it.absolutePath + File.separator }.toTypedArray(),
-        ) { it.stringValue(0) }
-    }
-
-    fun mediaByAge(archive: Archive): List<String> = archive.db.readList(
-        "SELECT media_path FROM (" +
-            "SELECT media_path, deleted_at AS t FROM entiny_deleted WHERE ${archive.own} AND media_path IS NOT NULL AND media_path != ''" +
-            " UNION ALL SELECT media_path, COALESCE(archived_at, date) FROM entiny_edits WHERE ${archive.own} AND media_path IS NOT NULL AND media_path != ''" +
-            ") GROUP BY media_path ORDER BY MAX(t), media_path"
-    ) { it.stringValue(0) }
-
-    // entiny: any account may own the reference, a shared file outlives the one that forgot it
-    fun isMediaReferenced(archive: Archive, path: String): Boolean =
-        archive.db.executeInt(
-            "SELECT 1 FROM entiny_deleted WHERE media_path = ? UNION ALL SELECT 1 FROM entiny_edits WHERE media_path = ? LIMIT 1",
-            path, path,
-        ) == 1
-
-    private fun deleteUnreferencedMediaFiles(archive: Archive, paths: Collection<String>) {
-        if (paths.isEmpty()) return
-        val aliases = ArchiveMediaHelper.CopyAliases()
-        val changed = HashSet<Long>()
-        for (path in paths.distinct()) {
-            val file = File(path)
-            val owner = file.parentFile?.name?.removePrefix("account_")?.toLongOrNull() ?: continue
-            runCatching {
-                if (isMediaReferenced(archive, path) || aliases[file]?.let { isMediaReferenced(archive, it) } == true) return@runCatching
-                if (ArchiveMediaHelper.deleteManagedCopy(owner, file)) changed.add(owner)
-            }
-        }
-        if (changed.isNotEmpty()) ArchiveMediaHelper.postMediaWork { changed.forEach(ArchiveQuota::forgetUsage) }
-    }
-
     fun getDeletedMessageIds(archive: Archive, dialogIds: Collection<Long>? = null): Map<Long, List<Int>> =
         buildMap {
             for ((where, args) in dialogFilters(archive, dialogIds)) {
@@ -488,14 +428,12 @@ object ArchiveStore {
 
     fun deleteDeletedMessageEntries(archive: Archive, dialogId: Long, mids: List<Int>) {
         if (mids.isEmpty()) return
-        val mediaPaths = ArrayList<String>()
         for (batch in mids.sqlIdBatches()) {
             val where = "${archive.own} AND dialog_id = ? AND msg_id IN (${batch.joinToString(",") { "?" }})"
             val args = listOf<Any>(dialogId) + batch
-            mediaPaths.addAll(collectMediaPaths(archive, "entiny_deleted", where, args))
             for (table in DELETED_TABLES) erase(archive, table, where, args)
         }
-        deleteUnreferencedMediaFiles(archive, mediaPaths)
+        ArchiveFiles.sweepSoon()
     }
 
     // entiny: delete directly from messages_v2 because markMessagesAsDeleted skips rows while save-deleted is enabled

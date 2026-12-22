@@ -202,10 +202,9 @@
     <string name="InuArchiveLimitWifi">Wi-Fi 下的大小限制</string>
     <string name="InuArchiveQuota">存档大小上限</string>
     <string name="InuArchiveQuotaPause">暂停</string>
-    <string name="InuArchiveQuotaPauseInfo">当此账号已保存的附件占用 %1$s 时，归档将暂停保存新附件。已保存的文件、消息和编辑记录仍可使用。</string>
+    <string name="InuArchiveQuotaPauseInfo">上限为 %1$s。归档超出上限期间，不会保存新附件。选择一个上限即可删除最早的附件。</string>
     <string name="InuArchiveMediaRefused">归档空间不足或无法读取其文件夹。新附件不会被保存。</string>
-    <string name="InuArchiveQuotaOff">关闭</string>
-    <string name="InuArchiveQuotaInfo">此上限按账号分别计算。超出上限后，最早保存的附件将被永久删除。消息和编辑记录仍会保留在归档中。</string>
+    <string name="InuArchiveQuotaInfo">所有账号共用一个上限。达到上限后，会永久删除最早的附件以腾出空间。消息和编辑记录仍会保留在归档中。</string>
     <string name="InuArchiveMediaDeleteSelected">删除选中的文件？这些文件也会从归档中移除。</string>
     <string name="InuArchiveMediaPublic">在公开群组和频道中下载</string>
     <string name="InuArchiveMediaPublicInfo">默认关闭：公开聊天最耗流量。设备上已有的文件仍会保存</string>
@@ -385,8 +384,8 @@
     <string name="InuArchiveMediaCounting">正在计算…</string>
     <string name="InuArchiveMediaNoAccess">无法访问</string>
     <string name="InuArchiveMediaPartialAccess">%1$s（部分文件夹无法访问）</string>
-    <string name="InuArchiveMediaSpaceOffer">此账号的附件副本占用 %1$s。你可以查看文件或删除所有副本。</string>
-    <string name="InuArchiveMediaClearCopies">删除账号 %1$s 的附件副本（%2$s）？消息、编辑记录和 Telegram 文件夹中的原始文件将保留。删除的副本无法恢复。</string>
+    <string name="InuArchiveMediaSpaceOffer">已保存的附件占用 %1$s。你可以查看文件或全部删除。</string>
+    <string name="InuArchiveMediaClearCopies">删除所有账号的全部已保存附件（%1$s）？消息和编辑记录将保留。删除的文件无法恢复。</string>
     <string name="InuArchiveMediaReview">查看</string>
     <string name="InuArchiveMediaFreeSpace">释放空间</string>
     <string name="InuArchiveMediaLater">稍后</string>

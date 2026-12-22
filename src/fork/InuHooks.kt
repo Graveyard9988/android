@@ -56,9 +56,8 @@ import org.telegram.ui.LauncherIconController
 import java.util.concurrent.atomic.AtomicLongArray
 import android.widget.Toast
 import desu.inugram.helpers.archive.ArchiveCache
-import desu.inugram.helpers.archive.ArchiveMediaHelper
+import desu.inugram.helpers.archive.ArchiveFiles
 import desu.inugram.helpers.archive.BurnHelper
-import desu.inugram.helpers.archive.KeptMedia
 import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.feed.FeedController
 import desu.inugram.helpers.chat.BookmarksHelper
@@ -152,7 +151,6 @@ object InuHooks {
             generations.incrementAndGet(account)
             ArchiveCache.invalidateSlot(account)
         }
-        KeptMedia.invalidateSlot(account)
         PinHelper.resetSlot(account)
         HiddenDialogsHelper.resetSlot(account)
         FolderMembershipHelper.resetSlot(account)
@@ -165,7 +163,7 @@ object InuHooks {
         BlockedMessagesHelper.resetSlot(account)
         FeedController.resetSlot(account)
         DialogEntriesHelper.resetSlot(account)
-        ArchiveMediaHelper.resetSlot(account)
+        ArchiveFiles.resetSlot(account)
         TypingSpoofHelper.resetSlot(account)
         GhostHelper.resetSlot(account)
         SearchFromHelper.resetSlot(account)

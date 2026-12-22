@@ -67,10 +67,6 @@ object ArchiveErase {
             FileLog.e("Archive was not erased", e)
             return
         }
-        ArchiveMediaHelper.postMediaWork {
-            ArchiveMediaHelper.forEachCopy(userId) { file, _ -> file.delete() }
-            ArchiveQuota.forgetUsage(userId)
-            marker(userId).delete()
-        }
+        ArchiveFiles.eraseUser(userId) { marker(userId).delete() }
     }
 }

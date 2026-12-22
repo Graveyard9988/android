@@ -13,7 +13,7 @@ index 20d094c244..b317627053 100644
  
      public boolean canStreamVideo() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 52f3bb6ca2..47c34bb34c 100644
+index 52f3bb6ca2..f28b7877b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 @@ -14819,6 +14819,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
@@ -21,7 +21,7 @@ index 52f3bb6ca2..47c34bb34c 100644
  //                currentMessageObject.updateQualitiesCached(true);
                  fileExists = currentMessageObject.mediaExists();
 +                if (!fileExists && documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO) {
-+                    fileExists = desu.inugram.helpers.archive.ArchiveMediaHelper.hasKeptVoiceFile(currentMessageObject);
++                    fileExists = desu.inugram.helpers.archive.ArchiveFiles.hasKeptVoiceFile(currentMessageObject);
 +                }
              }
          } else if (documentAttachType != DOCUMENT_ATTACH_TYPE_NONE) {
@@ -37,7 +37,7 @@ index 52f3bb6ca2..47c34bb34c 100644
          if (currentMessageObject.isSendError() || TextUtils.isEmpty(fileName) && (currentMessageObject.isAnyKindOfSticker() || !currentMessageObject.isSending() && !currentMessageObject.isEditing())) {
              radialProgress.setIcon(MediaActionDrawable.ICON_NONE, ifSame, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
-index 705d27073b..74d8b2ec72 100644
+index 705d27073b..fd9ef8048b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 @@ -502,7 +502,8 @@ public class SharedAudioCell extends FrameLayout implements DownloadController.F
@@ -46,7 +46,7 @@ index 705d27073b..74d8b2ec72 100644
      public boolean isDownloaded() {
 -        return currentMessageObject.attachPathExists || currentMessageObject.mediaExists;
 +        return currentMessageObject.attachPathExists || currentMessageObject.mediaExists
-+            || desu.inugram.helpers.archive.ArchiveMediaHelper.hasKeptVoiceFile(currentMessageObject);
++            || desu.inugram.helpers.archive.ArchiveFiles.hasKeptVoiceFile(currentMessageObject);
      }
  
      public void updateButtonState(boolean ifSame, boolean animated) {
