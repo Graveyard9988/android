@@ -132,7 +132,18 @@ object ForwardProHelper {
         private val richSource = messages.singleOrNull()?.takeIf { it.messageOwner?.rich_message != null }
         private var richEdit: TL_iv.RichMessage? = null
         private val canEdit = richSource != null || messages.any { editable(it) }
+        private var noPreview = false
+        private var regroup = false
+        private val singleAlbum = messages.first().groupId != 0L && messages.all { it.groupId == messages.first().groupId }
+        private fun canRegroup() = InuConfig.FORWARD_PRO_ALBUM.value && messages.size in 2..10 && messages.all {
+            it.dialogId == messages.first().dialogId && editable(it) && !it.isGif && !it.isRoundVideo &&
+                (it.messageOwner.media is TLRPC.TL_messageMediaPhoto ||
+                    it.messageOwner.media is TLRPC.TL_messageMediaDocument && it.isVideo) &&
+                !RestrictedFeaturesHelper.isSourceNoForwards(controller, it)
+        }
+        private val showAlbum = canRegroup()
         private val hasButtons =
+            InuConfig.FORWARD_PRO_NO_PREVIEW.value || showAlbum ||
             InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
             InuConfig.FORWARD_PRO_COMMENT_ORDER.value || InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
@@ -178,6 +189,7 @@ object ForwardProHelper {
             }
             if (!hasButtons) return controls
             val buttons = row(context, controls)
+            var refreshPreview: (() -> Unit)? = null
             fun button(
                 visible: Boolean,
                 label: Int,
@@ -201,6 +213,10 @@ object ForwardProHelper {
                     else setCompoundDrawables(glyph, null, null, null)
                 }
                 val refreshState = {
+                    if (label == R.string.InuForwardProNoPreview) {
+                        button.isEnabled = !stripLinks
+                        button.alpha = if (stripLinks) 0.45f else 1f
+                    }
                     button.isSelected = active()
                     val color = if (button.isSelected) accent else textColor
                     glyph?.setTint(color)
@@ -211,6 +227,7 @@ object ForwardProHelper {
                 button.setOnClickListener {
                     haptic(button)
                     toggle()
+                    if (label == R.string.InuForwardProLinks) refreshPreview?.invoke()
                     refreshState()
                 }
                 refreshState()
@@ -218,6 +235,11 @@ object ForwardProHelper {
                 return refreshState
             }
 
+            refreshPreview = button(InuConfig.FORWARD_PRO_NO_PREVIEW.value, R.string.InuForwardProNoPreview, R.drawable.msg_link, { noPreview }) {
+                noPreview = !noPreview
+            }
+            button(showAlbum, if (singleAlbum) R.string.InuForwardProSeparate else R.string.InuForwardProAlbum,
+                R.drawable.msg_photos, { regroup }) { regroup = !regroup }
             button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
                 sendCommentLast = !commentAfter
             }
@@ -385,8 +407,14 @@ object ForwardProHelper {
                 if (stripLinks) return invalid()
                 return Payload(
                     account, generation, listOf(Batch(arrayListOf(richSource), false, richEdited)), hideAuthor || hideCaption, hideCaption, owner,
-                    preparedNote?.takeIf { it.text.isNotBlank() }, !stripLinks,
+                    preparedNote?.takeIf { it.text.isNotBlank() }, !stripLinks && !noPreview,
                 )
+            }
+            if (regroup && !canRegroup()) return invalid()
+            val group = when {
+                !regroup -> null
+                singleAlbum -> 0L
+                else -> org.telegram.messenger.Utilities.random.nextLong().let { if (it == 0L) 1L else it }
             }
             val batches = ArrayList<Batch>()
             var index = 0
@@ -400,7 +428,8 @@ object ForwardProHelper {
                 for (i in index until end) {
                     val source = messages[i]
                     val edit = edits[i]?.takeUnless { hideCaption && hasMedia(source) }
-                    if (edit == null && (!stripLinks || hideCaption && hasMedia(source))) {
+                    val dropPreview = noPreview && source.messageOwner.media is TLRPC.TL_messageMediaWebPage
+                    if (!regroup && edit == null && !dropPreview && (!stripLinks || hideCaption && hasMedia(source))) {
                         unit.add(source)
                         continue
                     }
@@ -411,8 +440,8 @@ object ForwardProHelper {
                     } else {
                         readContent(edit)
                     }
-                    val content = if (stripLinks) withoutLinks(text) ?: return invalid() else text
-                    if (edit == null && content == text && !(stripLinks && original.media is TLRPC.TL_messageMediaWebPage)) {
+                    val content = if (stripLinks && !(hideCaption && hasMedia(source))) withoutLinks(text) ?: return invalid() else text
+                    if (!regroup && edit == null && !dropPreview && content == text && !(stripLinks && original.media is TLRPC.TL_messageMediaWebPage)) {
                         unit.add(source)
                         continue
                     }
@@ -422,7 +451,7 @@ object ForwardProHelper {
                     if (content.text.isBlank() && !isMedia) continue
                     val limit = if (isMedia) controller.captionMaxLengthLimit else controller.getMaxMessageLength()
                     if (content.text.codePointCount(0, content.text.length) > limit) return invalid()
-                    unit.add(copy(source, content) ?: return invalid())
+                    unit.add(copy(source, content, group) ?: return invalid())
                 }
                 if (unit.isNotEmpty()) {
                     val previous = batches.lastOrNull()
@@ -434,7 +463,7 @@ object ForwardProHelper {
             if (batches.isEmpty()) return invalid()
             return Payload(
                 account, generation, batches, hideAuthor || hideCaption, hideCaption, owner,
-                preparedNote?.takeIf { it.text.isNotBlank() }, !stripLinks,
+                preparedNote?.takeIf { it.text.isNotBlank() }, !stripLinks && !noPreview,
             )
         }
 
@@ -470,6 +499,7 @@ object ForwardProHelper {
         val previewCommentLinks: Boolean,
     ) {
         private val messages = batches.flatMap { it.messages }
+        val hasCopiedAlbum = batches.any { it.copy && it.messages.any { message -> message.groupId != 0L } }
         val count = messages.size
         val units = messages.map { it.dialogId to it.groupId }.let { groups ->
             groups.count { it.second == 0L } + groups.filter { it.second != 0L }.distinct().size
@@ -615,7 +645,7 @@ object ForwardProHelper {
 
     private val telegramLinks = Regex("""(?i)(?:tg://|mailto:)[^\s<>"']*[^\s<>"'.,;:!?)\]}]""")
 
-    private fun copy(source: MessageObject, content: Content): MessageObject? {
+    private fun copy(source: MessageObject, content: Content, group: Long?): MessageObject? {
         val original = source.messageOwner
         val data = SerializedData()
         original.serializeToStream(data)
@@ -628,7 +658,14 @@ object ForwardProHelper {
         message.entities = content.entities
         message.dialog_id = source.dialogId
         message.attachPath = original.attachPath
-        if (message.media is TLRPC.TL_messageMediaWebPage) message.media = null
+        if (group != null) {
+            message.grouped_id = group
+            message.flags = if (group == 0L) message.flags and 131072.inv() else message.flags or 131072
+        }
+        if (message.media is TLRPC.TL_messageMediaWebPage) {
+            message.media = null
+            message.flags = message.flags and 512.inv()
+        }
         return MessageObject(source.currentAccount, message, false, false)
     }
 }

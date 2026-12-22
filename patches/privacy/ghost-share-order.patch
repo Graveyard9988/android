@@ -1,18 +1,22 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index 706676dba0..697ce00477 100644
+index 706676dba0..706cfdcc7e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2467,9 +2467,6 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2467,9 +2467,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          final ForwardProHelper.Content inu_comment = inu_payload == null ? null : inu_payload.getComment();
          final boolean inu_hasComment = inu_payload == null ? inu_rawComment : inu_comment != null;
          final boolean inu_after = inu_comment != null && inu_forwardPro.getCommentAfter();
 -        final int inu_later = inu_hasComment && scheduleDate > 0 && scheduleDate < 0x7ffffffd ? scheduleDate + 1 : scheduleDate;
 -        final int inu_forwardDate = inu_after ? scheduleDate : inu_later;
 -        final int inu_commentDate = inu_after ? inu_later : scheduleDate;
++        if (repeat != 0 && inu_payload != null && inu_payload.getHasCopiedAlbum()) {
++            Toast.makeText(getContext(), LocaleController.getString(R.string.InuForwardProAlbumRepeat), Toast.LENGTH_LONG).show();
++            return;
++        }
          final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
          for (int a = 0; a < selectedDialogs.size(); a++) {
              long key = selectedDialogs.keyAt(a);
-@@ -2572,6 +2569,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2572,6 +2573,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                      if (price != null && price > 0) hadPaid = true;
                      TLRPC.TL_forumTopic topic = selectedDialogTopics.get(selectedDialogs.get(key));
                      long monoForumPeerId = topic != null && isMonoForum ? DialogObject.getPeerDialogId(topic.from_id) : 0;
