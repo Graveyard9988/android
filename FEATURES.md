@@ -924,8 +924,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E311 | settings-search-history | active | delete single entries from the settings search history with a long tap |  |
 | E312 | faster-downloads-byte-budget | removed | faster downloads also lift the byte budget and connections for non-premium accounts | dropped in 13.2.1 rebase (2026-11-08, f452a5c3f) |
 | E313 | send-videos-hd | active | send videos and photos in HD |  |
-| E314 | forward-pro-comment-order | removed | forward pro comment position toggle | forward pro removed later (2026-11-02, 565ebf127) |
-| E315 | forward-pro-comment-format | removed | forward pro comment formatting menu | forward pro removed later (2026-11-02, 565ebf127) |
+| E314 | forward-pro-comment-order | active | forward pro comment position toggle | restored as an optional sheet control for FE115 |
+| E315 | forward-pro-comment-format | active | forward pro comment formatting menu | restored as an optional sheet control for FE115 |
 | E316 | ghost-hide-seen-mentions | removed | ghost mode hide seen mentions | ghost mode extras cut (2026-11-10, 6f29ed0db) |
 | E317 | bottom-tabs-hide-on-scroll | active | add option to hide bottom tabs on scroll |  |
 | E318 | edit-history | merged | edit history hooks | squashed into `archive/save-deleted-messages` (2026-12-16) |

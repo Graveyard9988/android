@@ -354,6 +354,8 @@ internal object ChatSchemas {
             toggle(InuConfig.FORWARD_PRO_REPLACE, R.string.InuBulkReplace)
             toggle(InuConfig.FORWARD_PRO_LINKS, R.string.InuForwardProLinks)
             toggle(InuConfig.FORWARD_PRO_SILENT, R.string.InuForwardProSilent)
+            toggle(InuConfig.FORWARD_PRO_COMMENT_ORDER, R.string.InuForwardProCommentOrder)
+            toggle(InuConfig.FORWARD_PRO_COMMENT_FORMAT, R.string.InuForwardProCommentFormat)
         }
         section {
             toggle(InuConfig.FORWARD_PRO_HAPTICS, R.string.InuForwardProHaptics)

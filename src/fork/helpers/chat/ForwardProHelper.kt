@@ -40,6 +40,7 @@ import org.telegram.ui.Components.AlertsCreator
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ShareAlert
+import org.telegram.ui.Components.TextStyleSpan
 import org.telegram.ui.Components.URLSpanReplacement
 import org.telegram.ui.iv.RichEditor
 
@@ -117,6 +118,8 @@ object ForwardProHelper {
     ) {
         val account = owner.currentAccount
         private val generation = InuHooks.slotGeneration(account)
+        private var sendCommentLast = false
+        val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
         private val edits = HashMap<Int, CharSequence>()
         private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
         private var folder: MessagesController.DialogFilter? = null
@@ -132,6 +135,7 @@ object ForwardProHelper {
         private val hasButtons =
             InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
+            InuConfig.FORWARD_PRO_COMMENT_ORDER.value || InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
             InuConfig.FORWARD_PRO_EDIT.value && canEdit
         val headerHeight = (if (folders.isEmpty()) 0 else 48) + (if (hasButtons) 48 else 0)
 
@@ -196,7 +200,7 @@ object ForwardProHelper {
                     if (LocaleController.isRTL) setCompoundDrawables(null, null, glyph, null)
                     else setCompoundDrawables(glyph, null, null, null)
                 }
-                val refresh = {
+                val refreshState = {
                     button.isSelected = active()
                     val color = if (button.isSelected) accent else textColor
                     glyph?.setTint(color)
@@ -207,11 +211,18 @@ object ForwardProHelper {
                 button.setOnClickListener {
                     haptic(button)
                     toggle()
-                    refresh()
+                    refreshState()
                 }
-                refresh()
+                refreshState()
                 buttons.addView(button, if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
-                return refresh
+                return refreshState
+            }
+
+            button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
+                sendCommentLast = !commentAfter
+            }
+            button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
+                formatComment(alert)
             }
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
             button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
@@ -219,6 +230,50 @@ object ForwardProHelper {
             button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
             button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
             return controls
+        }
+
+        private fun formatComment(alert: ShareAlert) {
+            val field = alert.inu_commentEditor() ?: return
+            val editable = field.text ?: return
+            val original = editable.toString()
+            if (original.isBlank()) {
+                android.widget.Toast.makeText(alert.context, getString(R.string.InuForwardProCommentHint), android.widget.Toast.LENGTH_SHORT).show()
+                field.requestFocus()
+                return
+            }
+            val a = field.selectionStart
+            val b = field.selectionEnd
+            if (a !in 0..original.length || b !in 0..original.length) return
+            val selected = a != b
+            val start = if (selected) minOf(a, b) else 0
+            val end = if (selected) maxOf(a, b) else original.length
+            val styles = listOf(
+                R.string.Bold to TextStyleSpan.FLAG_STYLE_BOLD,
+                R.string.Italic to TextStyleSpan.FLAG_STYLE_ITALIC,
+                R.string.Underline to TextStyleSpan.FLAG_STYLE_UNDERLINE,
+                R.string.Strike to TextStyleSpan.FLAG_STYLE_STRIKE,
+                R.string.Mono to TextStyleSpan.FLAG_STYLE_MONO,
+                R.string.Spoiler to TextStyleSpan.FLAG_STYLE_SPOILER,
+                R.string.InuForwardProCommentClear to 0,
+            )
+            AlertDialog.Builder(alert.context, owner.resourceProvider)
+                .setTitle(getString(if (selected) R.string.InuForwardProCommentSelection else R.string.InuForwardProCommentWhole))
+                .setItems(styles.map { getString(it.first) }.toTypedArray()) { _, index ->
+                    if (!alert.isShowing || !field.isAttachedToWindow || field.text !== editable ||
+                        editable.toString() != original || !InuConfig.FORWARD_PRO_ENABLED.value ||
+                        !InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
+                        !InuHooks.isCurrentSlot(account, generation)) return@setItems
+                    val flag = styles.getOrNull(index)?.second ?: return@setItems
+                    if (flag == 0) {
+                        val mask = styles.fold(0) { bits, style -> bits or style.second }
+                        field.removeStyle(mask, start, end)
+                    } else {
+                        field.setSelection(start, end)
+                        field.toggleStyleForSelection(flag)
+                    }
+                    if (field.text === editable && end <= editable.length) field.setSelection(a, b)
+                }
+                .show()
         }
 
         private fun row(context: Context, controls: LinearLayout): LinearLayout {
