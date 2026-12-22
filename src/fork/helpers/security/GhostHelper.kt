@@ -115,7 +115,7 @@ object GhostHelper {
         postInterfacesUpdate()
     }
 
-    private fun postInterfacesUpdate() {
+    internal fun postInterfacesUpdate() {
         for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
             if (UserConfig.getInstance(a).isClientActivated) {
                 NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL)
@@ -130,16 +130,39 @@ object GhostHelper {
         return newState
     }
 
+    fun lockState(option: InuConfig.BoolItem): Int {
+        val locks = InuConfig.GHOST_LOCKS.value
+        return when {
+            option.key in locks -> OVERRIDE_ALWAYS
+            "!${option.key}" in locks -> OVERRIDE_NEVER
+            else -> OVERRIDE_DEFAULT
+        }
+    }
+
+    fun setLock(option: InuConfig.BoolItem, state: Int) {
+        val unlocked = InuConfig.GHOST_LOCKS.value - option.key - "!${option.key}"
+        InuConfig.GHOST_LOCKS.value = when (state) {
+            OVERRIDE_ALWAYS -> unlocked + option.key
+            OVERRIDE_NEVER -> unlocked + "!${option.key}"
+            else -> unlocked
+        }
+    }
+
+    fun hides(option: InuConfig.BoolItem): Boolean = when (lockState(option)) {
+        OVERRIDE_ALWAYS -> true
+        OVERRIDE_NEVER -> false
+        else -> (isGhostActive() && option.value) ||
+            (option === InuConfig.GHOST_HIDE_VOICE_READ && hides(InuConfig.GHOST_HIDE_READ))
+    }
+
     @JvmStatic
-    fun isHidingActivity(): Boolean = isGhostActive() && (
-        InuConfig.GHOST_HIDE_READ.value ||
-            InuConfig.GHOST_HIDE_VOICE_READ.value ||
-            InuConfig.GHOST_HIDE_STORY_READ.value ||
-            InuConfig.GHOST_HIDE_POST_VIEWS.value ||
-            InuConfig.GHOST_HIDE_TYPING.value ||
-            InuConfig.GHOST_LIVE_ANONYMOUS.value ||
-            InuConfig.GHOST_PRESENCE_MODE.value != InuConfig.GhostPresenceModeItem.NORMAL
-        )
+    fun isHidingActivity(): Boolean =
+        hides(InuConfig.GHOST_HIDE_READ) ||
+            hides(InuConfig.GHOST_HIDE_VOICE_READ) ||
+            hides(InuConfig.GHOST_HIDE_STORY_READ) ||
+            hides(InuConfig.GHOST_HIDE_POST_VIEWS) ||
+            hides(InuConfig.GHOST_HIDE_TYPING) ||
+            hides(InuConfig.GHOST_LIVE_ANONYMOUS) || hidesPresence()
 
     // entiny: per-chat icons follow what is hidden in that chat; account-wide presence stays on the main title icon
     @JvmStatic
@@ -151,7 +174,7 @@ object GhostHelper {
         val isChat = dialogId < 0 && !DialogObject.isEncryptedDialog(dialogId)
         if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS) return true
         if (isChat && o.live == OVERRIDE_ALWAYS) return true
-        if (!isGhostActive()) return false
+        if (!isGhostActive() && InuConfig.GHOST_LOCKS.value.isEmpty()) return false
         val chat = if (isChat) MessagesController.getInstance(account).getChat(-dialogId) else null
         val isChannel = chat != null && ChatObject.isChannelAndNotMegaGroup(chat)
         val inScope = when {
@@ -160,11 +183,11 @@ object GhostHelper {
             else -> InuConfig.GHOST_SCOPE_GROUPS.value
         }
         if (!inScope) return false
-        val hideLive = o.live != OVERRIDE_NEVER && InuConfig.GHOST_LIVE_ANONYMOUS.value
+        val hideLive = o.live != OVERRIDE_NEVER && hides(InuConfig.GHOST_LIVE_ANONYMOUS)
         if (isChat && hideLive) return true
-        if (o.read != OVERRIDE_NEVER && (InuConfig.GHOST_HIDE_READ.value || InuConfig.GHOST_HIDE_VOICE_READ.value)) return true
-        if (o.typing != OVERRIDE_NEVER && InuConfig.GHOST_HIDE_TYPING.value) return true
-        return isChannel && InuConfig.GHOST_HIDE_POST_VIEWS.value
+        if (o.read != OVERRIDE_NEVER && (hides(InuConfig.GHOST_HIDE_READ) || hides(InuConfig.GHOST_HIDE_VOICE_READ))) return true
+        if (o.typing != OVERRIDE_NEVER && hides(InuConfig.GHOST_HIDE_TYPING)) return true
+        return isChannel && hides(InuConfig.GHOST_HIDE_POST_VIEWS)
     }
 
     @JvmStatic
@@ -298,7 +321,7 @@ object GhostHelper {
     fun shouldHideLive(dialogId: Long, account: Int = UserConfig.selectedAccount): Boolean = when (getChatOverride(dialogId).live) {
         OVERRIDE_NEVER -> false
         OVERRIDE_ALWAYS -> true
-        else -> InuConfig.GHOST_MODE_ENABLED.value && InuConfig.GHOST_LIVE_ANONYMOUS.value && isInGlobalScope(dialogId, account)
+        else -> hides(InuConfig.GHOST_LIVE_ANONYMOUS) && isInGlobalScope(dialogId, account)
     }
 
     // entiny: keeps the fallback picker usable when only per-chat overrides hide live viewing
@@ -328,15 +351,15 @@ object GhostHelper {
         if (chatOverride == OVERRIDE_NEVER) return false
         val suppress = if (chatOverride == OVERRIDE_ALWAYS) {
             true
-        } else if (!InuConfig.GHOST_MODE_ENABLED.value || !isInGlobalScope(dialogId, account)) {
+        } else if ((!isGhostActive() && InuConfig.GHOST_LOCKS.value.isEmpty()) || !isInGlobalScope(dialogId, account)) {
             false
         } else when (kind) {
-            SuppressKind.READ -> InuConfig.GHOST_HIDE_READ.value
-            SuppressKind.TYPING -> InuConfig.GHOST_HIDE_TYPING.value
-            SuppressKind.ONLINE -> InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.HIDDEN
-            SuppressKind.VOICE_READ -> InuConfig.GHOST_HIDE_VOICE_READ.value || InuConfig.GHOST_HIDE_READ.value
-            SuppressKind.STORY_READ -> InuConfig.GHOST_HIDE_STORY_READ.value
-            SuppressKind.POST_VIEW -> InuConfig.GHOST_HIDE_POST_VIEWS.value
+            SuppressKind.READ -> hides(InuConfig.GHOST_HIDE_READ)
+            SuppressKind.TYPING -> hides(InuConfig.GHOST_HIDE_TYPING)
+            SuppressKind.ONLINE -> isGhostActive() && InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.HIDDEN
+            SuppressKind.VOICE_READ -> hides(InuConfig.GHOST_HIDE_VOICE_READ)
+            SuppressKind.STORY_READ -> hides(InuConfig.GHOST_HIDE_STORY_READ)
+            SuppressKind.POST_VIEW -> hides(InuConfig.GHOST_HIDE_POST_VIEWS)
         }
         if (suppress && org.telegram.messenger.BuildVars.LOGS_ENABLED) {
             android.util.Log.d(
@@ -789,7 +812,7 @@ object GhostHelper {
 
     @JvmStatic
     fun effectiveMentions(unread: Int, mentions: Int): Int {
-        if (mentions <= 0 || !InuConfig.GHOST_HIDE_SEEN_MENTIONS.value || !InuConfig.GHOST_MODE_ENABLED.value) return mentions
+        if (mentions <= 0 || !InuConfig.GHOST_HIDE_SEEN_MENTIONS.value || (!isGhostActive() && !hides(InuConfig.GHOST_HIDE_READ))) return mentions
         return if (unread <= 0) 0 else minOf(mentions, unread)
     }
 

@@ -1216,6 +1216,8 @@ object InuConfig {
     @JvmField val GHOST_HIDE_DIALOG_LIST_ICON = flag("ghost_hide_dialog_list_icon")
     @JvmField val GHOST_MODE_LAUNCHER_SHORTCUT = flag("ghost_mode_launcher_shortcut")
 
+    val GHOST_LOCKS = strSetFlag("ghost_locks")
+
     // entiny: per-chat overrides as "dialogId:read:typing[:live]" (0 default, 1 always, 2 never)
     val GHOST_CHAT_OVERRIDES = strSetFlag("ghost_chat_overrides", emptySet())
 
