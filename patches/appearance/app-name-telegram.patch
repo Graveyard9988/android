@@ -1,0 +1,655 @@
+diff --git a/TMessagesProj/config/release/AndroidManifest_standalone.xml b/TMessagesProj/config/release/AndroidManifest_standalone.xml
+index ffc60bb218..5c4ec18f9a 100644
+--- a/TMessagesProj/config/release/AndroidManifest_standalone.xml
++++ b/TMessagesProj/config/release/AndroidManifest_standalone.xml
+@@ -124,6 +124,91 @@
+             </intent-filter>
+         </activity-alias>
+ 
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.VintageIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_6_launcher_sa"
++            android:roundIcon="@mipmap/icon_6_launcher_sa"
++            android:exported="true"
++            tools:node="replace">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.AquaIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_4_launcher_sa"
++            android:roundIcon="@mipmap/icon_4_launcher_sa"
++            android:exported="true"
++            tools:node="replace">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.PremiumIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_3_launcher_sa"
++            android:roundIcon="@mipmap/icon_3_launcher_sa"
++            android:exported="true"
++            tools:node="replace">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.TurboIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_5_launcher_sa"
++            android:roundIcon="@mipmap/icon_5_launcher_sa"
++            android:exported="true"
++            tools:node="replace">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.NoxIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_2_launcher_sa"
++            android:roundIcon="@mipmap/icon_2_launcher_sa"
++            android:exported="true"
++            tools:node="replace">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
+         <meta-data android:name="com.google.android.maps.v2.API_KEY" android:value="AIzaSyA81BteNJiB2NZoAJzDV4A-dR4tAqWsYuU" />
+ 
+         <service
+diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
+index 2ae6d07c3f..46a01fff1d 100644
+--- a/TMessagesProj/src/main/AndroidManifest.xml
++++ b/TMessagesProj/src/main/AndroidManifest.xml
+@@ -191,6 +191,495 @@
+             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+         </activity-alias>
+ 
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.DefaultIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:theme="@style/Theme.TMessages.Start"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.OldIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:theme="@style/Theme.TMessages.Start"
++            android:icon="@mipmap/ic_launcher_old"
++            android:roundIcon="@mipmap/ic_launcher_old"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.StockIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_stock"
++            android:roundIcon="@mipmap/ic_launcher_stock_round"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.InuTributeIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:theme="@style/Theme.TMessages.Start.Tribute"
++            android:icon="@mipmap/ic_launcher_concept_inutribute"
++            android:roundIcon="@mipmap/ic_launcher_concept_inutribute"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.RadarIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_radar"
++            android:roundIcon="@mipmap/ic_launcher_concept_radar"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.ConstellationIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_constellation"
++            android:roundIcon="@mipmap/ic_launcher_concept_constellation"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.OrbitIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_orbit"
++            android:roundIcon="@mipmap/ic_launcher_concept_orbit"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.AvatarIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_avatar"
++            android:roundIcon="@mipmap/ic_launcher_concept_avatar"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.NothingIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_nothing"
++            android:roundIcon="@mipmap/ic_launcher_concept_nothing"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.MonoIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_mono"
++            android:roundIcon="@mipmap/ic_launcher_concept_mono"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.SunsetIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_sunset"
++            android:roundIcon="@mipmap/ic_launcher_concept_sunset"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.AmethystIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_amethyst"
++            android:roundIcon="@mipmap/ic_launcher_concept_amethyst"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.AuroraIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_aurora"
++            android:roundIcon="@mipmap/ic_launcher_concept_aurora"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.Google26IconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_google26"
++            android:roundIcon="@mipmap/ic_launcher_concept_google26"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.LunarIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_lunar"
++            android:roundIcon="@mipmap/ic_launcher_concept_lunar"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.MathBookIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_mathbook"
++            android:roundIcon="@mipmap/ic_launcher_concept_mathbook"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.JungleIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_jungle"
++            android:roundIcon="@mipmap/ic_launcher_concept_jungle"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.GoldIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_gold"
++            android:roundIcon="@mipmap/ic_launcher_concept_gold"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.DishIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_dish"
++            android:roundIcon="@mipmap/ic_launcher_concept_dish"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.BlushIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_blush"
++            android:roundIcon="@mipmap/ic_launcher_concept_blush"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.NoxSkyIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_noxsky"
++            android:roundIcon="@mipmap/ic_launcher_concept_noxsky"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.InverseIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_inverse"
++            android:roundIcon="@mipmap/ic_launcher_concept_inverse"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.OsuIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_osu"
++            android:roundIcon="@mipmap/ic_launcher_concept_osu"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.AmongUsIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_amongus"
++            android:roundIcon="@mipmap/ic_launcher_concept_amongus"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.CrimsonIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/ic_launcher_concept_crimson"
++            android:roundIcon="@mipmap/ic_launcher_concept_crimson"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.VintageIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_6_launcher"
++            android:roundIcon="@mipmap/icon_6_launcher_round"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.AquaIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_4_launcher"
++            android:roundIcon="@mipmap/icon_4_launcher_round"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.PremiumIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_3_launcher"
++            android:roundIcon="@mipmap/icon_3_launcher_round"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.TurboIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_5_launcher"
++            android:roundIcon="@mipmap/icon_5_launcher_round"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
++        <activity-alias
++            android:enabled="false"
++            android:name="org.telegram.messenger.NoxIconNamed"
++            android:label="@string/InuDisguiseName"
++            android:targetActivity="org.telegram.ui.LaunchActivity"
++            android:icon="@mipmap/icon_2_launcher"
++            android:roundIcon="@mipmap/icon_2_launcher_round"
++            android:exported="true">
++
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
++            </intent-filter>
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
++        </activity-alias>
++
+         <activity-alias
+             android:enabled="false"
+             android:name="org.telegram.messenger.InuTributeIcon"
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
+index bb317ba528..caca3dbb9d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
+@@ -2,18 +2,16 @@ package org.telegram.ui;
+ 
+ import android.content.ComponentName;
+ import android.content.Context;
+-import android.content.pm.PackageManager;
+-import android.os.Build;
+ 
+ import org.telegram.messenger.ApplicationLoader;
+ import org.telegram.messenger.R;
+ 
+-import java.util.ArrayList;
+ 
+ public class LauncherIconController {
+     public static void tryFixLauncherIconIfNeeded() {
+         for (LauncherIcon icon : LauncherIcon.values()) {
+             if (isEnabled(icon)) {
++                desu.inugram.helpers.LauncherNameHelper.reconcile(icon);
+                 return;
+             }
+         }
+@@ -22,32 +20,11 @@ public class LauncherIconController {
+     }
+ 
+     public static boolean isEnabled(LauncherIcon icon) {
+-        Context ctx = ApplicationLoader.applicationContext;
+-        int i = ctx.getPackageManager().getComponentEnabledSetting(icon.getComponentName(ctx));
+-        return i == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || i == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && icon == LauncherIcon.DEFAULT;
++        return desu.inugram.helpers.LauncherNameHelper.isEnabled(icon);
+     }
+ 
+     public static void setIcon(LauncherIcon icon) {
+-        Context ctx = ApplicationLoader.applicationContext;
+-        PackageManager pm = ctx.getPackageManager();
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+-            ArrayList<PackageManager.ComponentEnabledSetting> changes = new ArrayList<>();
+-            for (LauncherIcon i : LauncherIcon.values()) {
+-                if (isEnabled(i) == (i == icon)) continue;
+-                int state = i == icon ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+-                changes.add(new PackageManager.ComponentEnabledSetting(i.getComponentName(ctx), state, PackageManager.DONT_KILL_APP));
+-            }
+-            if (!changes.isEmpty()) {
+-                pm.setComponentEnabledSettings(changes);
+-            }
+-        } else {
+-            pm.setComponentEnabledSetting(icon.getComponentName(ctx), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+-            for (LauncherIcon i : LauncherIcon.values()) {
+-                if (i != icon && isEnabled(i)) {
+-                    pm.setComponentEnabledSetting(i.getComponentName(ctx), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+-                }
+-            }
+-        }
++        desu.inugram.helpers.LauncherNameHelper.setIcon(icon);
+         desu.inugram.helpers.SplashThemeHelper.apply(LaunchActivity.instance);
+     }
+ 

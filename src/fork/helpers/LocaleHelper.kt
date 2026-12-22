@@ -75,7 +75,7 @@ object LocaleHelper {
     }
 
     private fun disguiseName(key: String?): String? {
-        if (!ParanoiaHelper.isDisguised()) return null
+        if (!ParanoiaHelper.isDisguised() && !InuConfig.APP_NAME_TELEGRAM.value) return null
         return when (key) {
             "AppName" -> "Telegram"
             "AppNameBeta" -> "Telegram Beta"

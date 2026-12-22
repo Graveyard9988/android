@@ -2,6 +2,7 @@ package desu.inugram.ui.settings.schemas
 
 import android.os.Build
 import desu.inugram.InuConfig
+import desu.inugram.helpers.LauncherNameHelper
 import desu.inugram.helpers.chat.ChatCalendar
 import desu.inugram.helpers.dialogs.DialogPreviewHelper
 import desu.inugram.helpers.dialogs.DialogsFabHelper
@@ -30,6 +31,13 @@ internal object InterfaceSchemas {
             link(R.string.InuSideMenu, R.drawable.entiny_side_menu, slug = "side-menu-open") { SchemaPageActivity(SIDE_MENU) }
         }
         section(R.string.InuCategoryAppearance) {
+            toggle(
+                InuConfig.APP_NAME_TELEGRAM, R.string.InuAppNameTelegram, R.string.InuAppNameTelegramInfo,
+                onChange = { page, _ ->
+                    LauncherNameHelper.applyName()
+                    page.rebuildAll()
+                },
+            )
             button(
                 "chat-calendar", R.string.Calendar, R.drawable.msg_calendar2,
                 value = { ChatCalendar.label(InuConfig.CHAT_CALENDAR.value) },
