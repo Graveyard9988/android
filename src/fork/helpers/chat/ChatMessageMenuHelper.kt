@@ -297,7 +297,7 @@ internal object ChatMessageMenuHelper {
             addOption(R.string.InuOneTimeMark, ChatHelper.OPTION_MARK_VIEWED, R.drawable.msg_seen)
         }
 
-        if (GhostHelper.shouldSuppressRead(activity.dialogId) && !DialogObject.isEncryptedDialog(activity.dialogId)) {
+        if (GhostHelper.shouldSuppressRead(activity.dialogId, activity.currentAccount) && !DialogObject.isEncryptedDialog(activity.dialogId)) {
             addOption(R.string.InuMarkChatAsRead, ChatHelper.OPTION_MARK_AS_READ, R.drawable.msg_markread)
         }
 

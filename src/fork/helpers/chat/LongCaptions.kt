@@ -54,7 +54,7 @@ object LongCaptions {
         val controller = MessagesController.getInstance(account)
         if (controller.getSendPaidMessagesStars(dialog) > 0 ||
             DialogObject.getMessagesStarsPrice(controller.isUserContactBlocked(dialog)) > 0) return false
-        if (InuConfig.GHOST_SCHEDULE_SEND.value && GhostHelper.isGhostActiveForDialog(dialog)) return false
+        if (InuConfig.GHOST_SCHEDULE_SEND.value && GhostHelper.isGhostActiveForDialog(account, dialog)) return false
         if (dialog < 0) {
             val chat = controller.getChat(-dialog) ?: return false
             if (!ChatObject.canSendMessages(chat) || (chat.slowmode_enabled && !ChatObject.hasAdminRights(chat))) return false
