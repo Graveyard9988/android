@@ -153,8 +153,18 @@ object ForwardProHelper {
 
         fun bulkEnabled() = destinations != null && InuConfig.FORWARD_PRO_DESTINATIONS.value
 
+        fun allowsBulkUser(user: TLRPC.User): Boolean {
+            if (user.min || user.deleted || user.contact_require_premium || user.send_paid_messages_stars != 0L) return false
+            if (controller.blockePeers.indexOfKey(user.id) >= 0) return false
+            val full = controller.getUserFull(user.id)
+            if (full != null && (full.blocked || full.contact_require_premium || full.send_paid_messages_stars != 0L)) return false
+            val requirement = controller.isUserContactBlocked(user.id)
+            return !DialogObject.isPremiumBlocked(requirement) && DialogObject.getMessagesStarsPrice(requirement) == 0L
+        }
+
         fun allowsBulkChat(chat: TLRPC.Chat): Boolean =
-            messages.all { SendMessagesHelper.canSendMessageToChat(chat, it) == 0 }
+            !chat.min && chat.send_paid_messages_stars == 0L &&
+                messages.all { SendMessagesHelper.canSendMessageToChat(chat, it) == 0 }
 
         fun controls(alert: ShareAlert, refreshDialogs: Runnable): View {
             val context = alert.context
@@ -224,7 +234,13 @@ object ForwardProHelper {
                 if (destinations != null) action("☑", destinations.bulkLabel) { alert.inu_toggleForwardTab(destinations.bulkPrompt) }
                 if (destinations != null) action("⚙", destinations.settingsLabel) {
                     val hadHistory = destinations.enabled("history")
-                    destinations.settings(context, provider, { activeFor(account) && !alert.isDismissed() }) {
+                    val sendOptions = mapOf(
+                        "sender" to hideAuthor, "caption" to hideCaption,
+                        "links" to stripLinks, "silent" to silent,
+                    )
+                    destinations.settings(context, provider, sendOptions, {
+                        activeFor(account) && bulkEnabled() && !alert.isDismissed()
+                    }) {
                         refreshTitles.forEach { it() }
                         revealSelection()
                         destinations.remember(tabKey)
@@ -363,7 +379,7 @@ object ForwardProHelper {
         fun notify(default: Boolean): Boolean = default && !silent
 
         fun accepted(view: View, ids: LongArray) {
-            if (activeFor(account)) runCatching { destinations?.record(ids) }
+            if (activeFor(account) && bulkEnabled()) runCatching { destinations?.record(ids) }
             onSend?.run()
             haptic(view, HapticFeedbackConstants.LONG_PRESS)
             if (InuConfig.FORWARD_PRO_NOTICE.value) {

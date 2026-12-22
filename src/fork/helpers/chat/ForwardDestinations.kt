@@ -2,6 +2,7 @@ package desu.inugram.helpers.chat
 
 import android.content.Context
 import android.widget.LinearLayout
+import desu.inugram.InuConfig
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
@@ -25,6 +26,8 @@ internal class ForwardDestinations(account: Int) {
         "titles" to getString(R.string.InuForwardDestTitles),
         "tab" to getString(R.string.InuForwardDestRememberTab),
         "buttons" to getString(R.string.InuForwardDestRememberOptions),
+        "haptics" to getString(R.string.InuForwardProHaptics),
+        "notice" to getString(R.string.InuForwardProNotice),
         "history" to getString(R.string.InuForwardDestHistory),
     )
     fun enabled(key: String) = prefs.getBoolean(prefix + key, key == "icons" || key == "titles")
@@ -36,9 +39,13 @@ internal class ForwardDestinations(account: Int) {
     val settingsLabel = getString(R.string.InuForwardDestOptions)
     val bulkLabel = getString(R.string.InuForwardDestBulk)
     val bulkPrompt = getString(R.string.InuForwardDestConfirm)
-    fun settings(context: Context, provider: Theme.ResourcesProvider?, active: () -> Boolean, onSaved: () -> Unit) {
+    fun settings(
+        context: Context, provider: Theme.ResourcesProvider?, sendOptions: Map<String, Boolean>,
+        active: () -> Boolean, onSaved: () -> Unit,
+    ) {
         val keys = options.keys.toList()
-        val checked = BooleanArray(keys.size) { enabled(keys[it]) }
+        val global = mapOf("haptics" to InuConfig.FORWARD_PRO_HAPTICS, "notice" to InuConfig.FORWARD_PRO_NOTICE)
+        val checked = BooleanArray(keys.size) { global[keys[it]]?.value ?: enabled(keys[it]) }
         val icons = keys.indexOf("icons")
         val titles = keys.indexOf("titles")
         if (!checked[icons] && !checked[titles]) checked[titles] = true
@@ -65,11 +72,16 @@ internal class ForwardDestinations(account: Int) {
             .setPositiveButton(getString(R.string.OK)) { _, _ ->
                 if (!active()) return@setPositiveButton
                 val edit = prefs.edit()
-                keys.forEachIndexed { i, key -> edit.putBoolean(prefix + key, checked[i]) }
+                keys.forEachIndexed { i, key ->
+                    val setting = global[key]
+                    if (setting == null) edit.putBoolean(prefix + key, checked[i])
+                    else setting.value = checked[i]
+                }
                 if (!checked[keys.indexOf("history")]) edit.remove(prefix + "log")
                 if (!checked[keys.indexOf("tab")]) edit.remove(prefix + "last")
-                if (!checked[keys.indexOf("buttons")]) {
-                    for (key in listOf("silent", "sender", "caption", "links")) edit.remove(prefix + key)
+                val remember = checked[keys.indexOf("buttons")]
+                sendOptions.forEach { (key, value) ->
+                    if (remember) edit.putBoolean(prefix + key, value) else edit.remove(prefix + key)
                 }
                 edit.apply()
                 onSaved()
