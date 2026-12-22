@@ -9,6 +9,7 @@ import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.FileLoader
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserConfig
@@ -26,6 +27,8 @@ object KeptMedia {
         val snapshots: Array<Snapshot?>,
         val retired: Snapshot? = null,
     )
+
+    private const val RELEASE_DELAY_MS = 2_000L
 
     private val lock = Any()
     @Volatile
@@ -177,16 +180,22 @@ object KeptMedia {
     private fun reload(account: Int, db: SQLiteDatabase, generation: Long) {
         if (!InuHooks.isCurrentSlot(account, generation)) return
         val snapshot = Snapshot()
-        try {
+        val failed = try {
             db.queryFinalized("SELECT name, path FROM inu_kept_media").useCursor { cursor ->
                 while (cursor.next()) {
                     cursor.stringValue(0)?.takeIf { it.isNotEmpty() }?.let(snapshot.names::add)
                     if (!cursor.isNull(1)) cursor.stringValue(1)?.takeIf { it.isNotEmpty() }?.let(snapshot.paths::add)
                 }
             }
+            false
         } catch (e: Throwable) {
-            android.util.Log.d("KeptMedia", "kept media index load failed", e)
-            return
+            FileLog.e("Kept media index load failed", e)
+            true
+        }
+        if (failed) {
+            if (protection.snapshots[account] != null) return
+            // entiny: a broken index must not stop every cleaner, so only the files the archive points at stay protected
+            runCatching { ArchiveStore.externalMediaPaths(db).mapTo(snapshot.names) { File(it).name } }.onFailure { FileLog.e(it) }
         }
         synchronized(lock) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
@@ -249,7 +258,7 @@ object KeptMedia {
                 releasing.remove(account)
             }
             if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { release(account, it) }
-        }, 500L)
+        }, RELEASE_DELAY_MS)
     }
 
     // entiny: the rows are already gone from inu_kept_media here; the index is rebuilt so a shared file stays covered by its other rows

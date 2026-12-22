@@ -127,7 +127,7 @@ object EditHistoryHelper {
                 }
                 if (rowId <= 0L) return@Runnable
                 val plan = ArchiveMediaHelper.planMediaCopy(account, source, ArchiveScope.Kind.EDITED) ?: return@Runnable
-                ArchiveMediaHelper.copyThenStore(account, "e:$account:$rowId", plan.pin(), generation) { copyDb, copied ->
+                ArchiveMediaHelper.keepOrCopy(account, "e:$account:$rowId", plan.pin(), generation) { copyDb, copied ->
                     ArchiveMediaHelper.updateMediaPath(copyDb, "inu_edit_history", "rowid = $rowId", copied)
                 }
             } catch (e: Throwable) {

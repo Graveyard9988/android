@@ -24,6 +24,7 @@ object ArchiveQuota {
         fun fresh(forLimit: Long) = limit == forLimit && SystemClock.elapsedRealtime() - measured < 300_000L
     }
     private val usage = HashMap<Long, Usage>()
+    private val waiting = HashMap<Long, ArrayList<() -> Unit>>()
 
     fun options(): IntArray = OPTIONS_GB
 
@@ -38,24 +39,38 @@ object ArchiveQuota {
 
     private fun limitBytes(): Long = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value.coerceAtLeast(0) * GIB
 
-    // entiny: only the serial media queue measures and charges copies, including those still waiting for a database write.
-    internal fun allowsCopy(userId: Long, size: Long): Boolean {
-        if (InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value != PAUSE) return true
-        val current = usage[userId]?.takeIf { it.fresh(0L) }
-            ?: Usage(usedBytes(userId), 0L).also { usage[userId] = it }
-        return size > 0 && size <= PAUSE_BYTES - current.bytes
+    // entiny: only the serial media queue measures and charges saved files, including those still waiting for a database write.
+    internal fun whenMeasured(account: Int, userId: Long, size: Long, block: (Boolean) -> Unit) = ArchiveMediaHelper.postMediaWork {
+        if (InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value != PAUSE) return@postMediaWork block(true)
+        val answer = { block(size > 0 && size <= PAUSE_BYTES - (usage[userId]?.bytes ?: PAUSE_BYTES)) }
+        if (usage[userId]?.fresh(0L) == true) return@postMediaWork answer()
+        val queued = waiting[userId]
+        if (queued != null) {
+            queued.add(answer)
+            return@postMediaWork
+        }
+        waiting[userId] = arrayListOf(answer)
+        val storage = MessagesStorage.getInstance(account)
+        storage.storageQueue.postRunnable {
+            val inPlace = runCatching { storage.database?.let { ArchiveStore.externalMediaPaths(it) } }.onFailure { FileLog.e(it) }.getOrNull()
+            ArchiveMediaHelper.postMediaWork {
+                usage[userId] = Usage(inPlace?.let { usedBytes(userId, it) } ?: PAUSE_BYTES, 0L)
+                waiting.remove(userId)?.forEach { it() }
+            }
+        }
     }
 
-    private fun usedBytes(userId: Long): Long {
+    private fun usedBytes(userId: Long, inPlace: List<String>): Long {
         var bytes = 0L
         val complete = ArchiveMediaHelper.forEachCopy(userId) { _, length ->
             bytes += length
             if (bytes >= PAUSE_BYTES) return PAUSE_BYTES
         }
+        ArchiveMediaHelper.forEachTelegramFile(inPlace) { _, length -> bytes += length }
         return if (complete) bytes else PAUSE_BYTES
     }
 
-    internal fun needsScanAfterCopy(userId: Long, size: Long): Boolean {
+    internal fun needsScanAfterSave(userId: Long, size: Long): Boolean {
         val limit = limitBytes()
         val current = usage[userId] ?: return limit > 0
         current.bytes += size

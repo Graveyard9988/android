@@ -51,10 +51,15 @@ object ArchiveStore {
     }
 
     fun skipMediaTask(db: SQLiteDatabase, dialogId: Long, msgId: Int): Boolean {
-        if (!hasMediaTask(db, dialogId, msgId) || deletedMessageMediaPath(db, dialogId, msgId) != null) return false
-        db.exec("DELETE FROM inu_kept_media WHERE dialog_id = ? AND msg_id = ?", dialogId, msgId)
+        if (!hasMediaTask(db, dialogId, msgId)) return false
+        val unsaved = deletedMessageMediaPath(db, dialogId, msgId) == null
+        if (unsaved) deleteKeptMedia(db, dialogId, msgId)
         deleteMediaTask(db, dialogId, msgId)
-        return true
+        return unsaved
+    }
+
+    fun deleteKeptMedia(db: SQLiteDatabase, dialogId: Long, msgId: Int) {
+        db.exec("DELETE FROM inu_kept_media WHERE dialog_id = ? AND msg_id = ?", dialogId, msgId)
     }
 
     fun bumpMediaTask(db: SQLiteDatabase, dialogId: Long, msgId: Int) {

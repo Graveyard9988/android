@@ -266,34 +266,6 @@ object ArchiveMediaHelper {
         return prefixes.any { path.startsWith(it) }
     }
 
-    // entiny: a deleted message's file in a telegram media folder is referenced and kept by KeptMedia; only cache-folder files are copied
-    internal fun keepOrCopy(
-        account: Int, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean,
-        generation: Long = InuHooks.slotGeneration(account),
-    ) = keepOrCopy(Owner(account, generation), key, plan, store)
-
-    private fun keepOrCopy(owner: Owner, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean) {
-        if (!owner.isCurrent()) {
-            plan.release()
-            return
-        }
-        if (!isTelegramMediaFile(plan.source)) {
-            copyThenStore(owner, key, plan, store)
-            return
-        }
-        plan.release()
-        val path = plan.source.absolutePath
-        val storage = MessagesStorage.getInstance(owner.account)
-        storage.storageQueue.postRunnable {
-            if (!owner.isCurrent()) return@postRunnable
-            try {
-                storage.database?.let { store(it, path) }
-            } catch (e: Throwable) {
-                FileLog.e("Archive reference store failed", e)
-            }
-        }
-    }
-
     internal class CopyAliases {
         private val roots = HashMap<String, String>()
 
@@ -522,12 +494,12 @@ object ArchiveMediaHelper {
     internal fun deleteManagedCopy(userId: Long, file: File): Boolean =
         isOwnedCopy(userId, file) && isStaleOrFinal(file) && runCatching { file.delete() }.getOrDefault(false)
 
-    internal fun copyThenStore(
-        account: Int, key: String, plan: PendingMediaCopy, generation: Long = InuHooks.slotGeneration(account),
-        store: (SQLiteDatabase, String) -> Boolean,
-    ) = copyThenStore(Owner(account, generation), key, plan, store)
+    // entiny: a deleted message's file in a telegram media folder is referenced and kept by KeptMedia, everything else is copied
+    internal fun keepOrCopy(
+        account: Int, key: String, plan: PendingMediaCopy, generation: Long, store: (SQLiteDatabase, String) -> Boolean,
+    ) = keepOrCopy(Owner(account, generation), key, plan, store)
 
-    private fun copyThenStore(owner: Owner, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean) {
+    private fun keepOrCopy(owner: Owner, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean) {
         val task = TaskKey(owner.account, owner.generation, key)
         synchronized(pendingCopies) {
             if (!owner.isCurrent() || !pendingCopies.add(task)) {
@@ -535,36 +507,39 @@ object ArchiveMediaHelper {
                 return
             }
         }
-        mediaQueue.postRunnable {
-            if (!owner.isCurrent() || !ArchiveQuota.allowsCopy(owner.userId, plan.size)) {
+        ArchiveQuota.whenMeasured(owner.account, owner.userId, plan.size) { allowed ->
+            if (!allowed || !owner.isCurrent()) {
                 plan.release()
                 synchronized(pendingCopies) { pendingCopies.remove(task) }
                 if (plan.dialogId != 0L) dropTask(owner, plan.dialogId, plan.msgId)
-                return@postRunnable
+                return@whenMeasured
             }
-            val copied = runMediaCopy(owner, plan)
-            if (copied == null) {
+            val inPlace = plan.dialogId != 0L && isTelegramMediaFile(plan.source)
+            val saved = if (inPlace) plan.source.absolutePath else runMediaCopy(owner, plan)
+            if (saved == null) {
                 synchronized(pendingCopies) { pendingCopies.remove(task) }
-                return@postRunnable
+                return@whenMeasured
             }
-            val scan = ArchiveQuota.needsScanAfterCopy(owner.userId, plan.size)
+            val scan = ArchiveQuota.needsScanAfterSave(owner.userId, plan.size)
             val storage = MessagesStorage.getInstance(owner.account)
             storage.storageQueue.postRunnable {
                 val kept = try {
-                    owner.isCurrent() && storage.database?.let { store(it, copied) } == true
+                    owner.isCurrent() && storage.database?.let { store(it, saved) } == true
                 } catch (e: Throwable) {
-                    FileLog.e("Archive copy store failed", e)
+                    FileLog.e("Archive media store failed", e)
                     false
                 }
                 if (kept) {
                     if (scan) ArchiveQuota.schedule(owner.account, owner.generation)
-                } else if (File(copied).delete()) {
+                } else if (inPlace || File(saved).delete()) {
                     postMediaWork { ArchiveQuota.forgetUsage(owner.userId) }
                 }
                 synchronized(pendingCopies) { pendingCopies.remove(task) }
             }
         }
     }
+
+    internal fun dropTask(account: Int, generation: Long, dialogId: Long, msgId: Int) = dropTask(Owner(account, generation), dialogId, msgId)
 
     private fun dropTask(owner: Owner, dialogId: Long, msgId: Int) {
         if (!owner.isCurrent()) return
@@ -606,11 +581,10 @@ object ArchiveMediaHelper {
         if (!owner.isCurrent()) return false
         val target = fetchTarget(account, message) ?: return false
         val size = target.document?.size ?: target.photoSize?.size?.toLong() ?: return false
-        postMediaWork {
-            if (!owner.isCurrent()) return@postMediaWork
-            if (!ArchiveQuota.allowsCopy(owner.userId, size)) {
+        ArchiveQuota.whenMeasured(account, owner.userId, size) { allowed ->
+            if (!allowed) {
                 dropTask(owner, MessageObject.getDialogId(message), message.id)
-                return@postMediaWork
+                return@whenMeasured
             }
             AndroidUtilities.runOnUIThread {
                 if (!owner.isCurrent()) return@runOnUIThread
@@ -625,7 +599,7 @@ object ArchiveMediaHelper {
         return true
     }
 
-    internal fun afterMediaBatch(account: Int, generation: Long, resume: () -> Unit) = postMediaWork {
+    internal fun afterMediaBatch(account: Int, generation: Long, resume: () -> Unit) = ArchiveQuota.whenMeasured(account, UserConfig.getInstance(account).clientUserId, 0L) {
         AndroidUtilities.runOnUIThread {
             if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
             if (waitingFetches.isEmpty()) resume() else resumePages[account] = resume
@@ -853,60 +827,32 @@ object ArchiveMediaHelper {
         return false
     }
 
-    // entiny: image loaders resolve documents by the stock cache path, so put the archived copy back there
-    private fun restoreToStockPath(owner: Owner, archived: File, stock: File): File {
-        if (!owner.isCurrent()) return stock
-        if (stock.path.isEmpty() || archived.length() > RESTORE_MAX_BYTES) return archived
-        // entiny: history loading waits on this path, copy in the background
-        mediaQueue.postRunnable { if (owner.isCurrent() && !stock.exists()) copyToStockPath(owner, archived, stock) }
-        return archived
-    }
-
-    private fun copyToStockPath(owner: Owner, archived: File, stock: File) {
-        val temporary = File(stock.parentFile, "${stock.name}.${java.util.UUID.randomUUID()}.partial")
-        try {
-            stock.parentFile?.mkdirs()
-            val copied = archived.inputStream().use { input ->
-                temporary.outputStream().use { copyWhileCurrent(owner, input, it) }
-            }
-            if (!copied) return
-            check(temporary.length() == archived.length() && temporary.length() > 0)
-            if (!owner.isCurrent() || stock.exists()) return
-            check(temporary.renameTo(stock))
-        } catch (e: Throwable) {
-            android.util.Log.e(TAG, "restore to stock path failed", e)
-        } finally {
-            temporary.delete()
-        }
-    }
-
-    private const val RESTORE_MAX_BYTES = 8L * 1024 * 1024
-
+    // entiny: image loaders resolve files by the stock path, so a kept message without its stock file reads the archived one
     @JvmStatic
-    fun archivedPhoto(account: Int, parent: MessageObject, location: ImageLocation): File? {
+    fun archivedImage(account: Int, parent: MessageObject, location: ImageLocation, stock: File): File? {
         if (parent.currentAccount != account || !DeletedMessagesHelper.isSaveDeletedEnabled()) return null
         val message = parent.messageOwner ?: return null
         val media = MessageObject.getMedia(message) ?: return null
-        val photo = media.photo ?: return null
-        if (photo.id == 0L || location.photo?.id != photo.id || media.ttl_seconds != 0 ||
-            media.document != null || DialogObject.isEncryptedDialog(parent.dialogId)) return null
-        val requested = location.location ?: return null
-        if (photo.sizes.none { size ->
-                isFullPhoto(size) && size.location?.let {
-                    it.volume_id == requested.volume_id && it.local_id == requested.local_id
-                } == true
-            }) return null
-        if (!DeletedMessagesHelper.isKept(parent)) return null
+        if (media.ttl_seconds != 0 || !isMainMedia(media, location)) return null
+        if (!DeletedMessagesHelper.isKept(parent) || stock.exists()) return null
         return getArchivedMediaPath(account, message)
+    }
+
+    private fun isMainMedia(media: TLRPC.MessageMedia, location: ImageLocation): Boolean {
+        media.document?.let { return location.document?.id == it.id }
+        val photo = media.photo ?: return false
+        val requested = location.location ?: return false
+        return location.photo?.id == photo.id && photo.sizes.any { size ->
+            isFullPhoto(size) && size.location?.let {
+                it.volume_id == requested.volume_id && it.local_id == requested.local_id
+            } == true
+        }
     }
 
     @JvmStatic
     fun restoreArchived(account: Int, message: TLRPC.Message, stock: File): File {
         if (!DeletedMessagesHelper.isSaveDeletedEnabled()) return stock
-        val generation = InuHooks.slotGeneration(account)
-        val archived = getArchivedMediaPath(account, message)
-        if (archived != null) return restoreToStockPath(Owner(account, generation), archived, stock)
-        return cachedKeptVoice(account, message) ?: stock
+        return getArchivedMediaPath(account, message) ?: cachedKeptVoice(account, message) ?: stock
     }
 
     @JvmStatic

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index 75a723e1a6..a8e60d7738 100644
+index e849a394c6..5b55c85f0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 @@ -152,7 +152,7 @@ public class ImageLoader {
@@ -62,7 +62,7 @@ index 75a723e1a6..a8e60d7738 100644
      }
  
      public static String decompressGzip(File file) {
-@@ -2875,6 +2878,16 @@ public class ImageLoader {
+@@ -2876,6 +2879,16 @@ public class ImageLoader {
          lottieMemCache.evictAll();
      }
  
@@ -79,7 +79,7 @@ index 75a723e1a6..a8e60d7738 100644
      private void removeFromWaitingForThumb(int TAG, ImageReceiver imageReceiver) {
          String location = waitingForQualityThumbByTag.get(TAG);
          if (location != null) {
-@@ -2947,7 +2960,7 @@ public class ImageLoader {
+@@ -2948,7 +2961,7 @@ public class ImageLoader {
                  }
                  int TAG = imageReceiver.getTag(type);
                  if (TAG != 0) {
@@ -88,7 +88,7 @@ index 75a723e1a6..a8e60d7738 100644
                          removeFromWaitingForThumb(TAG, imageReceiver);
                      }
                      CacheImage ei = imageLoadingByTag.get(TAG);
-@@ -3067,7 +3080,7 @@ public class ImageLoader {
+@@ -3068,7 +3081,7 @@ public class ImageLoader {
              imageReceiver.setTag(TAG = lastImageNum, type);
              lastImageNum++;
              if (lastImageNum == Integer.MAX_VALUE) {
@@ -97,7 +97,7 @@ index 75a723e1a6..a8e60d7738 100644
              }
          }
  
-@@ -3080,6 +3093,9 @@ public class ImageLoader {
+@@ -3081,6 +3094,9 @@ public class ImageLoader {
          final boolean currentKeyQuality = type == ImageReceiver.TYPE_IMAGE && imageReceiver.isCurrentKeyQuality();
  
          final Runnable loadOperationRunnable = () -> {
@@ -107,7 +107,7 @@ index 75a723e1a6..a8e60d7738 100644
              boolean added = false;
              if (thumb != 2) {
                  CacheImage alreadyLoadingUrl = imageLoadingByUrl.get(url);
-@@ -3826,7 +3842,7 @@ public class ImageLoader {
+@@ -3828,7 +3844,7 @@ public class ImageLoader {
              ThumbGenerateInfo info = waitingForQualityThumb.get(location);
              if (info != null && info.parentDocument != null) {
                  generateThumb(mediaType, finalFile, info);

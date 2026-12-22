@@ -150,7 +150,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
     private fun offerCopies(id: Long, usage: ArchiveMediaHelper.FolderUsage): Boolean {
         val size = AndroidUtilities.formatFileSize(usage.copyBytes)
         val folder = ArchiveMediaHelper.SavedFolder(id)
-        val paused = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value == ArchiveQuota.PAUSE && usage.copyBytes >= ArchiveQuota.PAUSE_BYTES
+        val paused = InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value == ArchiveQuota.PAUSE && usage.bytes >= ArchiveQuota.PAUSE_BYTES
         val message = LocaleController.formatString(R.string.InuArchiveMediaSpaceOffer, size)
         val dialog = AlertDialog.Builder(parentActivity ?: return false)
             .setTitle("${kindTitle(Kind.MEDIA)} · $id")

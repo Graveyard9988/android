@@ -1,47 +1,58 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index ec29331c82..75a723e1a6 100644
+index ec29331c82..e849a394c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -1446,7 +1446,7 @@ public class ImageLoader {
+@@ -1087,7 +1087,8 @@ public class ImageLoader {
+                             }
+                         }
+                     }
+-                    if (lastFrameBitmap || firstFrameBitmap) {
++                    // entiny: frame caches are keyed by file name, and archived names repeat between stickers
++                    if (lastFrameBitmap || firstFrameBitmap || cacheImage.inu_archived) {
+                         precache = false;
+                     }
+                     BitmapsCache.CacheOptions cacheOptions = null;
+@@ -1446,7 +1447,7 @@ public class ImageLoader {
  
                          if (image == null) {
                              if (cacheFileFinal.length() == 0 || cacheImage.filter == null) {
 -                                cacheFileFinal.delete();
-+                                if (!cacheImage.inu_archivedPhoto) cacheFileFinal.delete();
++                                if (!cacheImage.inu_archived) cacheFileFinal.delete();
                              }
                          } else {
                              if (cacheImage.filter != null) {
-@@ -1592,7 +1592,7 @@ public class ImageLoader {
+@@ -1592,7 +1593,7 @@ public class ImageLoader {
                              }
                          }
                          if (image == null) {
 -                            if (canDeleteFile && (cacheFileFinal.length() == 0 || cacheImage.filter == null)) {
-+                            if (canDeleteFile && !cacheImage.inu_archivedPhoto && (cacheFileFinal.length() == 0 || cacheImage.filter == null)) {
++                            if (canDeleteFile && !cacheImage.inu_archived && (cacheFileFinal.length() == 0 || cacheImage.filter == null)) {
                                  cacheFileFinal.delete();
                              }
                          } else {
-@@ -1936,6 +1936,7 @@ public class ImageLoader {
+@@ -1936,6 +1937,7 @@ public class ImageLoader {
          protected int currentAccount;
  
          protected File finalFilePath;
-+        private boolean inu_archivedPhoto;
++        private boolean inu_archived;
          protected File tempFilePath;
          protected File encryptionKeyPath;
  
-@@ -3336,7 +3337,15 @@ public class ImageLoader {
+@@ -3336,7 +3338,16 @@ public class ImageLoader {
                      }
                      img.addImageReceiver(imageReceiver, key, filter, type, guid);
  
 -                    if (onlyCache || cacheFileExists || cacheFile.exists()) {
 +                    boolean local = onlyCache || cacheFileExists || cacheFile.exists();
-+                    if (!local && thumb == 0 && cacheType != 2 && !isEncrypted && imageLocation.photo != null && parentObject instanceof MessageObject) {
-+                        File archived = desu.inugram.helpers.archive.ArchiveMediaHelper.archivedPhoto(currentAccount, (MessageObject) parentObject, imageLocation);
++                    if ((!local || img.size > 0) && thumb == 0 && cacheType != 2 && parentObject instanceof MessageObject) {
++                        File archived = desu.inugram.helpers.archive.ArchiveMediaHelper.archivedImage(currentAccount, (MessageObject) parentObject, imageLocation, cacheFile);
 +                        if (archived != null) {
 +                            cacheFile = archived;
-+                            img.inu_archivedPhoto = true;
++                            img.size = 0;
++                            img.inu_archived = true;
 +                        }
 +                    }
-+                    if (local || img.inu_archivedPhoto) {
++                    if (local || img.inu_archived) {
                          img.finalFilePath = cacheFile;
                          img.imageLocation = imageLocation;
                          img.cacheTask = new CacheOutTask(img);

@@ -331,7 +331,7 @@ object DeletedMessagesHelper {
     }
 
     // entiny: the task row is the intent to archive this attachment; it goes away on success, on a final no, or with the archive row
-    private fun saveMedia(account: Int, dialogId: Long, msgId: Int, message: TLRPC.Message, generation: Long = InuHooks.slotGeneration(account)) {
+    private fun saveMedia(account: Int, dialogId: Long, msgId: Int, message: TLRPC.Message, generation: Long = InuHooks.slotGeneration(account), mayFetch: Boolean = true) {
         if (!InuHooks.isCurrentSlot(account, generation)) return
         val key = "d:$account:$dialogId:$msgId"
         val store = { copyDb: SQLiteDatabase, copied: String ->
@@ -341,21 +341,21 @@ object DeletedMessagesHelper {
                 synchronized(ArchiveCache.cacheLock) {
                     if (InuHooks.isCurrentSlot(account, generation)) ArchiveCache.rememberDeletedMediaPath(account, dialogId, msgId, copied)
                 }
-                File(copied).takeIf(ArchiveMediaHelper::isTelegramMediaFile)?.let {
-                    KeptMedia.recordPath(account, copyDb, dialogId, msgId, it)
-                    ArchiveQuota.schedule(account, generation)
+                val file = File(copied)
+                if (ArchiveMediaHelper.isTelegramMediaFile(file)) {
+                    KeptMedia.recordPath(account, copyDb, dialogId, msgId, file)
+                } else {
+                    ArchiveStore.deleteKeptMedia(copyDb, dialogId, msgId)
+                    KeptMedia.releaseSoon(account, generation)
                 }
             }
             stored
         }
         val mediaCopy = ArchiveMediaHelper.planMediaCopy(account, message, ArchiveScope.Kind.DELETED)
         if (mediaCopy != null) {
-            ArchiveMediaHelper.keepOrCopy(account, key, mediaCopy, store, generation)
-        } else if (!ArchiveMediaHelper.fetchThenStore(account, key, message, store, generation)) {
-            val storage = MessagesStorage.getInstance(account)
-            storage.storageQueue.postRunnable {
-                if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { ArchiveStore.deleteMediaTask(it, dialogId, msgId) }
-            }
+            ArchiveMediaHelper.keepOrCopy(account, key, mediaCopy, generation, store)
+        } else if (!mayFetch || !ArchiveMediaHelper.fetchThenStore(account, key, message, store, generation)) {
+            ArchiveMediaHelper.dropTask(account, generation, dialogId, msgId)
         }
     }
 
@@ -372,15 +372,15 @@ object DeletedMessagesHelper {
         for (task in tasks) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
             val message = task.message
-            if (message == null || task.attempts >= MAX_MEDIA_ATTEMPTS || !hasArchivableMedia(message) ||
+            if (message == null || !hasArchivableMedia(message) ||
                 task.mediaPath?.let { ArchiveMediaHelper.isUsable(File(it), message) } == true
             ) {
-                ArchiveStore.deleteMediaTask(db, task.dialogId, task.msgId)
+                if (ArchiveStore.skipMediaTask(db, task.dialogId, task.msgId)) KeptMedia.releaseSoon(account, generation)
                 continue
             }
             message.id = task.msgId
             message.dialog_id = task.dialogId
-            saveMedia(account, task.dialogId, task.msgId, message, generation)
+            saveMedia(account, task.dialogId, task.msgId, message, generation, task.attempts < MAX_MEDIA_ATTEMPTS)
         }
         if (tasks.size < MEDIA_TASK_PAGE) return
         val last = tasks.last().rowId
