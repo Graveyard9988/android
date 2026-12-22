@@ -200,6 +200,11 @@
     <string name="InuArchiveLimitInfo">上限を超えるファイルは保存されません。削除されたメッセージのメディアが端末にない場合は、公開グループと公開チャンネルでは下の設定がオンの場合のみダウンロードされます。デフォルト: ダウンロードはWi-Fiで64 MB、モバイルデータで16 MBまで、端末にあるファイルは50 MBまで。</string>
     <string name="InuArchiveLimitMobile">モバイルデータのサイズ上限</string>
     <string name="InuArchiveLimitWifi">Wi-Fiのサイズ上限</string>
+    <string name="InuArchiveTrim">%1$sまで削減</string>
+    <string name="InuArchiveTrimConfirm">アーカイブが%1$sに収まるまで、古い添付ファイルから完全に削除します。メッセージと編集履歴は残ります。</string>
+    <string name="InuArchiveOrphans">記録のないファイル</string>
+    <string name="InuArchiveOrphansConfirm">これらのファイル（%1$s）は、保存されたどのメッセージにも紐づいていません。削除しますか？元に戻せません。</string>
+    <string name="InuArchiveDeleteAll">すべての添付ファイルを削除</string>
     <string name="InuArchiveQuota">アーカイブのサイズ上限</string>
     <string name="InuArchiveQuotaPause">一時停止</string>
     <string name="InuArchiveQuotaPauseInfo">上限は %1$s です。アーカイブが上限を超えている間、新しい添付ファイルは保存されません。上限を選ぶと、古いものから削除されます。</string>
@@ -384,11 +389,8 @@
     <string name="InuArchiveMediaCounting">計算中…</string>
     <string name="InuArchiveMediaNoAccess">アクセスできません</string>
     <string name="InuArchiveMediaPartialAccess">%1$s（一部のフォルダーにアクセスできません）</string>
-    <string name="InuArchiveMediaSpaceOffer">保存済みの添付ファイルは %1$s を使用しています。ファイルを確認するか、すべて削除できます。</string>
     <string name="InuArchiveMediaClearCopies">すべてのアカウントの保存済み添付ファイル（%1$s）を削除しますか？メッセージと編集履歴は残ります。削除したファイルは復元できません。</string>
     <string name="InuArchiveMediaReview">確認する</string>
-    <string name="InuArchiveMediaFreeSpace">空き容量を増やす</string>
-    <string name="InuArchiveMediaLater">後で</string>
     <string name="InuCachePillsCategory">ピルスタックのデータ</string>
     <string name="InuCachePresenceCategory">オンライン状態の記録</string>
     <string name="InuCacheRecentCategory">最近のチャット</string>

@@ -200,6 +200,11 @@
     <string name="InuArchiveLimitInfo">Більші файли не зберігаються. Якщо медіа видаленого повідомлення немає на пристрої, воно завантажується, у публічних групах і каналах лише якщо це ввімкнено нижче. За замовчуванням: завантаження до 64 МБ у Wi-Fi і 16 МБ у мобільній мережі, файли з пристрою до 50 МБ.</string>
     <string name="InuArchiveLimitMobile">Ліміт розміру на мобільних даних</string>
     <string name="InuArchiveLimitWifi">Ліміт розміру в Wi-Fi</string>
+    <string name="InuArchiveTrim">Обрізати до %1$s</string>
+    <string name="InuArchiveTrimConfirm">Найстаріші вкладення видалятимуться без можливості відновлення, доки архів не вміститься в %1$s. Повідомлення й історія редагувань залишаться.</string>
+    <string name="InuArchiveOrphans">Файли без записів</string>
+    <string name="InuArchiveOrphansConfirm">Ці файли (%1$s) не пов’язані з жодним збереженим повідомленням. Видалити їх? Відновити буде неможливо.</string>
+    <string name="InuArchiveDeleteAll">Видалити всі вкладення</string>
     <string name="InuArchiveQuota">Ліміт розміру архіву</string>
     <string name="InuArchiveQuotaPause">Пауза</string>
     <string name="InuArchiveQuotaPauseInfo">Ліміт — %1$s. Поки архів більший за нього, нові вкладення не зберігаються. Виберіть ліміт, щоб видалити найстаріші.</string>
@@ -390,11 +395,8 @@
     <string name="InuArchiveMediaCounting">Рахуємо…</string>
     <string name="InuArchiveMediaNoAccess">Немає доступу</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (частина папок недоступна)</string>
-    <string name="InuArchiveMediaSpaceOffer">Збережені вкладення займають %1$s. Можна переглянути файли або видалити їх усі.</string>
     <string name="InuArchiveMediaClearCopies">Видалити всі збережені вкладення всіх акаунтів (%1$s)? Повідомлення й історія змін залишаться. Відновити видалені файли буде неможливо.</string>
     <string name="InuArchiveMediaReview">Переглянути</string>
-    <string name="InuArchiveMediaFreeSpace">Звільнити місце</string>
-    <string name="InuArchiveMediaLater">Пізніше</string>
     <string name="InuCachePillsCategory">Дані pill stack</string>
     <string name="InuCachePresenceCategory">Журнали активності</string>
     <string name="InuCacheRecentCategory">Нещодавні чати</string>

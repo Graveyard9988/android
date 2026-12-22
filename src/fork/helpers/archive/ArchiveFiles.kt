@@ -8,7 +8,7 @@ import desu.inugram.InuHooks
 import desu.inugram.helpers.exec
 import desu.inugram.helpers.readList
 import desu.inugram.helpers.savepoint
-import desu.inugram.ui.settings.CacheManagementSettingsActivity
+import desu.inugram.ui.settings.ArchiveLimitsActivity
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Collections
@@ -502,7 +502,10 @@ object ArchiveFiles {
     }
 
     // entiny: called only after the user agreed to the limit
-    internal fun applyLimit() = post { if (ArchiveDatabase.exists()) evict(usedBytes() - limitBytes()) }
+    internal fun applyLimit(done: () -> Unit) = post {
+        if (ArchiveDatabase.exists()) evict(usedBytes() - limitBytes())
+        AndroidUtilities.runOnUIThread(done)
+    }
 
     private var refusalShown = false
 
@@ -513,7 +516,7 @@ object ArchiveFiles {
         refusalShown = true
         BulletinFactory.global().createSimpleBulletin(
             R.raw.info, LocaleController.getString(R.string.InuArchiveMediaRefused), LocaleController.getString(R.string.InuArchiveMediaReview),
-        ) { fragment.presentFragment(CacheManagementSettingsActivity()) }.show()
+        ) { fragment.presentFragment(ArchiveLimitsActivity()) }.show()
     }
 
     // endregion
@@ -659,7 +662,24 @@ object ArchiveFiles {
     // endregion
     // region files on the settings screens, with and without records
 
-    internal class Usage(val count: Int, val bytes: Long, val paused: Boolean, val inaccessible: Boolean, val scannedAt: Long)
+    internal class Usage(
+        val count: Int, val bytes: Long, val paused: Boolean, val inaccessible: Boolean, val scannedAt: Long,
+        val orphans: List<File>, val orphanBytes: Long,
+    )
+
+    // entiny: a file has no record only if every account has already handed its records over
+    private fun knownPaths(): Set<String>? {
+        if (!ArchiveDatabase.exists() || !isLoaded() || unimported.isNotEmpty()) return null
+        val paths = ArchiveDatabase.use { db ->
+            db.readList("SELECT path FROM entiny_files UNION ALL SELECT source FROM entiny_files WHERE source IS NOT NULL") { it.stringValue(0) }
+        }
+        return paths.mapNotNullTo(HashSet()) { canonical(File(it)) }
+    }
+
+    internal fun usage(onResult: (Usage) -> Unit) = post {
+        val usage = measure()
+        AndroidUtilities.runOnUIThread { onResult(usage) }
+    }
 
     internal fun forEachFile(visit: (File, Long) -> Unit): Boolean {
         var complete = true
@@ -704,12 +724,19 @@ object ArchiveFiles {
         val scannedAt = System.currentTimeMillis()
         var count = 0
         var bytes = 0L
-        val complete = forEachFile { _, size ->
+        var orphanBytes = 0L
+        val orphans = ArrayList<File>()
+        val known = runCatching { knownPaths() }.onFailure { FileLog.e(it) }.getOrNull()
+        val complete = forEachFile { file, size ->
             count++
             bytes += size
+            if (known != null && isOwned(file) && !isAwaited(file) && canonical(file)?.let { it !in known } == true) {
+                orphans.add(file)
+                orphanBytes += size
+            }
         }
         val paused = runCatching { ArchiveDatabase.exists() && usedBytes() > limitBytes() }.onFailure { FileLog.e(it) }.getOrDefault(false)
-        return Usage(count, bytes, paused, !complete, scannedAt)
+        return Usage(count, bytes, paused, !complete, scannedAt, orphans, orphanBytes)
     }
 
     internal fun delete(files: List<File>, done: (Boolean) -> Unit) = post {

@@ -18,7 +18,6 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
-import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.CheckBoxCell
@@ -72,7 +71,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
                     else -> bytes
                 }
                 items.add(UItem.asButton(ROW_IDS.getValue(kind), kindIcon(kind), kindTitle(kind), status)
-                    .setEnabled(!loading && (media?.count ?: 0) > 0))
+                    .setEnabled(!loading))
                 continue
             }
             if (kind != Kind.DELETED && kind != Kind.EDITS && (stat == null || stat.count == 0 && stat.size == 0L)) continue
@@ -137,49 +136,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
             media = snapshot?.media
             loading = false
             listView?.adapter?.update(true)
-            showArchiveOffer()
         }
-    }
-
-    private fun showArchiveOffer() {
-        if (InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.value || parentLayout?.lastFragment !== this || visibleDialog != null) return
-        if (media?.paused == true && offerCleanup()) InuConfig.ARCHIVE_MEDIA_SPACE_OFFER_SHOWN.value = true
-    }
-
-    private fun offerCleanup(): Boolean {
-        val usage = media ?: return false
-        val size = AndroidUtilities.formatFileSize(usage.bytes)
-        val message = LocaleController.formatString(R.string.InuArchiveMediaSpaceOffer, size)
-        val limit = ArchiveFiles.limitLabel(InuConfig.ARCHIVE_MEDIA_QUOTA_GB.value)
-        val dialog = AlertDialog.Builder(parentActivity ?: return false)
-            .setTitle(kindTitle(Kind.MEDIA))
-            .setMessage(if (usage.paused) message + "\n\n" + LocaleController.formatString(R.string.InuArchiveQuotaPauseInfo, limit) else message)
-            .setPositiveButton(LocaleController.getString(R.string.InuArchiveMediaReview)) { _, _ ->
-                presentFragment(ArchiveMediaActivity())
-            }
-            .setNegativeButton(LocaleController.getString(R.string.InuArchiveMediaLater), null)
-            .setNeutralButton(LocaleController.getString(R.string.InuArchiveMediaFreeSpace)) { _, _ ->
-                val confirm = AlertDialog.Builder(parentActivity ?: return@setNeutralButton)
-                    .setTitle(kindTitle(Kind.MEDIA))
-                    .setMessage(LocaleController.formatString(R.string.InuArchiveMediaClearCopies, size))
-                    .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
-                        loading = true
-                        request++
-                        listView?.adapter?.update(true)
-                        ArchiveFiles.clear(usage.scannedAt) { success ->
-                            if (!isFinished) {
-                                if (!success) BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.ErrorOccurred)).show()
-                                refreshStats()
-                            }
-                        }
-                    }
-                    .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                    .makeRed(AlertDialog.BUTTON_POSITIVE)
-                    .create()
-                showDialog(confirm)
-            }
-            .create()
-        return showDialog(dialog) != null
     }
 
     private fun kindTitle(kind: Kind): String = LocaleController.getString(
@@ -358,7 +315,7 @@ class CacheManagementSettingsActivity : SettingsPageActivity() {
             return
         }
         if (kind == Kind.MEDIA) {
-            if (!loading) offerCleanup()
+            presentFragment(ArchiveLimitsActivity())
             return
         }
         val stat = stats.firstOrNull { it.kind == kind } ?: return

@@ -201,6 +201,11 @@
     <string name="InuArchiveLimitInfo">Los archivos más grandes no se guardan. Si el contenido de un mensaje eliminado no está en el dispositivo, se descarga, en grupos y canales públicos solo si se activa abajo. Por defecto: descargas de hasta 64 MB con Wi-Fi y 16 MB con datos móviles, archivos del dispositivo de hasta 50 MB.</string>
     <string name="InuArchiveLimitMobile">Límite de tamaño con datos móviles</string>
     <string name="InuArchiveLimitWifi">Límite de tamaño con Wi-Fi</string>
+    <string name="InuArchiveTrim">Reducir a %1$s</string>
+    <string name="InuArchiveTrimConfirm">Los archivos adjuntos más antiguos se eliminarán permanentemente hasta que el archivo quepa en %1$s. Los mensajes y el historial de ediciones se conservan.</string>
+    <string name="InuArchiveOrphans">Archivos sin registro</string>
+    <string name="InuArchiveOrphansConfirm">Estos archivos (%1$s) no están vinculados a ningún mensaje guardado. ¿Eliminarlos? No se puede deshacer.</string>
+    <string name="InuArchiveDeleteAll">Eliminar todos los adjuntos</string>
     <string name="InuArchiveQuota">Límite de tamaño del archivo</string>
     <string name="InuArchiveQuotaPause">Pausa</string>
     <string name="InuArchiveQuotaPauseInfo">El límite es de %1$s. Mientras el archivo lo supere, no se guardarán adjuntos nuevos. Elige un límite para borrar los más antiguos.</string>
@@ -391,11 +396,8 @@
     <string name="InuArchiveMediaCounting">Calculando…</string>
     <string name="InuArchiveMediaNoAccess">Sin acceso</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (algunas carpetas son inaccesibles)</string>
-    <string name="InuArchiveMediaSpaceOffer">Los adjuntos guardados ocupan %1$s. Puedes revisar los archivos o borrarlos todos.</string>
     <string name="InuArchiveMediaClearCopies">¿Borrar todos los adjuntos guardados de todas las cuentas (%1$s)? Se conservarán los mensajes y el historial de ediciones. No podrás recuperar los archivos borrados.</string>
     <string name="InuArchiveMediaReview">Revisar</string>
-    <string name="InuArchiveMediaFreeSpace">Liberar espacio</string>
-    <string name="InuArchiveMediaLater">Más tarde</string>
     <string name="InuCachePillsCategory">Datos de la pila de píldoras</string>
     <string name="InuCachePresenceCategory">Registros de presencia</string>
     <string name="InuCacheRecentCategory">Chats recientes</string>

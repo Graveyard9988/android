@@ -200,6 +200,11 @@
     <string name="InuArchiveLimitInfo">超过限制的文件不会保存。如果已删除消息的媒体不在设备上，则会下载（公开群组和频道仅在下方开启时）。默认：下载在 Wi-Fi 下最多 64 MB，移动数据下最多 16 MB；设备上已有的文件最多 50 MB。</string>
     <string name="InuArchiveLimitMobile">移动数据下的大小限制</string>
     <string name="InuArchiveLimitWifi">Wi-Fi 下的大小限制</string>
+    <string name="InuArchiveTrim">缩减至 %1$s</string>
+    <string name="InuArchiveTrimConfirm">将永久删除最早的附件，直到存档不超过 %1$s。消息和编辑记录会保留。</string>
+    <string name="InuArchiveOrphans">无记录的文件</string>
+    <string name="InuArchiveOrphansConfirm">这些文件（%1$s）未关联任何已保存的消息。要删除吗？此操作无法撤销。</string>
+    <string name="InuArchiveDeleteAll">删除所有附件</string>
     <string name="InuArchiveQuota">存档大小上限</string>
     <string name="InuArchiveQuotaPause">暂停</string>
     <string name="InuArchiveQuotaPauseInfo">上限为 %1$s。归档超出上限期间，不会保存新附件。选择一个上限即可删除最早的附件。</string>
@@ -384,11 +389,8 @@
     <string name="InuArchiveMediaCounting">正在计算…</string>
     <string name="InuArchiveMediaNoAccess">无法访问</string>
     <string name="InuArchiveMediaPartialAccess">%1$s（部分文件夹无法访问）</string>
-    <string name="InuArchiveMediaSpaceOffer">已保存的附件占用 %1$s。你可以查看文件或全部删除。</string>
     <string name="InuArchiveMediaClearCopies">删除所有账号的全部已保存附件（%1$s）？消息和编辑记录将保留。删除的文件无法恢复。</string>
     <string name="InuArchiveMediaReview">查看</string>
-    <string name="InuArchiveMediaFreeSpace">释放空间</string>
-    <string name="InuArchiveMediaLater">稍后</string>
     <string name="InuCachePillsCategory">药丸栈数据</string>
     <string name="InuCachePresenceCategory">在线状态记录</string>
     <string name="InuCacheRecentCategory">最近的聊天</string>

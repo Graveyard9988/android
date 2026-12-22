@@ -966,7 +966,6 @@ object InuConfig {
     @JvmField val ARCHIVE_SCOPE_ONLY = strFlag("archive_scope_only", "")
     @JvmField val ARCHIVE_SCOPE_MIGRATED = flag("archive_scope_migrated")
     @JvmField val ARCHIVE_MEDIA_QUOTA_GB = intFlag("archive_media_quota_gb", desu.inugram.helpers.archive.ArchiveFiles.DEFAULT_LIMIT_GB)
-    @JvmField val ARCHIVE_MEDIA_SPACE_OFFER_SHOWN = flag("archive_media_space_offer_shown", exportable = false)
 
     // entiny: true while no file waits to be moved into the archive
     @JvmField val ARCHIVE_FILES_SETTLED = flag("archive_files_settled", exportable = false)

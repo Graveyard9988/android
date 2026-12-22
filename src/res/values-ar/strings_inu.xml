@@ -200,6 +200,11 @@
     <string name="InuArchiveLimitInfo">لا تُحفظ الملفات الأكبر. إذا لم تكن وسائط الرسالة المحذوفة موجودة على الجهاز فسيتم تنزيلها، وفي المجموعات والقنوات العامة فقط إذا فُعّل الخيار أدناه. الافتراضي: التنزيل حتى 64 ميغابايت عبر Wi-Fi و16 ميغابايت عبر بيانات الجوال، والملفات الموجودة على الجهاز حتى 50 ميغابايت.</string>
     <string name="InuArchiveLimitMobile">حد الحجم عند استخدام بيانات الهاتف</string>
     <string name="InuArchiveLimitWifi">حد الحجم عند استخدام Wi-Fi</string>
+    <string name="InuArchiveTrim">التقليص إلى %1$s</string>
+    <string name="InuArchiveTrimConfirm">ستُحذف أقدم المرفقات نهائيًا حتى يصبح حجم الأرشيف ضمن %1$s. تبقى الرسائل وسجل التعديلات.</string>
+    <string name="InuArchiveOrphans">ملفات بلا سجلات</string>
+    <string name="InuArchiveOrphansConfirm">هذه الملفات (%1$s) غير مرتبطة بأي رسالة محفوظة. هل تريد حذفها؟ لا يمكن التراجع.</string>
+    <string name="InuArchiveDeleteAll">حذف جميع المرفقات</string>
     <string name="InuArchiveQuota">حد حجم الأرشيف</string>
     <string name="InuArchiveQuotaPause">إيقاف مؤقت</string>
     <string name="InuArchiveQuotaPauseInfo">الحد هو %1$s. ما دام الأرشيف يتجاوزه، لا تُحفظ المرفقات الجديدة. اختر حدًا لحذف أقدم المرفقات.</string>
@@ -396,11 +401,8 @@
     <string name="InuArchiveMediaCounting">جارٍ الحساب…</string>
     <string name="InuArchiveMediaNoAccess">لا يمكن الوصول</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (يتعذر الوصول إلى بعض المجلدات)</string>
-    <string name="InuArchiveMediaSpaceOffer">تشغل المرفقات المحفوظة %1$s. يمكنك مراجعة الملفات أو حذفها كلها.</string>
     <string name="InuArchiveMediaClearCopies">هل تريد حذف جميع المرفقات المحفوظة لكل الحسابات (%1$s)؟ ستبقى الرسائل وسجل التعديلات. لا يمكن استعادة الملفات المحذوفة.</string>
     <string name="InuArchiveMediaReview">مراجعة</string>
-    <string name="InuArchiveMediaFreeSpace">تحرير مساحة</string>
-    <string name="InuArchiveMediaLater">لاحقًا</string>
     <string name="InuCachePillsCategory">بيانات كبسولات المعلومات</string>
     <string name="InuCachePresenceCategory">سجلات التواجد</string>
     <string name="InuCacheRecentCategory">المحادثات الأخيرة</string>

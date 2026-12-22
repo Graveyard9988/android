@@ -201,6 +201,11 @@
     <string name="InuArchiveLimitInfo">Larger files are not saved. If the media of a deleted message is not on the device, it is downloaded, in public groups and channels only if enabled below. Default: downloads up to 64 MB on Wi-Fi and 16 MB on mobile data, files already on the device up to 50 MB.</string>
     <string name="InuArchiveLimitMobile">Size limit on mobile data</string>
     <string name="InuArchiveLimitWifi">Size limit on Wi-Fi</string>
+    <string name="InuArchiveTrim">Trim to %1$s</string>
+    <string name="InuArchiveTrimConfirm">The oldest attachments will be permanently deleted until the archive fits %1$s. Messages and edit history stay.</string>
+    <string name="InuArchiveOrphans">Files without records</string>
+    <string name="InuArchiveOrphansConfirm">These files (%1$s) are not linked to any saved message. Delete them? This cannot be undone.</string>
+    <string name="InuArchiveDeleteAll">Delete all attachments</string>
     <string name="InuArchiveQuota">Archive size limit</string>
     <string name="InuArchiveQuotaPause">Pause</string>
     <string name="InuArchiveQuotaPauseInfo">The limit is %1$s. While the archive is over it, new attachments are not saved. Choose a limit to delete the oldest ones.</string>
@@ -386,11 +391,8 @@
     <string name="InuArchiveMediaCounting">Calculating…</string>
     <string name="InuArchiveMediaNoAccess">No access</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (some folders inaccessible)</string>
-    <string name="InuArchiveMediaSpaceOffer">Saved attachments take up %1$s. You can review the files or delete them all.</string>
     <string name="InuArchiveMediaClearCopies">Delete all saved attachments of every account (%1$s)? Messages and edit history stay. Deleted files cannot be recovered.</string>
     <string name="InuArchiveMediaReview">Review</string>
-    <string name="InuArchiveMediaFreeSpace">Free up space</string>
-    <string name="InuArchiveMediaLater">Later</string>
     <string name="InuCachePillsCategory">Pill stack data</string>
     <string name="InuCachePresenceCategory">Presence logs</string>
     <string name="InuCacheRecentCategory">Recent chats</string>

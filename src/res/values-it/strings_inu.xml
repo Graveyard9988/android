@@ -201,6 +201,11 @@
     <string name="InuArchiveLimitInfo">I file più grandi non vengono salvati. Se il contenuto di un messaggio eliminato non è sul dispositivo, viene scaricato, nei gruppi e canali pubblici solo se attivato qui sotto. Predefinito: download fino a 64 MB con Wi-Fi e 16 MB con dati mobili, file già sul dispositivo fino a 50 MB.</string>
     <string name="InuArchiveLimitMobile">Limite di dimensione con dati mobili</string>
     <string name="InuArchiveLimitWifi">Limite di dimensione con Wi-Fi</string>
+    <string name="InuArchiveTrim">Riduci a %1$s</string>
+    <string name="InuArchiveTrimConfirm">Gli allegati più vecchi verranno eliminati definitivamente finché l’archivio non rientra in %1$s. Messaggi e cronologia delle modifiche restano.</string>
+    <string name="InuArchiveOrphans">File senza record</string>
+    <string name="InuArchiveOrphansConfirm">Questi file (%1$s) non sono collegati ad alcun messaggio salvato. Eliminarli? L’operazione non è reversibile.</string>
+    <string name="InuArchiveDeleteAll">Elimina tutti gli allegati</string>
     <string name="InuArchiveQuota">Limite di dimensione dell\'archivio</string>
     <string name="InuArchiveQuotaPause">Pausa</string>
     <string name="InuArchiveQuotaPauseInfo">Il limite è %1$s. Finché l’archivio lo supera, i nuovi allegati non vengono salvati. Scegli un limite per eliminare i più vecchi.</string>
@@ -391,11 +396,8 @@
     <string name="InuArchiveMediaCounting">Calcolo in corso…</string>
     <string name="InuArchiveMediaNoAccess">Accesso non disponibile</string>
     <string name="InuArchiveMediaPartialAccess">%1$s (alcune cartelle non sono accessibili)</string>
-    <string name="InuArchiveMediaSpaceOffer">Gli allegati salvati occupano %1$s. Puoi controllare i file o eliminarli tutti.</string>
     <string name="InuArchiveMediaClearCopies">Eliminare tutti gli allegati salvati di ogni account (%1$s)? I messaggi e la cronologia delle modifiche rimarranno. Non potrai recuperare i file eliminati.</string>
     <string name="InuArchiveMediaReview">Esamina</string>
-    <string name="InuArchiveMediaFreeSpace">Libera spazio</string>
-    <string name="InuArchiveMediaLater">Più tardi</string>
     <string name="InuCachePillsCategory">Dati del Pill Stack</string>
     <string name="InuCachePresenceCategory">Registri di presenza</string>
     <string name="InuCacheRecentCategory">Chat recenti</string>
