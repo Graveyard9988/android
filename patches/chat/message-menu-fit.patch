@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 88fe4a83c5..ffee5e838b 100644
+index a3a4d35317..d59b778052 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33269,6 +33269,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -33270,6 +33270,10 @@ public class ChatActivity extends BaseFragment implements
                  waitingInsets[0] = true;
                  popupWindow.update(scrimPopupX, scrimPopupY = popupY, -1, -1);
              }
@@ -13,7 +13,7 @@ index 88fe4a83c5..ffee5e838b 100644
          };
          root.setOnApplyWindowInsetsListener((view, insets) -> {
              waitingInsets[0] = false;
-@@ -35054,14 +35058,21 @@ public class ChatActivity extends BaseFragment implements
+@@ -35055,14 +35059,21 @@ public class ChatActivity extends BaseFragment implements
                      inu_column.show(scrimPopupWindow, chatListView, contentView, inu_menuTop, windowInsetsStateHolder);
                      inu_column.updatePreview(scrimViewProgress);
                  } else {

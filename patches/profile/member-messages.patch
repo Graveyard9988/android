@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index f4a33dc46a..730cb76afd 100644
+index 559f84392f..9970e5641a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -29809,6 +29809,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -29810,6 +29810,10 @@ public class ChatActivity extends BaseFragment implements
          if (isOpen) {
              checkShowBlur(false);
              openAnimationEnded = true;
@@ -13,7 +13,7 @@ index f4a33dc46a..730cb76afd 100644
              getNotificationCenter().onAnimationFinish(transitionAnimationIndex);
              NotificationCenter.getGlobalInstance().onAnimationFinish(transitionAnimationGlobalIndex);
  //            if (Build.VERSION.SDK_INT >= 21) {
-@@ -38114,6 +38118,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38115,6 +38119,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      boolean preventReopenSearchWithText = false;

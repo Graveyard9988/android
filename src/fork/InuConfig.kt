@@ -262,6 +262,7 @@ object InuConfig {
     @JvmField val ENGINE_TELEGRAM_MIRROR = flag("engine_telegram_mirror")
     @JvmField val PYTHON_PLUGINS = flag("python_plugins")
     @JvmField val PYTHON_PLUGIN_ORDER = strFlag("python_plugin_order", "", exportable = false)
+    @JvmField val EXTERA_PLUGIN_ORIGINS = strFlag("extera_plugin_origins", "", exportable = false)
 
     // json: ordered [{id, file, enabled}] — install id + source file + middleware order + per-plugin
     // enabled. the install ids live here and nowhere else, so losing it wipes every plugin's storage.
@@ -964,10 +965,11 @@ object InuConfig {
     @JvmField val ARCHIVE_SCOPE_NEVER = strFlag("archive_scope_never", "")
     @JvmField val ARCHIVE_SCOPE_ONLY = strFlag("archive_scope_only", "")
     @JvmField val ARCHIVE_SCOPE_MIGRATED = flag("archive_scope_migrated")
-    @JvmField val ARCHIVE_MEDIA_QUOTA_GB = intFlag("archive_media_quota_gb", desu.inugram.helpers.archive.ArchiveQuota.PAUSE)
-    @JvmField val ARCHIVE_MEDIA_SPACE_OFFER_SHOWN = flag("archive_media_space_offer_shown", exportable = false)
+    @JvmField val ARCHIVE_MEDIA_QUOTA_GB = intFlag("archive_media_quota_gb", desu.inugram.helpers.archive.ArchiveFiles.DEFAULT_LIMIT_GB)
 
-    // entiny: set once a deleted message's file is kept in place; protection then outlives the toggles
+    // entiny: true while no file waits to be moved into the archive
+    @JvmField val ARCHIVE_FILES_SETTLED = flag("archive_files_settled", exportable = false)
+    // entiny: set only by older versions, for files they kept in place
     @JvmField val ARCHIVE_KEPT_MEDIA_PRESENT = flag("archive_kept_media_present", exportable = false)
     @JvmField val ARCHIVE_SCOPE_KINDS_MIGRATED = flag("archive_scope_kinds_migrated")
     @JvmField val ARCHIVE_SCOPE_DELETED = strFlag("archive_scope_deleted", "")

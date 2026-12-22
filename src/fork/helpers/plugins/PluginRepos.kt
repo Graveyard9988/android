@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins
 
 import desu.inugram.InuConfig
+import desu.inugram.core.plugins.ExteraManifestParser
 import desu.inugram.helpers.pillstack.PillTransfers
 import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.PluginManifestParser
@@ -27,11 +28,14 @@ class PluginRepo(val channelId: Long, val username: String, val title: String)
 /** [document] carries the file reference of the request that found it */
 class PluginRepoPost(val repo: PluginRepo, val messageId: Int, val document: TLRPC.Document, val text: String = "") {
     val origin: PluginOrigin get() = PluginOrigin(repo.channelId, messageId)
+    val fileName: String get() = FileLoader.getDocumentFileName(document).orEmpty()
+    val extera: Boolean get() = ExteraPlugins.isFile(fileName)
 }
 
 /**
- * A repo is a channel, a release is a `.inu.js` post in it. Manifests come from the first few KB of each
- * file and are cached by document id, which never changes content. Ui thread only, callbacks included
+ * A repo is a channel, a release is a `.inu.js` or exteraGram plugin post in it. Manifests come from the first few KB
+ * of each file (a whole Elyx archive) and are cached by document id, which never changes content. Ui thread only,
+ * callbacks included
  */
 object PluginRepos {
     class Page(val posts: List<PluginRepoPost>, val nextOffsetId: Int)
@@ -44,6 +48,8 @@ object PluginRepos {
     private const val HEADER_CHUNK = 4096
     private const val HEADER_MAX = 64 * 1024
     private const val SOURCE_CHUNK = 512 * 1024
+    private const val ARCHIVE_CHUNK = 256 * 1024
+    private const val ARCHIVE_MAX = 4 * 1024 * 1024
     private const val HEADER_END = "==/InuPlugin=="
     private val USERNAME = Regex("""^(?:(?:https?://)?(?:t|telegram)\.me/|tg://resolve\?domain=|@)?([A-Za-z0-9_]{4,32})/?$""")
 
@@ -117,7 +123,8 @@ object PluginRepos {
 
     private fun findDocument(message: TLRPC.Message, id: Long? = null): TLRPC.Document? {
         val matches: (TLRPC.Document) -> Boolean = {
-            (id == null || it.id == id) && FileLoader.getDocumentFileName(it)?.endsWith(".inu.js", ignoreCase = true) == true
+            val name = FileLoader.getDocumentFileName(it).orEmpty()
+            (id == null || it.id == id) && (name.endsWith(".inu.js", ignoreCase = true) || (ExteraPlugins.isFile(name) && ExteraPlugins.available()))
         }
         return message.media?.document?.takeIf(matches) ?: message.rich_message?.documents?.firstOrNull(matches)
     }
@@ -174,26 +181,38 @@ object PluginRepos {
             it.add(callback)
             return
         }
+        val name = post.fileName
+        val archive = ExteraPlugins.isArchive(name)
+        // too big to download just for a card
+        if (archive && post.document.size > ARCHIVE_MAX) return callback(true, null)
         pendingManifests[id] = mutableListOf(callback)
         val file = File(headerDir, id.toString())
+        val chunk = if (archive) ARCHIVE_CHUNK else HEADER_CHUNK
+        val isDone: (ByteArrayOutputStream) -> Boolean = when {
+            archive -> { _ -> false }
+            post.extera -> { out -> out.size() >= HEADER_MAX || ExteraManifestParser.headerComplete(out.toString(Charsets.UTF_8.name())) }
+            else -> { out -> out.size() >= HEADER_MAX || out.toString(Charsets.UTF_8.name()).contains(HEADER_END) }
+        }
         Utilities.globalQueue.postRunnable {
             val cached = runCatching { file.readText() }.getOrNull()
-            if (cached != null) return@postRunnable deliverManifest(id, cached)
-            fetch(account, post, post.document, HEADER_CHUNK, ByteArrayOutputStream(), { it.size() >= HEADER_MAX || it.toString(Charsets.UTF_8.name()).contains(HEADER_END) }) { bytes ->
-                if (bytes == null) return@fetch deliverManifest(id, null)
-                val header = bytes.toString(Charsets.UTF_8)
+            if (cached != null) return@postRunnable deliverManifest(id, name, cached)
+            fetch(account, post, post.document, chunk, ByteArrayOutputStream(), isDone) { bytes ->
+                if (bytes == null) return@fetch deliverManifest(id, name, null)
+                val header = if (archive) ExteraPlugins.metainfo(bytes).orEmpty() else bytes.toString(Charsets.UTF_8)
                 runCatching {
                     headerDir.mkdirs()
                     file.writeText(header)
                 }.onFailure { PluginLog.HOST.w("repos", "header cache write failed: ${it.message}") }
-                deliverManifest(id, header)
+                deliverManifest(id, name, header)
             }
         }
     }
 
     /** null [header]: the fetch failed, so nothing is remembered */
-    private fun deliverManifest(documentId: Long, header: String?) {
-        val manifest = header?.let { PluginManifestParser.parseOrNull(it) }
+    private fun deliverManifest(documentId: Long, name: String, header: String?) {
+        val manifest = header?.let {
+            if (ExteraPlugins.isFile(name)) ExteraPlugins.parse(name, it) else PluginManifestParser.parseOrNull(it)
+        }
         AndroidUtilities.runOnUIThread {
             if (header != null) manifests[documentId] = manifest
             pendingManifests.remove(documentId)?.forEach { it(header != null, manifest) }
@@ -201,11 +220,15 @@ object PluginRepos {
     }
 
     fun downloadSource(account: Int, post: PluginRepoPost, callback: (String?) -> Unit) {
+        download(account, post) { callback(it?.toString(Charsets.UTF_8)) }
+    }
+
+    fun download(account: Int, post: PluginRepoPost, callback: (ByteArray?) -> Unit) {
         PillTransfers.update(post, 0, account)
         Utilities.globalQueue.postRunnable {
             fetch(account, post, post.document, SOURCE_CHUNK, ByteArrayOutputStream(), { false }) { bytes ->
                 PillTransfers.update(post, null)
-                AndroidUtilities.runOnUIThread { callback(bytes?.toString(Charsets.UTF_8)) }
+                AndroidUtilities.runOnUIThread { callback(bytes) }
             }
         }
     }
@@ -272,9 +295,16 @@ object PluginRepos {
         }
     }
 
+    fun installed(post: PluginRepoPost, manifest: PluginManifest): Plugin? =
+        if (post.extera) ExteraPlugins.find(manifest.id) else PluginManager.findUpdateTarget(manifest)
+
+    // entiny: exteraGram posts are only listed where their engine can run, which is all that can be checked here
+    fun runnable(post: PluginRepoPost, manifest: PluginManifest): Boolean =
+        post.extera || PluginManager.incompatibility(manifest, checkDependencies = false) == null
+
     /** the newest runnable post of each plugin; [posts] are newest first */
     fun pickLatest(posts: List<Pair<PluginRepoPost, PluginManifest>>): List<Pair<PluginRepoPost, PluginManifest>> =
-        posts.filter { PluginManager.incompatibility(it.second, checkDependencies = false) == null }.distinctBy { it.second.id ?: it.first.messageId }
+        posts.filter { runnable(it.first, it.second) }.distinctBy { it.first.extera to (it.second.id ?: it.first.messageId) }
 
     /** only the repo [plugin] was installed from may update it */
     fun isUpdate(plugin: Plugin, post: PluginRepoPost, manifest: PluginManifest): Boolean {
@@ -286,7 +316,7 @@ object PluginRepos {
 
     /** reads each repo only down to the oldest post something was installed from */
     fun findUpdates(account: Int, callback: (UpdateCheck) -> Unit) {
-        val tracked = PluginManager.plugins().filter { it.origin != null && it.manifest.id != null }
+        val tracked = (PluginManager.plugins() + ExteraPlugins.installed()).filter { it.origin != null && it.manifest.id != null }
         val repos = getRepos().filter { repo -> tracked.any { it.origin?.channelId == repo.channelId } }
         if (repos.isEmpty()) return callback(UpdateCheck(emptyList(), emptySet()))
         val found = ArrayList<Update>()
@@ -299,7 +329,7 @@ object PluginRepos {
                 loadManifests(account, posts.orEmpty()) { loaded ->
                     if (posts == null || loaded == null) failed.add(repo.channelId)
                     for ((post, manifest) in pickLatest(loaded.orEmpty())) {
-                        val plugin = installed.firstOrNull { it.manifest.id == manifest.id } ?: continue
+                        val plugin = installed.firstOrNull { it.manifest.id == manifest.id && ExteraPlugins.owns(it) == post.extera } ?: continue
                         if (isUpdate(plugin, post, manifest)) found.add(Update(plugin, post, manifest))
                     }
                     if (--remaining == 0) callback(UpdateCheck(found, failed))

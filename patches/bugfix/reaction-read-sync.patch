@@ -717,10 +717,10 @@ index 49a0a494d9..67aaca7ecc 100644
          NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index fa8b667585..d1b64d6878 100644
+index 13648e6078..f20eda0c94 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20199,7 +20199,11 @@ public class MessagesStorage extends BaseController {
+@@ -20201,7 +20201,11 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadReactionsCount(long dialogId, long topicId, int count, boolean increment) {
@@ -733,7 +733,7 @@ index fa8b667585..d1b64d6878 100644
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count) {
-@@ -20207,12 +20211,12 @@ public class MessagesStorage extends BaseController {
+@@ -20209,12 +20213,12 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count, boolean increment) {
@@ -749,7 +749,7 @@ index fa8b667585..d1b64d6878 100644
          }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
-@@ -20234,7 +20238,7 @@ public class MessagesStorage extends BaseController {
+@@ -20236,7 +20240,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -758,7 +758,7 @@ index fa8b667585..d1b64d6878 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ? AND topic_id = ? ", tableMentionsForTopics));
                          state.bindLong(1, dialogId);
                          state.bindLong(2, topicId);
-@@ -20258,7 +20262,7 @@ public class MessagesStorage extends BaseController {
+@@ -20260,7 +20264,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -767,7 +767,7 @@ index fa8b667585..d1b64d6878 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ?", tableMentionsForDialogs));
                          state.bindLong(1, dialogId);
                          state.step();
-@@ -20298,6 +20302,97 @@ public class MessagesStorage extends BaseController {
+@@ -20300,6 +20304,97 @@ public class MessagesStorage extends BaseController {
          return "[" + result.toString().trim() + "]";
      }
  
@@ -879,10 +879,10 @@ index 7c6b953fdc..1ab416ff2f 100644
              }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 6093d300b9..7ddff694e7 100644
+index 28f4e9f5fe..1e621a79c4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4081,10 +4081,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4080,10 +4080,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              FileLog.d("InuRx send reaction did=" + messageObject.getDialogId() + " mid=" + messageObject.getId() + " thread=" + (req.msg_id != messageObject.getId()) + " reqMid=" + req.msg_id + " reactions=" + req.reaction.size() + " big=" + big + " local=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageObject));
          }
          final long inu_sendStart = System.currentTimeMillis();

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index bac596d00d..ea88c0bd9d 100644
+index 7c91cb7987..7313bab899 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -5909,6 +5909,12 @@ public class ChatActivity extends BaseFragment implements
@@ -23,7 +23,7 @@ index bac596d00d..ea88c0bd9d 100644
          chatListView.setVerticalScrollBarEnabled(!SharedConfig.chatBlurEnabled());
          chatListView.setAdapter(chatAdapter = new ChatActivityAdapter(context));
          chatListView.setClipToPadding(false);
-@@ -19453,8 +19460,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -19454,8 +19461,18 @@ public class ChatActivity extends BaseFragment implements
              super.onDraw(canvas);
          }
  

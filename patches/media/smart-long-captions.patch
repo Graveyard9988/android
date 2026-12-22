@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index b9ab9a4480..be8b0033cc 100644
+index 96fbf5c45e..ba2bcf3158 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4518,7 +4518,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4517,7 +4517,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
          String message = sendMessageParams.message;
          sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
@@ -12,7 +12,7 @@ index b9ab9a4480..be8b0033cc 100644
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
          VideoEditedInfo videoEditedInfo = sendMessageParams.videoEditedInfo;
-@@ -4536,7 +4537,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4535,7 +4536,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          TLRPC.TL_messageMediaWebPage mediaWebPage = sendMessageParams.mediaWebPage;
          boolean searchLinks = sendMessageParams.searchLinks;
          MessageObject retryMessageObject = sendMessageParams.retryMessageObject;
@@ -21,7 +21,7 @@ index b9ab9a4480..be8b0033cc 100644
          TLRPC.ReplyMarkup replyMarkup = sendMessageParams.replyMarkup;
          HashMap<String, String> params = sendMessageParams.params;
          boolean notify = sendMessageParams.notify;
-@@ -5422,6 +5423,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5421,6 +5422,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  reply = null;
              }
              newMsgObj = new MessageObject(currentAccount, newMsg, reply, true, true);
@@ -29,7 +29,7 @@ index b9ab9a4480..be8b0033cc 100644
              newMsgObj.sendAnimationData = sendAnimationData;
              newMsgObj.wasJustSent = true;
              newMsgObj.sentHighQuality = sendMessageParams.sendingHighQuality;
-@@ -8091,6 +8093,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8090,6 +8092,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                              newMsgObj.errorAllowedPriceStars = 0;
                              newMsgObj.errorNewPriceStars = 0;
                              getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
@@ -46,10 +46,10 @@ index b9ab9a4480..be8b0033cc 100644
                                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                      int mode = scheduled ? ChatActivity.MODE_SCHEDULED : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 339a22b89b..82c80ee36b 100644
+index 80b5dc79a0..26e71a7198 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13782,6 +13782,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -13783,6 +13783,9 @@ public class ChatActivity extends BaseFragment implements
                          editingMessageObject.messageOwner.invert_media = invertMedia;
                      }
                      if (button == 8 || button == 7 || button == 4 && !chatAttachAlert.getPhotoLayout().getSelectedPhotos().isEmpty()) {
@@ -59,7 +59,7 @@ index 339a22b89b..82c80ee36b 100644
                          if (chatAttachAlert != null && button != 8) {
                              chatAttachAlert.dismiss(true);
                          }
-@@ -13823,6 +13826,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13824,6 +13827,7 @@ public class ChatActivity extends BaseFragment implements
                                      info.livePhotoTimestampUs = photoEntry.livePhotoTimestampUs;
                                      info.caption = photoEntry.caption != null ? photoEntry.caption.toString() : null;
                                      info.entities = photoEntry.entities;

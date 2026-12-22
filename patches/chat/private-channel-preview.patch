@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 40c60eb353..135a65729b 100644
+index b98d4be5c2..6dbef7eb66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -3476,6 +3476,7 @@ public class ChatActivity extends BaseFragment implements
@@ -18,7 +18,7 @@ index 40c60eb353..135a65729b 100644
              if (chatMode == inu_MODE_ARCHIVE) {
                  desu.inugram.helpers.archive.ArchiveChatHistory.onButtonClick(this);
              } else if (chatMode == MODE_SAVED) {
-@@ -30532,6 +30534,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -30533,6 +30535,11 @@ public class ChatActivity extends BaseFragment implements
  
  
  

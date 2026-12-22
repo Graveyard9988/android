@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.EditText
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.plugins.ExteraPlugins
 import desu.inugram.helpers.plugins.PluginManager
 import desu.inugram.helpers.plugins.market.MarketEntry
 import desu.inugram.helpers.plugins.market.installMarketEntry
@@ -145,7 +146,7 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
         }
     }
 
-    private fun idOf(entry: MarketEntry): Int = adapterIds.getOrPut(entry.id) { InuUtils.generateId() }
+    private fun idOf(entry: MarketEntry): Int = adapterIds.getOrPut(entry.key) { InuUtils.generateId() }
 
     private fun matches(entry: MarketEntry): Boolean {
         if (query.isEmpty()) return true
@@ -170,6 +171,8 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
         val inTag = when (val id = tag) {
             null -> inLens
             OFFICIAL_TAG -> inLens.filter { it.official }
+            ENGINE_INU -> inLens.filter { !it.extera }
+            ENGINE_EXTERA -> inLens.filter { it.extera }
             else -> inLens.filter { id in it.tags }
         }
         val visible = MarketStore.sorted(inTag.filter { matches(it) })
@@ -179,7 +182,7 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
             listOf(
                 MarketChip("all", "${str(R.string.InuMarketAll)} · ${inLens.size}", R.drawable.entiny_grid, tag == null) { select(lens, null) },
                 MarketChip(OFFICIAL_TAG, "${str(R.string.InuMarketGroupOfficial)} · ${inLens.count { it.official }}", R.drawable.entiny_telegram, tag == OFFICIAL_TAG) { select(lens, OFFICIAL_TAG) },
-            ) + MarketTags.ALL.map { t ->
+            ) + engineChips(all, inLens) + MarketTags.ALL.map { t ->
                 val count = inLens.count { t.id in it.tags }
                 marketTagChip(t, count, tag == t.id) { select(lens, t.id) }
             },
@@ -267,7 +270,7 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
             val headerText = if (single && title != R.string.InuMarketInstalled) about ?: str(R.string.InuMarketAllPlugins) else str(title)
             items.add(UItem.asHeader(headerText))
             for (entry in list) {
-                val row = rows.getOrPut(entry.id) { MarketRow(context) }
+                val row = rows.getOrPut(entry.key) { MarketRow(context) }
                 row.bind(entry, MarketStore.actionOf(entry), { open(entry) }, { act(entry) })
                 items.add(UItem.asCustom(idOf(entry), row).apply { intValue = LayoutHelper.WRAP_CONTENT })
             }
@@ -275,16 +278,28 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
         items.add(UItem.asShadow(null))
     }
 
+    /** only once the market holds exteraGram plugins, so it looks as before without them */
+    private fun engineChips(all: List<MarketEntry>, inLens: List<MarketEntry>): List<MarketChip> {
+        if (all.none { it.extera } && tag != ENGINE_EXTERA) return emptyList()
+        return listOf(
+            MarketChip(ENGINE_INU, "inugram · ${inLens.count { !it.extera }}", R.drawable.inu_engine_inugram, tag == ENGINE_INU) { select(lens, ENGINE_INU) },
+            MarketChip(ENGINE_EXTERA, "exteraGram · ${inLens.count { it.extera }}", R.drawable.inu_engine_extera, tag == ENGINE_EXTERA) { select(lens, ENGINE_EXTERA) },
+        )
+    }
+
     private fun localEntries(known: List<MarketEntry>): List<MarketEntry> {
-        val ids = known.map { it.id }.toSet()
-        return PluginManager.plugins().mapNotNull { plugin ->
+        val keys = known.map { it.key }.toSet()
+        val plugins = PluginManager.plugins().map { it to false } + ExteraPlugins.installed().map { it to true }
+        return plugins.mapNotNull { (plugin, extera) ->
             val id = plugin.manifest.id ?: return@mapNotNull null
-            if (id in ids || !MarketStore.isListed(id)) null else MarketEntry(
+            val entry = MarketEntry(
                 id = id,
                 manifest = plugin.manifest,
                 tags = MarketTags.fromHeader(plugin.manifest.raw["entiny-tags"]),
                 source = MarketSource.LOCAL,
+                extera = extera,
             )
+            entry.takeIf { it.key !in keys && MarketStore.isListed(id) }
         }
     }
 
@@ -318,6 +333,8 @@ class MarketActivity(private val openSlug: String? = null, private val officialO
         const val MENU_CHANNELS = 5
         const val MENU_FILTERS = 6
         const val OFFICIAL_TAG = "entinygram"
+        const val ENGINE_INU = "engine:inugram"
+        const val ENGINE_EXTERA = "engine:extera"
         val PILLS = InuUtils.generateId()
         val BANNER = InuUtils.generateId()
         val FEATURED = InuUtils.generateId()

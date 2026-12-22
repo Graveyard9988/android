@@ -183,10 +183,10 @@ index ef3918ec68..563c02c6b5 100644
          dialogsCanAddUsers.clear();
          dialogsMyGroups.clear();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 0487f26598..0655a931aa 100644
+index cd7f275cd3..2014abd8ed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18966,6 +18966,21 @@ public class MessagesStorage extends BaseController {
+@@ -18968,6 +18968,21 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -208,7 +208,7 @@ index 0487f26598..0655a931aa 100644
      public void updateDialogData(TLRPC.Dialog dialog) {
          if (dialog == null) {
              return;
-@@ -19066,6 +19081,7 @@ public class MessagesStorage extends BaseController {
+@@ -19068,6 +19083,7 @@ public class MessagesStorage extends BaseController {
                          cursor.dispose();
                          cursor = null;
                          if (mid < 0) {
@@ -217,7 +217,7 @@ index 0487f26598..0655a931aa 100644
                          }
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index a4b63a5a04..a0b22f7cf7 100644
+index 8038e652dd..c479443362 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2909,6 +2909,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -228,7 +228,7 @@ index a4b63a5a04..a0b22f7cf7 100644
                                              sentCount++;
  
                                              if (scheduled != currentSchedule) {
-@@ -8051,6 +8052,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8050,6 +8051,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  }
                                  existFlags = msgObj.getMediaExistanceFlags();
                                  newMsgObj.id = message.id;
@@ -245,10 +245,10 @@ index a4b63a5a04..a0b22f7cf7 100644
                                  isSentError = true;
                                  existFlags = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 02ee49e5dc..2d70291eea 100644
+index b1e3f79ef9..92e30cddcd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18150,11 +18150,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -18151,11 +18151,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean inu_showNewsChannelButton() {
@@ -262,7 +262,7 @@ index 02ee49e5dc..2d70291eea 100644
      }
  
      // MARK: [NEWS-ADD-CHATS]
-@@ -18380,6 +18380,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18381,6 +18381,7 @@ public class ChatActivity extends BaseFragment implements
                          currentChat = chat;
                      }
                      if (leave) getMessagesController().deleteDialog(-channelId, 3);

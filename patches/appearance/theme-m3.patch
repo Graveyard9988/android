@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 262eea26ad..1929575abc 100644
+index 2548838322..182143a1e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 @@ -1388,7 +1388,7 @@ public class Theme {
@@ -44,7 +44,7 @@ index 262eea26ad..1929575abc 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              themeInfo = new ThemeInfo();
              themeInfo.name = "Monet Light";
-@@ -7058,6 +7084,7 @@ public class Theme {
+@@ -7059,6 +7085,7 @@ public class Theme {
      }
  
      public static File getAssetFile(String assetName) {
@@ -52,7 +52,7 @@ index 262eea26ad..1929575abc 100644
          File file = new File(ApplicationLoader.getFilesDirFixed(), assetName);
          long size;
          try {
-@@ -7364,6 +7391,7 @@ public class Theme {
+@@ -7365,6 +7392,7 @@ public class Theme {
      }
  
      public static SparseIntArray getThemeFileValues(File file, String assetName, String[] wallpaperLink) {
@@ -60,7 +60,7 @@ index 262eea26ad..1929575abc 100644
          FileInputStream stream = null;
          SparseIntArray stringMap = new SparseIntArray();
          try {
-@@ -7403,7 +7431,10 @@ public class Theme {
+@@ -7404,7 +7432,10 @@ public class Theme {
                                  String key = line.substring(0, idx);
                                  String param = line.substring(idx + 1);
                                  int value;

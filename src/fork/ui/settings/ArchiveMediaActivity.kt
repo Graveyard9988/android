@@ -3,7 +3,7 @@ package desu.inugram.ui.settings
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
-import desu.inugram.helpers.archive.ArchiveMediaHelper
+import desu.inugram.helpers.archive.ArchiveFiles
 import java.io.File
 import java.util.PriorityQueue
 import org.telegram.messenger.AndroidUtilities
@@ -19,18 +19,13 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.NumberTextView
 import org.telegram.ui.Storage.CacheModel
 
-class ArchiveMediaActivity(owner: Long) : BaseFragment() {
-    private val folder = ArchiveMediaHelper.SavedFolder(owner)
+class ArchiveMediaActivity : BaseFragment() {
     private class Item(val file: File, val size: Long, val modified: Long = file.lastModified())
     private val pages = ArrayList<Item>()
     private var next: Item? = null
     private var previousButton: View? = null
     private var nextButton: View? = null
     private var request = 0
-
-    init {
-        folder.account?.let(::setCurrentAccount)
-    }
 
     private var mediaLayout: CachedMediaLayout? = null
     private var model: CacheModel? = null
@@ -103,12 +98,11 @@ class ArchiveMediaActivity(owner: Long) : BaseFragment() {
         previousButton?.visibility = View.GONE
         nextButton?.visibility = View.GONE
         actionBar.setSubtitle(LocaleController.getString(R.string.InuArchiveMediaCounting))
-        folder.read { paths ->
+        ArchiveFiles.post {
             val order = compareByDescending<Item> { it.modified }.thenBy { it.file.path }
             val newest = PriorityQueue(PAGE_SIZE, order.reversed())
             var hasMore = false
             fun consider(file: File, size: Long) {
-                if (!ArchiveMediaHelper.isStaleOrFinal(file)) return
                 val item = Item(file, size)
                 if (before != null && order.compare(item, before) <= 0) return
                 if (newest.size == PAGE_SIZE) {
@@ -118,8 +112,7 @@ class ArchiveMediaActivity(owner: Long) : BaseFragment() {
                 }
                 newest.add(item)
             }
-            ArchiveMediaHelper.forEachCopy(folder.userId, ::consider)
-            ArchiveMediaHelper.forEachTelegramFile(paths, ::consider)
+            ArchiveFiles.forEachFile(::consider)
             val result = CacheModel(true)
             for (item in newest.sortedWith(order)) {
                 val type = typeOf(item.file)
@@ -129,7 +122,7 @@ class ArchiveMediaActivity(owner: Long) : BaseFragment() {
                 })
             }
             AndroidUtilities.runOnUIThread {
-                if (isFinished || request != token || !folder.isCurrent()) return@runOnUIThread
+                if (isFinished || request != token) return@runOnUIThread
                 model = result
                 next = if (hasMore) newest.peek() else null
                 mediaLayout?.setCacheModel(result)
@@ -167,8 +160,8 @@ class ArchiveMediaActivity(owner: Long) : BaseFragment() {
                 .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ ->
                     val selected = current.selectedFiles.map { it.file }
                     clearSelection()
-                    folder.deleteSelected(selected) { success ->
-                        if (!isFinished && folder.isCurrent()) {
+                    ArchiveFiles.delete(selected) { success ->
+                        if (!isFinished) {
                             if (!success) org.telegram.ui.Components.BulletinFactory.of(this)
                                 .createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.ErrorOccurred)).show()
                             load()

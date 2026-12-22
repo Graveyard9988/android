@@ -21,6 +21,10 @@ internal object ExternalEngines {
         fun enabled(): Boolean
         fun settings(fragment: BaseFragment)
         fun devCommand(command: String, id: String?, file: java.io.File?, reply: (org.json.JSONObject) -> Unit)
+
+        // entiny: defaults let the app build against an engine bridge that predates these
+        fun plugins(): List<Plugin> = emptyList()
+        fun install(activity: android.app.Activity, file: java.io.File): Boolean = false
     }
 
     enum class Phase {
@@ -44,6 +48,7 @@ internal object ExternalEngines {
     fun bind(host: PythonHost) {
         if (python != null || !BuildConfig.INU_EXTERNAL_ENGINES) return
         python = host
+        PluginManager.addOnChangedListener(ExteraPlugins::invalidate)
         repository?.let { store -> queue.postRunnable { store.cleanup() } }
         val engine = PluginEngine.EXTERA
         if (InuConfig.PYTHON_PLUGINS.value && !SafeModeHelper.isActive && !PluginManager.safeMode &&
@@ -81,6 +86,13 @@ internal object ExternalEngines {
     }
 
     fun pythonSettings(fragment: BaseFragment) = python?.settings(fragment)
+
+    fun pythonPlugins(): List<Plugin> = runCatching { python?.plugins() }.getOrElse {
+        FileLog.e(it)
+        null
+    }.orEmpty()
+
+    fun installPython(activity: android.app.Activity, file: java.io.File) = python?.install(activity, file) == true
 
     fun pythonDev() = python?.takeIf {
         InuConfig.PLUGINS_DEV_MODE.value && supported(PluginEngine.EXTERA) &&

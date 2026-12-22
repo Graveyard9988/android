@@ -20,6 +20,7 @@ import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.ai.AiComposeHelper
 import desu.inugram.helpers.ai.AiSummaryHelper
 import desu.inugram.helpers.archive.ArchiveChatHistory
+import desu.inugram.helpers.archive.ArchiveFiles
 import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.archive.EditHistoryHelper
 import desu.inugram.helpers.chat.ChatMessageMenuLayout.applyMessageMenuOrder
@@ -1007,7 +1008,7 @@ internal object ChatMessageMenuHelper {
             loader.getPathToAttach(doc, true)?.let { out.add(it) }
             out.addAll(partialDownloadFiles(doc))
         }
-        return out
+        return out.filterNot(ArchiveFiles::isOwned)
     }
 
     private fun clearMessageCaches(activity: ChatActivity, messages: List<MessageObject>) {

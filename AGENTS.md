@@ -24,6 +24,8 @@ entinyGram is an independent power-user fork of inugram (`teidesu/inugram`), bui
 | release notes | `changelogs/` |
 | engine bridge and key | `engine/bridge/` (`entinyGram/engine`), `src/engine/public-key.spki` |
 
+the engine is never tied to an app commit. CI checks out engine `main` (no `ref:` pin), and the app installs the latest signed packs that match `HOST_API`, ABI and Android version, whatever their `hostBuild`. do not add a pin back. when an app change needs an engine change, push both and keep each one building against the other's previous `main`.
+
 ## hard rules
 
 1. **git needs explicit approval per action.** `log`, `diff`, `show` and `status` are free. every mutating command, stack commits and rebases included, needs its own go-ahead. a push is a separate approval, after a full `lint-patches`. one feature, one commit.
@@ -54,7 +56,7 @@ new code follows the current structure and stays clean. details in the `architec
 | small stock fix (1-5 lines) | inline in the stock java file |
 | settings page or toggle | `settings` skill |
 | strings | `src/res/values*/strings_inu.xml`, `Inu*` names |
-| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION`, no migrations. queries in `InuDatabaseHelper`. from F7, `entiny_*` in the private fork database with versioned migrations |
+| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION`, no migrations. queries in `InuDatabaseHelper`. the message archive lives in its own database, `helpers/archive/ArchiveDatabase.kt`, with versioned migrations |
 
 ## code rules
 

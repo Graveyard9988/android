@@ -101,10 +101,10 @@ index 4df6d8cea2..a911a72011 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 124e57e8f6..262eea26ad 100644
+index 8c551ed65d..2548838322 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7602,8 +7602,10 @@ public class Theme {
+@@ -7603,8 +7603,10 @@ public class Theme {
          if (dialogs_countTextPaint == null) {
              dialogs_countTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
              dialogs_countTextPaint.setTypeface(AndroidUtilities.bold());
@@ -115,7 +115,7 @@ index 124e57e8f6..262eea26ad 100644
              dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -7723,6 +7725,7 @@ public class Theme {
+@@ -7724,6 +7726,7 @@ public class Theme {
          dialogs_tagTextPaint.setTextSize(dp(10));
          dialogs_searchNamePaint.setTextSize(dp(16));
          dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
@@ -123,7 +123,7 @@ index 124e57e8f6..262eea26ad 100644
      }
  
      public static void applyDialogsTheme() {
-@@ -7976,6 +7979,7 @@ public class Theme {
+@@ -7977,6 +7980,7 @@ public class Theme {
              addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
              addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
          }
@@ -131,7 +131,7 @@ index 124e57e8f6..262eea26ad 100644
      }
  
      public static void createChatResources(Context context, boolean fontsOnly) {
-@@ -8711,6 +8715,7 @@ public class Theme {
+@@ -8712,6 +8716,7 @@ public class Theme {
          }
  
          profile_aboutTextPaint.setTextSize(dp(16));

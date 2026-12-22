@@ -23,22 +23,18 @@ object ArchiveCache {
     private val loadingAccounts = HashMap<Int, IndexLoad>()
     private val deletedMessageIds = LongSparseArray<LongSparseArray<SparseLongArray>>()
     private val editHistoryIds = LongSparseArray<LongSparseArray<SparseBooleanArray>>()
-    private val deletedMessageMediaPaths = LongSparseArray<LongSparseArray<LongSparseArray<String>>>()
+    private val deletedMessageFiles = LongSparseArray<LongSparseArray<LongSparseArray<String>>>()
 
     private inline fun <T : Any> LongSparseArray<T>.getOrCreate(key: Long, create: () -> T): T =
         get(key) ?: create().also { put(key, it) }
 
-    internal fun mediaPath(account: Int, dialogId: Long, msgId: Int): String? = synchronized(cacheLock) {
-        deletedMessageMediaPaths.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())
+    internal fun fileKey(account: Int, dialogId: Long, msgId: Int): String? = synchronized(cacheLock) {
+        deletedMessageFiles.get(account.toLong())?.get(dialogId)?.get(msgId.toLong())
     }
 
-    internal fun rememberDeletedMediaPath(account: Int, dialogId: Long, msgId: Int, path: String) = synchronized(cacheLock) {
-        deletedMessageMediaPaths.getOrCreate(account.toLong()) { LongSparseArray() }
-            .getOrCreate(dialogId) { LongSparseArray() }.put(msgId.toLong(), path)
-    }
-
-    internal fun forgetDeletedMediaPath(account: Int, dialogId: Long, msgId: Int) = synchronized(cacheLock) {
-        deletedMessageMediaPaths.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong())
+    internal fun rememberFile(account: Int, dialogId: Long, msgId: Int, key: String) = synchronized(cacheLock) {
+        deletedMessageFiles.getOrCreate(account.toLong()) { LongSparseArray() }
+            .getOrCreate(dialogId) { LongSparseArray() }.put(msgId.toLong(), key)
     }
 
     internal fun rememberKept(account: Int, dialogId: Long, msgId: Int, date: Long) = synchronized(cacheLock) {
@@ -49,7 +45,7 @@ object ArchiveCache {
 
     internal fun forgetKept(account: Int, dialogId: Long, msgId: Int) = synchronized(cacheLock) {
         deletedMessageIds.get(account.toLong())?.get(dialogId)?.delete(msgId)
-        forgetDeletedMediaPath(account, dialogId, msgId)
+        deletedMessageFiles.get(account.toLong())?.get(dialogId)?.remove(msgId.toLong())
     }
 
     internal fun isKept(account: Int, dialogId: Long, msgId: Int): Boolean = synchronized(cacheLock) {
@@ -120,7 +116,6 @@ object ArchiveCache {
             if (failed != null && android.os.SystemClock.elapsedRealtime() - failed < LOAD_RETRY_MS) return
             IndexLoad(slotGeneration).also { loadingAccounts[account] = it }
         }
-        KeptMedia.prepare()
         val storage = MessagesStorage.getInstance(account)
         if (storage == null) {
             synchronized(cacheLock) { if (loadingAccounts[account] === load) loadingAccounts.remove(account) }
@@ -133,8 +128,9 @@ object ArchiveCache {
     private fun loadIndexPage(account: Int, storage: MessagesStorage, load: IndexLoad) {
         if (synchronized(cacheLock) { loadingAccounts[account] !== load }) return
         try {
-            val db = storage.database ?: throw IllegalStateException("database closed")
-            val page = ArchiveStore.readIndexPage(db, load.edits, load.dialogId, load.msgId, LOAD_PAGE_ROWS)
+            val page = ArchiveDatabase.read(account) {
+                ArchiveStore.readIndexPage(it, load.edits, load.dialogId, load.msgId, LOAD_PAGE_ROWS)
+            }.orEmpty()
             val finished = synchronized(cacheLock) {
                 if (loadingAccounts[account] !== load || !InuHooks.isCurrentSlot(account, load.generation)) return
                 for (row in page) {
@@ -142,7 +138,7 @@ object ArchiveCache {
                         rememberEdit(account, row.dialogId, row.msgId)
                     } else {
                         rememberKept(account, row.dialogId, row.msgId, row.date)
-                        if (!row.path.isNullOrEmpty()) rememberDeletedMediaPath(account, row.dialogId, row.msgId, row.path)
+                        if (row.fileKey != null) rememberFile(account, row.dialogId, row.msgId, row.fileKey)
                     }
                 }
                 when {
@@ -174,7 +170,6 @@ object ArchiveCache {
                 if (DeletedMessagesHelper.isSaveDeletedEnabled() && synchronized(cacheLock) { deletedMessageIds.get(account.toLong()) != null }) {
                     NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_AVATAR)
                 }
-                ArchiveMediaHelper.scheduleMediaMigration(account, load.generation)
             }
         } catch (e: Throwable) {
             synchronized(cacheLock) {
@@ -205,7 +200,7 @@ object ArchiveCache {
             editHistoryIds.remove(account.toLong())
             if (deleted) {
                 deletedMessageIds.remove(account.toLong())
-                deletedMessageMediaPaths.remove(account.toLong())
+                deletedMessageFiles.remove(account.toLong())
                 shadowMessageCache.remove(account.toLong())
             }
         }
@@ -226,7 +221,7 @@ object ArchiveCache {
                 pruneIfNeeded(account, generation)
             }
             pruneTimers[account] = queue to task
-            queue.postRunnable(task, ArchiveMediaHelper.STARTUP_DELAY_MS)
+            queue.postRunnable(task, ArchiveFiles.STARTUP_DELAY_MS)
         }
     }
 
@@ -241,7 +236,7 @@ object ArchiveCache {
         val storage = MessagesStorage.getInstance(account) ?: return
         var deleted = false
         var edited = false
-        var moreEdits = true
+        var moreEdits = ArchiveDatabase.exists()
         fun current() = InuHooks.isCurrentSlot(account, generation) && InuConfig.DELETED_MESSAGES_TTL.value == ttlDays
         storage.storageQueue.postRunnable(object : Runnable {
             override fun run() {
@@ -249,16 +244,16 @@ object ArchiveCache {
                 if (!InuHooks.isCurrentSlot(account, generation)) return
                 try {
                     if (current()) {
-                        val expired = ArchiveStore.expiredDeletedMessageIds(db, cutoff, PRUNE_BATCH_SIZE)
+                        val expired = ArchiveDatabase.read(account) { ArchiveStore.expiredDeletedMessageIds(it, cutoff, PRUNE_BATCH_SIZE) }.orEmpty()
                         if (moreEdits && current()) {
-                            val count = ArchiveStore.pruneEditHistory(db, cutoff, PRUNE_BATCH_SIZE)
+                            val count = ArchiveDatabase.write(account) { ArchiveStore.pruneEditHistory(it, cutoff, PRUNE_BATCH_SIZE) }
                             edited = edited || count > 0
                             moreEdits = count == PRUNE_BATCH_SIZE
                         }
                         for ((dialogId, mids) in expired) {
                             if (!current()) break
                             deleted = true
-                            DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation, releaseMedia = false)
+                            DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
                         }
                         if (current() && (moreEdits || expired.values.sumOf { it.size } == PRUNE_BATCH_SIZE)) {
                             storage.storageQueue.postRunnable(this, 50L)
@@ -269,7 +264,7 @@ object ArchiveCache {
                     android.util.Log.e(TAG, "archive prune failed", e)
                 }
                 if (!InuHooks.isCurrentSlot(account, generation)) return
-                if (deleted) KeptMedia.release(account, db)
+                if (deleted || edited) ArchiveDatabase.compact()
                 if (edited) {
                     synchronized(cacheLock) {
                         if (!InuHooks.isCurrentSlot(account, generation)) return
@@ -301,8 +296,9 @@ object ArchiveCache {
                 ensureAccountLoaded(account)
             }
             onDone?.invoke(success)
-        }) { _, db ->
-            ArchiveStore.clearEditHistory(db, dialogIds)
+        }) { _, _ ->
+            ArchiveDatabase.write(account) { ArchiveStore.clearEditHistory(it, dialogIds) }
+            ArchiveDatabase.compact()
         }
     }
 
@@ -313,14 +309,14 @@ object ArchiveCache {
             if (success) resetAccount(account, true)
             onDone?.invoke(success)
         }, generation) { storage, db ->
-            val pairs = ArchiveStore.getDeletedMessageIds(db, dialogIds)
+            val pairs = ArchiveDatabase.read(account) { ArchiveStore.getDeletedMessageIds(it, dialogIds) }.orEmpty()
             for ((dialogId, mids) in pairs) {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
-                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation, releaseMedia = false)
+                DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation)
             }
             if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
-            ArchiveStore.clearDeletedMessages(db, dialogIds, !deletedOnly)
-            KeptMedia.release(account, db)
+            ArchiveDatabase.write(account) { ArchiveStore.clearDeletedMessages(it, dialogIds, !deletedOnly) }
+            ArchiveDatabase.compact()
         }
     }
 
@@ -361,14 +357,6 @@ object ArchiveCache {
                 ?: BoundedLinkedHashMap<Pair<Long, Int>, TLRPC.Message>(SHADOW_CACHE_MAX_PER_ACCOUNT)
                     .also { shadowMessageCache.put(account.toLong(), it) }
             map[dialogId to message.id] = copy
-        }
-    }
-
-    fun invalidateMediaCache(account: Int) {
-        synchronized(cacheLock) {
-            deletedMessageMediaPaths.remove(account.toLong())
-            loadedAccounts.remove(account)
-            loadingAccounts.remove(account)
         }
     }
 }

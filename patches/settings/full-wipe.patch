@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-index 4db1b319b8..4e06b8320f 100644
+index 91520ea5da..cb72e411e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 @@ -214,6 +214,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
@@ -10,7 +10,7 @@ index 4db1b319b8..4e06b8320f 100644
      private boolean loadingDialogs;
      private SiblingRecyclerPagerLayout scrollCoordinator;
  
-@@ -1232,6 +1233,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1233,6 +1234,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                      clearDatabase(false);
                  } else if (id == reset_database_id) {
                      clearDatabase(true);
@@ -19,7 +19,7 @@ index 4db1b319b8..4e06b8320f 100644
                  }
              }
          });
-@@ -1245,6 +1248,10 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
+@@ -1246,6 +1249,10 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
          clearDatabaseItem.setIconColor(Theme.getColor(Theme.key_text_RedRegular));
          clearDatabaseItem.setTextColor(Theme.getColor(Theme.key_text_RedBold));
          clearDatabaseItem.setSelectorColorKey(Theme.key_text_RedRegular, .12f);
