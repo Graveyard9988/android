@@ -39,11 +39,22 @@ internal class ForwardDestinations(account: Int) {
     fun settings(context: Context, provider: Theme.ResourcesProvider?, active: () -> Boolean) {
         val keys = options.keys.toList()
         val checked = BooleanArray(keys.size) { enabled(keys[it]) }
+        val icons = keys.indexOf("icons")
+        val titles = keys.indexOf("titles")
+        if (!checked[icons] && !checked[titles]) checked[titles] = true
         val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         options.values.forEachIndexed { index, label ->
             list.addView(CheckBoxCell(context, 1, provider).apply {
                 setText(label, "", checked[index], false)
                 setOnClickListener {
+                    // Keep at least one visible label, including for previously saved settings.
+                    if (index == icons || index == titles) {
+                        val other = if (index == icons) titles else icons
+                        if (checked[index] && !checked[other]) {
+                            checked[other] = true
+                            (list.getChildAt(other) as CheckBoxCell).setChecked(true, true)
+                        }
+                    }
                     checked[index] = !checked[index]
                     setChecked(checked[index], true)
                 }
