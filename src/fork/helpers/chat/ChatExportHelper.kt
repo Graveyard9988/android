@@ -345,7 +345,7 @@ object ChatExportHelper {
                 val db = storage.database ?: return@postRunnable
                 for (chunk in own.asSequence().chunked(500)) {
                     if (published.get()) break
-                    val found = ArchiveStore.loadMessagesForArchive(db, session.dialogId, chunk.map { it.message.id })
+                    val found = ArchiveStore.loadMessagesForArchive(db, session.account, session.dialogId, chunk.map { it.message.id })
                     val paths = chunk.map { found[it.message.id]?.attachPath?.takeIf(String::isNotEmpty) }
                     // entiny: only the preparation queue owns the items, including when the timeout wins.
                     queue.postRunnable {

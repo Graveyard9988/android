@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.helpers.archive.ArchiveCache
 import desu.inugram.helpers.archive.ArchiveChatHistory
+import desu.inugram.helpers.archive.ArchiveDatabase
 import desu.inugram.helpers.archive.ArchiveStore
 import desu.inugram.helpers.archive.ArchiveStore.DialogSummary
 import desu.inugram.helpers.security.ArchiveExportHelper
@@ -216,8 +217,8 @@ class ArchiveCacheActivity(
         val storage = MessagesStorage.getInstance(currentAccount)
         storage.storageQueue.postRunnable {
             val result = runCatching {
-                val db = checkNotNull(storage.database)
-                buildSnapshot(ArchiveStore.dialogs(db, edited = false), ArchiveStore.dialogs(db, edited = true))
+                fun dialogs(edited: Boolean) = ArchiveDatabase.read(currentAccount) { ArchiveStore.dialogs(it, edited) }.orEmpty()
+                buildSnapshot(dialogs(edited = false), dialogs(edited = true))
             }
             AndroidUtilities.runOnUIThread {
                 if (isFinished || generation != refreshGeneration) return@runOnUIThread

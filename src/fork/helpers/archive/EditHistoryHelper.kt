@@ -156,16 +156,15 @@ object EditHistoryHelper {
         val persist = Runnable {
             try {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
-                val db = storage.database ?: return@Runnable
-                val rowId = ArchiveStore.saveEditHistory(db, dialogId, msgId, kept, copyMedia)
+                val rowId = ArchiveDatabase.write(account) { ArchiveStore.saveEditHistory(it, dialogId, msgId, kept, copyMedia) }
                 synchronized(ArchiveCache.cacheLock) {
                     if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
                     ArchiveCache.rememberEdit(account, dialogId, msgId)
                 }
                 if (rowId <= 0L) return@Runnable
                 val plan = ArchiveMediaHelper.planMediaCopy(account, source, ArchiveScope.Kind.EDITED) ?: return@Runnable
-                ArchiveMediaHelper.keepOrCopy(account, "e:$account:$rowId", plan.pin(), generation) { copyDb, copied ->
-                    ArchiveMediaHelper.updateMediaPath(copyDb, "inu_edit_history", "rowid = $rowId", copied)
+                ArchiveMediaHelper.keepOrCopy(account, "e:$account:$rowId", plan.pin(), generation) { archive, copied ->
+                    ArchiveMediaHelper.updateMediaPath(archive, "entiny_edits", "id = $rowId", copied)
                 }
             } catch (e: Throwable) {
                 org.telegram.messenger.FileLog.e("Edit history save failed", e)
@@ -235,9 +234,13 @@ object EditHistoryHelper {
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
             if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val db = storage.database ?: return@postRunnable
-            ArchiveStore.deleteEditHistoryRevision(db, dialogId, msgId, rowId)
-            if (!ArchiveStore.hasEditHistory(db, dialogId, msgId)) {
+            val left = runCatching {
+                ArchiveDatabase.write(account) {
+                    ArchiveStore.deleteEditHistoryRevision(it, dialogId, msgId, rowId)
+                    ArchiveStore.hasEditHistory(it, dialogId, msgId)
+                }
+            }.onFailure { org.telegram.messenger.FileLog.e(it) }.getOrDefault(true)
+            if (!left) {
                 synchronized(ArchiveCache.cacheLock) {
                     if (InuHooks.isCurrentSlot(account, generation)) ArchiveCache.forgetEdit(account, dialogId, msgId)
                 }

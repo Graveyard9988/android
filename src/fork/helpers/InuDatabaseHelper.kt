@@ -1,5 +1,6 @@
 package desu.inugram.helpers
 
+import desu.inugram.helpers.archive.ArchiveDatabase
 import org.telegram.SQLite.SQLiteCursor
 import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
@@ -11,8 +12,12 @@ internal fun <T> Collection<T>.sqlIdBatches(): List<List<T>> =
 
 object InuDatabaseHelper {
     @JvmStatic
-    fun migrate(messagesStorage: MessagesStorage) {
-        EntinyDatabase.sync(messagesStorage)
+    fun migrate(messagesStorage: MessagesStorage, account: Int) {
+        try {
+            EntinyDatabase.sync(messagesStorage)
+        } finally {
+            ArchiveDatabase.bind(account, messagesStorage)
+        }
     }
 
     fun loadBookmarks(db: SQLiteDatabase): List<Pair<Long, Int>> =

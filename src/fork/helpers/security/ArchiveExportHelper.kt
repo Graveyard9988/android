@@ -1,12 +1,14 @@
 package desu.inugram.helpers.security
 
+import desu.inugram.helpers.archive.Archive
+import desu.inugram.helpers.archive.ArchiveDatabase
 import desu.inugram.helpers.archive.ArchiveStore
 import android.content.ClipData
 import android.content.Intent
 import androidx.core.content.FileProvider
-import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
@@ -26,30 +28,25 @@ object ArchiveExportHelper {
         val filesDir = fragment.parentActivity?.filesDir ?: return
         val storage = MessagesStorage.getInstance(fragment.currentAccount)
         storage.storageQueue.postRunnable {
-            val db = storage.database
-            var file: File? = null
-            var count = 0
-            if (db != null) {
-                runCatching { file = write(filesDir, db).also { count = it.second }.first }
-            }
-            AndroidUtilities.runOnUIThread { finish(fragment, file, count) }
+            val result = runCatching { ArchiveDatabase.read(fragment.currentAccount) { write(filesDir, it) } }.onFailure { FileLog.e(it) }
+            AndroidUtilities.runOnUIThread { finish(fragment, result.getOrNull()?.first, result.getOrNull()?.second ?: 0, result.isFailure) }
         }
     }
 
-    private fun write(filesDir: File, db: SQLiteDatabase): Pair<File, Int> {
+    private fun write(filesDir: File, archive: Archive): Pair<File, Int> {
         val dir = File(filesDir, "cache/inu_share_once")
         if (!dir.exists()) dir.mkdirs()
         val stamp = stampFormat.get()!!.format(Date())
         val target = File(dir, "entinygram-archive-$stamp.json")
-        val count = target.bufferedWriter().use { ArchiveStore.writeArchiveJson(db, it) }
+        val count = target.bufferedWriter().use { ArchiveStore.writeArchiveJson(archive, it) }
         return target to count
     }
 
-    private fun finish(fragment: BaseFragment, file: File?, count: Int) {
+    private fun finish(fragment: BaseFragment, file: File?, count: Int, failed: Boolean) {
         val activity = fragment.parentActivity ?: return
         if (file == null || count == 0) {
             file?.delete()
-            val text = LocaleController.getString(if (file == null) R.string.ErrorOccurred else R.string.InuExportArchiveEmpty)
+            val text = LocaleController.getString(if (failed) R.string.ErrorOccurred else R.string.InuExportArchiveEmpty)
             BulletinFactory.of(fragment).createErrorBulletin(text).show()
             return
         }

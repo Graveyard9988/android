@@ -41,7 +41,8 @@ object FullWipeHelper {
         val data = File(context.applicationInfo.dataDir)
         data.listFiles()?.forEach { entry ->
             when (entry.name) {
-                "shared_prefs", "lib", "no_backup" -> {}
+                "shared_prefs", "lib" -> {}
+                "no_backup" -> if (!isLink(entry)) delete(File(entry, "entiny"))
                 "files" -> if (!isLink(entry)) wipeKeepingLogin(entry)
                 else -> delete(entry)
             }

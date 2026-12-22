@@ -8,7 +8,6 @@ import desu.inugram.helpers.exec
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.ChatObject
@@ -108,15 +107,14 @@ object ArchiveMediaHelper {
                 val storage = MessagesStorage.getInstance(account)
                 storage.storageQueue.postRunnable {
                     if (!owner.isCurrent()) return@postRunnable
-                    val db = storage.database ?: return@postRunnable
                     val paths = try {
-                        ArchiveStore.externalMediaPaths(db, listOf(File(downloads, FOLDER)))
+                        ArchiveDatabase.read(account) { ArchiveStore.externalMediaPaths(it, listOf(File(downloads, FOLDER))) }.orEmpty()
                     } catch (e: Throwable) {
                         FileLog.e("Archive media migration query failed", e)
                         emptyList()
                     }
                     if (!owner.isCurrent()) return@postRunnable
-                    DeletedMessagesHelper.resumePendingMedia(account, db, generation)
+                    DeletedMessagesHelper.resumePendingMedia(account, generation)
                     ArchiveQuota.schedule(account, generation)
                     mediaQueue.postRunnable { migrateSavedMedia(owner, paths) }
                 }
@@ -155,10 +153,13 @@ object ArchiveMediaHelper {
                 storage.storageQueue.postRunnable {
                     var committed = false
                     try {
-                        val db = storage.database ?: return@postRunnable
-                        if (!owner.isCurrent() || !ArchiveStore.isMediaReferenced(db, path)) return@postRunnable
-                        ArchiveStore.replaceSavedMediaPath(db, path, copiedPath)
-                        committed = true
+                        if (!owner.isCurrent()) return@postRunnable
+                        committed = ArchiveDatabase.write(account) { archive ->
+                            val referenced = ArchiveStore.isMediaReferenced(archive, path)
+                            if (referenced) ArchiveStore.replaceSavedMediaPath(archive, path, copiedPath)
+                            referenced
+                        }
+                        if (!committed) return@postRunnable
                         if (owner.isCurrent()) source.delete()
                     } catch (e: Throwable) {
                         FileLog.e("Archive media migration update failed", e)
@@ -303,7 +304,7 @@ object ArchiveMediaHelper {
             }
             storage.storageQueue.postRunnable {
                 if (!isCurrent()) return@postRunnable
-                val paths = runCatching { storage.database?.let { ArchiveStore.externalMediaPaths(it) }.orEmpty() }
+                val paths = runCatching { ArchiveDatabase.read(account!!) { ArchiveStore.externalMediaPaths(it) }.orEmpty() }
                     .onFailure { FileLog.e(it) }.getOrDefault(emptyList())
                 postMediaWork { if (isCurrent()) block(paths) }
             }
@@ -336,12 +337,12 @@ object ArchiveMediaHelper {
             val tgPrefixes = if (allowTelegram && slot != null) telegramMediaPrefixes() else emptyList()
             val now = System.currentTimeMillis()
             fun flush() {
-                if (storage == null || paths.isEmpty()) return
+                if (storage == null || slot == null || paths.isEmpty()) return
                 val batch = paths.toList()
                 paths.clear()
                 storage.storageQueue.postRunnable {
                     if (!isCurrent()) return@postRunnable
-                    runCatching { ArchiveStore.detachMediaPaths(checkNotNull(storage.database), batch) }.onFailure {
+                    runCatching { ArchiveDatabase.write(slot) { ArchiveStore.detachMediaPaths(it, batch) } }.onFailure {
                         storageFailed = true
                         FileLog.e(it)
                     }
@@ -372,7 +373,7 @@ object ArchiveMediaHelper {
             else storage.storageQueue.postRunnable {
                 if (isCurrent()) {
                     ArchiveCache.invalidateMediaCache(slot)
-                    storage.database?.let { KeptMedia.release(slot, it) }
+                    KeptMedia.release(slot)
                 }
                 finish()
             }
@@ -496,10 +497,10 @@ object ArchiveMediaHelper {
 
     // entiny: a deleted message's file in a telegram media folder is referenced and kept by KeptMedia, everything else is copied
     internal fun keepOrCopy(
-        account: Int, key: String, plan: PendingMediaCopy, generation: Long, store: (SQLiteDatabase, String) -> Boolean,
+        account: Int, key: String, plan: PendingMediaCopy, generation: Long, store: (Archive, String) -> Boolean,
     ) = keepOrCopy(Owner(account, generation), key, plan, store)
 
-    private fun keepOrCopy(owner: Owner, key: String, plan: PendingMediaCopy, store: (SQLiteDatabase, String) -> Boolean) {
+    private fun keepOrCopy(owner: Owner, key: String, plan: PendingMediaCopy, store: (Archive, String) -> Boolean) {
         val task = TaskKey(owner.account, owner.generation, key)
         synchronized(pendingCopies) {
             if (!owner.isCurrent() || !pendingCopies.add(task)) {
@@ -524,7 +525,7 @@ object ArchiveMediaHelper {
             val storage = MessagesStorage.getInstance(owner.account)
             storage.storageQueue.postRunnable {
                 val kept = try {
-                    owner.isCurrent() && storage.database?.let { store(it, saved) } == true
+                    owner.isCurrent() && ArchiveDatabase.write(owner.account) { store(it, saved) }
                 } catch (e: Throwable) {
                     FileLog.e("Archive media store failed", e)
                     false
@@ -545,10 +546,10 @@ object ArchiveMediaHelper {
         if (!owner.isCurrent()) return
         val storage = MessagesStorage.getInstance(owner.account)
         storage.storageQueue.postRunnable {
-            val db = storage.database ?: return@postRunnable
-            if (owner.isCurrent() && ArchiveStore.skipMediaTask(db, dialogId, msgId)) {
-                KeptMedia.releaseSoon(owner.account, owner.generation)
-            }
+            if (!owner.isCurrent()) return@postRunnable
+            val dropped = runCatching { ArchiveDatabase.write(owner.account) { ArchiveStore.skipMediaTask(it, dialogId, msgId) } }
+                .onFailure { FileLog.e(it) }.getOrDefault(false)
+            if (dropped) KeptMedia.releaseSoon(owner.account, owner.generation)
         }
     }
 
@@ -574,7 +575,7 @@ object ArchiveMediaHelper {
     }
 
     internal fun fetchThenStore(
-        account: Int, key: String, message: TLRPC.Message, store: (SQLiteDatabase, String) -> Boolean,
+        account: Int, key: String, message: TLRPC.Message, store: (Archive, String) -> Boolean,
         generation: Long = InuHooks.slotGeneration(account),
     ): Boolean {
         val owner = Owner(account, generation)
@@ -621,7 +622,7 @@ object ArchiveMediaHelper {
         val owner: Owner,
         private val task: TaskKey,
         private val message: TLRPC.Message,
-        private val store: (SQLiteDatabase, String) -> Boolean,
+        private val store: (Archive, String) -> Boolean,
     ) {
         private val dialogId = MessageObject.getDialogId(message)
         private val msgId = message.id
@@ -635,10 +636,9 @@ object ArchiveMediaHelper {
             val storage = MessagesStorage.getInstance(owner.account)
             storage.storageQueue.postRunnable {
                 val target = try {
-                    val db = storage.database
-                    if (db == null || !owner.isCurrent() || !ArchiveStore.hasMediaTask(db, dialogId, msgId)) null
+                    if (!owner.isCurrent() || ArchiveDatabase.read(owner.account) { ArchiveStore.hasMediaTask(it, dialogId, msgId) } != true) null
                     else fetchTarget(owner.account, message)?.also {
-                        if (owner.isCurrent()) ArchiveStore.bumpMediaTask(db, dialogId, msgId)
+                        if (owner.isCurrent()) ArchiveDatabase.write(owner.account) { ArchiveStore.bumpMediaTask(it, dialogId, msgId) }
                     }
                 } catch (e: Throwable) {
                     FileLog.e("Archive fetch preparation failed", e)
@@ -713,7 +713,7 @@ object ArchiveMediaHelper {
                 val storage = MessagesStorage.getInstance(owner.account)
                 storage.storageQueue.postRunnable {
                     if (!owner.isCurrent()) return@postRunnable
-                    storage.database?.let { KeptMedia.recordPath(owner.account, it, dialogId, msgId, file) }
+                    runCatching { ArchiveDatabase.write(owner.account) { KeptMedia.recordPath(it, dialogId, msgId, file) } }.onFailure { FileLog.e(it) }
                 }
             }
             mediaQueue.postRunnable {
@@ -756,8 +756,8 @@ object ArchiveMediaHelper {
     }
 
     // entiny: a row gone means the archive was cleared meanwhile; a live copy wins, a dead path is replaced
-    internal fun updateMediaPath(db: SQLiteDatabase, table: String, where: String, path: String): Boolean {
-        val cursor = db.queryFinalized("SELECT media_path FROM $table WHERE $where")
+    internal fun updateMediaPath(archive: Archive, table: String, where: String, path: String): Boolean {
+        val cursor = archive.db.queryFinalized("SELECT media_path FROM $table WHERE ${archive.own} AND $where")
         val current = try {
             if (!cursor.next()) return false
             cursor.stringValue(0)
@@ -765,7 +765,7 @@ object ArchiveMediaHelper {
             cursor.dispose()
         }
         if (!current.isNullOrEmpty() && current != path && File(current).let { it.isFile && it.length() > 0 }) return false
-        db.exec("UPDATE $table SET media_path = ? WHERE $where", path)
+        archive.db.exec("UPDATE $table SET media_path = ? WHERE ${archive.own} AND $where", path)
         return true
     }
 

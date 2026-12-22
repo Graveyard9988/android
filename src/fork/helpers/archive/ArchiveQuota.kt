@@ -80,7 +80,7 @@ object ArchiveQuota {
         waiting[userId] = arrayListOf(answer)
         val storage = MessagesStorage.getInstance(account)
         storage.storageQueue.postRunnable {
-            val inPlace = runCatching { storage.database?.let { ArchiveStore.externalMediaPaths(it) } }.onFailure { FileLog.e(it) }.getOrNull()
+            val inPlace = runCatching { ArchiveDatabase.read(account) { ArchiveStore.externalMediaPaths(it) }.orEmpty() }.onFailure { FileLog.e(it) }.getOrNull()
             ArchiveMediaHelper.postMediaWork {
                 usage[userId] = Usage(inPlace?.let { usedBytes(userId, it) } ?: PAUSE_BYTES, 0L)
                 waiting.remove(userId)?.forEach { it() }
@@ -142,8 +142,7 @@ object ArchiveQuota {
             synchronized(scheduled) { scan.again = false }
             storage.storageQueue.postRunnable {
                 if (!folder.isCurrent() || limitBytes() <= 0) return@postRunnable finish()
-                val db = storage.database ?: return@postRunnable finish()
-                val paths = runCatching { ArchiveStore.mediaByAge(db) }.onFailure { FileLog.e(it) }.getOrNull() ?: return@postRunnable finish()
+                val paths = runCatching { ArchiveDatabase.read(account) { ArchiveStore.mediaByAge(it) }.orEmpty() }.onFailure { FileLog.e(it) }.getOrNull() ?: return@postRunnable finish()
                 ArchiveMediaHelper.postMediaWork {
                     runCatching { enforce(folder, paths, snapshot) }.onFailure { FileLog.e(it) }
                     finish()

@@ -56,7 +56,7 @@ new code follows the current structure and stays clean. details in the `architec
 | small stock fix (1-5 lines) | inline in the stock java file |
 | settings page or toggle | `settings` skill |
 | strings | `src/res/values*/strings_inu.xml`, `Inu*` names |
-| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION`, no migrations. queries in `InuDatabaseHelper`. from F7, `entiny_*` in the private fork database with versioned migrations |
+| database | `inu_*` tables and indexes in `EntinyDatabase.kt`, bump `VERSION`, no migrations. queries in `InuDatabaseHelper`. the message archive lives in its own database, `helpers/archive/ArchiveDatabase.kt`, with versioned migrations |
 
 ## code rules
 

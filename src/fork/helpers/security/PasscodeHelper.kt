@@ -1,6 +1,7 @@
 package desu.inugram.helpers.security
 
 import desu.inugram.helpers.InuPrefs
+import desu.inugram.helpers.archive.ArchiveErase
 import android.content.Intent
 import android.text.InputType
 import android.widget.EditText
@@ -33,6 +34,7 @@ object PasscodeHelper {
         if (hasPasscodeForAccount(PANIC_ACCOUNT) && verify(PANIC_ACCOUNT, passcode)) {
             for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
                 if (UserConfig.getInstance(a).isClientActivated && isAccountAllowPanic(a)) {
+                    ArchiveErase.request(a)
                     MessagesController.getInstance(a).performLogout(1)
                 }
             }

@@ -133,8 +133,9 @@ object ArchiveCache {
     private fun loadIndexPage(account: Int, storage: MessagesStorage, load: IndexLoad) {
         if (synchronized(cacheLock) { loadingAccounts[account] !== load }) return
         try {
-            val db = storage.database ?: throw IllegalStateException("database closed")
-            val page = ArchiveStore.readIndexPage(db, load.edits, load.dialogId, load.msgId, LOAD_PAGE_ROWS)
+            val page = ArchiveDatabase.read(account) {
+                ArchiveStore.readIndexPage(it, load.edits, load.dialogId, load.msgId, LOAD_PAGE_ROWS)
+            }.orEmpty()
             val finished = synchronized(cacheLock) {
                 if (loadingAccounts[account] !== load || !InuHooks.isCurrentSlot(account, load.generation)) return
                 for (row in page) {
@@ -241,7 +242,7 @@ object ArchiveCache {
         val storage = MessagesStorage.getInstance(account) ?: return
         var deleted = false
         var edited = false
-        var moreEdits = true
+        var moreEdits = ArchiveDatabase.exists()
         fun current() = InuHooks.isCurrentSlot(account, generation) && InuConfig.DELETED_MESSAGES_TTL.value == ttlDays
         storage.storageQueue.postRunnable(object : Runnable {
             override fun run() {
@@ -249,9 +250,9 @@ object ArchiveCache {
                 if (!InuHooks.isCurrentSlot(account, generation)) return
                 try {
                     if (current()) {
-                        val expired = ArchiveStore.expiredDeletedMessageIds(db, cutoff, PRUNE_BATCH_SIZE)
+                        val expired = ArchiveDatabase.read(account) { ArchiveStore.expiredDeletedMessageIds(it, cutoff, PRUNE_BATCH_SIZE) }.orEmpty()
                         if (moreEdits && current()) {
-                            val count = ArchiveStore.pruneEditHistory(db, cutoff, PRUNE_BATCH_SIZE)
+                            val count = ArchiveDatabase.write(account) { ArchiveStore.pruneEditHistory(it, cutoff, PRUNE_BATCH_SIZE) }
                             edited = edited || count > 0
                             moreEdits = count == PRUNE_BATCH_SIZE
                         }
@@ -269,7 +270,8 @@ object ArchiveCache {
                     android.util.Log.e(TAG, "archive prune failed", e)
                 }
                 if (!InuHooks.isCurrentSlot(account, generation)) return
-                if (deleted) KeptMedia.release(account, db)
+                if (deleted || edited) ArchiveDatabase.compact()
+                if (deleted) KeptMedia.release(account)
                 if (edited) {
                     synchronized(cacheLock) {
                         if (!InuHooks.isCurrentSlot(account, generation)) return
@@ -301,8 +303,9 @@ object ArchiveCache {
                 ensureAccountLoaded(account)
             }
             onDone?.invoke(success)
-        }) { _, db ->
-            ArchiveStore.clearEditHistory(db, dialogIds)
+        }) { _, _ ->
+            ArchiveDatabase.write(account) { ArchiveStore.clearEditHistory(it, dialogIds) }
+            ArchiveDatabase.compact()
         }
     }
 
@@ -313,14 +316,15 @@ object ArchiveCache {
             if (success) resetAccount(account, true)
             onDone?.invoke(success)
         }, generation) { storage, db ->
-            val pairs = ArchiveStore.getDeletedMessageIds(db, dialogIds)
+            val pairs = ArchiveDatabase.read(account) { ArchiveStore.getDeletedMessageIds(it, dialogIds) }.orEmpty()
             for ((dialogId, mids) in pairs) {
                 if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
                 DeletedMessagesHelper.purgeInStorage(account, storage, db, dialogId, mids, generation, releaseMedia = false)
             }
             if (!InuHooks.isCurrentSlot(account, generation)) return@runSlotStorageAction
-            ArchiveStore.clearDeletedMessages(db, dialogIds, !deletedOnly)
-            KeptMedia.release(account, db)
+            ArchiveDatabase.write(account) { ArchiveStore.clearDeletedMessages(it, dialogIds, !deletedOnly) }
+            ArchiveDatabase.compact()
+            KeptMedia.release(account)
         }
     }
 

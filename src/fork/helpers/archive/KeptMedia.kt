@@ -104,13 +104,11 @@ object KeptMedia {
             val current = protection
             if (enabled(current)) {
                 for (account in start until UserConfig.MAX_ACCOUNT_COUNT) {
-                    if (current.snapshots[account] != null || !UserConfig.getInstance(account).isClientActivated) continue
+                    if (current.snapshots[account] != null || !holdsIndex(account)) continue
                     val generation = InuHooks.slotGeneration(account)
                     val storage = MessagesStorage.getInstance(account)
                     storage.storageQueue.postRunnable {
-                        if (InuHooks.isCurrentSlot(account, generation)) {
-                            storage.database?.let { ensureLoaded(account, it, generation) }
-                        }
+                        if (InuHooks.isCurrentSlot(account, generation)) ensureLoaded(account, generation)
                         loadNext(account + 1)
                     }
                     return
@@ -141,10 +139,14 @@ object KeptMedia {
 
     private fun isReady(current: Protection): Boolean {
         for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            if (current.snapshots[account] == null && UserConfig.getInstance(account).isClientActivated) return false
+            if (current.snapshots[account] == null && holdsIndex(account)) return false
         }
         return true
     }
+
+    // entiny: files of signed-out users stay protected too, and with nobody signed in the first slot keeps their index
+    private fun holdsIndex(account: Int): Boolean = UserConfig.getInstance(account).isClientActivated ||
+        account == 0 && (1 until UserConfig.MAX_ACCOUNT_COUNT).none { UserConfig.getInstance(it).isClientActivated }
 
     // entiny: true when every signed-in account has its index; otherwise loading starts and the caller skips this run
     @JvmStatic
@@ -152,7 +154,7 @@ object KeptMedia {
         val current = protection
         if (!enabled(current) || isReady(current)) return true
         for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            if (current.snapshots[account] != null || !UserConfig.getInstance(account).isClientActivated) continue
+            if (current.snapshots[account] != null || !holdsIndex(account)) continue
             val generation = InuHooks.slotGeneration(account)
             val claimed = synchronized(lock) {
                 if (!InuHooks.isCurrentSlot(account, generation) || loading[account] == generation) false
@@ -164,43 +166,37 @@ object KeptMedia {
             if (!claimed) continue
             val storage = MessagesStorage.getInstance(account)
             storage.storageQueue.postRunnable {
-                try {
-                    if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { reload(account, it, generation) }
-                } finally {
-                    synchronized(lock) { if (loading[account] == generation) loading.remove(account) }
-                }
+                // entiny: a failed load stays claimed, so the cleaners wait instead of asking again for every file
+                if (InuHooks.isCurrentSlot(account, generation) && !reload(account, generation)) return@postRunnable
+                synchronized(lock) { if (loading[account] == generation) loading.remove(account) }
             }
         }
         return false
     }
 
-    @JvmStatic
-    fun reload(account: Int, db: SQLiteDatabase) = reload(account, db, InuHooks.slotGeneration(account))
-
-    private fun reload(account: Int, db: SQLiteDatabase, generation: Long) {
-        if (!InuHooks.isCurrentSlot(account, generation)) return
+    // entiny: false leaves the account without an index, and then every file stays protected
+    private fun reload(account: Int, generation: Long): Boolean {
+        if (!InuHooks.isCurrentSlot(account, generation)) return false
         val snapshot = Snapshot()
-        val failed = try {
-            db.queryFinalized("SELECT name, path FROM inu_kept_media").useCursor { cursor ->
-                while (cursor.next()) {
-                    cursor.stringValue(0)?.takeIf { it.isNotEmpty() }?.let(snapshot.names::add)
-                    if (!cursor.isNull(1)) cursor.stringValue(1)?.takeIf { it.isNotEmpty() }?.let(snapshot.paths::add)
-                }
+        fun load(db: SQLiteDatabase, from: String) = db.queryFinalized("SELECT name, path FROM $from").useCursor { cursor ->
+            while (cursor.next()) {
+                cursor.stringValue(0)?.takeIf { it.isNotEmpty() }?.let(snapshot.names::add)
+                if (!cursor.isNull(1)) cursor.stringValue(1)?.takeIf { it.isNotEmpty() }?.let(snapshot.paths::add)
             }
-            false
+        }
+        val others = (0 until UserConfig.MAX_ACCOUNT_COUNT).filter { it != account }.map { UserConfig.getInstance(it).clientUserId }
+        try {
+            if (ArchiveDatabase.exists()) ArchiveDatabase.use { load(it, "entiny_kept_media WHERE user_id NOT IN (${others.joinToString(",")})") }
+            if (!ArchiveImport.isComplete(account)) MessagesStorage.getInstance(account).database?.let { load(it, "inu_kept_media") }
         } catch (e: Throwable) {
             FileLog.e("Kept media index load failed", e)
-            true
-        }
-        if (failed) {
-            if (protection.snapshots[account] != null) return
-            // entiny: a broken index must not stop every cleaner, so only the files the archive points at stay protected
-            runCatching { ArchiveStore.externalMediaPaths(db).mapTo(snapshot.names) { File(it).name } }.onFailure { FileLog.e(it) }
+            return false
         }
         synchronized(lock) {
-            if (!InuHooks.isCurrentSlot(account, generation)) return
+            if (!InuHooks.isCurrentSlot(account, generation)) return false
             publish(account, snapshot)
         }
+        return true
     }
 
     private fun publish(account: Int, snapshot: Snapshot) {
@@ -210,17 +206,17 @@ object KeptMedia {
         protection = Protection(next, current.retired)
     }
 
-    private fun ensureLoaded(account: Int, db: SQLiteDatabase, generation: Long) {
-        if (protection.snapshots[account] == null) reload(account, db, generation)
+    private fun ensureLoaded(account: Int, generation: Long) {
+        if (protection.snapshots[account] == null) reload(account, generation)
     }
 
     // entiny: runs on the storage queue before stock deletes anything; the index changes first, the rows follow in the same queue run
-    @JvmStatic
-    fun protect(account: Int, db: SQLiteDatabase, dialogId: Long, msgId: Int, message: TLRPC.Message) {
+    internal fun protect(archive: Archive, dialogId: Long, msgId: Int, message: TLRPC.Message) {
+        val account = archive.account
         val generation = InuHooks.slotGeneration(account)
         val entries = entriesOf(account, message)
         if (entries.isEmpty()) return
-        ensureLoaded(account, db, generation)
+        ensureLoaded(account, generation)
         synchronized(lock) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
             if (!InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.value) InuConfig.ARCHIVE_KEPT_MEDIA_PRESENT.value = true
@@ -231,7 +227,7 @@ object KeptMedia {
                 }
             }
         }
-        val state = db.executeFast("INSERT OR REPLACE INTO inu_kept_media(dialog_id, msg_id, name, path) VALUES(?, ?, ?, ?)")
+        val state = archive.db.executeFast("INSERT OR REPLACE INTO entiny_kept_media(user_id, dialog_id, msg_id, name, path) VALUES(${archive.userId}, ?, ?, ?, ?)")
         try {
             for ((name, path) in entries) {
                 state.requery()
@@ -257,15 +253,14 @@ object KeptMedia {
                 if (releasing[account] != generation) return@postRunnable
                 releasing.remove(account)
             }
-            if (InuHooks.isCurrentSlot(account, generation)) storage.database?.let { release(account, it) }
+            if (InuHooks.isCurrentSlot(account, generation)) release(account)
         }, RELEASE_DELAY_MS)
     }
 
-    // entiny: the rows are already gone from inu_kept_media here; the index is rebuilt so a shared file stays covered by its other rows
-    @JvmStatic
-    fun release(account: Int, db: SQLiteDatabase) {
+    // entiny: the rows are already gone from entiny_kept_media here; the index is rebuilt so a shared file stays covered by its other rows
+    internal fun release(account: Int) {
         val generation = InuHooks.slotGeneration(account)
-        if (protection.snapshots[account] != null) reload(account, db, generation)
+        if (protection.snapshots[account] != null) reload(account, generation)
         synchronized(lock) {
             if (!InuHooks.isCurrentSlot(account, generation) || !InuHooks.isSlotReady(account)) return
             val current = protection
@@ -275,11 +270,11 @@ object KeptMedia {
         }
     }
 
-    @JvmStatic
-    fun recordPath(account: Int, db: SQLiteDatabase, dialogId: Long, msgId: Int, file: File) {
+    internal fun recordPath(archive: Archive, dialogId: Long, msgId: Int, file: File) {
+        val account = archive.account
         val generation = InuHooks.slotGeneration(account)
         val path = file.absolutePath
-        db.exec("UPDATE inu_kept_media SET path = ? WHERE dialog_id = ? AND msg_id = ? AND name = ?", path, dialogId, msgId, file.name)
+        archive.db.exec("UPDATE entiny_kept_media SET path = ? WHERE ${archive.own} AND dialog_id = ? AND msg_id = ? AND name = ?", path, dialogId, msgId, file.name)
         synchronized(lock) {
             if (InuHooks.isCurrentSlot(account, generation)) protection.snapshots[account]?.paths?.add(path)
         }

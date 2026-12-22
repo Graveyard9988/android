@@ -3,7 +3,8 @@ package desu.inugram.helpers.pillstack.custom
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.core.pillstack.PillTemplate
-import desu.inugram.helpers.InuDatabaseHelper
+import desu.inugram.helpers.archive.ArchiveDatabase
+import desu.inugram.helpers.archive.ArchiveStore
 import desu.inugram.helpers.SharePicker
 import desu.inugram.helpers.ShortcutHelper
 import desu.inugram.helpers.dialogs.DrawerHelper
@@ -95,8 +96,7 @@ internal object TelegramPills {
             storage.storageQueue.postRunnable {
                 val total = runCatching {
                     if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-                    val db = storage.database ?: return@runCatching null
-                    InuDatabaseHelper.getTableStat(db, "inu_deleted_messages", null, 0L).count
+                    ArchiveDatabase.read(account) { ArchiveStore.deletedCount(it) } ?: 0
                 }.getOrNull()
                 AndroidUtilities.runOnUIThread {
                     if (InuHooks.isCurrentSlot(account, generation)) callback(PillTemplate(mapOf("value" to total)))

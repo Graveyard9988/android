@@ -3981,3 +3981,8 @@ message = "Add launcher aliases to name the app Telegram with any icon."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-22T09:56:11+02:00"
 message = "Send inline markdown links as text links."
+
+[patches."archive/separate-database.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-22T12:45:27+02:00"
+message = "Keep the message archive when Telegram's database is deleted or the account logs out."

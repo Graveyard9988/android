@@ -1,10 +1,12 @@
 package desu.inugram.ui.settings
 
+import desu.inugram.helpers.archive.ArchiveDatabase
 import desu.inugram.helpers.archive.ArchiveStore
 import android.view.View
 import desu.inugram.helpers.InuUtils
 import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -72,10 +74,12 @@ class DeletedMessageSearchActivity : SettingsPageActivity() {
         val requestedQuery = query
         val storage = MessagesStorage.getInstance(account) ?: return
         storage.storageQueue.postRunnable {
-            val db = storage.database ?: return@postRunnable
-            val deleted = ArchiveStore.searchArchive(db, requestedQuery, edits = false)
-            val edited = ArchiveStore.searchArchive(db, requestedQuery, edits = true)
-            val merged = (deleted + edited).sortedByDescending { it.date }
+            val found = runCatching {
+                ArchiveDatabase.read(account) {
+                    ArchiveStore.searchArchive(it, requestedQuery, edits = false) + ArchiveStore.searchArchive(it, requestedQuery, edits = true)
+                }
+            }.onFailure { FileLog.e(it) }.getOrNull().orEmpty()
+            val merged = found.sortedByDescending { it.date }
             AndroidUtilities.runOnUIThread {
                 if (query != requestedQuery || currentAccount != account) return@runOnUIThread
                 results = merged

@@ -1,6 +1,7 @@
 package desu.inugram.helpers
 
 import desu.inugram.InuHooks
+import desu.inugram.helpers.archive.ArchiveDatabase
 import desu.inugram.helpers.archive.ArchiveStore
 import desu.inugram.InuConfig
 import desu.inugram.helpers.archive.ArchiveCache
@@ -49,18 +50,18 @@ object CacheStatsHelper {
                 scan(emptyList(), emptyList())
                 return@postRunnable
             }
-            val paths = runCatching { ArchiveStore.externalMediaPaths(db) }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
+            val paths = runCatching { ArchiveDatabase.read(account) { ArchiveStore.externalMediaPaths(it) }.orEmpty() }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
             val rows = runCatching {
-                val deleted = InuDatabaseHelper.getTableStat(db, "inu_deleted_messages", "text", 250L)
-                val edits = InuDatabaseHelper.getTableStat(db, "inu_edit_history", "text", 150L)
+                val deleted = ArchiveDatabase.read(account) { ArchiveStore.rowStat(it, edits = false) }
+                val edits = ArchiveDatabase.read(account) { ArchiveStore.rowStat(it, edits = true) }
                 val recent = InuDatabaseHelper.getTableStat(db, "inu_recent_dialogs", null, 16L)
                 val presence = InuDatabaseHelper.getTableStat(db, "inu_presence_logs", "status_type", 24L)
                 val temp = tempDirs().flatMap(::filesIn)
                 val logs = logFiles()
                 val pills = listOf(InuConfig.PILL_STACK_RATE_CACHE.value, InuConfig.PILL_STACK_GOLD_CACHE.value).filter { it.isNotEmpty() }
                 listOf(
-                    Stat(Kind.DELETED, deleted.count, deleted.estimatedSize),
-                    Stat(Kind.EDITS, edits.count, edits.estimatedSize),
+                    Stat(Kind.DELETED, deleted?.count ?: 0, deleted?.estimatedSize ?: 0L),
+                    Stat(Kind.EDITS, edits?.count ?: 0, edits?.estimatedSize ?: 0L),
                     Stat(Kind.PRESENCE, presence.count, presence.estimatedSize),
                     Stat(Kind.RECENT, recent.count, recent.estimatedSize),
                     Stat(Kind.PILLS, pills.size, pills.sumOf { it.length.toLong() }),
