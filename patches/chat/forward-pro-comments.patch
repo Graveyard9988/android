@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index 460614dbc9..6ae24cbbdb 100644
+index 093a9f9f57..706676dba0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2458,13 +2458,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2456,13 +2456,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          inu_sendInternal(withSound, 0, 0);
      }
  
@@ -24,7 +24,7 @@ index 460614dbc9..6ae24cbbdb 100644
          final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
          for (int a = 0; a < selectedDialogs.size(); a++) {
              long key = selectedDialogs.keyAt(a);
-@@ -2573,15 +2580,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2571,15 +2578,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                          replyTopMsg.isTopicMainMessage = true;
                      }
                      int result;
