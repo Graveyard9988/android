@@ -36,7 +36,7 @@ internal class ForwardDestinations(account: Int) {
     val settingsLabel = getString(R.string.InuForwardDestOptions)
     val bulkLabel = getString(R.string.InuForwardDestBulk)
     val bulkPrompt = getString(R.string.InuForwardDestConfirm)
-    fun settings(context: Context, provider: Theme.ResourcesProvider?, active: () -> Boolean) {
+    fun settings(context: Context, provider: Theme.ResourcesProvider?, active: () -> Boolean, onSaved: () -> Unit) {
         val keys = options.keys.toList()
         val checked = BooleanArray(keys.size) { enabled(keys[it]) }
         val icons = keys.indexOf("icons")
@@ -72,6 +72,7 @@ internal class ForwardDestinations(account: Int) {
                     for (key in listOf("silent", "sender", "caption", "links")) edit.remove(prefix + key)
                 }
                 edit.apply()
+                onSaved()
             }.setNegativeButton(getString(R.string.Cancel), null).show()
     }
 

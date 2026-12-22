@@ -171,6 +171,7 @@ object ForwardProHelper {
                     tab.background = if (selected) Theme.createRoundRectDrawable(dp(18f), activeBackground) else null
                 }
                 var selectedTab: TextView? = null
+                val refreshTitles = mutableListOf<() -> Unit>()
                 fun addTab(key: String, icon: String, name: CharSequence) {
                     val tab = TextView(context).apply {
                         text = destinations?.title(icon, name) ?: name
@@ -192,12 +193,18 @@ object ForwardProHelper {
                             refreshDialogs.run()
                         }
                     }
+                    if (destinations != null) refreshTitles.add { tab.text = destinations.title(icon, name) }
                     tabs.addView(tab, if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36))
                 }
                 addTab("all", "💬", getString(R.string.FilterAllChats))
                 if (destinations != null) for ((key, pair) in destinations.tabs) addTab(key, pair.first, pair.second)
                 for (filter in folders) addTab("folder:${filter.id}", "📁", FolderHelper.getTabInfo(filter).first)
-                selectedTab?.let { tab -> tab.post { tab.requestRectangleOnScreen(android.graphics.Rect(0, 0, tab.width, tab.height), true) } }
+                fun revealSelection() {
+                    selectedTab?.let { tab ->
+                        tab.post { tab.requestRectangleOnScreen(android.graphics.Rect(0, 0, tab.width, tab.height), true) }
+                    }
+                }
+                revealSelection()
                 fun action(label: String, description: String, callback: () -> Unit) {
                     val view = TextView(context).apply {
                         text = label
@@ -215,7 +222,17 @@ object ForwardProHelper {
                     tabs.addView(view, if (LocaleController.isRTL) -1 else 0, LayoutHelper.createLinear(44, 36))
                 }
                 if (destinations != null) action("☑", destinations.bulkLabel) { alert.inu_toggleForwardTab(destinations.bulkPrompt) }
-                if (destinations != null) action("⚙", destinations.settingsLabel) { destinations.settings(context, provider) { activeFor(account) && !alert.isDismissed() } }
+                if (destinations != null) action("⚙", destinations.settingsLabel) {
+                    val hadHistory = destinations.enabled("history")
+                    destinations.settings(context, provider, { activeFor(account) && !alert.isDismissed() }) {
+                        refreshTitles.forEach { it() }
+                        revealSelection()
+                        destinations.remember(tabKey)
+                        if (tabKey == "recent" && hadHistory != destinations.enabled("history") && alert.inu_canChangeForwardTab()) {
+                            refreshDialogs.run()
+                        }
+                    }
+                }
             }
             if (!hasButtons) return controls
             val buttons = row(context, controls)
