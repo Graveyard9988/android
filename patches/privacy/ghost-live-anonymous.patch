@@ -61,23 +61,30 @@ index b7ae0c9ef8..e914e901e5 100644
                      LongSparseIntArray dialogsToUpdate = new LongSparseIntArray(1);
                      dialogsToUpdate.put(dialogId, 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 53242e6479..d812e5309d 100644
+index 53242e6479..5202d1b4bc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2259,6 +2259,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2259,6 +2259,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return 0;
          }
          int sendResult = 0;
 +        if (scheduleDate == 0) {
 +            final int inu_date = desu.inugram.helpers.security.GhostScheduleHelper.forwardDate(currentAccount, peer, scheduleDate, scheduleRepeatPeriod, payStars, monoForumPeerId, suggestionParams);
 +            if (inu_date != 0) {
-+                return sendMessage(messages, peer, forwardFromMyName, hideCaption, notify, inu_date, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
++                try (desu.inugram.helpers.security.GhostScheduleHelper.Scope inu_scope = desu.inugram.helpers.security.GhostScheduleHelper.openScope(currentAccount, peer, inu_date, true)) {
++                    return sendMessage(messages, peer, forwardFromMyName, hideCaption, notify, inu_date, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
++                }
 +            }
 +        }
          long myId = getUserConfig().getClientUserId();
          boolean isChannel = false;
          if (!DialogObject.isEncryptedDialog(peer)) {
-@@ -4496,6 +4502,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4492,10 +4500,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+ 
+     public void sendMessage(SendMessageParams sendMessageParams) {
+         if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptParams(this, currentAccount, sendMessageParams)) return;
++        final boolean inu_unscheduled = sendMessageParams.scheduleDate == 0;
+         desu.inugram.helpers.UrlCleanerHelper.markPendingRedirects(sendMessageParams);
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          String message = sendMessageParams.message;
@@ -85,22 +92,30 @@ index 53242e6479..d812e5309d 100644
          String caption = sendMessageParams.caption;
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
-@@ -7817,6 +7824,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
-     }
- 
-     protected void performSendMessageRequestMulti(final TLObject request, final ArrayList<MessageObject> msgObjs, final ArrayList<String> originalPaths, final ArrayList<Object> parentObjects, DelayedMessage delayedMessage, boolean scheduled) {
-+        desu.inugram.helpers.security.GhostScheduleHelper.keepAhead(currentAccount, request, scheduled);
-         for (int a = 0, size = msgObjs.size(); a < size; a++) {
-             putToSendingMessages(msgObjs.get(a).messageOwner, scheduled);
+@@ -5082,6 +5092,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             if (newMsg.random_id == 0) {
+                 newMsg.random_id = getNextRandomId();
+             }
++            desu.inugram.helpers.security.GhostScheduleHelper.trackParams(currentAccount, sendMessageParams, inu_unscheduled, newMsg);
+             if (quick_reply_shortcut != null || quick_reply_shortcut_id != 0) {
+                 if (quick_reply_shortcut_id != 0) {
+                     TLRPC.TL_inputQuickReplyShortcutId shortcut = new TLRPC.TL_inputQuickReplyShortcutId();
+@@ -7833,6 +7844,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             return;
          }
-@@ -8166,6 +8174,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
-     }
  
-     protected void performSendMessageRequest(final TLObject req, final MessageObject msgObj, final String originalPath, DelayedMessage parentMessage, boolean check, DelayedMessage delayedMessage, Object parentObject, HashMap<String, String> params, boolean scheduled) {
-+        desu.inugram.helpers.security.GhostScheduleHelper.keepAhead(currentAccount, req, scheduled);
-         if (req instanceof TLRPC.TL_messages_addPollAnswer) {
-             TLRPC.TL_messages_addPollAnswer r = (TLRPC.TL_messages_addPollAnswer) req;
-             if (r.answer.input_media instanceof TLRPC.TL_inputMediaUploadedDocument || r.answer.input_media instanceof TLRPC.TL_inputMediaUploadedPhoto) {
++        if (scheduled) desu.inugram.helpers.security.GhostScheduleHelper.dispatchMessages(currentAccount, request, msgObjs);
+         desu.inugram.helpers.plugins.telegram.PluginRpc.bindOptimisticMessages(request, currentAccount, msgObjs);
+         int reqId = getConnectionsManager().sendRequest(request, (response, error) -> {
+             if (error != null && FileRefController.isFileRefError(error.text)) {
+@@ -8237,6 +8249,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             return;
+         }
+ 
++        if (scheduled) desu.inugram.helpers.security.GhostScheduleHelper.dispatchMessages(currentAccount, req, Collections.singletonList(msgObj));
+         desu.inugram.helpers.plugins.telegram.PluginRpc.bindOptimisticMessage(req, currentAccount, msgObj);
+         newMsgObj.reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
+             if (error != null && (req instanceof TLRPC.TL_messages_sendMedia || req instanceof TL_ephemeral.TL_sendMessage || req instanceof TLRPC.TL_messages_editMessage || req instanceof TLRPC.TL_messages_addPollAnswer) && FileRefController.isFileRefError(error.text)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
 index ceae0ec403..22d58b7a4c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java

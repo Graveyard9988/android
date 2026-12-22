@@ -29,6 +29,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
@@ -54,15 +55,28 @@ object ForwardProHelper {
         SEARCH(InuConfig.FORWARD_PRO_SEARCH),
     }
 
+    private fun unrestricted(controller: MessagesController, user: TLRPC.User): Boolean {
+        if (user.min || user.deleted || user.contact_require_premium || user.send_paid_messages_stars != 0L) return false
+        if (controller.blockePeers.indexOfKey(user.id) >= 0) return false
+        val full = controller.getUserFull(user.id)
+        if (full != null && (full.blocked || full.contact_require_premium || full.send_paid_messages_stars != 0L)) return false
+        val requirement = controller.isUserContactBlocked(user.id)
+        return !DialogObject.isPremiumBlocked(requirement) && DialogObject.getMessagesStarsPrice(requirement) == 0L
+    }
+
     @JvmStatic
     fun canSchedule(account: Int, did: Long, hasTopic: Boolean): Boolean {
         if (!InuConfig.FORWARD_PRO_ENABLED.value || !InuHooks.isSlotReady(account)) return false
         val controller = MessagesController.getInstance(account)
         if (DialogObject.isEncryptedDialog(did) || controller.isMonoForum(did) || controller.isForum(did) && !hasTopic) return false
-        if (controller.getSendPaidMessagesStars(did) > 0 || DialogObject.getMessagesStarsPrice(controller.isUserContactBlocked(did)) > 0) return false
-        if (DialogObject.isUserDialog(did)) return controller.getUser(did)?.bot == false
+        if (controller.getSendPaidMessagesStars(did) > 0) return false
+        if (DialogObject.isUserDialog(did)) {
+            val user = controller.getUser(did) ?: return false
+            return !user.bot && unrestricted(controller, user)
+        }
+        if (!DialogObject.isChatDialog(did)) return false
         val chat = controller.getChat(-did) ?: return false
-        return ChatObject.canWriteToChat(chat)
+        return !chat.min && chat.send_paid_messages_stars == 0L && ChatObject.canWriteToChat(chat)
     }
 
     @JvmStatic
@@ -499,14 +513,54 @@ object ForwardProHelper {
         val previewCommentLinks: Boolean,
     ) {
         private val messages = batches.flatMap { it.messages }
-        val hasCopiedAlbum = batches.any { it.copy && it.messages.any { message -> message.groupId != 0L } }
+        val hasCopiedAlbum = batches.any { batch ->
+            batch.copy && batch.messages.zipWithNext().any { (a, b) ->
+                a.groupId != 0L && a.groupId == b.groupId && a.dialogId == b.dialogId
+            }
+        }
+        private var staged: Runnable? = null
+        fun stageEdit(
+            did: Long, topic: MessageObject?, notify: Boolean, date: Int, repeat: Int, stars: Long, mono: Long,
+        ): Boolean {
+            staged = prepareEditedSend(did, topic, notify, date, repeat, stars, mono)
+            return staged != null
+        }
+
+        fun needsConversion() = hasRichEdit && !converted
+
         val count = messages.size
         val units = messages.map { it.dialogId to it.groupId }.let { groups ->
             groups.count { it.second == 0L } + groups.filter { it.second != 0L }.distinct().size
         }
 
+        private val edited = batches.singleOrNull()?.rich
+        val hasRichEdit get() = edited != null
+        private var converted = false
+
+        fun confirmConversion(resume: Runnable): Boolean {
+            val rich = edited ?: return false
+            if (owner.messagesController.richEditorAllowed()) return false
+            RichCopyHelper.askToConvert(rich) {
+                if (!converted) {
+                    converted = true
+                    resume.run()
+                }
+            }
+            return true
+        }
+
+        fun prepareEditedSend(
+            did: Long, topic: MessageObject?, notify: Boolean, date: Int, repeat: Int, stars: Long, mono: Long,
+        ): Runnable? {
+            val rich = edited ?: return null
+            val source = messages.single()
+            if (converted) return RichCopyHelper.prepareText(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+            if (!owner.messagesController.richEditorAllowed()) return null
+            return RichCopyHelper.prepareRichCopy(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+        }
+
         fun canSend(did: Long): Boolean {
-            if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
+            if (UserConfig.selectedAccount != account || !InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
             if (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && messages.any {
                     RestrictedFeaturesHelper.isSourceNoForwards(owner.messagesController, it)
                 }) return false
@@ -528,13 +582,15 @@ object ForwardProHelper {
             did: Long, notify: Boolean, topic: MessageObject?, timestamp: Int, stars: Long, mono: Long,
             scheduleDate: Int = 0, repeat: Int = 0,
         ): Int {
+            if (hasRichEdit) {
+                val action = staged ?: return -1
+                staged = null
+                action.run()
+                return 0
+            }
             val sender = SendMessagesHelper.getInstance(account)
             for (batch in batches) {
-                val rich = batch.rich
-                if (rich != null) {
-                    RichCopyHelper.sendEdited(account, rich, batch.messages[0], did, topic, notify, scheduleDate, mono)
-                    continue
-                }
+                if (batch.rich != null) return -1
                 val outgoing = if (batch.copy) CopyList(batch.messages) else batch.messages
                 val result = sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, scheduleDate, repeat, topic, timestamp, stars, mono, null)
                 if (result != 0) return result
