@@ -4,6 +4,9 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.text.Editable
+import android.text.SpannedString
+import android.text.TextWatcher
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -155,6 +158,12 @@ object ChatInputMenuHelper {
         }
     }
 
+    private class DraftUndo(val account: Int, val dialog: Long, val original: SpannedString) : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+        override fun afterTextChanged(s: Editable) = s.removeSpan(this)
+    }
+
     private fun showMenu(enterView: ChatActivityEnterView, anchor: View) {
         // entiny: the share-to comment field has no parent fragment
         val fragment = enterView.parentFragment ?: LaunchActivity.getSafeLastFragment() ?: return
@@ -177,6 +186,18 @@ object ChatInputMenuHelper {
         val transTitle = "${LocaleController.getString(R.string.TranslateMessage)} (${toLang.uppercase()})"
         options.add(R.drawable.msg_translate, transTitle) {
             translateText(enterView, toLang)
+        }
+
+        val field = enterView.messageEditText
+        val draft = field?.text
+        val undo = draft?.getSpans(0, draft.length, DraftUndo::class.java)?.singleOrNull()
+        if (undo != null && activity != null && activity.currentAccount == undo.account && activity.dialogId == undo.dialog) {
+            options.add(R.drawable.msg_edit, LocaleController.getString(R.string.Undo)) {
+                if (enterView.parentFragment === activity && activity.currentAccount == undo.account &&
+                    activity.dialogId == undo.dialog && field?.text === draft && draft?.getSpanStart(undo) == 0) {
+                    enterView.setFieldText(undo.original)
+                }
+            }
         }
 
         if (activity != null && !activity.isSecretChat && InuConfig.TRANSLATE_CHAT_CONTROLS.value) {
@@ -216,10 +237,16 @@ object ChatInputMenuHelper {
             .setText(textToTranslate)
             .setOnUse { translated ->
                 if (enterView.parentFragment !== fragment || editText.text.toString() != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
+                if (fragment != null && (fragment.currentAccount != account || !enterView.isAttachedToWindow)) return@setOnUse
+                val before = SpannedString(editText.text)
                 if (hasSelection) {
                     editText.text.replace(selStart, selEnd, translated)
                 } else {
                     enterView.setFieldText(translated)
+                }
+                val current = editText.text
+                if (fragment != null && current.isNotEmpty() && current.toString() != original) {
+                    current.setSpan(DraftUndo(account, dialog, before), 0, current.length, android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE)
                 }
             }
         if (EntinyTranslate.isActive(account, dialog)) {
