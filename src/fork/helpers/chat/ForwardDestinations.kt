@@ -30,7 +30,11 @@ internal class ForwardDestinations(account: Int) {
         "notice" to getString(R.string.InuForwardProNotice),
         "history" to getString(R.string.InuForwardDestHistory),
     )
-    fun enabled(key: String) = prefs.getBoolean(prefix + key, key == "icons" || key == "titles")
+    fun enabled(key: String) = prefs.getBoolean(prefix + key, when (key) {
+        "haptics" -> InuConfig.FORWARD_PRO_HAPTICS.value
+        "notice" -> InuConfig.FORWARD_PRO_NOTICE.value
+        else -> key == "icons" || key == "titles"
+    })
     fun saved(key: String) = enabled("buttons") && enabled(key)
     fun save(key: String, value: Boolean) {
         if (enabled("buttons")) prefs.edit().putBoolean(prefix + key, value).apply()
@@ -44,8 +48,7 @@ internal class ForwardDestinations(account: Int) {
         active: () -> Boolean, onSaved: () -> Unit,
     ) {
         val keys = options.keys.toList()
-        val global = mapOf("haptics" to InuConfig.FORWARD_PRO_HAPTICS, "notice" to InuConfig.FORWARD_PRO_NOTICE)
-        val checked = BooleanArray(keys.size) { global[keys[it]]?.value ?: enabled(keys[it]) }
+        val checked = BooleanArray(keys.size) { enabled(keys[it]) }
         val icons = keys.indexOf("icons")
         val titles = keys.indexOf("titles")
         if (!checked[icons] && !checked[titles]) checked[titles] = true
@@ -73,13 +76,14 @@ internal class ForwardDestinations(account: Int) {
                 if (!active()) return@setPositiveButton
                 val edit = prefs.edit()
                 keys.forEachIndexed { i, key ->
-                    val setting = global[key]
-                    if (setting == null) edit.putBoolean(prefix + key, checked[i])
-                    else setting.value = checked[i]
+                    edit.putBoolean(prefix + key, checked[i])
                 }
                 if (!checked[keys.indexOf("history")]) edit.remove(prefix + "log")
                 if (!checked[keys.indexOf("tab")]) edit.remove(prefix + "last")
                 val remember = checked[keys.indexOf("buttons")]
+                if (!remember) {
+                    for (key in listOf("noPreview", "album", "separate")) edit.remove(prefix + key)
+                }
                 sendOptions.forEach { (key, value) ->
                     if (remember) edit.putBoolean(prefix + key, value) else edit.remove(prefix + key)
                 }

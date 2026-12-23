@@ -144,6 +144,7 @@ object ForwardProHelper {
         private var hideCaption = InuConfig.FORWARD_PRO_CAPTION.value && destinations?.saved("caption") == true
         private var stripLinks = InuConfig.FORWARD_PRO_LINKS.value && destinations?.saved("links") == true
         init {
+            sendCommentLast = destinations?.saved("commentLast") == true
             if (InuConfig.FORWARD_PRO_SENDER.value && destinations?.saved("sender") == true) hideAuthor = true
         }
         private var refreshEditButton: (() -> Unit)? = null
@@ -242,7 +243,7 @@ object ForwardProHelper {
                     val hadHistory = destinations.enabled("history")
                     val sendOptions = mapOf(
                         "sender" to hideAuthor, "caption" to hideCaption,
-                        "links" to stripLinks, "silent" to silent,
+                        "links" to stripLinks, "silent" to silent, "commentLast" to sendCommentLast,
                     )
                     destinations.settings(context, provider, sendOptions, {
                         activeFor(account) && bulkEnabled() && !alert.isDismissed()
@@ -301,6 +302,7 @@ object ForwardProHelper {
 
             button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
                 sendCommentLast = !commentAfter
+                destinations?.save("commentLast", sendCommentLast)
             }
             button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
                 formatComment(alert)
@@ -385,10 +387,11 @@ object ForwardProHelper {
         fun notify(default: Boolean): Boolean = default && !silent
 
         fun accepted(view: View, ids: LongArray) {
-            if (activeFor(account) && bulkEnabled()) runCatching { destinations?.record(ids) }
+            if (!activeFor(account)) return
+            if (bulkEnabled()) runCatching { destinations?.record(ids) }
             onSend?.run()
             haptic(view, HapticFeedbackConstants.LONG_PRESS)
-            if (InuConfig.FORWARD_PRO_NOTICE.value) {
+            if (destinations?.enabled("notice") ?: InuConfig.FORWARD_PRO_NOTICE.value) {
                 BulletinFactory.of(owner).createSimpleBulletin(R.raw.forward, getString(R.string.InuForwardProQueued))
                     .hideAfterBottomSheet(false)
                     .show()
@@ -396,7 +399,7 @@ object ForwardProHelper {
         }
 
         private fun haptic(view: View, effect: Int = HapticFeedbackConstants.VIRTUAL_KEY) {
-            if (InuConfig.FORWARD_PRO_HAPTICS.value && !VibrationHelper.blocked()) view.performHapticFeedback(effect)
+            if ((destinations?.enabled("haptics") ?: InuConfig.FORWARD_PRO_HAPTICS.value) && !VibrationHelper.blocked()) view.performHapticFeedback(effect)
         }
 
         private fun editRich(alert: ShareAlert, source: MessageObject) {
