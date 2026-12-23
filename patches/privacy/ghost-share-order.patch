@@ -1,3 +1,22 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index f50aebbc43..66a884734e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -4512,13 +4512,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+ 
+     public void sendMessage(SendMessageParams sendMessageParams) {
+         if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptParams(this, currentAccount, sendMessageParams)) return;
+-        final boolean inu_unscheduled = sendMessageParams.scheduleDate == 0;
+         desu.inugram.helpers.UrlCleanerHelper.markPendingRedirects(sendMessageParams);
+         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
+                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
+         desu.inugram.helpers.chat.CalculatorHelper.apply(sendMessageParams);
+         if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
+         String message = sendMessageParams.message;
++        final boolean inu_unscheduled = sendMessageParams.scheduleDate == 0;
+         sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
+         final desu.inugram.helpers.chat.LongCaptions.Plan inu_captionPlan = desu.inugram.helpers.chat.LongCaptions.prepare(currentAccount, sendMessageParams);
+         String caption = inu_captionPlan == null ? sendMessageParams.caption : inu_captionPlan.getFirst().getText();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 index 706676dba0..177a5985c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
