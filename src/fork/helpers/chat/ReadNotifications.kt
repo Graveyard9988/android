@@ -12,7 +12,9 @@ import org.telegram.ui.LaunchActivity
 
 object ReadNotifications {
     private const val CHANNEL = "inu_read_receipts"
-    private val latest = HashMap<Pair<Int, Long>, Int>()
+    private val latest = LinkedHashMap<Pair<Int, Long>, Int>()
+    private class Receipt(val generation: Long, val id: Int)
+    private val pending = LinkedHashMap<Pair<Int, Long>, Receipt>()
     private fun key(dialog: Long) = "inu_receipt_pick_$dialog"
     private fun enabled(dialog: Long) = if (dialog > 0) InuConfig.READ_NOTIFICATIONS.value else InuConfig.GROUP_READ_NOTIFICATIONS.value
 
@@ -30,13 +32,35 @@ object ReadNotifications {
     fun picked(account: Int, dialog: Long) = MessagesController.getNotificationsSettings(account).getBoolean(key(dialog), false)
 
     fun toggle(account: Int, dialog: Long) {
-        MessagesController.getNotificationsSettings(account).edit().putBoolean(key(dialog), !picked(account, dialog)).apply()
+        val selected = !picked(account, dialog)
+        MessagesController.getNotificationsSettings(account).edit().putBoolean(key(dialog), selected).apply()
+        if (!selected) {
+            pending.remove(account to dialog)
+            runCatching { manager()?.cancel("$CHANNEL:$account:$dialog", 1) }
+        }
     }
 
     private fun manager() = ApplicationLoader.applicationContext.getSystemService(NotificationManager::class.java)
 
+    fun preferencesChanged() {
+        pending.clear()
+        runCatching {
+            val service = manager() ?: return@runCatching
+            for (item in service.activeNotifications) {
+                val tag = item.tag ?: continue
+                if (!tag.startsWith("$CHANNEL:")) continue
+                val account = tag.substringAfter(':').substringBefore(':').toIntOrNull() ?: continue
+                val dialog = tag.substringAfterLast(':').toLongOrNull() ?: continue
+                if (!enabled(dialog) || (InuConfig.READ_NOTIFICATIONS_PICKED.value && !picked(account, dialog))) {
+                    service.cancel(tag, item.id)
+                }
+            }
+        }.onFailure { FileLog.e(it) }
+    }
+
     fun reset(account: Int) {
         AndroidUtilities.runOnUIThread {
+            pending.keys.removeAll { it.first == account }
             latest.keys.removeAll { it.first == account }
             runCatching {
                 val service = manager() ?: return@runCatching
@@ -48,34 +72,59 @@ object ReadNotifications {
 
     @JvmStatic
     fun onRead(account: Int, dialog: Long, maxId: Int) {
-        if (!enabled(dialog) || maxId <= 0 || !InuHooks.isSlotReady(account)) return
+        if (!enabled(dialog) || maxId <= 0) return
         val generation = InuHooks.slotGeneration(account)
         val controller = MessagesController.getInstance(account)
         val previous = controller.dialogs_read_outbox_max[dialog]
             ?: MessagesStorage.getInstance(account).getDialogReadMax(true, dialog)
         if (maxId <= previous) return
         AndroidUtilities.runOnUIThread {
-            if (!InuHooks.isCurrentSlot(account, generation) || !canPick(account, dialog)) return@runOnUIThread
+            if (!InuHooks.isCurrentSlot(account, generation) || !enabled(dialog)) return@runOnUIThread
             val key = account to dialog
-            if ((latest[key] ?: 0) >= maxId) return@runOnUIThread
-            latest[key] = maxId
-            if (InuConfig.READ_NOTIFICATIONS_PICKED.value && !picked(account, dialog)) return@runOnUIThread
-            if (desu.inugram.helpers.security.ParanoiaHelper.isHidden(account, dialog) || !HiddenDialogsHelper.isLoaded(account) || controller.isDialogMuted(dialog, 0) ||
-                controller.allDialogs.none { it.id == dialog }) return@runOnUIThread
-            val visible = LaunchActivity.getSafeLastFragment() as? ChatActivity
-            if (!ApplicationLoader.mainInterfacePaused && visible?.currentAccount == account && visible.dialogId == dialog) return@runOnUIThread
-            runCatching { post(account, dialog, controller) }.onFailure { FileLog.e(it) }
+            if (maxOf(latest[key] ?: 0, pending[key]?.id ?: 0) >= maxId) return@runOnUIThread
+            val receipt = Receipt(generation, maxId)
+            pending[key] = receipt
+            if (pending.size > 128) pending.remove(pending.keys.first())
+            deliver(key, receipt, 0)
         }
     }
 
-    private fun post(account: Int, dialog: Long, controller: MessagesController) {
-        val service = manager() ?: return
-        if (!service.areNotificationsEnabled()) return
+    private fun deliver(key: Pair<Int, Long>, receipt: Receipt, attempt: Int) {
+        if (pending[key] !== receipt) return
+        val (account, dialog) = key
+        pending.remove(key)
+        if (!InuHooks.isCurrentSlot(account, receipt.generation) || !enabled(dialog)) return
+        if (InuConfig.READ_NOTIFICATIONS_PICKED.value && !picked(account, dialog)) return
+        val controller = MessagesController.getInstance(account)
+        if (!InuHooks.isSlotReady(account) || !HiddenDialogsHelper.isLoaded(account) ||
+            controller.allDialogs.none { it.id == dialog } ||
+            (if (dialog > 0) controller.getUser(dialog) == null else controller.getChat(-dialog) == null)) {
+            if (attempt < 5) {
+                pending[key] = receipt
+                AndroidUtilities.runOnUIThread({ deliver(key, receipt, attempt + 1) }, 250L shl attempt)
+            }
+            return
+        }
+        if (!canPick(account, dialog) || desu.inugram.helpers.security.ParanoiaHelper.isHidden(account, dialog) ||
+            controller.isDialogMuted(dialog, 0)) return
+        val visible = LaunchActivity.getSafeLastFragment() as? ChatActivity
+        if (!ApplicationLoader.mainInterfacePaused && visible?.currentAccount == account && visible.dialogId == dialog) return
+        if (runCatching { post(account, dialog, controller) }.onFailure { FileLog.e(it) }.getOrDefault(false)) {
+            latest.remove(key)
+            latest[key] = receipt.id
+            if (latest.size > 512) latest.remove(latest.keys.first())
+        }
+    }
+
+    private fun post(account: Int, dialog: Long, controller: MessagesController): Boolean {
+        val service = manager() ?: return false
+        if (!service.areNotificationsEnabled()) return false
         val title = LocaleController.getString(R.string.InuNotifyOnRead)
         service.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_LOW).apply {
             setSound(null, null)
             enableVibration(false)
         })
+        if (service.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
         val tag = "$CHANNEL:$account:$dialog"
         val others = service.activeNotifications.filter { it.tag?.startsWith("$CHANNEL:") == true && it.tag != tag }
         others.sortedByDescending { it.postTime }.drop(7).forEach { service.cancel(it.tag, it.id) }
@@ -85,5 +134,6 @@ object ReadNotifications {
         service.notify(tag, 1, Notification.Builder(ApplicationLoader.applicationContext, CHANNEL)
             .setSmallIcon(R.drawable.notification).setContentTitle(title).setContentText(body)
             .setVisibility(Notification.VISIBILITY_SECRET).setOnlyAlertOnce(true).setAutoCancel(true).build())
+        return true
     }
 }

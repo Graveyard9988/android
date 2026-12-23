@@ -198,9 +198,18 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             }
             BUTTON_PHOTO_QUALITY -> showPhotoQuality()
             TOGGLE_SAVE_READ_TIME -> view.updateSettingsCheck(InuConfig.SAVE_READ_TIME.toggle())
-            TOGGLE_READ_NOTIFICATIONS -> view.updateSettingsCheck(InuConfig.READ_NOTIFICATIONS.toggle())
-            TOGGLE_GROUP_READ_NOTIFICATIONS -> view.updateSettingsCheck(InuConfig.GROUP_READ_NOTIFICATIONS.toggle())
-            TOGGLE_READ_NOTIFICATIONS_PICKED -> view.updateSettingsCheck(InuConfig.READ_NOTIFICATIONS_PICKED.toggle())
+            TOGGLE_READ_NOTIFICATIONS -> {
+                view.updateSettingsCheck(InuConfig.READ_NOTIFICATIONS.toggle())
+                desu.inugram.helpers.chat.ReadNotifications.preferencesChanged()
+            }
+            TOGGLE_GROUP_READ_NOTIFICATIONS -> {
+                view.updateSettingsCheck(InuConfig.GROUP_READ_NOTIFICATIONS.toggle())
+                desu.inugram.helpers.chat.ReadNotifications.preferencesChanged()
+            }
+            TOGGLE_READ_NOTIFICATIONS_PICKED -> {
+                view.updateSettingsCheck(InuConfig.READ_NOTIFICATIONS_PICKED.toggle())
+                desu.inugram.helpers.chat.ReadNotifications.preferencesChanged()
+            }
             TOGGLE_NOTIFY_ON_READ -> view.updateSettingsCheck(InuConfig.NOTIFY_ON_READ.toggle())
         }
     }
