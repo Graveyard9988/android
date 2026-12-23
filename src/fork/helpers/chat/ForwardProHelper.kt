@@ -3,6 +3,7 @@ package desu.inugram.helpers.chat
 import android.content.Context
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextUtils
 import android.util.Patterns
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -10,11 +11,13 @@ import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.collection.LongSparseArray
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.dialogs.FolderHelper
 import desu.inugram.helpers.feed.FeedMessageUtils
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
+import desu.inugram.helpers.security.PasscodeHelper
 import desu.inugram.helpers.vibration.VibrationHelper
 import desu.inugram.ui.MessageEditorFragment
 import org.telegram.messenger.AccountInstance
@@ -27,17 +30,24 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
+import org.telegram.messenger.UserConfig
+import org.telegram.messenger.UserObject
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Cells.AccountSelectCell
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AlertsCreator
+import org.telegram.ui.Components.AvatarDrawable
+import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.ShareAlert
 import org.telegram.ui.Components.TextStyleSpan
@@ -100,40 +110,49 @@ object ForwardProHelper {
         val units = sources.sortedWith(compareBy<MessageObject>({ it.messageOwner.date }, { it.dialogId }, { it.id }))
             .groupBy { Triple(it.dialogId, it.groupId, if (it.groupId == 0L) it.id else 0) }
         val ordered = ArrayList(units.values.flatten())
-        val state = Sheet(owner, ordered, hide, onSend)
-        val alert = ShareAlert(
-            context, owner as? ChatActivity, ordered, null, null, false,
-            null, null, false, false, false, null, owner.resourceProvider, state,
-        )
-        val shown = owner.showDialog(alert) != null
+        val shown = show(Sheet(owner, ordered, hide, onSend)) != null
         if (shown) openCount++
         return shown
     }
 
+    private fun show(sheet: Sheet): ShareAlert? {
+        val owner = sheet.owner
+        val context = owner.context ?: return null
+        val alert = ShareAlert(
+            context, owner as? ChatActivity, sheet.messages, null, null, false,
+            null, null, false, false, false, null, owner.resourceProvider, sheet,
+        )
+        return alert.takeIf { owner.showDialog(it) != null }
+    }
+
     class Sheet(
         val owner: BaseFragment,
-        private val messages: ArrayList<MessageObject>,
+        val messages: ArrayList<MessageObject>,
         var hideAuthor: Boolean,
         private val onSend: Runnable?,
+        val account: Int = owner.currentAccount,
     ) {
-        val account = owner.currentAccount
+        private val across = account != owner.currentAccount
+        private val accounts = (0 until UserConfig.MAX_ACCOUNT_COUNT).filter {
+            UserConfig.getInstance(it).isClientActivated && (it == owner.currentAccount || !PasscodeHelper.isAccountHidden(it))
+        }.sortedBy { UserConfig.getInstance(it).loginTime }
         private val generation = InuHooks.slotGeneration(account)
         private var sendCommentLast = false
         val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
         private val edits = HashMap<Int, CharSequence>()
-        private val folders = owner.messagesController.getDialogFilters().filterNot { it.isDefault || it.locked }
+        private val folders = MessagesController.getInstance(account).getDialogFilters().filterNot { it.isDefault || it.locked }
         private var folder: MessagesController.DialogFilter? = null
         private var silent = false
         private var hideCaption = false
         private var stripLinks = false
         private var refreshEditButton: (() -> Unit)? = null
-        private val controller get() = owner.messagesController
+        private val controller get() = MessagesController.getInstance(account)
         // entiny: a single rich post has no text to edit, so it opens the rich editor and goes out as a copy
         private val richSource = messages.singleOrNull()?.takeIf { it.messageOwner?.rich_message != null }
         private var richEdit: TL_iv.RichMessage? = null
-        private val canEdit = richSource != null || messages.any { editable(it) }
+        private val canEdit = !across && (richSource != null || messages.any { editable(it) })
         private val hasButtons =
-            InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
+            accounts.size > 1 || InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
             InuConfig.FORWARD_PRO_LINKS.value || InuConfig.FORWARD_PRO_SILENT.value ||
             InuConfig.FORWARD_PRO_COMMENT_ORDER.value || InuConfig.FORWARD_PRO_COMMENT_FORMAT.value ||
             InuConfig.FORWARD_PRO_EDIT.value && canEdit
@@ -218,6 +237,10 @@ object ForwardProHelper {
                 return refreshState
             }
 
+            if (accounts.size > 1) {
+                buttons.addView(accountChip(alert, textColor), if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
+            }
+
             button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
                 sendCommentLast = !commentAfter
             }
@@ -227,9 +250,64 @@ object ForwardProHelper {
             button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor }
             button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption }
             refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
-            button(InuConfig.FORWARD_PRO_LINKS.value, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
+            button(InuConfig.FORWARD_PRO_LINKS.value && !across, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks }
             button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent }
             return controls
+        }
+
+        private fun accountChip(alert: ShareAlert, textColor: Int): View {
+            val context = alert.context
+            val user = UserConfig.getInstance(account).currentUser
+            val chip = LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(6f), 0, dp(12f), 0)
+                background = Theme.createRoundRectDrawable(dp(18f), (textColor and 0x00ffffff) or 0x10000000)
+            }
+            val avatar = BackupImageView(context).apply {
+                setRoundRadius(dp(12f))
+                imageReceiver.currentAccount = account
+                setForUserOrChat(user, AvatarDrawable().apply { setInfo(account, user) })
+            }
+            val name = TextView(context).apply {
+                text = UserObject.getFirstName(user)
+                textSize = 14f
+                setTextColor(textColor)
+                setSingleLine()
+                maxWidth = dp(120f)
+                ellipsize = TextUtils.TruncateAt.END
+                includeFontPadding = false
+            }
+            chip.addView(avatar, LayoutHelper.createLinear(24, 24, 0f, 0f, 6f, 0f))
+            chip.addView(name, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT))
+            chip.setOnClickListener {
+                haptic(chip)
+                val options = ItemOptions.makeOptions(alert.getContainerView(), owner.resourceProvider, chip)
+                for (target in accounts) {
+                    val cell = AccountSelectCell(context, false)
+                    cell.setAccount(target, false)
+                    cell.setOnClickListener {
+                        options.dismiss()
+                        if (target != account) switchAccount(alert, target)
+                    }
+                    options.addView(cell, LinearLayout.LayoutParams(dp(230f), dp(48f)))
+                }
+                options.show()
+            }
+            return chip
+        }
+
+        private fun switchAccount(alert: ShareAlert, target: Int) {
+            if (!InuHooks.isSlotReady(target) || !InuHooks.isCurrentSlot(account, generation)) return
+            val next = Sheet(owner, messages, hideAuthor, onSend, target)
+            next.sendCommentLast = sendCommentLast
+            next.silent = silent
+            next.hideCaption = hideCaption
+            next.stripLinks = stripLinks
+            next.edits.putAll(edits)
+            next.richEdit = richEdit
+            val comment = alert.inu_commentEditor()?.text?.let { SpannableStringBuilder(it) }
+            alert.dismiss()
+            show(next)?.inu_commentEditor()?.setText(comment)
         }
 
         private fun formatComment(alert: ShareAlert) {
@@ -379,8 +457,9 @@ object ForwardProHelper {
         fun prepare(comment: CharSequence?): Payload? {
             if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return null
             val note = comment?.let { readContent(it) }
+            val stripLinks = stripLinks && !across
             val preparedNote = if (stripLinks && note != null) withoutLinks(note) ?: return invalid() else note
-            val richEdited = richSource?.let { source -> richEdit?.takeUnless { hideCaption && RichCopyHelper.hasRichMedia(source) } }
+            val richEdited = richSource?.takeUnless { across }?.let { source -> richEdit?.takeUnless { hideCaption && RichCopyHelper.hasRichMedia(source) } }
             if (richSource != null && richEdited != null) {
                 if (stripLinks) return invalid()
                 return Payload(
@@ -399,7 +478,7 @@ object ForwardProHelper {
                 val unit = ArrayList<MessageObject>()
                 for (i in index until end) {
                     val source = messages[i]
-                    val edit = edits[i]?.takeUnless { hideCaption && hasMedia(source) }
+                    val edit = edits[i]?.takeUnless { across || hideCaption && hasMedia(source) }
                     if (edit == null && (!stripLinks || hideCaption && hasMedia(source))) {
                         unit.add(source)
                         continue
@@ -471,18 +550,22 @@ object ForwardProHelper {
     ) {
         private val messages = batches.flatMap { it.messages }
         val count = messages.size
+        val across = account != owner.currentAccount
+        private val controller get() = MessagesController.getInstance(account)
         val units = messages.map { it.dialogId to it.groupId }.let { groups ->
             groups.count { it.second == 0L } + groups.filter { it.second != 0L }.distinct().size
         }
 
         fun canSend(did: Long): Boolean {
             if (!InuHooks.isCurrentSlot(account, generation) || !InuConfig.FORWARD_PRO_ENABLED.value) return false
-            if (!InuConfig.ALLOW_FORWARD_RESTRICTED.value && messages.any {
+            // entiny: the relay between accounts is a plain server forward, so no copy fallback exists there
+            if ((across || !InuConfig.ALLOW_FORWARD_RESTRICTED.value) && messages.any {
                     RestrictedFeaturesHelper.isSourceNoForwards(owner.messagesController, it)
-                }) return false
-            if (DialogObject.isUserDialog(did)) return owner.messagesController.getUser(did) != null
+                }) return across && refuse(R.string.ForwardsRestrictedInfoChannel)
+            if (across && controller.isMonoForum(did)) return refuse(R.string.UnknownError)
+            if (DialogObject.isUserDialog(did)) return controller.getUser(did) != null
             if (!DialogObject.isChatDialog(did)) return false
-            val chat = owner.messagesController.getChat(-did) ?: return false
+            val chat = controller.getChat(-did) ?: return false
             for (message in messages) {
                 val error = SendMessagesHelper.canSendMessageToChat(chat, message)
                 if (error != 0) {
@@ -490,6 +573,33 @@ object ForwardProHelper {
                     return false
                 }
             }
+            return true
+        }
+
+        private fun refuse(message: Int): Boolean {
+            BulletinFactory.global().createErrorBulletin(getString(message)).show()
+            return false
+        }
+
+        fun sendAcross(
+            dialogs: LongSparseArray<TLRPC.Dialog>, topics: Map<TLRPC.Dialog, TLRPC.TL_forumTopic>,
+            prices: Map<Long, Long>?, notify: Boolean, commentAfter: Boolean,
+        ): Boolean {
+            val targets = ArrayList<MessagesStorage.TopicKey>()
+            val roots = HashMap<Long, MessageObject>()
+            for (i in 0 until dialogs.size()) {
+                val did = dialogs.keyAt(i)
+                if (!canSend(did)) return false
+                val topic = topics[dialogs.valueAt(i)]
+                if (topic != null) {
+                    roots[did] = MessageObject(account, topic.topicStartMessage, false, false).apply { isTopicMainMessage = true }
+                }
+                targets.add(MessagesStorage.TopicKey.of(did, topic?.id?.toLong() ?: 0L))
+            }
+            CrossAccountForwardHelper.forward(
+                owner.currentAccount, account, messages, targets, prices, comment?.text, hideAuthor, hideCaption,
+                notify, 0, 0, comment?.entities, previewCommentLinks, commentAfter, roots,
+            )
             return true
         }
 

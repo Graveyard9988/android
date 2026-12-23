@@ -5,6 +5,7 @@ import android.os.Bundle
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
@@ -39,6 +40,7 @@ object CrossAccountForwardHelper {
         val scheduleDate: Int,
         val scheduleRepeatPeriod: Int,
     ) {
+        var trailingComment: (() -> Unit)? = null
         val sourceUserId = UserConfig.getInstance(source).clientUserId
         val relayUserId = UserConfig.getInstance(relay).clientUserId
         val relayName: String = UserObject.getFirstName(UserConfig.getInstance(relay).currentUser)
@@ -53,6 +55,7 @@ object CrossAccountForwardHelper {
     }
 
     @JvmStatic
+    @JvmOverloads
     fun forward(
         source: Int,
         relay: Int,
@@ -65,6 +68,10 @@ object CrossAccountForwardHelper {
         notify: Boolean,
         scheduleDate: Int,
         scheduleRepeatPeriod: Int,
+        entities: ArrayList<TLRPC.MessageEntity>? = null,
+        previewLinks: Boolean = true,
+        commentAfter: Boolean = false,
+        topics: Map<Long, MessageObject> = emptyMap(),
     ) {
         val job = Job(source, relay, ArrayList(targets), prices, hideAuthor, hideCaption, notify, scheduleDate, scheduleRepeatPeriod)
         val chunks = messages
@@ -74,7 +81,10 @@ object CrossAccountForwardHelper {
             .flatMap { it.chunked(MAX_FORWARD_IDS) }
         ensureUser(job, source, relay) {
             ensureUser(job, relay, source) {
-                if (comment != null) sendComment(job, comment.toString())
+                if (comment != null) {
+                    val send = { sendComment(job, comment, entities, previewLinks, topics) }
+                    if (commentAfter) job.trailingComment = send else send()
+                }
                 relayChunks(job, chunks, 0)
             }
         }
@@ -99,10 +109,16 @@ object CrossAccountForwardHelper {
         }
     }
 
-    private fun sendComment(job: Job, comment: String) {
+    private fun sendComment(
+        job: Job, comment: CharSequence, parsed: ArrayList<TLRPC.MessageEntity>?, previewLinks: Boolean,
+        topics: Map<Long, MessageObject>,
+    ) {
+        val text = arrayOf(comment)
+        val entities = parsed ?: MediaDataController.getInstance(job.relay).getEntities(text, true)
         for (target in job.targets) {
+            val topic = topics[target.dialogId]
             val params = SendMessagesHelper.SendMessageParams.of(
-                comment, target.dialogId, null, null, null, true, null, null, null,
+                text[0].toString(), target.dialogId, topic, topic, null, previewLinks, entities?.let { ArrayList(it) }, null, null,
                 job.notify, job.scheduleDate, job.scheduleRepeatPeriod, null, false,
             )
             params.payStars = job.prices?.get(target.dialogId) ?: 0
@@ -112,6 +128,7 @@ object CrossAccountForwardHelper {
 
     private fun relayChunks(job: Job, chunks: List<List<MessageObject>>, index: Int) {
         if (index == chunks.size) {
+            job.trailingComment?.invoke()
             val text = LocaleController.formatString(R.string.InuCrossAccountForwardDone, job.relayName)
             if (job.targets.size == 1) {
                 BulletinFactory.global().createSimpleBulletin(R.raw.forward, text, LocaleController.getString(R.string.ViewAction)) {
