@@ -43,19 +43,42 @@ internal class HeifMetadata(private val file: RandomAccessFile) {
         }
     }
 
+    private fun scrub(entries: List<Box>, depth: Int = 0) {
+        require(depth < 12)
+        for (box in entries) when (box.type) {
+            "moov", "trak", "mdia", "minf", "stbl", "edts", "dinf", "moof", "traf", "iprp", "ipco" ->
+                scrub(boxes(box.start, box.end), depth + 1)
+            "hdlr" -> {
+                require(box.end - box.start >= 24)
+                erase(box.start + 24, box.end)
+            }
+            "uuid", "xml ", "bxml", "udta", "free", "skip", "XMP ", "Exif", "meta", "loci", "©xyz", "name", "©nam", "©day" ->
+                erase(box.start, box.end)
+        }
+    }
+
+    private fun redactName(end: Long) {
+        val start = file.filePointer
+        require(start < end)
+        while (file.filePointer < end) {
+            if (file.readUnsignedByte() == 0) {
+                val length = file.filePointer - start - 1
+                require(length <= 65535)
+                file.seek(start)
+                file.write(ByteArray(length.toInt()) { 32 })
+                return
+            }
+            require(file.filePointer - start <= 65535)
+        }
+        error("Unterminated HEIF item name")
+    }
+
     fun clean() {
         val top = boxes(0, file.length())
         val meta = top.single { it.type == "meta" }
         val children = boxes(meta.start + 4, meta.end)
-        val all = top + children
-        for (box in all) {
-            if (box.type in setOf("uuid", "xml ", "bxml", "udta", "free", "skip", "XMP ", "Exif")) erase(box.start, box.end)
-        }
-        for (movie in top.filter { it.type == "moov" }) {
-            for (box in boxes(movie.start, movie.end)) {
-                if (box.type in setOf("udta", "meta", "uuid")) erase(box.start, box.end)
-            }
-        }
+        scrub(top - meta)
+        scrub(children)
         val info = children.single { it.type == "iinf" }
         file.seek(info.start)
         val countSize = if (number(4) ushr 24 == 0L) 2 else 4
@@ -63,15 +86,16 @@ internal class HeifMetadata(private val file: RandomAccessFile) {
         val entries = boxes(file.filePointer, info.end)
         require(entries.size.toLong() == count)
         val targets = mutableSetOf<Long>()
+        val ids = mutableSetOf<Long>()
         for (entry in entries) {
             require(entry.type == "infe")
             file.seek(entry.start)
             val version = number(4) ushr 24
-            require(version in 2L..3L)
-            val id = number(if (version == 2L) 2 else 4)
-            number(2)
-            val type = tag()
-            require(file.filePointer <= entry.end)
+            require(version in 0L..3L)
+            val id = number(if (version < 3L) 2 else 4)
+            require(ids.add(id) && number(2) == 0L)
+            val type = if (version < 2L) "mime" else tag()
+            redactName(entry.end)
             if (type in setOf("Exif", "mime", "uri ")) targets.add(id)
         }
         if (targets.isEmpty()) return
@@ -84,31 +108,42 @@ internal class HeifMetadata(private val file: RandomAccessFile) {
         val ranges = ArrayList<Box>()
         val items = number(idSize)
         require(items <= 65536)
+        val seen = mutableSetOf<Long>()
         repeat(items.toInt()) {
             val id = number(idSize)
+            require(seen.add(id))
             val method = if (version == 0L) 0 else file.readUnsignedShort() and 15
             val reference = number(2)
             val base = number((sizes shr 4) and 15)
             val wanted = targets.remove(id)
             val parts = file.readUnsignedShort()
-            if (wanted) require(parts > 0 && reference == 0L && method <= 1)
+            require(reference == 0L && method <= 1 && (!wanted || parts > 0))
             repeat(parts) {
                 if (version > 0) number(sizes and 15)
                 val offset = number(sizes shr 12)
                 val length = number((sizes shr 8) and 15)
-                if (wanted) {
-                    val data = if (method == 1) children.single { it.type == "idat" } else null
-                    val start = Math.addExact(Math.addExact(base, offset), data?.start ?: 0L)
-                    val end = Math.addExact(start, length)
-                    require(length > 0 && ranges.size < 65536)
-                    if (data != null) require(end <= data.end)
-                    else require(top.any { it.type == "mdat" && start >= it.start && end <= it.end })
-                    ranges.add(Box("", start, end))
-                }
+                val data = if (method == 1) children.single { it.type == "idat" } else null
+                val start = Math.addExact(Math.addExact(base, offset), data?.start ?: 0L)
+                val end = Math.addExact(start, length)
+                require(length > 0 && ranges.size < 65536)
+                if (data != null) require(end <= data.end)
+                else require(top.any { it.type == "mdat" && start >= it.start && end <= it.end })
+                ranges.add(Box(if (wanted) "metadata" else "image", start, end))
                 require(file.filePointer <= locations.end)
             }
         }
         require(targets.isEmpty() && file.filePointer == locations.end)
-        for (range in ranges) erase(range.start, range.end)
+        var imageEnd = 0L
+        var metadataEnd = 0L
+        for (range in ranges.sortedBy { it.start }) {
+            if (range.type == "metadata") {
+                require(range.start >= imageEnd)
+                metadataEnd = maxOf(metadataEnd, range.end)
+                erase(range.start, range.end)
+            } else {
+                require(range.start >= metadataEnd)
+                imageEnd = maxOf(imageEnd, range.end)
+            }
+        }
     }
 }
