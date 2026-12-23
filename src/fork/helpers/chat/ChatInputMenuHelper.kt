@@ -158,7 +158,12 @@ object ChatInputMenuHelper {
         }
     }
 
-    private class DraftUndo(val account: Int, val dialog: Long, val original: SpannedString) : TextWatcher {
+    private fun snapshot(text: CharSequence) = SpannedString(android.text.SpannableStringBuilder(text))
+
+    private class DraftUndo(
+        val account: Int, val dialog: Long, val original: SpannedString, val replacement: SpannedString,
+        val start: Int, val end: Int,
+    ) : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
         override fun afterTextChanged(s: Editable) = s.removeSpan(this)
@@ -191,11 +196,14 @@ object ChatInputMenuHelper {
         val field = enterView.messageEditText
         val draft = field?.text
         val undo = draft?.getSpans(0, draft.length, DraftUndo::class.java)?.singleOrNull()
-        if (undo != null && activity != null && activity.currentAccount == undo.account && activity.dialogId == undo.dialog) {
+        if (undo != null && draft != null && snapshot(draft) == undo.replacement && activity != null && activity.currentAccount == undo.account && activity.dialogId == undo.dialog) {
             options.add(R.drawable.msg_edit, LocaleController.getString(R.string.Undo)) {
                 if (enterView.parentFragment === activity && activity.currentAccount == undo.account &&
-                    activity.dialogId == undo.dialog && field?.text === draft && draft?.getSpanStart(undo) == 0) {
+                    activity.dialogId == undo.dialog && field != null && field.text === draft &&
+                    draft.getSpanStart(undo) == 0 && snapshot(draft) == undo.replacement && !activity.isPaused) {
                     enterView.setFieldText(undo.original)
+                    val length = field.length()
+                    field.setSelection(undo.start.coerceIn(0, length), undo.end.coerceIn(0, length))
                 }
             }
         }
@@ -218,8 +226,10 @@ object ChatInputMenuHelper {
 
     private fun translateText(enterView: ChatActivityEnterView, toLang: String) {
         val editText = enterView.messageEditText ?: return
-        val selStart = editText.selectionStart
-        val selEnd = editText.selectionEnd
+        val anchor = editText.selectionStart
+        val focus = editText.selectionEnd
+        val selStart = minOf(anchor, focus)
+        val selEnd = maxOf(anchor, focus)
         val hasSelection = selStart in 0 until selEnd
         val textToTranslate = if (hasSelection) {
             editText.text.subSequence(selStart, selEnd)
@@ -231,22 +241,22 @@ object ChatInputMenuHelper {
         val fragment = enterView.parentFragment
         val account = fragment?.currentAccount ?: org.telegram.messenger.UserConfig.selectedAccount
         val dialog = fragment?.dialogId ?: 0L
-        val original = editText.text.toString()
+        val original = snapshot(editText.text)
         val alert = TranslateAlert3(enterView.context, fragment?.resourceProvider)
             .setToLanguage(toLang)
             .setText(textToTranslate)
             .setOnUse { translated ->
-                if (enterView.parentFragment !== fragment || editText.text.toString() != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
-                if (fragment != null && (fragment.currentAccount != account || !enterView.isAttachedToWindow)) return@setOnUse
-                val before = SpannedString(editText.text)
+                if (enterView.parentFragment !== fragment || snapshot(editText.text) != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
+                if (fragment != null && (fragment.currentAccount != account || fragment.isPaused || !enterView.isAttachedToWindow)) return@setOnUse
+                if (org.telegram.messenger.UserConfig.selectedAccount != account || enterView.messageEditText !== editText) return@setOnUse
                 if (hasSelection) {
                     editText.text.replace(selStart, selEnd, translated)
                 } else {
                     enterView.setFieldText(translated)
                 }
                 val current = editText.text
-                if (fragment != null && current.isNotEmpty() && current.toString() != original) {
-                    current.setSpan(DraftUndo(account, dialog, before), 0, current.length, android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+                if (fragment != null && current.isNotEmpty() && current.toString() != original.toString()) {
+                    current.setSpan(DraftUndo(account, dialog, original, snapshot(current), anchor, focus), 0, current.length, android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE)
                 }
             }
         if (EntinyTranslate.isActive(account, dialog)) {
