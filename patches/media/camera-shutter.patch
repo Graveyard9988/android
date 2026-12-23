@@ -1,0 +1,12 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
+index a9f96c6d02..1adb865f80 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
+@@ -408,6 +408,7 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+             final boolean flipFront = session.isFlipFront();
+             Camera camera = info.camera;
+             try {
++                desu.inugram.helpers.media.CameraShutter.apply(camera);
+                 camera.takePicture(null, null, (data, camera1) -> {
+                     Bitmap bitmap = null;
+                     int orientation = 0;

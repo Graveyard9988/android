@@ -237,6 +237,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE125 | photos, gifs & stickers | active | hd photos at q87 without double compression, small gifs in bubbles, whole sticker or emoji pack as zip |
 | FE126 | square camera tile | active | the attach gallery camera takes one cell |
 | FE127 | attach menu hiding | active | hide the camera preview tile, the record button or any attach tab (gallery, camera, files, poll, location and more) from the attach menu, chosen in camera and sound settings |
+| FE250 | mute camera shutter | active | silence attachment and story photos where Android permits it |
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
 | FE214 | play video files in the app | active | tapping a video sent as a file (mp4, m4v, mov, mkv, webm, 3gp) plays it in the built-in player while it downloads, instead of waiting for the full download and an external app; the download button still saves it; messages still sending and secret chat videos play from their local file once it exists; off by default (HushTelegram issue #121) |
 | FE237 | branded round videos | active | round videos you record carry the entinyGram icon and name in place of the Telegram ones |
@@ -1184,6 +1185,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
 | E591 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E592 | separate-database | active | hand the message archive over before telegram's database is deleted and offer to erase it on logout |  |
+| E594 | camera-shutter | active | apply the shutter preference before legacy camera capture | |
 | E593 | all-files-access | active | declare all files access so it can be granted in system settings | a user reported freezes without it |
 | E538 | kept-photo-loading | active | open saved photos, stickers, gifs and videos from the archive when the original cache entry is missing | |
 | E539 | sender-avatar-preview | active | draw a small sender avatar before the last message preview in group chat rows | |
