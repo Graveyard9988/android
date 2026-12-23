@@ -3952,6 +3952,11 @@ author = "w2ppx very@eepy.today"
 date = "2026-12-12T22:12:43+03:00"
 message = "fix detached emoji, avatar span, and paused SpoilerEffect2 thread leaks"
 
+[patches."notifications/group-read-notifications.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-24T02:07:32+03:30"
+message = "Observe group outbox updates before the read boundary advances."
+
 [patches."bugfix/jni-native-leaks.patch"]
 author = "w2ppx very@eepy.today"
 date = "2026-12-12T22:22:36+03:00"

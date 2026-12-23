@@ -97,13 +97,25 @@ object ChatActionsHelper {
         val visible = InuConfig.CHAT_MENU_ITEMS.value
             .filter { it.enabled && it.item.isEntinyMenuItem && it.item.isFeatureOn }
             .filter { isEntinyItemAvailable(it.item, activity) }
-        if (visible.isEmpty() || InuConfig.CHAT_MENU_ITEMS.value.none { it.enabled && it.item == ChatMenuConfig.Item.ENTINY_MENU }) return
+        val pickRead = InuConfig.READ_NOTIFICATIONS_PICKED.value && activity.currentEncryptedChat == null &&
+            ReadNotifications.canPick(activity.currentAccount, activity.dialogId)
+        if ((!pickRead && visible.isEmpty()) || InuConfig.CHAT_MENU_ITEMS.value.none { it.enabled && it.item == ChatMenuConfig.Item.ENTINY_MENU }) return
         val popup = headerItem.getPopupLayout()
         val submenu = ItemOptions.swipeback(popup, activity.resourceProvider)
         submenu.add(R.drawable.ic_ab_back, LocaleController.getString(R.string.Back)) {
             popup.swipeBack?.closeForeground()
         }
         submenu.addGap()
+        if (pickRead) {
+            val account = activity.currentAccount
+            val dialog = activity.dialogId
+            val selected = ReadNotifications.picked(account, dialog)
+            val label = LocaleController.getString(R.string.InuNotifyOnRead)
+            submenu.add(R.drawable.input_notify_on, if (selected) "✓ $label" else label) {
+                ReadNotifications.toggle(account, dialog)
+                headerItem.closeSubMenu()
+            }
+        }
         for (entry in visible) {
             val item = entry.item
             submenu.add(item.iconRes, LocaleController.getString(item.labelRes)) {
