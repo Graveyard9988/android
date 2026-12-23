@@ -281,7 +281,8 @@ object ForwardProHelper {
             chip.addView(name, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT))
             chip.setOnClickListener {
                 haptic(chip)
-                val options = ItemOptions.makeOptions(alert.getContainerView(), owner.resourceProvider, chip)
+                val container = alert.getContainerView() ?: return@setOnClickListener
+                val options = ItemOptions.makeOptions(container, owner.resourceProvider, chip)
                 for (target in accounts) {
                     val cell = AccountSelectCell(context, false)
                     cell.setAccount(target, false)
