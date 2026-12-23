@@ -14,28 +14,45 @@ import java.util.function.BooleanSupplier
 
 object LocalInstantView {
     private val attempted = WeakHashMap<BotWebViewContainer.MyWebView, Boolean>()
-    private val excluded = Regex("(^|[./_?&=-])(auth|oauth2?|login|signin|checkout|payments?|pay|authorize|token|password|callback|sso)([./_?&=-]|$)", RegexOption.IGNORE_CASE)
+    private val excluded = Regex(
+        "(?:^|[^a-z0-9])(?:auth|oauth2?|login|log-in|signin|sign-in|signup|account|accounts|checkout|payments?|pay|" +
+            "authorize|token|password|callback|sso|session|reset|verify|verification|otp|banking|wallet|invoice|secret|credentials|code)(?:[^a-z0-9]|$)",
+        RegexOption.IGNORE_CASE
+    )
 
     @JvmStatic
     fun offer(layout: ArticleViewer.PageLayout, web: BotWebViewContainer.MyWebView?, url: String?,
               active: BooleanSupplier, open: Utilities.Callback<TLRPC.WebPage>) {
-        if (!InuConfig.AUTO_INSTANT_VIEW.value || web == null || url.isNullOrBlank() || attempted.put(web, true) != null) return
+        if (!InuConfig.AUTO_INSTANT_VIEW.value || web == null || url.isNullOrBlank() || web in attempted) return
         val uri = Uri.parse(url)
-        val host = uri.host?.lowercase() ?: return
+        val host = uri.host?.lowercase()?.trimEnd('.') ?: return
         if (uri.scheme !in setOf("http", "https") || uri.userInfo != null || excluded.containsMatchIn(Uri.decode(url))) return
         if (listOf("t.me", "telegram.org", "telegram.me", "telegram.dog", "telegra.ph").any { host == it || host.endsWith(".$it") }) return
-        fun eligible() = InuConfig.AUTO_INSTANT_VIEW.value && active.asBoolean && !ApplicationLoader.mainInterfacePaused &&
-            layout.isShown && layout.hasWindowFocus() && layout.webView === web && web.isPageLoaded &&
-            web.url == url && web.progress == 100 && !web.canGoBack()
-        web.postDelayed({
-            if (eligible()) {
-                WebInstantView.generate(web, false) { result ->
-                    val page = result?.webpage ?: return@generate
-                    val readable = page.cached_page?.blocks?.filterIsInstance<TL_iv.pageBlockParagraph>()
-                        ?.sumOf { ArticleViewer.getPlainText(it.text)?.trim()?.length ?: 0 } ?: 0
-                    if (readable >= 180 && eligible()) open.run(page) else WebInstantView.recycle(page)
+        if (web.url != url || web.canGoBack()) return
+        attempted[web] = true
+        fun activePage() = InuConfig.AUTO_INSTANT_VIEW.value && active.asBoolean && !ApplicationLoader.mainInterfacePaused &&
+            layout.isShown && layout.hasWindowFocus() && layout.webView === web && web.url == url && !web.canGoBack()
+        fun extract(wait: Int, retry: Boolean) {
+            if (!activePage()) return
+            if (!web.isPageLoaded || web.progress != 100) {
+                if (wait < 6) web.postDelayed({ extract(wait + 1, retry) }, 500L)
+                return
+            }
+            WebInstantView.generate(web, false) { result ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    val page = result?.webpage
+                    val paragraphs = page?.cached_page?.blocks?.filterIsInstance<TL_iv.pageBlockParagraph>().orEmpty()
+                    val length = paragraphs.sumOf { ArticleViewer.getPlainText(it.text)?.trim()?.length ?: 0 }
+                    val readable = length >= 180 || length >= 80 && (paragraphs.size >= 2 || !page?.title.isNullOrBlank())
+                    if (page != null && readable && activePage() && web.isPageLoaded && web.progress == 100) {
+                        open.run(page)
+                    } else {
+                        if (page != null) WebInstantView.recycle(page)
+                        if (retry && activePage()) web.postDelayed({ extract(0, false) }, 1500L)
+                    }
                 }
             }
-        }, 600L)
+        }
+        web.postDelayed({ extract(0, true) }, 600L)
     }
 }
