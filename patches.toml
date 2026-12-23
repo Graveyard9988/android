@@ -3987,6 +3987,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-22T12:45:27+02:00"
 message = "Keep the message archive when Telegram's database is deleted or the account logs out."
 
+[patches."storage/all-files-access.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-23T01:30:08+02:00"
+message = "Declare all files access so it can be granted in system settings."
+
 [patches."privacy/ghost-share-order.patch"]
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-22T23:42:29+03:30"

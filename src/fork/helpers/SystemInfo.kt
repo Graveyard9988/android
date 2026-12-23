@@ -82,7 +82,11 @@ object SystemInfo {
             return@buildString
         }
         relevant.forEach { permission ->
-            val granted = ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+            val granted = if (permission == "android.permission.MANAGE_EXTERNAL_STORAGE" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Environment.isExternalStorageManager()
+            } else {
+                ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+            }
             append("\n")
             append(shortPermission(permission)).append('=').append(if (granted) "granted" else "denied")
         }
