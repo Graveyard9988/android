@@ -146,8 +146,16 @@ object ForwardProHelper {
         private val richSource = messages.singleOrNull()?.takeIf { it.messageOwner?.rich_message != null }
         private var richEdit: TL_iv.RichMessage? = null
         private val canEdit = richSource != null || messages.any { editable(it) }
-        private var noPreview = false
-        private var regroup = false
+        private val accountPrefs = MessagesController.getMainSettings(account)
+        private val optionPrefix = "forward_pro_${UserConfig.getInstance(account).clientUserId}_"
+        private fun rememberButtons() = InuHooks.isCurrentSlot(account, generation) &&
+            UserConfig.selectedAccount == account && InuConfig.prefs.getBoolean("forward_pro_destinations", false) &&
+            accountPrefs.getBoolean(optionPrefix + "buttons", false)
+        private fun saveOption(key: String, value: Boolean) {
+            if (rememberButtons()) accountPrefs.edit().putBoolean(optionPrefix + key, value).apply()
+        }
+        private var noPreview = InuConfig.FORWARD_PRO_NO_PREVIEW.value && rememberButtons() &&
+            accountPrefs.getBoolean(optionPrefix + "noPreview", false)
         private val singleAlbum = messages.first().groupId != 0L && messages.all { it.groupId == messages.first().groupId }
         private fun canRegroup() = InuConfig.FORWARD_PRO_ALBUM.value && messages.size in 2..10 && messages.all {
             it.dialogId == messages.first().dialogId && editable(it) && !it.isGif && !it.isRoundVideo &&
@@ -156,6 +164,8 @@ object ForwardProHelper {
                 !RestrictedFeaturesHelper.isSourceNoForwards(controller, it)
         }
         private val showAlbum = canRegroup()
+        private val albumOption = if (singleAlbum) "separate" else "album"
+        private var regroup = showAlbum && rememberButtons() && accountPrefs.getBoolean(optionPrefix + albumOption, false)
         private val hasButtons =
             InuConfig.FORWARD_PRO_NO_PREVIEW.value || showAlbum ||
             InuConfig.FORWARD_PRO_SENDER.value || InuConfig.FORWARD_PRO_CAPTION.value ||
@@ -251,9 +261,10 @@ object ForwardProHelper {
 
             refreshPreview = button(InuConfig.FORWARD_PRO_NO_PREVIEW.value, R.string.InuForwardProNoPreview, R.drawable.msg_link, { noPreview }) {
                 noPreview = !noPreview
+                saveOption("noPreview", noPreview)
             }
             button(showAlbum, if (singleAlbum) R.string.InuForwardProSeparate else R.string.InuForwardProAlbum,
-                R.drawable.msg_photos, { regroup }) { regroup = !regroup }
+                R.drawable.msg_photos, { regroup }) { regroup = !regroup; saveOption(albumOption, regroup) }
             button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
                 sendCommentLast = !commentAfter
             }

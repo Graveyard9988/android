@@ -5,6 +5,10 @@ import desu.inugram.InuHooks
 import java.util.WeakHashMap
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
+import org.telegram.ui.Components.BulletinFactory
 import desu.inugram.InuConfig
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessageSuggestionParams
@@ -28,6 +32,9 @@ object GhostScheduleHelper {
         val generation = InuHooks.slotGeneration(account)
         var base = first
         var pending = 0
+        val ids = mutableSetOf<Int>()
+        var observer: NotificationCenter.NotificationCenterDelegate? = null
+        var timeout: Runnable? = null
         var last: SendMessagesHelper.SendMessageParams? = null
     }
 
@@ -35,8 +42,68 @@ object GhostScheduleHelper {
     private val parts = WeakHashMap<TLObject, Part>()
     private val share = ThreadLocal<Plan>()
 
+    private val waiting = mutableSetOf<Plan>()
+
+    private fun stopWaiting(plan: Plan) {
+        waiting.remove(plan)
+        val observer = plan.observer
+        val timer = plan.timeout
+        plan.observer = null
+        plan.timeout = null
+        plan.last = null
+        if (observer != null) AndroidUtilities.runOnUIThread {
+            val center = NotificationCenter.getInstance(plan.account)
+            center.removeObserver(observer, NotificationCenter.messageSendError)
+            center.removeObserver(observer, NotificationCenter.messagesDeleted)
+            if (timer != null) AndroidUtilities.cancelRunOnUIThread(timer)
+        }
+    }
+
+    private fun failed(plan: Plan) {
+        val text = synchronized(parts) {
+            val last = plan.last ?: return
+            stopWaiting(plan)
+            last.message
+        }
+        if (!InuHooks.isCurrentSlot(plan.account, plan.generation) || text.isNullOrEmpty() ||
+            org.telegram.messenger.UserConfig.selectedAccount != plan.account) return
+        BulletinFactory.global().createSimpleBulletin(
+            R.raw.info, LocaleController.getString(R.string.InuForwardCommentNotSent), LocaleController.getString(R.string.Copy)
+        ) {
+            if (InuHooks.isCurrentSlot(plan.account, plan.generation) &&
+                org.telegram.messenger.UserConfig.selectedAccount == plan.account) AndroidUtilities.addToClipboard(text)
+        }.show()
+    }
+
+    private fun watch(plan: Plan) {
+        waiting.add(plan)
+        AndroidUtilities.runOnUIThread {
+            synchronized(parts) {
+                if (plan !in waiting || plan.last == null) return@runOnUIThread
+                val center = NotificationCenter.getInstance(plan.account)
+                val observer = NotificationCenter.NotificationCenterDelegate { event, account, args ->
+                    if (account == plan.account) {
+                        val match = synchronized(parts) {
+                            val value = args.firstOrNull()
+                            if (event == NotificationCenter.messageSendError) value is Int && value in plan.ids
+                            else (value as? List<*>)?.any { it is Int && it in plan.ids } == true
+                        }
+                        if (match) failed(plan)
+                    }
+                }
+                plan.observer = observer
+                center.addObserver(observer, NotificationCenter.messageSendError)
+                center.addObserver(observer, NotificationCenter.messagesDeleted)
+                val timer = Runnable { failed(plan) }
+                plan.timeout = timer
+                AndroidUtilities.runOnUIThread(timer, 30 * 60_000L)
+            }
+        }
+    }
+
     internal fun resetSlot(account: Int) {
         synchronized(parts) {
+            waiting.filter { it.account == account }.forEach(::stopWaiting)
             parts.values.removeAll { it.plan.account == account }
             deferred.values.removeAll { it.plan.account == account }
         }
@@ -109,7 +176,10 @@ object GhostScheduleHelper {
         synchronized(parts) {
             if (parts.containsKey(message)) return
             val pending = date == plan.first
-            if (pending) plan.pending++
+            if (pending) {
+                plan.pending++
+                if (message is TLRPC.Message && message.id < 0) plan.ids.add(message.id)
+            }
             parts[message] = Part(plan, date - plan.first, pending)
         }
     }
@@ -121,6 +191,7 @@ object GhostScheduleHelper {
             synchronized(parts) {
                 if (plan.pending > 0) {
                     plan.last = params
+                    watch(plan)
                     return
                 }
                 params.scheduleDate = plan.base + 1
@@ -198,6 +269,7 @@ object GhostScheduleHelper {
             val plan = part.plan
             if (account != plan.account || !InuHooks.isCurrentSlot(account, plan.generation)) return
             if (plan.base < now + MIN) plan.base = date(account, plan.peer, now + AHEAD)
+            if (part.offset > 0) plan.base = maxOf(plan.base, now + AHEAD)
             val target = plan.base + part.offset
             when (request) {
                 is TLRPC.TL_messages_sendMessage -> request.schedule_date = target
@@ -211,14 +283,16 @@ object GhostScheduleHelper {
                 if (item.plan !== plan || !item.pending) continue
                 item.pending = false
                 plan.pending--
+                if (message is TLRPC.Message) plan.ids.remove(message.id)
             }
             if (plan.pending != 0) return
             val last = plan.last ?: return
-            plan.last = null
+            stopWaiting(plan)
             deferred[last] = Part(plan, 1, false)
             AndroidUtilities.runOnUIThread({
                 if (InuHooks.isCurrentSlot(account, plan.generation)) {
-                    last.scheduleDate = plan.base + 1
+                    val earliest = ConnectionsManager.getInstance(account).currentTime + AHEAD
+                    last.scheduleDate = maxOf(plan.base, earliest) + 1
                     SendMessagesHelper.getInstance(account).sendMessage(last)
                 }
             }, 1L)
