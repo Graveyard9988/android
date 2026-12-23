@@ -12,6 +12,7 @@ import desu.inugram.helpers.dialogs.MainTabsHelper
 import desu.inugram.helpers.dialogs.RecentChatsHelper
 import desu.inugram.helpers.dialogs.UnreadFirstHelper
 import desu.inugram.ui.BookmarksManagerActivity
+import desu.inugram.ui.settings.MainTabsPreviewCell
 import desu.inugram.ui.settings.*
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
@@ -254,93 +255,87 @@ internal object InterfaceSchemas {
 
     val BOTTOM_TABS = schema("bottom-tabs", R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, R.string.InuRootInterface) {
         val visibleWhenShown = { !InuConfig.BOTTOM_TABS_HIDE.value }
-        section {
-            custom(null, R.string.InuBottomTabs, visible = visibleWhenShown, build = BottomTabsSettings::previewItem)
-            toggle(
-                InuConfig.BOTTOM_TABS_HIDE, R.string.InuBottomTabsHide, R.string.InuBottomTabsHideInfo,
-                onChange = { page, _ ->
-                    page.refresh()
-                    page.rebuildAll()
-                },
-            )
+        preview(MainTabsPreviewCell.HEIGHT_DP, visibleWhenShown, BottomTabsSettings::previewView)
+        tab(R.string.InuCategoryAppearance) {
+            section(R.string.InuBottomTabsStyle) {
+                custom(
+                    "bottom-tabs-style", R.string.InuBottomTabsStyle,
+                    build = BottomTabsSettings::styleItem,
+                    clickAt = { page, _, x -> BottomTabsSettings.tapStyle(page, x) },
+                )
+            }
+            notice(R.string.InuBottomTabsHideInfo, visible = { InuConfig.BOTTOM_TABS_HIDE.value })
+            section(R.string.InuCategoryAppearance, visible = visibleWhenShown) {
+                toggle(
+                    InuConfig.BOTTOM_TABS_COMPACT_MODE, R.string.InuBottomTabsHideLabels, R.string.InuCompactModeInfo,
+                    visible = { !MainTabsHelper.isV2 },
+                    onChange = { page, _ -> BottomTabsSettings.changed(page) },
+                )
+                slider(
+                    InuConfig.BOTTOM_TABS_LIFT, R.string.InuBottomTabsLift, 0f, 48f,
+                    format = { "${it.toInt()} dp" },
+                    visible = { MainTabsHelper.isCompact && !MainTabsHelper.isMaterial },
+                    onChanged = BottomTabsSettings::refreshPreview,
+                    onReleased = { page -> page.showRestart() },
+                )
+                choice(
+                    InuConfig.BOTTOM_TABS_WIDTH, R.string.InuBottomTabsWidth,
+                    listOf(R.string.InuMonetThemeAuto, R.string.InuForwardHeaderModeCompact, R.string.InuBottomTabsWidthStandard, R.string.InuBottomTabsWidthWide),
+                    visible = { !MainTabsHelper.isMaterial },
+                    onChange = BottomTabsSettings::changed,
+                )
+                toggle(InuConfig.BOTTOM_TABS_HIDE_FADE, R.string.InuBottomTabsHideFade, onChange = { page, _ -> BottomTabsSettings.changed(page) })
+                slider(
+                    InuConfig.IOS_BOTTOM_BAR_TRANSPARENCY, R.string.InuIosBottomBarTransparency,
+                    0f, InuConfig.IOS_BOTTOM_BAR_MAX_TRANSPARENCY.toFloat(),
+                    format = { "${it.toInt()}%" },
+                    visible = { MainTabsHelper.isIos },
+                    onChanged = BottomTabsSettings::refreshPreview,
+                    onReleased = { desu.inugram.helpers.theme.GlassGlareHelper.invalidateLiquidGlass() },
+                )
+            }
+            section(R.string.InuBottomTabsSearchWhere, visible = visibleWhenShown) {
+                custom(
+                    "bottom-tabs-search", R.string.InuBottomTabsSearchWhere,
+                    build = BottomTabsSettings::searchItem,
+                    clickAt = { page, _, x -> BottomTabsSettings.tapSearch(page, x) },
+                )
+            }
         }
-        section(visible = visibleWhenShown) {
-            button(
-                "bottom-tabs-style", R.string.InuBottomTabsStyle,
-                value = { BottomTabsSettings.styleLabel() },
-                click = BottomTabsSettings::showStyle,
-            )
+        tab(R.string.InuSettingsTabTabs) {
+            section(footerRes = R.string.InuBottomTabsOrderInfo, visible = visibleWhenShown) {
+                reorder(
+                    "bottom-tabs-preview", R.string.InuBottomTabsOrder,
+                    build = { BottomTabsSettings.orderRows(it).build() },
+                    save = { page, entries -> BottomTabsSettings.orderRows(page).save(entries) },
+                )
+            }
+            section(visible = visibleWhenShown) {
+                toggle(InuConfig.BOTTOM_TABS_HIDE_BADGES, R.string.InuBottomTabsHideBadges, onChange = { page, _ -> BottomTabsSettings.changed(page) })
+                toggle(InuConfig.BOTTOM_TABS_HIDE_PROFILE_AVATAR, R.string.InuBottomTabsHideProfileAvatar, onChange = { page, _ -> BottomTabsSettings.changed(page) })
+                button(
+                    "start-tab", R.string.InuStartTab,
+                    value = { BottomTabsSettings.startTabLabel() },
+                    click = { page, _ -> BottomTabsSettings.showStartTab(page) },
+                )
+                button(
+                    "bottom-tabs-reset", R.string.InuMainTabsCustomizeReset, R.drawable.entiny_backup_reset,
+                    click = { page, _ -> BottomTabsSettings.resetMainTabs(page) },
+                )
+            }
         }
-        section(footerRes = R.string.InuBottomTabsOrderInfo, visible = visibleWhenShown) {
-            reorder(
-                "bottom-tabs-preview", R.string.InuBottomTabsOrder,
-                build = { BottomTabsSettings.orderRows(it).build() },
-                save = { page, entries -> BottomTabsSettings.orderRows(page).save(entries) },
-            )
-        }
-        section(R.string.InuCategoryAppearance, visible = visibleWhenShown) {
-            toggle(
-                InuConfig.BOTTOM_TABS_COMPACT_MODE, R.string.InuCompactMode, R.string.InuCompactModeInfo,
-                visible = { !MainTabsHelper.isV2 },
-                onChange = { page, _ -> BottomTabsSettings.changed(page) },
-            )
-            slider(
-                InuConfig.BOTTOM_TABS_LIFT, R.string.InuBottomTabsLift, 0f, 48f,
-                format = { "${it.toInt()} dp" },
-                visible = { MainTabsHelper.isCompact && !MainTabsHelper.isMaterial },
-                onChanged = BottomTabsSettings::refreshPreview,
-                onReleased = { page -> page.showRestart() },
-            )
-            choice(
-                InuConfig.BOTTOM_TABS_WIDTH, R.string.InuBottomTabsWidth,
-                listOf(R.string.InuMonetThemeAuto, R.string.InuForwardHeaderModeCompact, R.string.InuBottomTabsWidthStandard, R.string.InuBottomTabsWidthWide),
-                visible = { !MainTabsHelper.isMaterial },
-                onChange = BottomTabsSettings::changed,
-            )
-            toggle(InuConfig.BOTTOM_TABS_HIDE_BADGES, R.string.InuBottomTabsHideBadges, onChange = { page, _ -> BottomTabsSettings.changed(page) })
-            toggle(InuConfig.BOTTOM_TABS_HIDE_PROFILE_AVATAR, R.string.InuBottomTabsHideProfileAvatar, onChange = { page, _ -> BottomTabsSettings.changed(page) })
-            toggle(InuConfig.BOTTOM_TABS_HIDE_FADE, R.string.InuBottomTabsHideFade, onChange = { page, _ -> BottomTabsSettings.changed(page) })
-            slider(
-                InuConfig.IOS_BOTTOM_BAR_TRANSPARENCY, R.string.InuIosBottomBarTransparency,
-                0f, InuConfig.IOS_BOTTOM_BAR_MAX_TRANSPARENCY.toFloat(),
-                format = { "${it.toInt()}%" },
-                visible = { MainTabsHelper.isIos },
-                onChanged = BottomTabsSettings::refreshPreview,
-                onReleased = { desu.inugram.helpers.theme.GlassGlareHelper.invalidateLiquidGlass() },
-            )
-        }
-        section(R.string.Search, visible = visibleWhenShown) {
-            toggle(
-                InuConfig.BOTTOM_TABS_SEARCH_SEPARATE, R.string.InuBottomTabsSeparateSearch, R.string.InuBottomTabsSeparateSearchInfo,
-                visible = { !MainTabsHelper.isMaterial },
-                onChange = BottomTabsSettings::onSeparateSearchChanged,
-            )
-            toggle(
-                InuConfig.BOTTOM_TABS_HIDE_TOP_SEARCH, R.string.InuBottomTabsHideTopSearch, R.string.InuBottomTabsHideTopSearchInfo,
-                onChange = { page, _ -> page.showRestart() },
-            )
-        }
-        section(R.string.InuChatNavigation, visible = visibleWhenShown) {
-            toggle(
-                InuConfig.BOTTOM_TABS_HIDE_ON_SCROLL, R.string.InuBottomTabsHideOnScroll, R.string.InuBottomTabsHideOnScrollInfo,
-                onChange = { page, _ -> BottomTabsSettings.refreshPreview(page) },
-            )
-            toggle(InuConfig.BOTTOM_TABS_DISABLE_PROFILE_SWIPE, R.string.InuBottomTabsDisableProfileSwipe, R.string.InuBottomTabsDisableProfileSwipeInfo)
-            button(
-                "start-tab", R.string.InuStartTab,
-                value = { BottomTabsSettings.startTabLabel() },
-                click = { page, _ -> BottomTabsSettings.showStartTab(page) },
-            )
-            toggle(
-                InuConfig.IOS_CHATS_TAB_RETURNS_TO_FIRST_FOLDER, R.string.InuIosChatsTabFirstFolder, R.string.InuIosChatsTabFirstFolderInfo,
-                visible = { MainTabsHelper.isIos },
-            )
-        }
-        section(visible = visibleWhenShown) {
-            button(
-                "bottom-tabs-reset", R.string.InuMainTabsCustomizeReset, R.drawable.entiny_backup_reset,
-                click = { page, _ -> BottomTabsSettings.resetMainTabs(page) },
-            )
+        tab(R.string.InuSettingsTabBehavior) {
+            section(visible = visibleWhenShown) {
+                toggle(
+                    InuConfig.BOTTOM_TABS_HIDE_ON_SCROLL, R.string.InuBottomTabsHideOnScroll, R.string.InuBottomTabsHideOnScrollInfo,
+                    onChange = { page, _ -> BottomTabsSettings.refreshPreview(page) },
+                )
+                toggle(InuConfig.BOTTOM_TABS_DISABLE_PROFILE_SWIPE, R.string.InuBottomTabsDisableProfileSwipe, R.string.InuBottomTabsDisableProfileSwipeInfo)
+                toggle(
+                    InuConfig.IOS_CHATS_TAB_RETURNS_TO_FIRST_FOLDER, R.string.InuIosChatsTabFirstFolder, R.string.InuIosChatsTabFirstFolderInfo,
+                    visible = { MainTabsHelper.isIos },
+                )
+            }
         }
     }
 

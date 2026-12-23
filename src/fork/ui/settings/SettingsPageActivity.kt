@@ -140,12 +140,17 @@ abstract class SettingsPageActivity : UniversalFragment() {
     protected open fun getListExtraBottomPadding(): Int =
         if (stickyButtonContainer != null) dp(STICKY_BUTTON_HEIGHT) else 0
 
+    protected open fun getListExtraTopPadding(): Int = 0
+
+    protected open fun onHeaderTopChanged(top: Int) {}
+
     protected fun updateListPadding() {
+        onHeaderTopChanged(mSystemInsets.top + ActionBar.getCurrentActionBarHeight())
         BaseFragmentSimpleGlass.setListViewParams(
             listView ?: return,
             mSystemInsets.top,
             mSystemInsets.bottom,
-            ActionBar.getCurrentActionBarHeight(),
+            ActionBar.getCurrentActionBarHeight() + getListExtraTopPadding(),
             getListExtraBottomPadding() + keyboardOverlap,
         )
     }
@@ -250,6 +255,17 @@ abstract class SettingsPageActivity : UniversalFragment() {
                 val activity = parentActivity ?: return@createSimpleBulletin
                 InuUtils.restartApp(activity)
             }
+            .show()
+    }
+
+    protected fun showRestartBulletinOnExit() {
+        val activity = parentActivity ?: LaunchActivity.instance ?: return
+        BulletinFactory.global()
+            .createSimpleBulletin(
+                R.raw.chats_infotip,
+                LocaleController.getString(R.string.InuRestartRequired),
+                LocaleController.getString(R.string.InuRestartNow)
+            ) { InuUtils.restartApp(activity) }
             .show()
     }
 

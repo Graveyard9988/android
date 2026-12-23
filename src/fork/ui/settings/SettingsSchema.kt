@@ -2,15 +2,21 @@ package desu.inugram.ui.settings
 
 import android.content.Context
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.ui.ChipsRow
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -87,9 +93,16 @@ class Section(
     val rows: List<Row>,
     val visible: (() -> Boolean)? = null,
     val notice: Boolean = false,
+    val tab: Int = 0,
 ) {
     val id: Int = InuUtils.generateId()
 }
+
+class SchemaPreview(
+    val heightDp: Int,
+    val visible: () -> Boolean,
+    val view: (SchemaPageActivity) -> View,
+)
 
 class Schema(
     val slug: String,
@@ -97,6 +110,8 @@ class Schema(
     val iconRes: Int,
     val sections: List<Section>,
     val parentTitleRes: Int = 0,
+    val tabs: List<Int> = emptyList(),
+    val preview: SchemaPreview? = null,
 ) {
     val rows: List<Row> = sections.flatMap { it.rows }
     internal val groupRows: List<Row.Group> = rows.filterIsInstance<Row.Group>()
@@ -280,6 +295,19 @@ class SectionBuilder {
 
 class SchemaBuilder {
     val sections = ArrayList<Section>()
+    val tabs = ArrayList<Int>()
+    var preview: SchemaPreview? = null
+    private var tab = 0
+
+    fun preview(heightDp: Int, visible: () -> Boolean = { true }, view: (SchemaPageActivity) -> View) {
+        preview = SchemaPreview(heightDp, visible, view)
+    }
+
+    fun tab(titleRes: Int, build: SchemaBuilder.() -> Unit) {
+        tab = tabs.size
+        tabs.add(titleRes)
+        build()
+    }
 
     fun section(
         headerRes: Int = 0,
@@ -287,16 +315,20 @@ class SchemaBuilder {
         visible: (() -> Boolean)? = null,
         build: SectionBuilder.() -> Unit,
     ) {
-        sections.add(Section(headerRes, footerRes, SectionBuilder().apply(build).rows, visible))
+        sections.add(Section(headerRes, footerRes, SectionBuilder().apply(build).rows, visible, tab = tab))
     }
 
-    fun notice(textRes: Int) {
-        sections.add(Section(0, textRes, emptyList(), notice = true))
+    fun notice(textRes: Int, visible: (() -> Boolean)? = null) {
+        sections.add(Section(0, textRes, emptyList(), visible, notice = true, tab = tab))
     }
 }
 
-fun schema(slug: String, titleRes: Int, iconRes: Int, parentTitleRes: Int = 0, build: SchemaBuilder.() -> Unit): Schema =
-    Schema(slug, titleRes, iconRes, SchemaBuilder().apply(build).sections, parentTitleRes)
+private const val TABS_HEIGHT_DP = 52
+
+fun schema(slug: String, titleRes: Int, iconRes: Int, parentTitleRes: Int = 0, build: SchemaBuilder.() -> Unit): Schema {
+    val builder = SchemaBuilder().apply(build)
+    return Schema(slug, titleRes, iconRes, builder.sections, parentTitleRes, builder.tabs, builder.preview)
+}
 
 class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActivity() {
     private val reorderSections = mutableListOf<Row.Reorder>()
@@ -308,6 +340,16 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
 
     override val expandableGroups: List<ExpandableBoolGroup> get() = groups.values.toList()
 
+    private var currentTab = 0
+    private var header: LinearLayout? = null
+    private var tabsRow: ChipsRow? = null
+    private var restartPending = false
+
+    override fun withHighlight(itemId: Int): SettingsPageActivity {
+        schema.sections.firstOrNull { section -> section.rows.any { it.id == itemId } }?.let { currentTab = it.tab }
+        return super.withHighlight(itemId)
+    }
+
     override fun getTitle(): CharSequence = LocaleController.getString(schema.titleRes)
 
     override fun createView(context: Context): View = super.createView(context).also {
@@ -316,6 +358,74 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
             listView.setReorderLongPressEnabled(true)
             listView.listenReorder { index, items -> reorderSections.getOrNull(index)?.save?.invoke(this, items) }
         }
+        if (schema.preview != null || schema.tabs.isNotEmpty()) attachHeader(it as FrameLayout)
+    }
+
+    private fun attachHeader(root: FrameLayout) {
+        val context = root.context
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
+            isClickable = true
+        }
+        schema.preview?.let { preview ->
+            val view = preview.view(this)
+            (view.parent as? ViewGroup)?.removeView(view)
+            FrameLayout(context).apply {
+                background = Theme.createRoundRectDrawable(AndroidUtilities.dp(16f), Theme.getColor(Theme.key_windowBackgroundWhite))
+                addView(view, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+                column.addView(this, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, preview.heightDp, 12f, 8f, 12f, 0f))
+            }
+        }
+        tabsRow = if (schema.tabs.isEmpty()) null else ChipsRow(context).also { row ->
+            row.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
+            column.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, TABS_HEIGHT_DP))
+            bindTabs(row)
+        }
+        header = column
+        root.addView(column, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP))
+        updateHeader()
+        updateListPadding()
+    }
+
+    private fun bindTabs(row: ChipsRow) {
+        row.bind(schema.tabs.map { LocaleController.getString(it) }, currentTab) { which ->
+            if (which == currentTab) return@bind
+            currentTab = which
+            bindTabs(row)
+            refresh()
+            listView.layoutManager.scrollToPositionWithOffset(0, 0)
+        }
+    }
+
+    private val headerVisible: Boolean get() = schema.preview?.visible?.invoke() != false
+
+    private fun updateHeader() {
+        val column = header ?: return
+        val visibility = if (headerVisible) View.VISIBLE else View.GONE
+        if (!headerVisible && currentTab != 0) {
+            currentTab = 0
+            tabsRow?.let { bindTabs(it) }
+        }
+        if (column.visibility != visibility) {
+            column.visibility = visibility
+            updateListPadding()
+        }
+        schema.preview?.view?.invoke(this)
+    }
+
+    override fun getListExtraTopPadding(): Int {
+        if (header == null || !headerVisible) return 0
+        val preview = schema.preview?.let { AndroidUtilities.dp(it.heightDp + 8f) } ?: 0
+        return preview + if (schema.tabs.isEmpty()) 0 else AndroidUtilities.dp(TABS_HEIGHT_DP.toFloat())
+    }
+
+    override fun onHeaderTopChanged(top: Int) {
+        val column = header ?: return
+        val params = column.layoutParams as FrameLayout.LayoutParams
+        if (params.topMargin == top) return
+        params.topMargin = top
+        column.layoutParams = params
     }
 
     override fun onResume() {
@@ -327,7 +437,16 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         listView?.adapter?.update(true)
     }
 
-    fun showRestart() = showRestartBulletin()
+    // entiny: tabbed pages ask for a restart once, on the way out, instead of after every tap
+    fun showRestart() {
+        if (schema.tabs.isEmpty()) showRestartBulletin() else restartPending = true
+    }
+
+    override fun onFragmentDestroy() {
+        super.onFragmentDestroy()
+        if (restartPending) showRestartBulletinOnExit()
+        restartPending = false
+    }
 
     fun rebuildSoft() = softRebuild()
 
@@ -360,7 +479,9 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         reorderSections.clear()
+        updateHeader()
         for (section in schema.sections) {
+            if (schema.tabs.isNotEmpty() && section.tab != currentTab) continue
             if (section.visible?.invoke() == false) continue
             val rows = section.rows.filter { it.visible?.invoke() != false }
             if (rows.isEmpty() && !section.notice) continue
