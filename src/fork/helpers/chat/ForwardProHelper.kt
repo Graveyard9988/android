@@ -564,6 +564,7 @@ object ForwardProHelper {
         private val edited = batches.singleOrNull()?.rich
         val hasRichEdit get() = edited != null
         private var converted = false
+        private var staged: Runnable? = null
 
         fun confirmConversion(resume: Runnable): Boolean {
             val rich = edited ?: return false
@@ -582,9 +583,18 @@ object ForwardProHelper {
         ): Runnable? {
             val rich = edited ?: return null
             val source = messages.single()
-            if (converted) return RichCopyHelper.prepareText(account, rich, source, did, topic, notify, date, mono, repeat, stars)
-            if (!owner.messagesController.richEditorAllowed()) return null
-            return RichCopyHelper.prepareRichCopy(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+            val action = when {
+                converted -> RichCopyHelper.prepareText(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+                owner.messagesController.richEditorAllowed() -> RichCopyHelper.prepareRichCopy(account, rich, source, did, topic, notify, date, mono, repeat, stars)
+                else -> null
+            } ?: return null
+            staged = action
+            return Runnable {
+                if (staged === action) {
+                    staged = null
+                    action.run()
+                }
+            }
         }
 
         fun canSend(did: Long): Boolean {
