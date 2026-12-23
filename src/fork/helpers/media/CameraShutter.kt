@@ -18,7 +18,7 @@ object CameraShutter {
                 if (mute) muted[camera] = true else muted.remove(camera)
             }
         } catch (_: RuntimeException) {
-            muted.remove(camera)
+            if (mute) muted[camera] = true
         }
     }
 }
