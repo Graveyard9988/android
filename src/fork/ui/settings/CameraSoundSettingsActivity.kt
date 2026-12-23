@@ -319,6 +319,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
             aliases = listOf("camera", "round video", "voice", "round-new-recorder"),
             parentTitleRes = R.string.InuMediaAndCalls,
             entries = listOf(
+                SearchRegistry.Entry("attach-hide-menu", R.string.InuAttachHideMenu, BUTTON_ATTACH_HIDE_MENU),
                 SearchRegistry.Entry("attach-camera-mode", R.string.InuAttachCameraMode, BUTTON_ATTACH_CAMERA_MODE),
                 SearchRegistry.Entry("chat-voice-in-attach", R.string.InuChatVoiceInAttach, TOGGLE_CHAT_VOICE_IN_ATTACH),
                 SearchRegistry.Entry("attach-camera-square", R.string.InuAttachCameraSquare, TOGGLE_ATTACH_CAMERA_SQUARE),

@@ -234,6 +234,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             factory = ::AntiDeletionSettingsActivity,
             parentTitleRes = R.string.InuRootPrivacy,
             entries = listOf(
+                SearchRegistry.Entry("photo-history-quality", R.string.InuPhotoHistoryQuality, BUTTON_PHOTO_QUALITY),
                 SearchRegistry.Entry("archive-scope", R.string.InuArchiveScope, BUTTON_ARCHIVE_SCOPE),
                 SearchRegistry.Entry("archive-scope-edited", R.string.InuArchiveScope, BUTTON_SCOPE_EDITED),
                 SearchRegistry.Entry("archive-media-enabled", R.string.InuArchiveAttachmentsSave, TOGGLE_ARCHIVE_MEDIA_ENABLED, listOf("archive-scope-media")),

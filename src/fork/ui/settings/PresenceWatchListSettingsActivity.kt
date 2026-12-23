@@ -1,6 +1,7 @@
 package desu.inugram.ui.settings
 
 import android.view.View
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.DialogPicker
 import desu.inugram.helpers.InuDatabaseHelper
 import desu.inugram.helpers.InuUtils
@@ -223,6 +224,20 @@ class PresenceWatchListSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ADD = InuUtils.generateId()
         private val BUTTON_CLEAR_ALL_LOGS = InuUtils.generateId()
         private const val USER_BASE = 26000
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "presence-watch-list",
+            titleRes = R.string.InuPresenceWatchList,
+            iconRes = R.drawable.entiny_profile_accounts,
+            factory = ::PresenceWatchListSettingsActivity,
+            parentTitleRes = R.string.InuRootPrivacy,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("presence-watch-add", R.string.InuPresenceWatchAdd, BUTTON_ADD),
+                SearchRegistry.Entry("presence-clear-logs", R.string.InuPresenceClearAllLogs, BUTTON_CLEAR_ALL_LOGS),
+            ),
+        )
         private var cachedLogFormatLocale: Locale? = null
         private var cachedLogFormat: SimpleDateFormat? = null
 

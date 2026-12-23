@@ -1,6 +1,7 @@
 package desu.inugram
 
 import android.content.Intent
+import desu.inugram.helpers.archive.ArchiveScope
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
 import desu.inugram.ui.BookmarksManagerActivity
@@ -10,9 +11,15 @@ import desu.inugram.ui.settings.AiSettingsActivity
 import desu.inugram.ui.settings.AiSummarySettingsActivity
 import desu.inugram.ui.settings.AiVoiceSettingsActivity
 import desu.inugram.ui.settings.AntiDeletionSettingsActivity
+import desu.inugram.ui.settings.ArchiveLimitsActivity
+import desu.inugram.ui.settings.ArchiveScopeActivity
 import desu.inugram.ui.settings.BackupSettingsActivity
 import desu.inugram.ui.settings.CacheManagementSettingsActivity
 import desu.inugram.ui.settings.CameraSoundSettingsActivity
+import desu.inugram.ui.settings.HiddenSendersSettingsActivity
+import desu.inugram.ui.settings.LocalNamesSettingsActivity
+import desu.inugram.ui.settings.PinnedReactionsActivity
+import desu.inugram.ui.settings.PresenceWatchListSettingsActivity
 import desu.inugram.ui.settings.Schemas
 import desu.inugram.ui.settings.ChatHeaderSettingsActivity
 import desu.inugram.ui.settings.ChatMenuOrderActivity
@@ -34,8 +41,11 @@ import desu.inugram.ui.settings.ProfileInfoMenuOrderActivity
 import desu.inugram.ui.settings.ProfileSettingsMenuOrderActivity
 import desu.inugram.ui.settings.RegexFilterSettingsActivity
 import desu.inugram.ui.settings.SettingsPageActivity
+import desu.inugram.ui.settings.TranslateProviderSettingsActivity
 import desu.inugram.ui.settings.TranslatorSettingsActivity
+import desu.inugram.ui.settings.TypingSpoofQuickListSettingsActivity
 import desu.inugram.ui.settings.WeatherLocationActivity
+import desu.inugram.ui.settings.WebPreviewReplacementsActivity
 import desu.inugram.ui.settings.fonts.FontStackActivity
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import org.telegram.messenger.LocaleController
@@ -133,6 +143,15 @@ object SearchRegistry {
             add(WeatherLocationActivity.PAGE)
             add(RegexFilterSettingsActivity.PAGE)
             add(ParanoiaActivity.PAGE)
+            add(LocalNamesSettingsActivity.PAGE)
+            add(ArchiveLimitsActivity.PAGE)
+            add(WebPreviewReplacementsActivity.PAGE)
+            add(PinnedReactionsActivity.PAGE)
+            add(HiddenSendersSettingsActivity.PAGE)
+            add(PresenceWatchListSettingsActivity.PAGE)
+            add(TypingSpoofQuickListSettingsActivity.PAGE)
+            add(TranslateProviderSettingsActivity.PAGE)
+            for (kind in ArchiveScope.Kind.entries) add(ArchiveScopeActivity.page(kind))
         }
     }
 

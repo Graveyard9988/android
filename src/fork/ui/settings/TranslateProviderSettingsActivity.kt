@@ -1,5 +1,6 @@
 package desu.inugram.ui.settings
 
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.translate.engine.GoogleWebProvider
 import android.text.InputType
 import android.view.View
@@ -126,16 +127,9 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
     private var contextSlider: SliderCell? = null
     private var temperatureSlider: SliderCell? = null
 
-    private val TEST = InuUtils.generateId()
-    private val PROFILE = InuUtils.generateId()
-    private val PROFILE_MODEL = InuUtils.generateId()
-    private val STYLE = InuUtils.generateId()
-    private val OFFLINE = InuUtils.generateId()
     private var testing = false
     private val styles = intArrayOf(R.string.Default, R.string.InuTranslateNatural, R.string.InuTranslateLiteral,
         R.string.InuTranslateBusiness, R.string.InuTranslateCasual, R.string.InuTranslateTechnical, R.string.InuTranslateCustom)
-    private val BUTTON_DETECT_LLM = InuUtils.generateId()
-    private val BUTTON_PICK_MODEL = InuUtils.generateId()
 
     // entiny: a value is edited in a dialog, not inline, so the keyboard never covers a field in the middle of the list
     private class Field(
@@ -353,5 +347,31 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
     companion object {
         private const val PROVIDER_BASE = 24000
         private const val PLUGIN_BASE = 24100
+        private val TEST = InuUtils.generateId()
+        private val PROFILE = InuUtils.generateId()
+        private val PROFILE_MODEL = InuUtils.generateId()
+        private val STYLE = InuUtils.generateId()
+        private val OFFLINE = InuUtils.generateId()
+        private val BUTTON_DETECT_LLM = InuUtils.generateId()
+        private val BUTTON_PICK_MODEL = InuUtils.generateId()
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "translate-provider-page",
+            titleRes = R.string.InuTranslateProvider,
+            iconRes = R.drawable.entiny_globe,
+            factory = ::TranslateProviderSettingsActivity,
+            parentTitleRes = R.string.InuAiAndTranslator,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("translate-test", R.string.InuTranslateTest, TEST),
+                SearchRegistry.Entry("translate-provider-offline", R.string.InuTranslateOffline, OFFLINE),
+                SearchRegistry.Entry("translate-llm-profile", R.string.InuAiFeatureProvider, PROFILE),
+                SearchRegistry.Entry("translate-llm-model", R.string.InuTranslateLlmModel, PROFILE_MODEL),
+                SearchRegistry.Entry("translate-llm-detect", R.string.InuAiProviderDetect, BUTTON_DETECT_LLM),
+                SearchRegistry.Entry("translate-llm-pick-model", R.string.InuAiModelPickerTitle, BUTTON_PICK_MODEL),
+                SearchRegistry.Entry("translate-llm-style", R.string.InuTranslateStyle, STYLE),
+            ),
+        )
     }
 }

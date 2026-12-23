@@ -2,6 +2,7 @@ package desu.inugram.ui.settings
 
 import android.os.Bundle
 import android.view.View
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.DialogPicker
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.BlockedMessagesHelper
@@ -177,5 +178,19 @@ class HiddenSendersSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ADD = InuUtils.generateId()
         private val BUTTON_CLEAR_ALL = InuUtils.generateId()
         private const val PEER_BASE = 27000
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "shadow-ban-list-page",
+            titleRes = R.string.InuShadowBanList,
+            iconRes = R.drawable.entiny_user_x,
+            factory = ::HiddenSendersSettingsActivity,
+            parentTitleRes = R.string.InuRootChats,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("shadow-ban-add", R.string.InuShadowBanAddFromChats, BUTTON_ADD),
+                SearchRegistry.Entry("shadow-ban-clear", R.string.InuShadowBanClearAll, BUTTON_CLEAR_ALL),
+            ),
+        )
     }
 }

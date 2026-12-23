@@ -1,6 +1,7 @@
 package desu.inugram.ui.settings
 
 import android.view.View
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.archive.ArchiveScope
 import org.telegram.messenger.LocaleController
@@ -20,19 +21,19 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val mode = ArchiveScope.mode(kind)
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuArchiveScopeMode)))
-        items.add(UItem.asRadio(RADIO_ALL, LocaleController.getString(R.string.InuArchiveScopeModeAll)).setChecked(mode == ArchiveScope.MODE_ALL))
-        items.add(UItem.asRadio(RADIO_ONLY, LocaleController.getString(R.string.InuArchiveScopeModeOnly)).setChecked(mode == ArchiveScope.MODE_ONLY))
+        items.add(UItem.asRadio(RADIO_ALL[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeModeAll)).setChecked(mode == ArchiveScope.MODE_ALL))
+        items.add(UItem.asRadio(RADIO_ONLY[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeModeOnly)).setChecked(mode == ArchiveScope.MODE_ONLY))
         items.add(UItem.asShadow(LocaleController.getString(if (never) R.string.InuArchiveScopeInfoAll else R.string.InuArchiveScopeInfoOnly)))
 
         val entry = ArchiveScope.entry(kind, never)
         items.add(UItem.asHeader(LocaleController.getString(if (never) R.string.InuArchiveScopeNever else R.string.InuArchiveScopeAlways)))
-        items.add(UItem.asButton(BUTTON_ADD, R.drawable.msg2_chats_add, LocaleController.getString(R.string.InuArchiveScopeAdd)))
+        items.add(UItem.asButton(BUTTON_ADD[kind.ordinal], R.drawable.msg2_chats_add, LocaleController.getString(R.string.InuArchiveScopeAdd)))
         for ((flag, type, label) in typeRows()) {
             if (entry.flags and flag != 0) items.add(UItem.asFilterChat(true, label, type, flag))
         }
         for (id in entry.ids) items.add(UItem.asFilterChat(true, id))
-        items.add(UItem.asCheck(CHECK_SECRET, LocaleController.getString(R.string.InuArchiveScopeSecret)).setChecked(entry.flags and ArchiveScope.FLAG_SECRET != 0))
-        items.add(UItem.asCheck(CHECK_BOTS_IN_GROUPS, LocaleController.getString(R.string.InuArchiveScopeBotsInGroups)).setChecked(entry.flags and ArchiveScope.FLAG_BOT_IN_GROUP != 0))
+        items.add(UItem.asCheck(CHECK_SECRET[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeSecret)).setChecked(entry.flags and ArchiveScope.FLAG_SECRET != 0))
+        items.add(UItem.asCheck(CHECK_BOTS_IN_GROUPS[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeBotsInGroups)).setChecked(entry.flags and ArchiveScope.FLAG_BOT_IN_GROUP != 0))
         items.add(UItem.asShadow(null))
     }
 
@@ -68,11 +69,11 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
             return
         }
         when (item.id) {
-            RADIO_ALL -> setMode(ArchiveScope.MODE_ALL)
-            RADIO_ONLY -> setMode(ArchiveScope.MODE_ONLY)
-            BUTTON_ADD -> addChats()
-            CHECK_SECRET -> toggleExtra(ArchiveScope.FLAG_SECRET)
-            CHECK_BOTS_IN_GROUPS -> toggleExtra(ArchiveScope.FLAG_BOT_IN_GROUP)
+            RADIO_ALL[kind.ordinal] -> setMode(ArchiveScope.MODE_ALL)
+            RADIO_ONLY[kind.ordinal] -> setMode(ArchiveScope.MODE_ONLY)
+            BUTTON_ADD[kind.ordinal] -> addChats()
+            CHECK_SECRET[kind.ordinal] -> toggleExtra(ArchiveScope.FLAG_SECRET)
+            CHECK_BOTS_IN_GROUPS[kind.ordinal] -> toggleExtra(ArchiveScope.FLAG_BOT_IN_GROUP)
         }
     }
 
@@ -88,11 +89,30 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
 
     companion object {
         private val STOCK_FLAGS = MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS
-        private val RADIO_ALL = InuUtils.generateId()
-        private val RADIO_ONLY = InuUtils.generateId()
-        private val BUTTON_ADD = InuUtils.generateId()
-        private val CHECK_SECRET = InuUtils.generateId()
-        private val CHECK_BOTS_IN_GROUPS = InuUtils.generateId()
+        private val RADIO_ALL = IntArray(ArchiveScope.Kind.entries.size) { InuUtils.generateId() }
+        private val RADIO_ONLY = IntArray(ArchiveScope.Kind.entries.size) { InuUtils.generateId() }
+        private val BUTTON_ADD = IntArray(ArchiveScope.Kind.entries.size) { InuUtils.generateId() }
+        private val CHECK_SECRET = IntArray(ArchiveScope.Kind.entries.size) { InuUtils.generateId() }
+        private val CHECK_BOTS_IN_GROUPS = IntArray(ArchiveScope.Kind.entries.size) { InuUtils.generateId() }
+
+        fun page(kind: ArchiveScope.Kind): SearchRegistry.Page {
+            val name = if (kind == ArchiveScope.Kind.DELETED) "deleted" else "edits"
+            return SearchRegistry.Page(
+                slug = "archive-scope-$name",
+                titleRes = titleRes(kind),
+                iconRes = R.drawable.entiny_saved_messages,
+                factory = { ArchiveScopeActivity(kind) },
+                parentTitleRes = R.string.InuRootPrivacy,
+                autoCollect = false,
+                entries = listOf(
+                    SearchRegistry.Entry("archive-scope-$name-all", R.string.InuArchiveScopeModeAll, RADIO_ALL[kind.ordinal]),
+                    SearchRegistry.Entry("archive-scope-$name-only", R.string.InuArchiveScopeModeOnly, RADIO_ONLY[kind.ordinal]),
+                    SearchRegistry.Entry("archive-scope-$name-add", R.string.InuArchiveScopeAdd, BUTTON_ADD[kind.ordinal]),
+                    SearchRegistry.Entry("archive-scope-$name-secret", R.string.InuArchiveScopeSecret, CHECK_SECRET[kind.ordinal]),
+                    SearchRegistry.Entry("archive-scope-$name-bots", R.string.InuArchiveScopeBotsInGroups, CHECK_BOTS_IN_GROUPS[kind.ordinal]),
+                ),
+            )
+        }
 
         private fun titleRes(kind: ArchiveScope.Kind): Int = when (kind) {
             ArchiveScope.Kind.DELETED -> R.string.InuSaveDeletedMessages

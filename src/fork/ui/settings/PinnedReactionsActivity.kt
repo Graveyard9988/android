@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.text.SpannableStringBuilder
 import android.util.TypedValue
 import android.view.Gravity
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.vibration.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -669,5 +670,20 @@ class PinnedReactionsActivity : SettingsPageActivity() {
         private val TOGGLE_ENABLED = InuUtils.generateId()
         private val BUTTON_COPY_SERVER = InuUtils.generateId()
         private val BUTTON_REMOVE_ALL = InuUtils.generateId()
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "pinned-reactions-page",
+            titleRes = R.string.InuPinnedReactions,
+            iconRes = R.drawable.entiny_smile,
+            factory = ::PinnedReactionsActivity,
+            parentTitleRes = R.string.InuRootChats,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("pinned-reactions-enabled", R.string.InuPinnedReactions, TOGGLE_ENABLED),
+                SearchRegistry.Entry("pinned-reactions-copy-server", R.string.InuPinnedReactionsCopyServer, BUTTON_COPY_SERVER),
+                SearchRegistry.Entry("pinned-reactions-remove-all", R.string.InuPinnedReactionsRemoveAll, BUTTON_REMOVE_ALL),
+            ),
+        )
     }
 }

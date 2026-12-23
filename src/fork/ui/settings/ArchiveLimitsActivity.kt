@@ -2,6 +2,7 @@ package desu.inugram.ui.settings
 
 import android.view.View
 import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.archive.ArchiveFiles
 import desu.inugram.helpers.archive.ArchiveScope
@@ -175,5 +176,22 @@ class ArchiveLimitsActivity : SettingsPageActivity() {
         private val BUTTON_ORPHANS = InuUtils.generateId()
         private val BUTTON_DELETE_ALL = InuUtils.generateId()
         private val TOGGLE_PUBLIC = InuUtils.generateId()
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "archive-limits",
+            titleRes = R.string.InuArchiveAttachments,
+            iconRes = R.drawable.entiny_saved_messages,
+            factory = ::ArchiveLimitsActivity,
+            parentTitleRes = R.string.InuRootPrivacy,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("archive-files", R.string.InuCacheMediaCategory, BUTTON_FILES),
+                SearchRegistry.Entry("archive-quota", R.string.InuArchiveQuota, BUTTON_QUOTA),
+                SearchRegistry.Entry("archive-media-public", R.string.InuArchiveMediaPublic, TOGGLE_PUBLIC),
+                SearchRegistry.Entry("archive-orphans", R.string.InuArchiveOrphans, BUTTON_ORPHANS),
+                SearchRegistry.Entry("archive-delete-all", R.string.InuArchiveDeleteAll, BUTTON_DELETE_ALL),
+            ),
+        )
     }
 }

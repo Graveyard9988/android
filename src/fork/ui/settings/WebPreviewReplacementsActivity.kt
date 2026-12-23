@@ -6,6 +6,7 @@ import android.view.View
 import org.telegram.ui.Components.EditTextBoldCursor
 import android.widget.LinearLayout
 import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.WebPreviewHelper
 import org.telegram.messenger.AndroidUtilities
@@ -209,6 +210,22 @@ class WebPreviewReplacementsActivity : SettingsPageActivity() {
         private val BUTTON_ADD = InuUtils.generateId()
         private val BUTTON_RESET = InuUtils.generateId()
         private const val ITEM_BASE = 10000
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "web-preview-replacements-page",
+            titleRes = R.string.InuWebPreviewReplacements,
+            iconRes = R.drawable.entiny_link,
+            factory = ::WebPreviewReplacementsActivity,
+            parentTitleRes = R.string.InuRootChats,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("web-preview-enabled", R.string.InuWebPreviewEnabled, TOGGLE_ENABLED),
+                SearchRegistry.Entry("web-preview-on-paste", R.string.InuWebPreviewReplaceOnPaste, TOGGLE_ON_PASTE),
+                SearchRegistry.Entry("web-preview-add", R.string.InuWebPreviewAdd, BUTTON_ADD),
+                SearchRegistry.Entry("web-preview-reset", R.string.InuWebPreviewReset, BUTTON_RESET),
+            ),
+        )
 
         private fun dp(value: Int) = AndroidUtilities.dp(value.toFloat())
     }

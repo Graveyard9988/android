@@ -4,6 +4,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.view.View
 import desu.inugram.InuConfig
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.DialogPicker
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.LocalEditHelper
@@ -170,5 +171,24 @@ class LocalNamesSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_LOCAL_MESSAGE_EDIT = InuUtils.generateId()
         private val BUTTON_CLEAR_EDITS = InuUtils.generateId()
         private const val ENTRY_BASE = 25000
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "local-names-page",
+            titleRes = R.string.InuLocalNames,
+            iconRes = R.drawable.entiny_profile_accounts,
+            factory = ::LocalNamesSettingsActivity,
+            parentTitleRes = R.string.InuRootInterface,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("local-names-enabled", R.string.InuLocalNames, TOGGLE_ENABLED),
+                SearchRegistry.Entry("local-message-edit", R.string.InuLocalMessageEdit, TOGGLE_LOCAL_MESSAGE_EDIT),
+                SearchRegistry.Entry("local-edits-clear", R.string.InuLocalEditsClear, BUTTON_CLEAR_EDITS),
+                SearchRegistry.Entry("local-names-add", R.string.InuLocalNamesAdd, BUTTON_ADD),
+                SearchRegistry.Entry("local-names-export", R.string.InuLocalNamesExport, BUTTON_EXPORT),
+                SearchRegistry.Entry("local-names-import", R.string.InuLocalNamesImport, BUTTON_IMPORT),
+                SearchRegistry.Entry("local-names-clear", R.string.InuLocalNamesClear, BUTTON_CLEAR),
+            ),
+        )
     }
 }

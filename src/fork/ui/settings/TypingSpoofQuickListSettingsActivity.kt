@@ -1,6 +1,7 @@
 package desu.inugram.ui.settings
 
 import android.view.View
+import desu.inugram.SearchRegistry
 import desu.inugram.helpers.DialogPicker
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.chat.TypingSpoofHelper
@@ -117,5 +118,18 @@ class TypingSpoofQuickListSettingsActivity : SettingsPageActivity() {
     companion object {
         private val BUTTON_ADD = InuUtils.generateId()
         private const val ROW_BASE = 27000
+
+        @JvmField
+        val PAGE = SearchRegistry.Page(
+            slug = "typing-spoof",
+            titleRes = R.string.InuTypingSpoof,
+            iconRes = R.drawable.entiny_typing_status,
+            factory = ::TypingSpoofQuickListSettingsActivity,
+            parentTitleRes = R.string.InuRootPrivacy,
+            autoCollect = false,
+            entries = listOf(
+                SearchRegistry.Entry("typing-spoof-add", R.string.InuTypingSpoofAddChat, BUTTON_ADD),
+            ),
+        )
     }
 }
