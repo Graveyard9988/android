@@ -3962,6 +3962,11 @@ author = "w2ppx very@eepy.today"
 date = "2026-12-12T22:23:41+03:00"
 message = "fix WebmEncoder native FFmpeg and FrameDrawer resource leaks"
 
+[patches."chat/local-instant-view.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-24T02:07:26+03:30"
+message = "Offer local Instant View when the first web page finishes loading."
+
 [patches."chat/forward-pro-comments.patch"]
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-20T20:47:41+03:30"

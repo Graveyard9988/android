@@ -474,6 +474,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI117 | more bulk actions in message selection mode | inherited | more bulk actions in message selection mode (save, translate, gallery, pin/unpin, no-quote forward) |
 | FI118 | three-dot menu in shared media selection mode | inherited | three-dot menu in shared media selection mode (save, gallery, no-quote forward, plugin actions) |
 | FI119 | in-place message translation | inherited | in-place message translation, with optional web preview translation, original-text appending and on-device source-language auto-detection (hides Translate when already in your language) |
+| FE251 | automatic instant view | active | locally extract readable articles on first load in the built-in browser |
 | FI120 | instant view pages translator | inherited | instant view pages translator |
 | FI121 | show original time/date in the forwarded header | inherited | show original time/date in the forwarded header, with regular, icon-only label, and compact one-line modes |
 | FI122 | show forward count next to the view count on channel posts | inherited | show forward count next to the view count on channel posts |
@@ -1183,6 +1184,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
 | E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
 | E591 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
+| E595 | local-instant-view | active | try local article extraction after the browser finishes loading | |
 | E592 | separate-database | active | hand the message archive over before telegram's database is deleted and offer to erase it on logout |  |
 | E593 | all-files-access | active | declare all files access so it can be granted in system settings | a user reported freezes without it |
 | E538 | kept-photo-loading | active | open saved photos, stickers, gifs and videos from the archive when the original cache entry is missing | |
