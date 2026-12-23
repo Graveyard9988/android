@@ -104,6 +104,29 @@ internal object AppearanceSchemas {
         section(R.string.InuDesignStyle) {
             link(R.string.InuMaterial3, R.drawable.entiny_material_three, value = { LocaleController.getString(R.string.InuMaterial3SettingsInfo) }, slug = "material3-open", chevron = true) { Material3SettingsActivity() }
             boolGroup(
+                "ios-ui", R.string.InuIosUI,
+                R.string.InuChatList to InuConfig.IOS_CHAT_LIST,
+                R.string.InuChatHeaderSettings to InuConfig.IOS_CHAT_HEADER,
+                R.string.InuMessageInput to InuConfig.IOS_INPUT_APPEARANCE,
+                R.string.InuIosButtonPlacement to InuConfig.IOS_INPUT_BUTTON_PLACEMENT,
+                R.string.InuIosMessageMenu to InuConfig.IOS_MESSAGE_MENU,
+                R.string.InuBottomTabs to InuConfig.IOS_BOTTOM_NAVIGATION_BAR,
+                infoRes = R.string.InuIosUIHint,
+                onChange = { page, changed ->
+                    if (InuConfig.IOS_CHAT_HEADER in changed && InuConfig.IOS_CHAT_HEADER.value) InuConfig.CENTER_TITLE_CHATS.value = true
+                    if (InuConfig.IOS_INPUT_APPEARANCE in changed) {
+                        if (InuConfig.IOS_INPUT_APPEARANCE.value) InuConfig.NON_ISLAND_CHAT_ELEMENTS.value = false
+                        InuHooks.syncChatInputRowHeight()
+                    }
+                    if (InuConfig.IOS_BOTTOM_NAVIGATION_BAR in changed && InuConfig.IOS_BOTTOM_NAVIGATION_BAR.value) {
+                        InuConfig.M3_BOTTOM_TABS.value = false
+                        InuConfig.BOTTOM_TABS_V2.value = false
+                    }
+                    page.rebuildAll()
+                    if (InuConfig.IOS_BOTTOM_NAVIGATION_BAR in changed) page.showRestartBulletin()
+                },
+            )
+            boolGroup(
                 "non-island-ui", R.string.InuNonIslandUI,
                 R.string.InuNonIslandFoldersBar to InuConfig.NON_ISLAND_FOLDERS_BAR,
                 R.string.InuNonIslandSharedMediaTabs to InuConfig.NON_ISLAND_SHARED_MEDIA_TABS,

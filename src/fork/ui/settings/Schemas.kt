@@ -44,6 +44,7 @@ object Schemas {
         "unified-avatar-radius" to listOf("unified-corner-radius"),
         "optimized-attachment-menu" to listOf("lightweight-attachment-animation"),
         "center-titles" to listOf("center-title-chats", "center-title-dialogs", "center-title-pages"),
+        "ios-ui" to listOf("ios-style", "ios-style-open"),
         "non-island-ui" to listOf("non-island-folders-bar", "non-island-shared-media-tabs", "non-island-global-search", "non-island-chat-elements", "hide-fade-view"),
         "profile-photo-gradient-fade" to listOf("disable-profile-avatar-blur"),
         "profile-new-design" to listOf(
@@ -66,7 +67,6 @@ object Schemas {
         "interface" to listOf("appearance", "home", "main-screen", "menus"),
         "dialogs" to listOf("recent-chats", "chat-preview-sheet"),
         "profile" to listOf("profile-accounts", "user-profile", "ios-profile", "ios-profile-open"),
-        "style" to listOf("ios-style", "ios-style-open"),
         "cleanup" to listOf("annoyances"),
         "bottom-tabs" to listOf("ios-bottom-tabs-open", "material3-bottom-tabs-open"),
         "chats-messages" to listOf("chats", "behavior", "messages", "messages-open"),
