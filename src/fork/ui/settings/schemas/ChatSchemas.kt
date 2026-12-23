@@ -30,89 +30,95 @@ internal object ChatSchemas {
     }
 
     val CHAT_INPUT = schema("chat-input", R.string.InuMessageInput, R.drawable.msg_edit, R.string.InuRootChats) {
-        section(footerRes = R.string.InuActionButtonStyleInfo) {
-            custom(null, R.string.InuMessageInput, build = ScreenSettingsHelpers::inputBarPreviewItem)
-            toggle(
-                InuConfig.IOS_INPUT_APPEARANCE, R.string.InuIosInputAppearance,
-                onChange = { page, on ->
-                    if (on) InuConfig.NON_ISLAND_CHAT_ELEMENTS.value = false
-                    InuHooks.syncChatInputRowHeight()
-                    ScreenSettingsHelpers.updateInputPreview(page)
-                    page.refresh()
-                },
-            )
-            toggle(
-                InuConfig.IOS_INPUT_BUTTON_PLACEMENT, R.string.InuIosButtonPlacement,
-                onChange = { page, _ ->
-                    ScreenSettingsHelpers.updateInputPreview(page)
-                    page.refresh()
-                },
-            )
-            button(
-                "action-button-style", R.string.InuActionButtonStyle,
-                value = { ScreenSettingsHelpers.actionButtonStyleLabel() },
-                click = { page, _ -> ScreenSettingsHelpers.showActionButtonStyle(page) },
-            )
-            toggle(
-                InuConfig.COMPACT_INPUT_SIZE, R.string.InuCompactInputSize, R.string.InuCompactInputSizeInfo,
-                visible = { InuConfig.IOS_INPUT_APPEARANCE.value },
-                onChange = { page, _ ->
-                    InuHooks.syncChatInputRowHeight()
-                    ScreenSettingsHelpers.updateInputPreview(page)
-                },
-            )
-            custom(
-                "commands-near-stickers", R.string.InuCommandsNearStickers,
-                visible = { InuConfig.IOS_INPUT_APPEARANCE.value && InuConfig.IOS_INPUT_BUTTON_PLACEMENT.value },
-                build = { page, id ->
-                    page.twoLineCheck(id, R.string.InuCommandsNearStickers, R.string.InuCommandsNearStickersInfo, InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.value, false)
-                },
-                click = { page, view ->
-                    view.updateSettingsCheck(InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.toggle())
-                    ScreenSettingsHelpers.updateInputPreview(page)
-                },
-            )
-        }
-        section(R.string.InuTranslateSectionSending) {
-            splitCheck("formatting-popup", R.string.InuFormattingPopup, R.string.InuFormattingPopupInfo, InuConfig.FORMATTING_POPUP) {
-                FormattingPopupActivity()
+        preview(view = ScreenSettingsHelpers::inputBarPreview)
+        tab(R.string.InuCategoryAppearance) {
+            section(footerRes = R.string.InuActionButtonStyleInfo) {
+                toggle(
+                    InuConfig.IOS_INPUT_APPEARANCE, R.string.InuIosInputAppearance,
+                    onChange = { page, on ->
+                        if (on) InuConfig.NON_ISLAND_CHAT_ELEMENTS.value = false
+                        InuHooks.syncChatInputRowHeight()
+                        ScreenSettingsHelpers.updateInputPreview(page)
+                        page.refresh()
+                    },
+                )
+                toggle(
+                    InuConfig.IOS_INPUT_BUTTON_PLACEMENT, R.string.InuIosButtonPlacement,
+                    onChange = { page, _ ->
+                        ScreenSettingsHelpers.updateInputPreview(page)
+                        page.refresh()
+                    },
+                )
+                button(
+                    "action-button-style", R.string.InuActionButtonStyle,
+                    value = { ScreenSettingsHelpers.actionButtonStyleLabel() },
+                    click = { page, _ -> ScreenSettingsHelpers.showActionButtonStyle(page) },
+                )
+                toggle(
+                    InuConfig.COMPACT_INPUT_SIZE, R.string.InuCompactInputSize, R.string.InuCompactInputSizeInfo,
+                    visible = { InuConfig.IOS_INPUT_APPEARANCE.value },
+                    onChange = { page, _ ->
+                        InuHooks.syncChatInputRowHeight()
+                        ScreenSettingsHelpers.updateInputPreview(page)
+                    },
+                )
+                custom(
+                    "commands-near-stickers", R.string.InuCommandsNearStickers,
+                    visible = { InuConfig.IOS_INPUT_APPEARANCE.value && InuConfig.IOS_INPUT_BUTTON_PLACEMENT.value },
+                    build = { page, id ->
+                        page.twoLineCheck(id, R.string.InuCommandsNearStickers, R.string.InuCommandsNearStickersInfo, InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.value, false)
+                    },
+                    click = { page, view ->
+                        view.updateSettingsCheck(InuConfig.IOS_INPUT_COMMANDS_NEAR_STICKERS.toggle())
+                        ScreenSettingsHelpers.updateInputPreview(page)
+                    },
+                )
             }
-            slider(InuConfig.CHAT_INPUT_MAX_LINES, R.string.InuChatInputMaxLines, 5f, 15f)
-            toggle(InuConfig.PASTE_PHOTO_IN_EDIT, R.string.InuPastePhotoInEdit)
-            toggle(InuConfig.CALCULATOR, R.string.InuCalculator, R.string.InuCalculatorInfo)
         }
-        section(R.string.InuSettingsSectionKeyboard) {
-            toggle(InuConfig.HIDE_KEYBOARD_ON_SCROLL, R.string.InuHideKeyboardOnScroll)
-            toggle(InuConfig.KEEP_KEYBOARD_WHILE_TYPING, R.string.InuKeepKeyboardWhileTyping, R.string.InuKeepKeyboardWhileTypingInfo)
+        tab(R.string.InuSettingsSectionSending) {
+            section(R.string.InuTranslateSectionSending) {
+                splitCheck("formatting-popup", R.string.InuFormattingPopup, R.string.InuFormattingPopupInfo, InuConfig.FORMATTING_POPUP) {
+                    FormattingPopupActivity()
+                }
+                slider(InuConfig.CHAT_INPUT_MAX_LINES, R.string.InuChatInputMaxLines, 5f, 15f)
+                toggle(InuConfig.PASTE_PHOTO_IN_EDIT, R.string.InuPastePhotoInEdit)
+                toggle(InuConfig.CALCULATOR, R.string.InuCalculator, R.string.InuCalculatorInfo)
+            }
+            section(R.string.InuSettingsSectionKeyboard) {
+                toggle(InuConfig.HIDE_KEYBOARD_ON_SCROLL, R.string.InuHideKeyboardOnScroll)
+                toggle(InuConfig.KEEP_KEYBOARD_WHILE_TYPING, R.string.InuKeepKeyboardWhileTyping, R.string.InuKeepKeyboardWhileTypingInfo)
+            }
+            section(R.string.InuSettingsSectionSending) {
+                toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
+                toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
+                toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
+            }
         }
-        section(R.string.InuSettingsSectionSending) {
-            toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
-            toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
-            toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
-        }
-        section(R.string.InuAnnoyancesChats) {
-            boolGroup(
-                "hide-bottom-bar", R.string.InuHideBottomBar,
-                R.string.InuHideBottomBarJoined to InuConfig.HIDE_BOTTOM_BAR_JOINED,
-                R.string.InuHideBottomBarNonJoinedGroups to InuConfig.HIDE_BOTTOM_BAR_NON_JOINED_GROUPS,
-                R.string.InuHideBottomBarReplies to InuConfig.HIDE_BOTTOM_BAR_REPLIES,
-                R.string.InuHideBottomBarPinned to InuConfig.HIDE_BOTTOM_BAR_PINNED,
-            )
-            toggle(InuConfig.HIDE_BOTTOM_BAR_NON_JOINED, R.string.InuHideJoinBar, R.string.InuHideJoinBarInfo)
-            toggle(InuConfig.CLASSIC_CHANNEL_BUTTON, R.string.InuClassicChannelButton, R.string.InuClassicChannelButtonInfo)
-            toggle(InuConfig.HIDE_SEND_AS_PICKER, R.string.InuHideSendAsPicker, R.string.InuHideSendAsPickerInfo)
-            toggle(InuConfig.HIDE_HASHTAG_SUGGESTIONS, R.string.InuHideHashtagSuggestions)
-            toggle(InuConfig.HIDE_RICH_EDITOR_BUTTON, R.string.InuHideRichEditorButton)
-        }
-        section(R.string.FilterBots) {
-            toggle(InuConfig.DISABLE_BOT_DRAFT_TOP, R.string.InuDisableBotDraftTop)
-            boolGroup(
-                "hide-bot-slash", R.string.InuHideBotSlash,
-                R.string.InuHideBotSlashGroups to InuConfig.HIDE_BOT_SLASH_GROUPS,
-                R.string.InuHideBotSlashBots to InuConfig.HIDE_BOT_SLASH_BOTS,
-            )
-            toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebViewInput)
-            toggle(InuConfig.CONFIRM_BOT_COMMANDS, R.string.InuConfirmBotCommands)
+        tab(R.string.InuSettingsTabHide) {
+            section(R.string.InuAnnoyancesChats) {
+                boolGroup(
+                    "hide-bottom-bar", R.string.InuHideBottomBar,
+                    R.string.InuHideBottomBarJoined to InuConfig.HIDE_BOTTOM_BAR_JOINED,
+                    R.string.InuHideBottomBarNonJoinedGroups to InuConfig.HIDE_BOTTOM_BAR_NON_JOINED_GROUPS,
+                    R.string.InuHideBottomBarReplies to InuConfig.HIDE_BOTTOM_BAR_REPLIES,
+                    R.string.InuHideBottomBarPinned to InuConfig.HIDE_BOTTOM_BAR_PINNED,
+                )
+                toggle(InuConfig.HIDE_BOTTOM_BAR_NON_JOINED, R.string.InuHideJoinBar, R.string.InuHideJoinBarInfo)
+                toggle(InuConfig.CLASSIC_CHANNEL_BUTTON, R.string.InuClassicChannelButton, R.string.InuClassicChannelButtonInfo)
+                toggle(InuConfig.HIDE_SEND_AS_PICKER, R.string.InuHideSendAsPicker, R.string.InuHideSendAsPickerInfo)
+                toggle(InuConfig.HIDE_HASHTAG_SUGGESTIONS, R.string.InuHideHashtagSuggestions)
+                toggle(InuConfig.HIDE_RICH_EDITOR_BUTTON, R.string.InuHideRichEditorButton)
+            }
+            section(R.string.FilterBots) {
+                toggle(InuConfig.DISABLE_BOT_DRAFT_TOP, R.string.InuDisableBotDraftTop)
+                boolGroup(
+                    "hide-bot-slash", R.string.InuHideBotSlash,
+                    R.string.InuHideBotSlashGroups to InuConfig.HIDE_BOT_SLASH_GROUPS,
+                    R.string.InuHideBotSlashBots to InuConfig.HIDE_BOT_SLASH_BOTS,
+                )
+                toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebViewInput)
+                toggle(InuConfig.CONFIRM_BOT_COMMANDS, R.string.InuConfirmBotCommands)
+            }
         }
     }
 

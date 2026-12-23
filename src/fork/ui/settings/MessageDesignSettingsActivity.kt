@@ -52,18 +52,38 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
     override val expandableGroups: List<ExpandableBoolGroup> get() = listOf(customizeMessagesGroup, compactModeGroup)
 
+    override val headerTabs: List<Int> get() = listOf(R.string.InuCategoryAppearance, R.string.InuBubbles, R.string.InuSettingsTabOther)
+
+    override fun headerPreview(tab: Int): View? {
+        val context = context ?: return null
+        return messagePreview?.takeIf { it.context === context } ?: MessageDesignPreviewCell(context, this).also { messagePreview = it }
+    }
+
+    override fun tabOf(itemId: Int): Int = when (itemId) {
+        BUTTON_STICKER_SHAPE, SLIDER_STICKER_SIZE, BUTTON_STICKER_TIME, SLIDER_CHAT_INPUT_TEXT_SIZE, SLIDER_MESSAGE_TIME_SIZE -> 0
+        TOGGLE_SHOW_SPOILERS_DIRECTLY, BUTTON_TEXT_SPOILER_MODE, TOGGLE_SPOILER_EXTEND_TO_LINE_END, BUTTON_MEDIA_SPOILER_MODE,
+        TOGGLE_LINK_PREVIEW_SPOILER, TOGGLE_DISABLE_CHAT_BACKGROUNDS, TOGGLE_DISABLE_CHAT_THEMES, TOGGLE_DISABLE_BG_PARALLAX,
+        BUTTON_CLOCK_FORMAT, TOGGLE_SHOW_SECONDS, TOGGLE_DISABLE_ROUNDING, TOGGLE_CURRENCY_LENS, BUTTON_CURRENCY_LENS_TARGET,
+        -> TAB_OTHER
+        else -> TAB_BUBBLES
+    }
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val context = context ?: return
+        when (currentTab) {
+            TAB_BUBBLES -> {
+                items.add(UItem.asHeader(LocaleController.getString(R.string.InuBubbles)))
+                addBubbleControls(items)
+                addBubbleExtras(context, items)
+            }
 
-        if (messagePreview == null) messagePreview = MessageDesignPreviewCell(context, this)
-        items.add(UItem.asCustom(messagePreview))
-        items.add(UItem.asShadow(null))
-        addStickerControls(context, items)
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuMessageDesignTextAndTime)))
-        addTextControls(context, items)
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuBubbles)))
-        addBubbleControls(items)
-        addAdditionalControls(context, items)
+            TAB_OTHER -> addOtherControls(items)
+            else -> {
+                addStickerControls(context, items)
+                items.add(UItem.asHeader(LocaleController.getString(R.string.InuMessageDesignTextAndTime)))
+                addTextControls(context, items)
+            }
+        }
     }
 
     private fun addStickerControls(context: Context, items: ArrayList<UItem>) {
@@ -153,7 +173,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
     }
 
-    private fun addAdditionalControls(context: Context, items: ArrayList<UItem>) {
+    private fun addBubbleExtras(context: Context, items: ArrayList<UItem>) {
         if (widePostsPreview == null) widePostsPreview = WideChannelPostsPreviewCell(context, this)
         if (widePostsInsetSlider == null) {
             widePostsInsetSlider = SliderCell(
@@ -197,6 +217,12 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         customizeMessagesGroup.addTo(items) { listView?.adapter?.update(true) }
         items.add(UItem.asShadow(null))
 
+        items.add(UItem.asHeader(LocaleController.getString(R.string.CompactMode)))
+        compactModeGroup.addTo(items) { listView?.adapter?.update(true) }
+        items.add(UItem.asShadow(null))
+    }
+
+    private fun addOtherControls(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuSpoilers)))
         items.add(mkTwoLineCheckItem(TOGGLE_SHOW_SPOILERS_DIRECTLY, R.string.InuShowSpoilersDirectly, R.string.InuShowSpoilersDirectlyInfo, InuConfig.SHOW_SPOILERS_DIRECTLY.value))
         if (!InuConfig.SHOW_SPOILERS_DIRECTLY.value) {
@@ -217,10 +243,6 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
             )
             items.add(mkTwoLineCheckItem(TOGGLE_LINK_PREVIEW_SPOILER, R.string.InuLinkPreviewSpoiler, R.string.InuLinkPreviewSpoilerInfo, InuConfig.LINK_PREVIEW_SPOILER.value))
         }
-        items.add(UItem.asShadow(null))
-
-        items.add(UItem.asHeader(LocaleController.getString(R.string.CompactMode)))
-        compactModeGroup.addTo(items) { listView?.adapter?.update(true) }
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuChatBackgroundSection)))
@@ -473,6 +495,8 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        private const val TAB_BUBBLES = 1
+        private const val TAB_OTHER = 2
         private val BUTTON_STICKER_SHAPE = InuUtils.generateId()
         private val SLIDER_STICKER_SIZE = InuUtils.generateId()
         private val BUTTON_STICKER_TIME = InuUtils.generateId()

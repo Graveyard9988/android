@@ -2,21 +2,15 @@ package desu.inugram.ui.settings
 
 import android.content.Context
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
-import desu.inugram.ui.ChipsRow
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -100,7 +94,6 @@ class Section(
 
 class SchemaPreview(
     val heightDp: Int,
-    val visible: () -> Boolean,
     val view: (SchemaPageActivity) -> View,
 )
 
@@ -112,6 +105,8 @@ class Schema(
     val parentTitleRes: Int = 0,
     val tabs: List<Int> = emptyList(),
     val preview: SchemaPreview? = null,
+    val tabPreviews: Map<Int, SchemaPreview> = emptyMap(),
+    val headerShown: () -> Boolean = { true },
 ) {
     val rows: List<Row> = sections.flatMap { it.rows }
     internal val groupRows: List<Row.Group> = rows.filterIsInstance<Row.Group>()
@@ -297,15 +292,18 @@ class SchemaBuilder {
     val sections = ArrayList<Section>()
     val tabs = ArrayList<Int>()
     var preview: SchemaPreview? = null
+    val tabPreviews = HashMap<Int, SchemaPreview>()
+    var headerShown: () -> Boolean = { true }
     private var tab = 0
 
-    fun preview(heightDp: Int, visible: () -> Boolean = { true }, view: (SchemaPageActivity) -> View) {
-        preview = SchemaPreview(heightDp, visible, view)
+    fun preview(heightDp: Int = 0, view: (SchemaPageActivity) -> View) {
+        preview = SchemaPreview(heightDp, view)
     }
 
-    fun tab(titleRes: Int, build: SchemaBuilder.() -> Unit) {
+    fun tab(titleRes: Int, preview: ((SchemaPageActivity) -> View)? = null, build: SchemaBuilder.() -> Unit) {
         tab = tabs.size
         tabs.add(titleRes)
+        if (preview != null) tabPreviews[tab] = SchemaPreview(0, preview)
         build()
     }
 
@@ -323,11 +321,9 @@ class SchemaBuilder {
     }
 }
 
-private const val TABS_HEIGHT_DP = 52
-
 fun schema(slug: String, titleRes: Int, iconRes: Int, parentTitleRes: Int = 0, build: SchemaBuilder.() -> Unit): Schema {
     val builder = SchemaBuilder().apply(build)
-    return Schema(slug, titleRes, iconRes, builder.sections, parentTitleRes, builder.tabs, builder.preview)
+    return Schema(slug, titleRes, iconRes, builder.sections, parentTitleRes, builder.tabs, builder.preview, builder.tabPreviews, builder.headerShown)
 }
 
 class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActivity() {
@@ -340,15 +336,13 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
 
     override val expandableGroups: List<ExpandableBoolGroup> get() = groups.values.toList()
 
-    private var currentTab = 0
-    private var header: LinearLayout? = null
-    private var tabsRow: ChipsRow? = null
     private var restartPending = false
 
-    override fun withHighlight(itemId: Int): SettingsPageActivity {
-        schema.sections.firstOrNull { section -> section.rows.any { it.id == itemId } }?.let { currentTab = it.tab }
-        return super.withHighlight(itemId)
-    }
+    override val headerTabs: List<Int> get() = schema.tabs
+    override val headerShown: Boolean get() = schema.headerShown()
+    override val headerPreviewHeightDp: Int get() = schema.preview?.heightDp ?: 0
+    override fun headerPreview(tab: Int): View? = (schema.tabPreviews[tab] ?: schema.preview)?.view?.invoke(this)
+    override fun tabOf(itemId: Int): Int? = schema.sections.firstOrNull { section -> section.rows.any { it.id == itemId } }?.tab
 
     override fun getTitle(): CharSequence = LocaleController.getString(schema.titleRes)
 
@@ -358,74 +352,6 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
             listView.setReorderLongPressEnabled(true)
             listView.listenReorder { index, items -> reorderSections.getOrNull(index)?.save?.invoke(this, items) }
         }
-        if (schema.preview != null || schema.tabs.isNotEmpty()) attachHeader(it as FrameLayout)
-    }
-
-    private fun attachHeader(root: FrameLayout) {
-        val context = root.context
-        val column = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
-            isClickable = true
-        }
-        schema.preview?.let { preview ->
-            val view = preview.view(this)
-            (view.parent as? ViewGroup)?.removeView(view)
-            FrameLayout(context).apply {
-                background = Theme.createRoundRectDrawable(AndroidUtilities.dp(16f), Theme.getColor(Theme.key_windowBackgroundWhite))
-                addView(view, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
-                column.addView(this, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, preview.heightDp, 12f, 8f, 12f, 0f))
-            }
-        }
-        tabsRow = if (schema.tabs.isEmpty()) null else ChipsRow(context).also { row ->
-            row.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
-            column.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, TABS_HEIGHT_DP))
-            bindTabs(row)
-        }
-        header = column
-        root.addView(column, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP))
-        updateHeader()
-        updateListPadding()
-    }
-
-    private fun bindTabs(row: ChipsRow) {
-        row.bind(schema.tabs.map { LocaleController.getString(it) }, currentTab) { which ->
-            if (which == currentTab) return@bind
-            currentTab = which
-            bindTabs(row)
-            refresh()
-            listView.layoutManager.scrollToPositionWithOffset(0, 0)
-        }
-    }
-
-    private val headerVisible: Boolean get() = schema.preview?.visible?.invoke() != false
-
-    private fun updateHeader() {
-        val column = header ?: return
-        val visibility = if (headerVisible) View.VISIBLE else View.GONE
-        if (!headerVisible && currentTab != 0) {
-            currentTab = 0
-            tabsRow?.let { bindTabs(it) }
-        }
-        if (column.visibility != visibility) {
-            column.visibility = visibility
-            updateListPadding()
-        }
-        schema.preview?.view?.invoke(this)
-    }
-
-    override fun getListExtraTopPadding(): Int {
-        if (header == null || !headerVisible) return 0
-        val preview = schema.preview?.let { AndroidUtilities.dp(it.heightDp + 8f) } ?: 0
-        return preview + if (schema.tabs.isEmpty()) 0 else AndroidUtilities.dp(TABS_HEIGHT_DP.toFloat())
-    }
-
-    override fun onHeaderTopChanged(top: Int) {
-        val column = header ?: return
-        val params = column.layoutParams as FrameLayout.LayoutParams
-        if (params.topMargin == top) return
-        params.topMargin = top
-        column.layoutParams = params
     }
 
     override fun onResume() {

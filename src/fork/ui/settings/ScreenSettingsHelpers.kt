@@ -1,5 +1,6 @@
 package desu.inugram.ui.settings
 
+import android.view.View
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
@@ -15,10 +16,8 @@ internal object ScreenSettingsHelpers {
     private val KEY_INPUT_PREVIEW = InuUtils.generateId()
     private val GLASS_GLARE_MODES = intArrayOf(R.string.Disable, R.string.Default, R.string.InuGlassGlareSolid)
 
-    fun glassPreviewItem(page: SchemaPageActivity, id: Int): UItem {
-        val cell = page.remember(KEY_GLASS_PREVIEW) { GlassPreviewCell(page.context!!, page.resourceProvider) }
-        return UItem.asCustom(id, cell)
-    }
+    fun glassPreview(page: SchemaPageActivity): View =
+        page.remember(KEY_GLASS_PREVIEW) { GlassPreviewCell(page.context!!, page.resourceProvider) }
 
     fun glassGlareLabel(): String = LocaleController.getString(GLASS_GLARE_MODES[GlassGlareHelper.mode])
 
@@ -97,10 +96,8 @@ internal object ScreenSettingsHelpers {
         if (blurChanged) page.showRestart()
     }
 
-    fun inputBarPreviewItem(page: SchemaPageActivity, id: Int): UItem {
-        val cell = page.remember(KEY_INPUT_PREVIEW) { InputBarPreviewCell(page.context!!, page.resourceProvider) }
-        return UItem.asCustom(id, cell)
-    }
+    fun inputBarPreview(page: SchemaPageActivity): View =
+        page.remember(KEY_INPUT_PREVIEW) { InputBarPreviewCell(page.context!!, page.resourceProvider) }
 
     fun updateInputPreview(page: SchemaPageActivity) {
         page.peek<InputBarPreviewCell>(KEY_INPUT_PREVIEW)?.updateInputBarState()

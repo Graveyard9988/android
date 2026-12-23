@@ -28,15 +28,30 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuChatHeaderSettings)
 
-    override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val ctx = context ?: return
-        if (previewCell == null) {
-            previewCell = ChatHeaderPreviewCell(ctx, this)
-        }
-        items.add(UItem.asCustom(previewCell))
-        items.add(UItem.asShadow(LocaleController.getString(R.string.InuChatHeaderSettingsInfo)))
+    override val headerTabs: List<Int> get() = listOf(R.string.InuCategoryAppearance, R.string.InuTitleText, R.string.InuSettingsTabElements)
 
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuChatHeaderSettings)))
+    override fun headerPreview(tab: Int): View? {
+        val ctx = context ?: return null
+        return previewCell?.takeIf { it.context === ctx } ?: ChatHeaderPreviewCell(ctx, this).also { previewCell = it }
+    }
+
+    override fun tabOf(itemId: Int): Int = when (itemId) {
+        SECTION_CENTER_TITLES, TOGGLE_CHAT_TITLE_MARQUEE -> TAB_TITLE
+        TOGGLE_HIDE_CALL_ACTION_BUTTON, TOGGLE_NOTIFY_BELL_IN_MENU,
+        TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON, TOGGLE_UNREAD_BADGE_ON_BACK_BUTTON_IOS,
+        -> TAB_ELEMENTS
+        else -> if (centerTitlesGroup.options.any { it.id == itemId }) TAB_TITLE else 0
+    }
+
+    override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        when (currentTab) {
+            TAB_TITLE -> fillTitle(items)
+            TAB_ELEMENTS -> fillElements(items)
+            else -> fillLook(items)
+        }
+    }
+
+    private fun fillLook(items: ArrayList<UItem>) {
         items.add(
             mkTwoLineCheckItem(
                 TOGGLE_HIDE_CHAT_AVATAR,
@@ -105,8 +120,9 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
             )
         }
         items.add(UItem.asShadow(null))
+    }
 
-        items.add(UItem.asHeader(LocaleController.getString(R.string.InuTitleText)))
+    private fun fillTitle(items: ArrayList<UItem>) {
         centerTitlesGroup.addTo(items) { changed -> onCenterTitlesChanged(changed.map { it.config }) }
         items.add(
             mkTwoLineCheckItem(
@@ -118,7 +134,9 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
             )
         )
         items.add(UItem.asShadow(null))
+    }
 
+    private fun fillElements(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuChatHeaderElements)))
         items.add(
             mkTwoLineCheckItem(
@@ -158,8 +176,6 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
             )
         }
         items.add(UItem.asShadow(null))
-
-
     }
 
     private fun onCenterTitlesChanged(changed: List<InuConfig.BoolItem>) {
@@ -239,6 +255,8 @@ class ChatHeaderSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        private const val TAB_TITLE = 1
+        private const val TAB_ELEMENTS = 2
         private val TOGGLE_CENTER_TITLE_RIGHT_AVATAR = InuUtils.generateId()
         private val TOGGLE_HIDE_CHAT_AVATAR = InuUtils.generateId()
         private val TOGGLE_IOS_CHAT_HEADER = InuUtils.generateId()

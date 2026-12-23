@@ -15,10 +15,13 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.WindowInsetsCompat
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.ui.ChipsRow
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
@@ -45,6 +48,9 @@ import org.telegram.ui.LaunchActivity
 import org.telegram.utils.glass.BaseFragmentSimpleGlass
 import java.util.Locale
 
+private const val TABS_HEIGHT_DP = 52
+private const val MAX_PREVIEW_SHARE = 0.34f
+
 abstract class SettingsPageActivity : UniversalFragment() {
     @Suppress("OVERRIDE_DEPRECATION")
     override fun isSupportEdgeToEdge(): Boolean = true
@@ -53,8 +59,23 @@ abstract class SettingsPageActivity : UniversalFragment() {
 
     protected open val expandableGroups: List<ExpandableBoolGroup> get() = emptyList()
 
+    // entiny: a page with tabs or a preview gets them pinned above the list
+    protected open val headerTabs: List<Int> get() = emptyList()
+    protected open val headerShown: Boolean get() = true
+    protected open val headerPreviewHeightDp: Int get() = 0
+    protected open fun headerPreview(tab: Int): View? = null
+    protected open fun tabOf(itemId: Int): Int? = null
+
+    protected var currentTab = 0
+        private set
+
+    private var header: LinearLayout? = null
+    private var previewScroll: PreviewScroll? = null
+    private var tabsRow: ChipsRow? = null
+
     open fun withHighlight(itemId: Int): SettingsPageActivity = apply {
         highlightItemId = itemId
+        tabOf(itemId)?.let { currentTab = it }
         for (group in expandableGroups) group.expandIfContains(itemId)
     }
 
@@ -84,12 +105,94 @@ abstract class SettingsPageActivity : UniversalFragment() {
                 onClick(item, view, position, x, y)
                 listView.adapter.update(true)
             }
-            if (highlightItemId != -1) {
-                val index = findItemPosition(listView, highlightItemId)
-                if (index >= 0) {
-                    listView.layoutManager.scrollToPositionWithOffset(index, AndroidUtilities.dp(60f))
-                }
+            scrollToHighlight()
+            attachHeader(it as FrameLayout)
+        }
+    }
+
+    private fun scrollToHighlight() {
+        if (highlightItemId == -1) return
+        val index = findItemPosition(listView, highlightItemId)
+        if (index >= 0) listView.layoutManager.scrollToPositionWithOffset(index, AndroidUtilities.dp(60f))
+    }
+
+    private fun attachHeader(root: FrameLayout) {
+        header = null
+        previewScroll = null
+        tabsRow = null
+        if (headerTabs.isEmpty() && headerPreview(currentTab) == null) return
+        val context = root.context
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
+            isClickable = true
+        }
+        previewScroll = PreviewScroll(context).also {
+            it.background = Theme.createRoundRectDrawable(dp(16), Theme.getColor(Theme.key_windowBackgroundWhite))
+            it.clipToOutline = true
+            column.addView(it, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 12f, 8f, 12f, 0f))
+        }
+        if (headerTabs.isNotEmpty()) {
+            tabsRow = ChipsRow(context).also {
+                it.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
+                column.addView(it, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, TABS_HEIGHT_DP))
+                bindTabs(it)
             }
+        }
+        header = column
+        root.addView(column, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP))
+        column.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) column.post { onHeaderResized() }
+        }
+        updateHeader()
+        updateListPadding()
+    }
+
+    private fun onHeaderResized() {
+        val list = listView ?: return
+        val atTop = !list.canScrollVertically(-1)
+        updateListPadding()
+        if (highlightItemId != -1) scrollToHighlight()
+        else if (atTop) list.layoutManager.scrollToPositionWithOffset(0, 0)
+    }
+
+    private fun bindTabs(row: ChipsRow) {
+        row.bind(headerTabs.map { LocaleController.getString(it) }, currentTab) { which ->
+            if (which == currentTab) return@bind
+            currentTab = which
+            bindTabs(row)
+            updateHeader()
+            listView.adapter.update(false)
+            listView.layoutManager.scrollToPositionWithOffset(0, 0)
+        }
+    }
+
+    protected fun updateHeader() {
+        val column = header ?: return
+        if (!headerShown && currentTab != 0) {
+            currentTab = 0
+            tabsRow?.let { bindTabs(it) }
+        }
+        val visibility = if (headerShown) View.VISIBLE else View.GONE
+        if (column.visibility != visibility) {
+            column.visibility = visibility
+            updateListPadding()
+        }
+        val scroll = previewScroll ?: return
+        val preview = headerPreview(currentTab)
+        scroll.visibility = if (preview == null) View.GONE else View.VISIBLE
+        if (preview == null || preview.parent === scroll) return
+        (preview.parent as? ViewGroup)?.removeView(preview)
+        scroll.removeAllViews()
+        val height = headerPreviewHeightDp
+        scroll.addView(preview, FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, if (height > 0) dp(height) else LayoutHelper.WRAP_CONTENT))
+        scroll.scrollTo(0, 0)
+    }
+
+    private class PreviewScroll(context: Context) : ScrollView(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val max = (AndroidUtilities.displaySize.y * MAX_PREVIEW_SHARE).toInt()
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST))
         }
     }
 
@@ -140,17 +243,20 @@ abstract class SettingsPageActivity : UniversalFragment() {
     protected open fun getListExtraBottomPadding(): Int =
         if (stickyButtonContainer != null) dp(STICKY_BUTTON_HEIGHT) else 0
 
-    protected open fun getListExtraTopPadding(): Int = 0
-
-    protected open fun onHeaderTopChanged(top: Int) {}
-
     protected fun updateListPadding() {
-        onHeaderTopChanged(mSystemInsets.top + ActionBar.getCurrentActionBarHeight())
+        val headerTop = mSystemInsets.top + ActionBar.getCurrentActionBarHeight()
+        header?.let { column ->
+            val params = column.layoutParams as FrameLayout.LayoutParams
+            if (params.topMargin != headerTop) {
+                params.topMargin = headerTop
+                column.layoutParams = params
+            }
+        }
         BaseFragmentSimpleGlass.setListViewParams(
             listView ?: return,
             mSystemInsets.top,
             mSystemInsets.bottom,
-            ActionBar.getCurrentActionBarHeight() + getListExtraTopPadding(),
+            ActionBar.getCurrentActionBarHeight() + (header?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0),
             getListExtraBottomPadding() + keyboardOverlap,
         )
     }

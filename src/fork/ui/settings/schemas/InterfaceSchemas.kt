@@ -135,127 +135,136 @@ internal object InterfaceSchemas {
     }
 
     val DIALOGS = schema("dialogs", R.string.InuChatList, R.drawable.entiny_chat_list, R.string.InuRootInterface) {
-        section {
-            link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
-            link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
+        tab(R.string.InuCategoryAppearance) {
+            section(R.string.InuCategoryAppearance) {
+                toggle(InuConfig.IOS_CHAT_LIST, R.string.InuIosChatList)
+                button(
+                    "dialogs-title-text", R.string.InuTitleText,
+                    value = { DialogsSettingsHelper.titleTextLabel(InuConfig.DIALOGS_TITLE_TEXT.value) },
+                    click = DialogsSettingsHelper::showTitleText,
+                )
+                toggle(InuConfig.DIALOGS_TITLE_TEXT_OVERRIDE_ARCHIVE, R.string.InuTitleTextOverrideArchive, R.string.InuTitleTextOverrideArchiveInfo)
+                slider(InuConfig.CHAT_LIST_AVATAR_PERCENT, R.string.InuChatListAvatarSize, 60f, 100f, 5f, format = { "${it.toInt()}%" })
+                toggle(InuConfig.CHAT_LIST_SENDER_AVATAR, R.string.InuChatListSenderAvatar, R.string.InuChatListSenderAvatarInfo, onChange = { _, _ -> DialogPreviewHelper.refresh() })
+                toggle(InuConfig.OLD_MENTION_INDICATOR, R.string.InuOldMentionIndicator, onChange = { page, _ -> page.rebuildAll() })
+            }
+            section(R.string.Archive) {
+                toggle(InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST, R.string.InuHideArchive, onChange = { page, _ -> page.rebuildAll() })
+                toggle(InuConfig.DISABLE_SWIPE_TO_UNARCHIVE, R.string.InuDisableSwipeToUnarchive)
+            }
+            section(R.string.InuUnreadSection) {
+                toggle(InuConfig.UNREAD_CHATS_FIRST, R.string.InuUnreadChatsFirst, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+                toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+                toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+            }
+            section(R.string.CommunityChatVisibilitySection) {
+                toggle(InuConfig.HIDE_BOT_WEBVIEW_DIALOGS, R.string.InuHideBotWebViewDialogs, onChange = { page, _ -> page.rebuildAll() })
+                button(
+                    "community-display-mode", R.string.InuCommunityDisplayMode, R.drawable.entiny_profile_accounts,
+                    value = { DialogsSettingsHelper.communityDisplayModeLabel(InuConfig.COMMUNITY_DISPLAY_MODE.value) },
+                    click = { page, _ -> DialogsSettingsHelper.showCommunityDisplayMode(page) },
+                )
+                toggle(InuConfig.LINKED_CHATS, R.string.InuLinkedChats, R.string.InuLinkedChatsInfo, experimental = true, onChange = { page, _ -> page.rebuildAll() })
+            }
         }
-        section(R.string.InuCategoryAppearance) {
-            toggle(InuConfig.IOS_CHAT_LIST, R.string.InuIosChatList)
-            button(
-                "dialogs-title-text", R.string.InuTitleText,
-                value = { DialogsSettingsHelper.titleTextLabel(InuConfig.DIALOGS_TITLE_TEXT.value) },
-                click = DialogsSettingsHelper::showTitleText,
-            )
-            toggle(InuConfig.DIALOGS_TITLE_TEXT_OVERRIDE_ARCHIVE, R.string.InuTitleTextOverrideArchive, R.string.InuTitleTextOverrideArchiveInfo)
-            slider(InuConfig.CHAT_LIST_AVATAR_PERCENT, R.string.InuChatListAvatarSize, 60f, 100f, 5f, format = { "${it.toInt()}%" })
-            toggle(InuConfig.CHAT_LIST_SENDER_AVATAR, R.string.InuChatListSenderAvatar, R.string.InuChatListSenderAvatarInfo, onChange = { _, _ -> DialogPreviewHelper.refresh() })
-            toggle(InuConfig.OLD_MENTION_INDICATOR, R.string.InuOldMentionIndicator, onChange = { page, _ -> page.rebuildAll() })
+        tab(R.string.InuSettingsSectionGestures) {
+            section(R.string.InuSettingsSectionGestures) {
+                button(
+                    "pull-down-action", R.string.InuPullDownAction,
+                    value = { DialogsSettingsHelper.pullDownActionLabel(InuConfig.PULL_DOWN_ACTION.value) },
+                    click = { page, _ -> DialogsSettingsHelper.showPullDownAction(page) },
+                )
+                toggle(InuConfig.DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC, R.string.InuDisableSwipeToHideGeneralTopic)
+                toggle(InuConfig.DIALOG_AVATAR_OPENS_PROFILE, R.string.InuDialogAvatarOpensProfile, R.string.InuDialogAvatarOpensProfileInfo)
+            }
+            section(R.string.AccActionChatPreview) {
+                toggle(InuConfig.INTERACTIVE_CHAT_PREVIEW, R.string.InuDisableChatPreviewExpand, R.string.InuDisableChatPreviewExpandInfo)
+                toggle(InuConfig.CHAT_PREVIEW_BUTTONS, R.string.InuChatPreviewButtons, R.string.InuChatPreviewButtonsInfo)
+                toggle(
+                    InuConfig.HIDE_DIALOG_PREVIEW, R.string.InuHideDialogPreview, R.string.InuHideDialogPreviewInfo,
+                    onChange = { _, _ -> DialogPreviewHelper.refresh() },
+                )
+            }
         }
-        section(R.string.Archive) {
-            toggle(InuConfig.HIDE_ARCHIVE_FROM_CHAT_LIST, R.string.InuHideArchive, onChange = { page, _ -> page.rebuildAll() })
-            toggle(InuConfig.DISABLE_SWIPE_TO_UNARCHIVE, R.string.InuDisableSwipeToUnarchive)
+        tab(R.string.InuSettingsTabButtons) {
+            section(R.string.InuDialogsFab) {
+                toggle(InuConfig.DIALOGS_FAB_HIDE, R.string.InuDialogsFabHide, onChange = { page, _ -> page.rebuildAll() })
+                button(
+                    "fab-main-action", R.string.InuDialogsFabMainAction, R.drawable.entiny_add,
+                    value = { DialogsFabHelper.Action.fromValue(InuConfig.DIALOGS_FAB_MAIN_ACTION.value).label() },
+                    click = { page, view -> DialogsSettingsHelper.showFabAction(page, view, InuConfig.DIALOGS_FAB_MAIN_ACTION) },
+                )
+                button(
+                    "fab-secondary-action", R.string.InuDialogsFabSecondaryAction,
+                    value = { DialogsFabHelper.Action.fromValue(InuConfig.DIALOGS_FAB_SECONDARY_ACTION.value).label() },
+                    click = { page, view -> DialogsSettingsHelper.showFabAction(page, view, InuConfig.DIALOGS_FAB_SECONDARY_ACTION) },
+                )
+                toggle(InuConfig.DIALOGS_FAB_HIDE_ON_SCROLL, R.string.InuDialogsFabHideOnScroll)
+                toggle(InuConfig.DIALOGS_FAB_LEFT_SIDE, R.string.InuDialogsFabLeftSide, onChange = { page, _ -> page.rebuildAll() })
+            }
+            section(R.string.DownloadsTabs) {
+                button(
+                    "always-show-downloads", R.string.InuAlwaysShowDownloads, R.drawable.inu_download_arrow,
+                    value = { SchemasActions.downloadsButtonLabel() },
+                    click = SchemasActions::showDownloadsButtonSelector,
+                )
+            }
         }
-        section(R.string.InuSettingsSectionGestures) {
-            button(
-                "pull-down-action", R.string.InuPullDownAction,
-                value = { DialogsSettingsHelper.pullDownActionLabel(InuConfig.PULL_DOWN_ACTION.value) },
-                click = { page, _ -> DialogsSettingsHelper.showPullDownAction(page) },
-            )
-            toggle(InuConfig.DISABLE_SWIPE_TO_HIDE_GENERAL_TOPIC, R.string.InuDisableSwipeToHideGeneralTopic)
-            toggle(InuConfig.DIALOG_AVATAR_OPENS_PROFILE, R.string.InuDialogAvatarOpensProfile, R.string.InuDialogAvatarOpensProfileInfo)
-        }
-        section(R.string.AccActionChatPreview) {
-            toggle(InuConfig.INTERACTIVE_CHAT_PREVIEW, R.string.InuDisableChatPreviewExpand, R.string.InuDisableChatPreviewExpandInfo)
-            toggle(InuConfig.CHAT_PREVIEW_BUTTONS, R.string.InuChatPreviewButtons, R.string.InuChatPreviewButtonsInfo)
-            toggle(
-                InuConfig.HIDE_DIALOG_PREVIEW, R.string.InuHideDialogPreview, R.string.InuHideDialogPreviewInfo,
-                onChange = { _, _ -> DialogPreviewHelper.refresh() },
-            )
-        }
-        section(R.string.CommunityChatVisibilitySection) {
-            toggle(InuConfig.HIDE_BOT_WEBVIEW_DIALOGS, R.string.InuHideBotWebViewDialogs, onChange = { page, _ -> page.rebuildAll() })
-            button(
-                "community-display-mode", R.string.InuCommunityDisplayMode, R.drawable.entiny_profile_accounts,
-                value = { DialogsSettingsHelper.communityDisplayModeLabel(InuConfig.COMMUNITY_DISPLAY_MODE.value) },
-                click = { page, _ -> DialogsSettingsHelper.showCommunityDisplayMode(page) },
-            )
-            toggle(InuConfig.LINKED_CHATS, R.string.InuLinkedChats, R.string.InuLinkedChatsInfo, experimental = true, onChange = { page, _ -> page.rebuildAll() })
-        }
-        section(R.string.DownloadsTabs) {
-            button(
-                "always-show-downloads", R.string.InuAlwaysShowDownloads, R.drawable.inu_download_arrow,
-                value = { SchemasActions.downloadsButtonLabel() },
-                click = SchemasActions::showDownloadsButtonSelector,
-            )
-        }
-        section(R.string.InuDialogsFab) {
-            toggle(InuConfig.DIALOGS_FAB_HIDE, R.string.InuDialogsFabHide, onChange = { page, _ -> page.rebuildAll() })
-            button(
-                "fab-main-action", R.string.InuDialogsFabMainAction, R.drawable.entiny_add,
-                value = { DialogsFabHelper.Action.fromValue(InuConfig.DIALOGS_FAB_MAIN_ACTION.value).label() },
-                click = { page, view -> DialogsSettingsHelper.showFabAction(page, view, InuConfig.DIALOGS_FAB_MAIN_ACTION) },
-            )
-            button(
-                "fab-secondary-action", R.string.InuDialogsFabSecondaryAction,
-                value = { DialogsFabHelper.Action.fromValue(InuConfig.DIALOGS_FAB_SECONDARY_ACTION.value).label() },
-                click = { page, view -> DialogsSettingsHelper.showFabAction(page, view, InuConfig.DIALOGS_FAB_SECONDARY_ACTION) },
-            )
-            toggle(InuConfig.DIALOGS_FAB_HIDE_ON_SCROLL, R.string.InuDialogsFabHideOnScroll)
-            toggle(InuConfig.DIALOGS_FAB_LEFT_SIDE, R.string.InuDialogsFabLeftSide, onChange = { page, _ -> page.rebuildAll() })
-        }
-        section(R.string.InuUnreadSection) {
-            toggle(InuConfig.UNREAD_CHATS_FIRST, R.string.InuUnreadChatsFirst, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-            toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-            toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-        }
-        section {
-            toggle(
-                InuConfig.RECENT_CHATS_ENABLED, R.string.InuRecentChats, R.string.InuRecentChatsStyleInfo,
-                onChange = { page, on ->
-                    if (on) RecentChatsHelper.showInMenus()
-                    page.refresh()
-                    RecentChatsHelper.notifyChanged()
-                },
-            )
-            custom(
-                "recent-chats-style", R.string.InuRecentChatsStyle,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                build = { page, id -> RecentChatsPicker.item(page, id, styles = true) },
-            )
-            custom(
-                "recent-chats-limit", R.string.InuRecentChatsLimit,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                build = { page, id -> RecentChatsPicker.item(page, id, styles = false) },
-            )
-            toggle(
-                InuConfig.HIDE_RECENT_CHATS_SHORTCUTS, R.string.InuHideRecentChatsShortcuts, R.string.InuHideRecentChatsShortcutsInfo,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                onChange = { page, _ -> MediaDataController.getInstance(page.currentAccount).buildShortcuts() },
-            )
-            button(
-                "clear-recent-chats", R.string.InuClearRecentChats, R.drawable.entiny_clear_recent_chats,
-                visible = { InuConfig.RECENT_CHATS_ENABLED.value },
-                red = true,
-                value = { page -> RecentChatsHelper.count(page.currentAccount)?.toString() },
-                click = { page, _ -> SchemasActions.confirmClearRecentChats(page) },
-            )
-        }
-        section(R.string.InuMutualContactSection) {
-            toggle(InuConfig.SHOW_MUTUAL_CONTACT_ICON, R.string.InuShowMutualContactIcon, R.string.InuShowMutualContactIconInfo)
-            toggle(
-                InuConfig.SHOW_MUTUAL_CONTACT_IN_CHATS, R.string.InuShowMutualContactInChats, R.string.InuShowMutualContactInChatsInfo,
-                visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
-            )
-            toggle(
-                InuConfig.MUTUAL_CONTACT_ICON_LEFT, R.string.InuMutualContactIconLeft, R.string.InuMutualContactIconLeftInfo,
-                visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
-            )
+        tab(R.string.InuSettingsTabOther) {
+            section {
+                link(R.string.InuPillStack, R.drawable.entiny_layers, slug = "pill-stack-open") { PillStackSettingsActivity() }
+                link(R.string.InuBookmarks, R.drawable.entiny_bookmarks, slug = "bookmarks-open") { BookmarksManagerActivity() }
+            }
+            section {
+                toggle(
+                    InuConfig.RECENT_CHATS_ENABLED, R.string.InuRecentChats, R.string.InuRecentChatsStyleInfo,
+                    onChange = { page, on ->
+                        if (on) RecentChatsHelper.showInMenus()
+                        page.refresh()
+                        RecentChatsHelper.notifyChanged()
+                    },
+                )
+                custom(
+                    "recent-chats-style", R.string.InuRecentChatsStyle,
+                    visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                    build = { page, id -> RecentChatsPicker.item(page, id, styles = true) },
+                )
+                custom(
+                    "recent-chats-limit", R.string.InuRecentChatsLimit,
+                    visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                    build = { page, id -> RecentChatsPicker.item(page, id, styles = false) },
+                )
+                toggle(
+                    InuConfig.HIDE_RECENT_CHATS_SHORTCUTS, R.string.InuHideRecentChatsShortcuts, R.string.InuHideRecentChatsShortcutsInfo,
+                    visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                    onChange = { page, _ -> MediaDataController.getInstance(page.currentAccount).buildShortcuts() },
+                )
+                button(
+                    "clear-recent-chats", R.string.InuClearRecentChats, R.drawable.entiny_clear_recent_chats,
+                    visible = { InuConfig.RECENT_CHATS_ENABLED.value },
+                    red = true,
+                    value = { page -> RecentChatsHelper.count(page.currentAccount)?.toString() },
+                    click = { page, _ -> SchemasActions.confirmClearRecentChats(page) },
+                )
+            }
+            section(R.string.InuMutualContactSection) {
+                toggle(InuConfig.SHOW_MUTUAL_CONTACT_ICON, R.string.InuShowMutualContactIcon, R.string.InuShowMutualContactIconInfo)
+                toggle(
+                    InuConfig.SHOW_MUTUAL_CONTACT_IN_CHATS, R.string.InuShowMutualContactInChats, R.string.InuShowMutualContactInChatsInfo,
+                    visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
+                )
+                toggle(
+                    InuConfig.MUTUAL_CONTACT_ICON_LEFT, R.string.InuMutualContactIconLeft, R.string.InuMutualContactIconLeftInfo,
+                    visible = { InuConfig.SHOW_MUTUAL_CONTACT_ICON.value },
+                )
+            }
         }
     }
 
     val BOTTOM_TABS = schema("bottom-tabs", R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, R.string.InuRootInterface) {
         val visibleWhenShown = { !InuConfig.BOTTOM_TABS_HIDE.value }
-        preview(MainTabsPreviewCell.HEIGHT_DP, visibleWhenShown, BottomTabsSettings::previewView)
+        headerShown = visibleWhenShown
+        preview(MainTabsPreviewCell.HEIGHT_DP, BottomTabsSettings::previewView)
         tab(R.string.InuCategoryAppearance) {
             section(R.string.InuBottomTabsStyle) {
                 custom(
