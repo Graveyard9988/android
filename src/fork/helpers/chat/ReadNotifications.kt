@@ -7,13 +7,14 @@ import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.dialogs.HiddenDialogsHelper
 import org.telegram.messenger.*
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.LaunchActivity
 
 object ReadNotifications {
     private const val CHANNEL = "inu_read_receipts"
     private val latest = LinkedHashMap<Pair<Int, Long>, Int>()
-    private class Receipt(val generation: Long, val id: Int)
+    private class Receipt(val generation: Long, val id: Int, val date: Int)
     private val pending = LinkedHashMap<Pair<Int, Long>, Receipt>()
     private fun key(dialog: Long) = "inu_receipt_pick_$dialog"
     private fun enabled(dialog: Long) = if (dialog > 0) InuConfig.READ_NOTIFICATIONS.value else InuConfig.GROUP_READ_NOTIFICATIONS.value
@@ -70,9 +71,12 @@ object ReadNotifications {
         }
     }
 
+    private fun fresh(account: Int, date: Int) = date > 0 &&
+        ConnectionsManager.getInstance(account).currentTime.toLong() - date in -5L..29L
+
     @JvmStatic
-    fun onRead(account: Int, dialog: Long, maxId: Int) {
-        if (!enabled(dialog) || maxId <= 0) return
+    fun onRead(account: Int, dialog: Long, maxId: Int, date: Int) {
+        if (!enabled(dialog) || maxId <= 0 || !fresh(account, date)) return
         val generation = InuHooks.slotGeneration(account)
         val controller = MessagesController.getInstance(account)
         val previous = controller.dialogs_read_outbox_max[dialog]
@@ -82,7 +86,7 @@ object ReadNotifications {
             if (!InuHooks.isCurrentSlot(account, generation) || !enabled(dialog)) return@runOnUIThread
             val key = account to dialog
             if (maxOf(latest[key] ?: 0, pending[key]?.id ?: 0) >= maxId) return@runOnUIThread
-            val receipt = Receipt(generation, maxId)
+            val receipt = Receipt(generation, maxId, date)
             pending[key] = receipt
             if (pending.size > 128) pending.remove(pending.keys.first())
             deliver(key, receipt, 0)
@@ -93,15 +97,15 @@ object ReadNotifications {
         if (pending[key] !== receipt) return
         val (account, dialog) = key
         pending.remove(key)
-        if (!InuHooks.isCurrentSlot(account, receipt.generation) || !enabled(dialog)) return
+        if (!InuHooks.isCurrentSlot(account, receipt.generation) || !enabled(dialog) || !fresh(account, receipt.date)) return
         if (InuConfig.READ_NOTIFICATIONS_PICKED.value && !picked(account, dialog)) return
         val controller = MessagesController.getInstance(account)
         if (!InuHooks.isSlotReady(account) || !HiddenDialogsHelper.isLoaded(account) ||
             controller.allDialogs.none { it.id == dialog } ||
             (if (dialog > 0) controller.getUser(dialog) == null else controller.getChat(-dialog) == null)) {
-            if (attempt < 5) {
+            if (attempt < 10) {
                 pending[key] = receipt
-                AndroidUtilities.runOnUIThread({ deliver(key, receipt, attempt + 1) }, 250L shl attempt)
+                AndroidUtilities.runOnUIThread({ deliver(key, receipt, attempt + 1) }, 250L shl minOf(attempt, 3))
             }
             return
         }

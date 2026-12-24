@@ -6,7 +6,7 @@ index 57bd6fca50..8c762b3ea4 100644
                  }
                  if (update.peer.chat_id != 0) {
                      markAsReadMessagesOutbox.put(-update.peer.chat_id, update.max_id);
-+                    desu.inugram.helpers.chat.ReadNotifications.onRead(currentAccount, -update.peer.chat_id, update.max_id);
++                    desu.inugram.helpers.chat.ReadNotifications.onRead(currentAccount, -update.peer.chat_id, update.max_id, date);
                      dialogId = -update.peer.chat_id;
                  } else {
                      markAsReadMessagesOutbox.put(update.peer.user_id, update.max_id);
@@ -14,7 +14,7 @@ index 57bd6fca50..8c762b3ea4 100644
                  }
                  long dialogId = -update.channel_id;
                  markAsReadMessagesOutbox.put(dialogId, update.max_id);
-+                desu.inugram.helpers.chat.ReadNotifications.onRead(currentAccount, dialogId, update.max_id);
++                desu.inugram.helpers.chat.ReadNotifications.onRead(currentAccount, dialogId, update.max_id, date);
                  Integer value = dialogs_read_outbox_max.get(dialogId);
                  if (value == null) {
                      value = getMessagesStorage().getDialogReadMax(true, dialogId);
