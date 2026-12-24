@@ -356,6 +356,7 @@ internal object ChatSchemas {
             toggle(InuConfig.FORWARD_PRO_SEARCH, R.string.InuForwardProSearch)
         }
         section(R.string.InuForwardProControls) {
+            toggle(InuConfig.FORWARD_PRO_DESTINATIONS, R.string.InuForwardDestEnabled)
             toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
             slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_SENDER, R.string.InuForwardProSender)

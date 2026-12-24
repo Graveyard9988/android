@@ -128,7 +128,7 @@ object RichCopyHelper {
         }
     }
 
-    private fun askToConvert(key: Any, convert: Runnable): Boolean {
+    internal fun askToConvert(key: Any, convert: Runnable): Boolean {
         val activity = LaunchActivity.instance
         if (activity == null || activity.isFinishing) return false
         val waiting = prompts[key]
@@ -175,11 +175,28 @@ object RichCopyHelper {
         scheduleDate: Int,
         mono: Long,
     ): Boolean {
-        if (rich == null) return false
-        val inputPeer = MessagesController.getInstance(account).getInputPeer(peer) ?: return false
+        val action = prepareRichCopy(account, rich, source, peer, replyTop, notify, scheduleDate, mono, 0, 0L) ?: return false
+        action.run()
+        return true
+    }
+
+    internal fun prepareRichCopy(
+        account: Int, rich: TL_iv.RichMessage?, source: MessageObject, peer: Long, replyTop: MessageObject?,
+        notify: Boolean, scheduleDate: Int, mono: Long, repeat: Int, stars: Long,
+    ): Runnable? {
+        if (rich == null) return null
+        val inputPeer = MessagesController.getInstance(account).getInputPeer(peer) ?: return null
         val request = try {
             TLRPC.TL_messages_sendMessage().also {
                 it.message = ""
+                if (repeat > 0) {
+                    it.schedule_repeat_period = repeat
+                    it.flags = it.flags or (1 shl 24)
+                }
+                if (stars > 0) {
+                    it.allow_paid_stars = stars
+                    it.flags = it.flags or (1 shl 21)
+                }
                 it.no_webpage = true
                 it.peer = inputPeer
                 it.random_id = SendMessagesHelper.getInstance(account).nextRandomId
@@ -197,17 +214,18 @@ object RichCopyHelper {
             }
         } catch (e: Exception) {
             FileLog.e(e)
-            return false
+            return null
         }
-        val asText = { sendRichAsText(account, rich, source, peer, replyTop, notify, scheduleDate, mono) }
+        val asText: () -> Unit = {
+            prepareText(account, rich, source, peer, replyTop, notify, scheduleDate, mono, repeat, stars)?.run()
+        }
         val inputs = {
             ArrayList<TLObject>().apply {
                 request.rich_message.photos?.let { addAll(it) }
                 request.rich_message.documents?.let { addAll(it) }
             }
         }
-        send(account, source, request, inputs, asText)
-        return true
+        return Runnable { send(account, source, request, inputs, asText) }
     }
 
     @JvmStatic
@@ -221,17 +239,24 @@ object RichCopyHelper {
         scheduleDate: Int,
         mono: Long,
     ) {
+        prepareText(account, rich, mediaSource, peer, replyTop, notify, scheduleDate, mono, 0, 0L)?.run()
+    }
+
+    internal fun prepareText(
+        account: Int, rich: TL_iv.RichMessage?, mediaSource: MessageObject, peer: Long, replyTop: MessageObject?,
+        notify: Boolean, scheduleDate: Int, mono: Long, repeat: Int, stars: Long,
+    ): Runnable? {
         val text = RichMessageConvert.toCharSequence(rich)
         if (text.isNullOrEmpty()) {
-            sendRichMediaOnly(account, mediaSource, peer, replyTop, notify, scheduleDate, mono)
-            return
+            return prepareMedia(account, rich, mediaSource, peer, replyTop, notify, scheduleDate, mono, repeat, stars)
         }
         val entities = MediaDataController.getInstance(account).getEntities(arrayOf<CharSequence>(text), true, false)
         val params = SendMessagesHelper.SendMessageParams.of(
-            text.toString(), peer, null, replyTop, null, false, entities, null, null, notify, scheduleDate, 0, null, false,
+            text.toString(), peer, null, replyTop, null, false, entities, null, null, notify, scheduleDate, repeat, null, false,
         )
         params.monoForumPeer = mono
-        SendMessagesHelper.getInstance(account).sendMessage(params)
+        params.payStars = stars
+        return Runnable { SendMessagesHelper.getInstance(account).sendMessage(params) }
     }
 
     @JvmStatic
@@ -245,15 +270,32 @@ object RichCopyHelper {
         mono: Long,
     ): Boolean {
         val rich = source.messageOwner?.rich_message ?: return false
+        val action = prepareMedia(account, rich, source, peer, replyTop, notify, scheduleDate, mono, 0, 0L) ?: return false
+        action.run()
+        return true
+    }
+
+    private fun prepareMedia(
+        account: Int, rich: TL_iv.RichMessage?, source: MessageObject, peer: Long, replyTop: MessageObject?,
+        notify: Boolean, scheduleDate: Int, mono: Long, repeat: Int, stars: Long,
+    ): Runnable? {
         val media = collectRichMedia(rich)
-        if (media.isEmpty()) return false
-        val inputPeer = MessagesController.getInstance(account).getInputPeer(peer) ?: return false
+        if (media.isEmpty() || media.size > 1 && (repeat != 0 || stars != 0L)) return null
+        val inputPeer = MessagesController.getInstance(account).getInputPeer(peer) ?: return null
         val helper = SendMessagesHelper.getInstance(account)
         val refresh = ArrayList<TLObject>()
         val reply = replyTo(account, replyTop, mono)
         val request: TLObject = if (media.size == 1) {
             TLRPC.TL_messages_sendMedia().also {
                 it.peer = inputPeer
+                if (repeat > 0) {
+                    it.schedule_repeat_period = repeat
+                    it.flags = it.flags or (1 shl 24)
+                }
+                if (stars > 0) {
+                    it.allow_paid_stars = stars
+                    it.flags = it.flags or (1 shl 21)
+                }
                 it.media = toInputMedia(media[0], refresh)
                 it.random_id = helper.nextRandomId
                 it.silent = !notify
@@ -288,12 +330,12 @@ object RichCopyHelper {
                 }
             }
         }
-        send(account, source, request, { refresh }) {
+        val fallback: () -> Unit = {
             AndroidUtilities.runOnUIThread {
                 LaunchActivity.instance?.let { Toast.makeText(it, getString(R.string.ErrorOccurred), Toast.LENGTH_SHORT).show() }
             }
         }
-        return true
+        return Runnable { send(account, source, request, { refresh }, fallback) }
     }
 
     /** sends the request, refreshes stale file references once and calls [fallback] when it still fails */

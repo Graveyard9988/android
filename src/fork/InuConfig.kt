@@ -464,6 +464,7 @@ object InuConfig {
     val FORWARD_PRO_SELECTION_TOP = flag("forward_pro_selection_top")
     val FORWARD_PRO_PROFILE = flag("forward_pro_profile")
     val FORWARD_PRO_SEARCH = flag("forward_pro_search")
+    val FORWARD_PRO_DESTINATIONS = flag("forward_pro_destinations")
     val FORWARD_PRO_EDIT = flag("forward_pro_edit")
     val FORWARD_PRO_EDITOR_MAX_LINES = intFlag("forward_pro_editor_max_lines", 10)
     val FORWARD_PRO_SILENT = flag("forward_pro_silent")

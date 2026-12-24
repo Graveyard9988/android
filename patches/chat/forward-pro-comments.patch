@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index e704b7d511..d3c75af925 100644
+index 1ac21d15c8..80c51bc6a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2461,13 +2461,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2549,6 +2549,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          inu_sendInternal(withSound, 0, 0);
      }
  
@@ -13,10 +13,11 @@ index e704b7d511..d3c75af925 100644
      private void inu_sendInternal(boolean withSound, int scheduleDate, int repeat) {
          final boolean inu_rawComment = frameLayout2.getTag() != null && commentTextView.length() > 0;
          final ForwardProHelper.Payload inu_payload = inu_forwardPro == null ? null : inu_forwardPro.prepare(inu_rawComment ? commentTextView.getText() : null);
-         if (inu_forwardPro != null && (inu_payload == null || selectedDialogs.isEmpty())) return;
+@@ -2566,7 +2570,10 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         if (inu_payload != null && !inu_validateSelection(inu_ids, scheduleDate)) return;
          final ForwardProHelper.Content inu_comment = inu_payload == null ? null : inu_payload.getComment();
          final boolean inu_hasComment = inu_payload == null ? inu_rawComment : inu_comment != null;
--        final int inu_forwardDate = inu_hasComment && scheduleDate > 0 && scheduleDate != 0x7ffffffe ? scheduleDate + 1 : scheduleDate;
+-        final int inu_forwardDate = inu_hasComment && scheduleDate > 0 && scheduleDate < 0x7ffffffd ? scheduleDate + 1 : scheduleDate, inu_commentDate = scheduleDate;
 +        final boolean inu_after = inu_comment != null && inu_forwardPro.getCommentAfter();
 +        final int inu_later = inu_hasComment && scheduleDate > 0 && scheduleDate < 0x7ffffffd ? scheduleDate + 1 : scheduleDate;
 +        final int inu_forwardDate = inu_after ? scheduleDate : inu_later;
@@ -24,23 +25,25 @@ index e704b7d511..d3c75af925 100644
          final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
          for (int a = 0; a < selectedDialogs.size(); a++) {
              long key = selectedDialogs.keyAt(a);
-@@ -2580,15 +2587,20 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
-                         replyTopMsg.isTopicMainMessage = true;
+@@ -2689,11 +2696,13 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                         }
                      }
                      int result;
 +                    SendMessagesHelper.SendMessageParams inu_deferred = null;
                      if (inu_payload == null ? frameLayout2.getTag() != null && commentTextView.length() > 0 : inu_hasComment) {
--                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), entities, null, null, inu_notify, scheduleDate, repeat, null, false);
-+                        SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), inu_comment == null ? entities : new ArrayList<>(entities), null, null, inu_notify, inu_commentDate, repeat, null, false);
+                         SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), inu_comment == null ? entities : new ArrayList<>(entities), null, null, inu_notify, inu_commentDate, repeat, null, false);
                          params.payStars = price == null ? 0 : price;
                          params.monoForumPeer = monoForumPeerId;
 -                        SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
 +                        if (inu_after) inu_deferred = params;
 +                        else SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
                      }
-                     result = inu_payload == null
-                         ? SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, inu_forwardDate, repeat, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null)
-                         : inu_payload.send(key, inu_notify, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, inu_forwardDate, repeat);
+                     if (inu_rich != null) {
+                         inu_rich.run();
+@@ -2703,6 +2712,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                             ? SendMessagesHelper.getInstance(currentAccount).sendMessage(sendingMessageObjects, key, !showSendersName,false, withSound, inu_forwardDate, repeat, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, null)
+                             : inu_payload.send(key, inu_notify, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, inu_forwardDate, repeat);
+                     }
 +                    if (result == 0 && inu_deferred != null) {
 +                        SendMessagesHelper.getInstance(currentAccount).sendMessage(inu_deferred);
 +                    }
