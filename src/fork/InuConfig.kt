@@ -722,6 +722,7 @@ object InuConfig {
     @JvmField val PRESENCE_LOGS_TTL = PresenceLogsTtlItem()
     @JvmField val CONFIRM_INTERNAL_LINKS = flag("confirm_internal_links")
     @JvmField val SKIP_LINK_CONFIRM = flag("skip_link_confirm")
+    @JvmField val AUTO_INSTANT_VIEW = flag("auto_instant_view")
     @JvmField val DISABLE_BROWSER_SWIPE_COLLAPSE = flag("disable_browser_swipe_collapse")
     @JvmField val CONFIRM_REACTION_NON_MEMBER = flag("confirm_reaction_non_member")
     @JvmField val HIDE_REACTIONS_DISPLAY = flag("hide_reactions_display")

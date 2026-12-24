@@ -1,0 +1,14 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
+index 553bc8a06b..eb20e28167 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
+@@ -15145,6 +15145,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+                         currentInstantLoader.retryLocal(getWebView());
+                     }
+                     super.setPageLoaded(url, animated);
++                    desu.inugram.helpers.chat.LocalInstantView.offer(PageLayout.this, getWebView(), url,
++                        () -> pages[0] == PageLayout.this && !collapsed && !errorShown && currentInstantLoader == null,
++                        page -> addPageToStack(page, null, 1));
+                 }
+ 
+                 @Override

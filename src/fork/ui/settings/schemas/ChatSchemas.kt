@@ -250,6 +250,7 @@ internal object ChatSchemas {
             toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
             toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
             toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
+            toggle(InuConfig.AUTO_INSTANT_VIEW, R.string.InuAutoInstantView)
             toggle(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE, R.string.InuDisableBrowserSwipeCollapse)
             link(
                 R.string.InuWebPreviewReplacements,
