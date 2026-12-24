@@ -59,7 +59,7 @@ object UrlCleanerHelper {
         "||soundcloud.com^\$removeparam=p",
         "||soundcloud.com^\$removeparam=c",
         "||soundcloud.com^\$removeparam=si",
-        "||instagram.com^\$removeparam=/^(igsh|igshid)(=|\$)/i",
+        "||instagram.com^\$removeparam=/^(igsh|igshid|igsi)(=|\$)/i",
         "||pinterest.*^\$removeparam=/^(invite_code|sender|sfo)=/",
         "||yandex.*/maps/\$removeparam=si",
         "||maps.yango.com/\$removeparam=si",
@@ -207,7 +207,7 @@ object UrlCleanerHelper {
         val scheme = url.substringBefore(':', "").lowercase()
         if (scheme != "http" && scheme != "https") return url
         val target = unwrapRedirect(url, 0)
-        return getCleaner()?.clean(target) ?: target
+        return getCleaner()?.clean(target, instagramShares = true) ?: target
     }
 
     private tailrec fun unwrapRedirect(url: String, depth: Int): String {
