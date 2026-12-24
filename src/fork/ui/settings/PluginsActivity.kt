@@ -440,7 +440,10 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             InuConfig.ENGINE_TELEGRAM_MIRROR.value,
         ))
         val failure = PluginXposed.startupFailure?.takeIf { PluginEngine.entries.any(ExternalEngines::enabled) }
-        items.add(UItem.asShadow(failure?.describe()))
+        val reasons = PluginEngine.entries.mapNotNull { engine ->
+            ExternalEngines.failure(engine)?.let { "${LocaleController.getString(engineTitle(engine))}: $it" }
+        } + listOfNotNull(failure?.describe())
+        items.add(UItem.asShadow(reasons.joinToString("\n").ifEmpty { null }))
     }
 
     private fun downloadScanner() {
@@ -496,7 +499,9 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     }
 
     private fun checkEngine(engine: PluginEngine) {
-        ExternalEngines.discover(engine) { offer ->
+        ExternalEngines.discover(engine, {
+            if (!isFinished && !isPaused() && parentActivity != null) showRestartBulletin()
+        }) { offer ->
             if (isFinished || isPaused() || parentActivity == null) return@discover
             if (offer == null) {
                 showEngineUpdateError()

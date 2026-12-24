@@ -253,6 +253,8 @@ internal class EnginePackRepository(
         }
     }
 
+    fun installedDigest(engine: PluginEngine) = runCatching { installedEntry(engine).sha256 }.getOrNull()
+
     fun installedInuStage() = installedStage(PluginEngine.INUGRAM)
 
     private fun installedEntry(engine: PluginEngine, source: AtomicFile = receipt(engine)): Entry {

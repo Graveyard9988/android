@@ -42,6 +42,7 @@ internal object ExternalEngines {
     private var python: PythonHost? = null
     @Volatile var pythonBackup: PythonPluginBackup? = null
         private set
+    private val failures = EnumMap<PluginEngine, String>(PluginEngine::class.java)
     private var availableUpdates = emptySet<PluginEngine>()
     private var checkingUpdates = false
 
@@ -51,6 +52,7 @@ internal object ExternalEngines {
         PluginManager.addOnChangedListener(ExteraPlugins::invalidate)
         repository?.let { store -> queue.postRunnable { store.cleanup() } }
         val engine = PluginEngine.EXTERA
+        labelInterruptedStart(engine)
         if (InuConfig.PYTHON_PLUGINS.value && !SafeModeHelper.isActive && !PluginManager.safeMode &&
             status(engine).phase == Phase.INSTALLED) activate(engine)
     }
@@ -58,6 +60,7 @@ internal object ExternalEngines {
     fun restoreInu() {
         if (!BuildConfig.INU_EXTERNAL_ENGINES || SafeModeHelper.isActive || PluginManager.safeMode) return
         val engine = PluginEngine.INUGRAM
+        labelInterruptedStart(engine)
         update(engine, Phase.STARTING)
         EngineDispatch.scheduler.postRunnable {
             val result = runCatching { QuickJs.ensureLoaded() }
@@ -78,6 +81,20 @@ internal object ExternalEngines {
             store.marker(engine).exists() -> Phase.FAILED
             else -> Phase.INSTALLED
         })
+    }
+
+    fun failure(engine: PluginEngine): String? {
+        if (status(engine).phase != Phase.FAILED) return null
+        return failures[engine] ?: markerText(engine)
+    }
+
+    private fun markerText(engine: PluginEngine): String? = repository?.marker(engine)
+        ?.let { runCatching { it.readText() }.getOrNull() }?.takeIf { it.isNotEmpty() }
+
+    // entiny: a marker still empty before a start was left by a crash or kill
+    private fun labelInterruptedStart(engine: PluginEngine) {
+        val marker = repository?.marker(engine) ?: return
+        if (marker.exists() && marker.length() == 0L) runCatching { marker.writeText("Previous start did not finish") }
     }
 
     fun enabled(engine: PluginEngine): Boolean = when (engine) {
@@ -124,17 +141,29 @@ internal object ExternalEngines {
         }
     }
 
-    fun discover(engine: PluginEngine, show: (EnginePackRepository.Offer?) -> Unit) {
+    fun discover(engine: PluginEngine, restart: () -> Unit, show: (EnginePackRepository.Offer?) -> Unit) {
         val store = repository ?: return
         val old = status(engine)
         if (!supported(engine) || old.busy || old.phase == Phase.RESTART) return
         val updating = old.phase == Phase.INSTALLED
+        val retrying = old.phase == Phase.FAILED && store.installed(engine)
         update(engine, Phase.CHECKING)
         queue.postRunnable {
             val result = runCatching {
                 if (updating) store.discoverUpdate(engine) else store.discover(engine)
             }
+            // entiny: retry the installed pack instead of downloading it again, unless a newer one is out
+            val latest = result.getOrNull()?.entry?.sha256
+            val stage = if (retrying && (latest == null || latest == store.installedDigest(engine))) {
+                runCatching { store.installedStage(engine) }.onFailure(FileLog::e).getOrNull()
+            } else null
+            val cleared = stage != null && store.marker(engine).let { !it.exists() || it.delete() }
+            if (!cleared) stage?.root?.deleteRecursively()
             AndroidUtilities.runOnUIThread {
+                if (stage != null && cleared) {
+                    retry(engine, stage, restart)
+                    return@runOnUIThread
+                }
                 result.fold({
                     if (updating && it.upToDate) availableUpdates -= engine
                     update(engine, old.phase)
@@ -146,6 +175,25 @@ internal object ExternalEngines {
                     } else failed(engine, it)
                 })
             }
+        }
+    }
+
+    private fun retry(engine: PluginEngine, stage: EnginePackRepository.Stage, restart: () -> Unit) {
+        if (InuExternalRuntime.inUse(engine)) {
+            queue.postRunnable { stage.root.deleteRecursively() }
+            enableOnNextStart(engine)
+            update(engine, Phase.RESTART)
+            restart()
+        } else {
+            activate(engine, stage)
+        }
+    }
+
+    // entiny: a failed start switches the engine off, so a restart would otherwise leave it off
+    private fun enableOnNextStart(engine: PluginEngine) {
+        when (engine) {
+            PluginEngine.INUGRAM -> InuConfig.PLUGINS_ENABLED.value = true
+            PluginEngine.EXTERA -> InuConfig.PYTHON_PLUGINS.value = true
         }
     }
 
@@ -177,6 +225,7 @@ internal object ExternalEngines {
                             stage.root.deleteRecursively()
                         }
                         val phase = if (inUse) Phase.RESTART else Phase.INSTALLED
+                        if (!updating) enableOnNextStart(engine)
                         update(engine, phase)
                         updated(phase)
                     } else {
@@ -282,8 +331,17 @@ internal object ExternalEngines {
     }
 
     private fun failed(engine: PluginEngine, error: Throwable) {
-        FileLog.e(error)
-        if (status(engine).phase == Phase.STARTING) disable(engine)
+        val cause = generateSequence(error) { it.cause }.last()
+        FileLog.e(cause)
+        var reason = "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}".take(300)
+        if (status(engine).phase == Phase.STARTING) {
+            // entiny: a marker that already has text is from the first attempt, which explains more than this one
+            val earlier = markerText(engine)
+            if (earlier != null) reason = earlier
+            else repository?.marker(engine)?.takeIf { it.exists() }?.let { runCatching { it.writeText(reason) } }
+            disable(engine)
+        }
+        failures[engine] = reason
         update(engine, if (error is EnginePackRepository.Unavailable) Phase.UNAVAILABLE else Phase.FAILED)
     }
 
