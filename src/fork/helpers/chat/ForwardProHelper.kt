@@ -532,7 +532,10 @@ object ForwardProHelper {
         fun stageEdit(
             did: Long, topic: MessageObject?, notify: Boolean, date: Int, repeat: Int, stars: Long, mono: Long,
         ): Boolean {
-            return staged != null || prepareEditedSend(did, topic, notify, date, repeat, stars, mono) != null
+            val item = staged
+            if (item != null) return item.dialog == did && item.topic === topic && item.notify == notify &&
+                item.date == date && item.repeat == repeat && item.stars == stars && item.mono == mono
+            return prepareEditedSend(did, topic, notify, date, repeat, stars, mono) != null
         }
 
         fun needsConversion() = hasRichEdit && !converted
@@ -545,11 +548,21 @@ object ForwardProHelper {
         private val edited = batches.singleOrNull()?.rich
         val hasRichEdit get() = edited != null
         private var converted = false
-        private var staged: Runnable? = null
+        private class Prepared(val dialog: Long, val topic: MessageObject?, val notify: Boolean, val date: Int,
+                               val repeat: Int, val stars: Long, val mono: Long, val action: Runnable)
+        private var staged: Prepared? = null
+
+        private fun takePrepared(did: Long, topic: MessageObject?, notify: Boolean, date: Int, repeat: Int, stars: Long, mono: Long): Runnable? {
+            val item = staged ?: return null
+            staged = null
+            if (item.dialog != did || item.topic !== topic || item.notify != notify || item.date != date ||
+                item.repeat != repeat || item.stars != stars || item.mono != mono || !canSend(did)) return null
+            return item.action
+        }
 
         fun confirmConversion(resume: Runnable): Boolean {
             val rich = edited ?: return false
-            if (owner.messagesController.richEditorAllowed()) return false
+            if (converted || owner.messagesController.richEditorAllowed()) return false
             RichCopyHelper.askToConvert(rich) {
                 if (!converted) {
                     converted = true
@@ -564,17 +577,16 @@ object ForwardProHelper {
         ): Runnable? {
             val rich = edited ?: return null
             val source = messages.single()
+            staged = null
             val action = when {
                 converted -> RichCopyHelper.prepareText(account, rich, source, did, topic, notify, date, mono, repeat, stars)
                 owner.messagesController.richEditorAllowed() -> RichCopyHelper.prepareRichCopy(account, rich, source, did, topic, notify, date, mono, repeat, stars)
                 else -> null
             } ?: return null
-            staged = action
+            val item = Prepared(did, topic, notify, date, repeat, stars, mono, action)
+            staged = item
             return Runnable {
-                if (staged === action) {
-                    staged = null
-                    action.run()
-                }
+                if (staged === item) takePrepared(did, topic, notify, date, repeat, stars, mono)?.run()
             }
         }
 
@@ -602,8 +614,7 @@ object ForwardProHelper {
             scheduleDate: Int = 0, repeat: Int = 0,
         ): Int {
             if (hasRichEdit) {
-                val action = staged ?: return -1
-                staged = null
+                val action = takePrepared(did, topic, notify, scheduleDate, repeat, stars, mono) ?: return -1
                 action.run()
                 return 0
             }
@@ -612,7 +623,10 @@ object ForwardProHelper {
                 if (batch.rich != null) return -1
                 val outgoing = if (batch.copy) CopyList(batch.messages) else batch.messages
                 val result = sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, scheduleDate, repeat, topic, timestamp, stars, mono, null)
-                if (result != 0) return result
+                if (result != 0) {
+                    owner.parentActivity?.let { android.widget.Toast.makeText(it, getString(R.string.ErrorOccurred), android.widget.Toast.LENGTH_LONG).show() }
+                    return result
+                }
             }
             return 0
         }

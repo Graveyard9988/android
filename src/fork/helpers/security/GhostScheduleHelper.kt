@@ -65,13 +65,22 @@ object GhostScheduleHelper {
             stopWaiting(plan)
             last.message
         }
-        if (!InuHooks.isCurrentSlot(plan.account, plan.generation) || text.isNullOrEmpty() ||
-            org.telegram.messenger.UserConfig.selectedAccount != plan.account) return
+        if (!text.isNullOrEmpty()) offerRecovery(plan.account, plan.generation, text, 0)
+    }
+
+    private fun offerRecovery(account: Int, generation: Long, text: String, attempt: Int) {
+        if (!InuHooks.isCurrentSlot(account, generation)) return
+        if (org.telegram.messenger.UserConfig.selectedAccount != account ||
+            org.telegram.messenger.ApplicationLoader.mainInterfacePaused || org.telegram.messenger.SharedConfig.appLocked ||
+            org.telegram.messenger.SharedConfig.isWaitingForPasscodeEnter) {
+            if (attempt < 60) AndroidUtilities.runOnUIThread({ offerRecovery(account, generation, text, attempt + 1) }, 5000L)
+            return
+        }
         BulletinFactory.global().createSimpleBulletin(
             R.raw.info, LocaleController.getString(R.string.InuForwardCommentNotSent), LocaleController.getString(R.string.Copy)
         ) {
-            if (InuHooks.isCurrentSlot(plan.account, plan.generation) &&
-                org.telegram.messenger.UserConfig.selectedAccount == plan.account) AndroidUtilities.addToClipboard(text)
+            if (InuHooks.isCurrentSlot(account, generation) &&
+                org.telegram.messenger.UserConfig.selectedAccount == account) AndroidUtilities.addToClipboard(text)
         }.show()
     }
 
