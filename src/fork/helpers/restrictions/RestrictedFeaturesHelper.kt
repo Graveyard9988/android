@@ -39,6 +39,7 @@ object RestrictedFeaturesHelper {
     private val pendingUploads = HashMap<Int, MutableSet<Runnable>>()
 
     internal fun resetSlot(account: Int) {
+        ForwardTransfers.resetSlot(account)
         pendingUploads.remove(account)?.forEach { it.run() }
     }
 
@@ -149,48 +150,85 @@ object RestrictedFeaturesHelper {
         val (tooBig, fits) = messages.partition { (it.document?.size ?: 0L) > limit }
         // entiny: re-upload hits the account upload limit, so skip oversized files up front instead of a silent "!"
         if (tooBig.isNotEmpty()) showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardTooLarge, AndroidUtilities.formatFileSize(limit)))
-        val batch = ArrayList(fits)
-        if (batch.isEmpty()) return
-        restrictedForwardQueue.postRunnable {
-            if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val sendable = if (payStars == 0L && suggest == null) {
-                RestrictedReferenceSender.sendLeading(account, generation, batch, did, notify, scheduleDate, scheduleRepeatPeriod, threadMsg, mono, hideCaption)
-            } else {
-                batch
-            }
-            if (sendable.isEmpty() || !InuHooks.isCurrentSlot(account, generation)) return@postRunnable
-            val temporaryFiles = ArrayList<File>()
-            val files = awaitRestrictedMedia(account, sendable, temporaryFiles, generation)
-            if (!InuHooks.isCurrentSlot(account, generation)) {
-                temporaryFiles.forEach { it.delete() }
-                return@postRunnable
-            }
-            val delivered = sendable.count { !needsMediaReupload(it) || files[it] != null }
-            if (delivered < sendable.size) {
-                showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardPartial, delivered, sendable.size))
-            }
-            val missingViewOnce = sendable.any { isCloudViewOnce(it) && needsMediaReupload(it) && files[it] == null }
-            val actions = buildForwardCopyActions(
-                helper, account, sendable, files, did, notify, scheduleDate, scheduleRepeatPeriod,
-                threadMsg, mono, suggest, hideCaption, payStars,
-            )
-            if (missingViewOnce) {
-                AndroidUtilities.runOnUIThread {
-                    if (InuHooks.isCurrentSlot(account, generation)) ChatResendHelper.showOneTimeMediaError()
+        val selection = ArrayList(fits)
+        if (selection.isEmpty()) return
+        val transfers = ForwardTransfers.current(account, generation)?.takeIf {
+            payStars == 0L && suggest == null && scheduleRepeatPeriod == 0 && !DialogObject.isEncryptedDialog(did) &&
+                selection.none { (it.messageOwner?.media?.ttl_seconds ?: 0) != 0 }
+        }
+        var confirmed = false
+        fun submit(batch: List<MessageObject>) {
+            restrictedForwardQueue.postRunnable {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                val sendable = if (payStars == 0L && suggest == null) {
+                    RestrictedReferenceSender.sendLeading(account, generation, batch, did, notify, scheduleDate, scheduleRepeatPeriod, threadMsg, mono, hideCaption, transfers)
+                } else {
+                    batch
                 }
-            }
-            if (actions.isEmpty()) {
-                temporaryFiles.forEach { it.delete() }
-                return@postRunnable
-            }
-            AndroidUtilities.runOnUIThread {
+                if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
+                if (sendable.isEmpty()) {
+                    transfers?.let { AndroidUtilities.runOnUIThread { it.next() } }
+                    return@postRunnable
+                }
+                val temporaryFiles = ArrayList<File>()
+                var cancelled = false
+                val files = awaitRestrictedMedia(account, sendable, temporaryFiles, generation,
+                    confirm = if (transfers == null) null else { bytes ->
+                        if (!confirmed) {
+                            val loader = FileLoader.getInstance(account)
+                            val remaining = selection.dropWhile { it !== batch.first() }.drop(batch.size)
+                            val estimate = bytes + remaining.filter { needsMediaReupload(it) && localMediaFile(loader, it) == null }
+                                .distinctBy { downloadKey(it) }.sumOf { it.document?.size ?: 0L }
+                            confirmed = estimate <= LARGE_BATCH_BYTES || confirmLargeBatch(account, generation, estimate)
+                        }
+                        confirmed
+                    },
+                    onCancel = { cancelled = true },
+                )
+                if (cancelled && transfers != null) {
+                    temporaryFiles.forEach { it.delete() }
+                    AndroidUtilities.runOnUIThread { transfers.cancel() }
+                    return@postRunnable
+                }
                 if (!InuHooks.isCurrentSlot(account, generation)) {
                     temporaryFiles.forEach { it.delete() }
-                    return@runOnUIThread
+                    return@postRunnable
                 }
-                watchRestrictedForwardUploads(account, temporaryFiles)
-                actions.forEach { it.run() }
+                val delivered = sendable.count { !needsMediaReupload(it) || files[it] != null }
+                if (delivered < sendable.size) {
+                    showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardPartial, delivered, sendable.size))
+                }
+                val missingViewOnce = sendable.any { isCloudViewOnce(it) && needsMediaReupload(it) && files[it] == null }
+                val receipt = transfers?.Receipt()
+                val actions = buildForwardCopyActions(
+                    helper, account, sendable, files, did, notify, scheduleDate, scheduleRepeatPeriod,
+                    threadMsg, mono, suggest, hideCaption, payStars, receipt = receipt,
+                )
+                if (missingViewOnce) {
+                    AndroidUtilities.runOnUIThread {
+                        if (InuHooks.isCurrentSlot(account, generation)) ChatResendHelper.showOneTimeMediaError()
+                    }
+                }
+                if (actions.isEmpty()) {
+                    transfers?.let { AndroidUtilities.runOnUIThread { it.next() } }
+                    temporaryFiles.forEach { it.delete() }
+                    return@postRunnable
+                }
+                AndroidUtilities.runOnUIThread {
+                    if (!InuHooks.isCurrentSlot(account, generation)) {
+                        temporaryFiles.forEach { it.delete() }
+                        return@runOnUIThread
+                    }
+                    watchRestrictedForwardUploads(account, temporaryFiles)
+                    if (receipt == null) actions.forEach { it.run() } else receipt.start(actions)
+                }
             }
+        }
+        if (transfers == null) {
+            submit(selection)
+        } else {
+            val units = RestrictedReferenceSender.splitUnits(selection)
+            units.forEach { unit -> transfers.enqueue { submit(unit) } }
         }
     }
 
@@ -209,6 +247,7 @@ object RestrictedFeaturesHelper {
         hideCaption: Boolean,
         payStars: Long,
         byReference: Boolean = false,
+        receipt: ForwardTransfers.Receipt? = null,
     ): List<Runnable> {
         val actions = ArrayList<Runnable>()
         var index = 0
@@ -229,15 +268,16 @@ object RestrictedFeaturesHelper {
                         account, msg, did, null, threadMsg, notify, scheduleDate,
                         scheduleRepeatPeriod, hideCaption, files[msg], isCloudViewOnce(msg),
                     )?.takeIf { it.photo != null || it.document != null }
-                        ?.also { if (byReference) it.hasMediaSpoilers = msg.messageOwner.media?.spoiler == true }
+                        ?.let { params -> msg to params }
                 }
             } else {
-                emptyList<SendMessagesHelper.SendMessageParams>()
+                emptyList<Pair<MessageObject, SendMessagesHelper.SendMessageParams>>()
             }
 
             if (album.size > 1) {
                 val newGroupId = Utilities.random.nextLong()
-                album.forEachIndexed { i, params ->
+                album.forEachIndexed { i, (source, params) ->
+                    if (byReference) params.hasMediaSpoilers = source.messageOwner.media?.spoiler == true
                     params.params = HashMap<String, String>().apply {
                         put("groupId", newGroupId.toString())
                         if (i == album.size - 1) put("final", "1")
@@ -246,17 +286,18 @@ object RestrictedFeaturesHelper {
                     params.suggestionParams = suggest
                     // entiny: pass payStars explicitly because grouped send skips sendMessage's paid confirmation
                     params.payStars = payStars
+                    receipt?.track(source, params)
                     actions.add(Runnable { helper.sendMessage(params) })
                 }
             } else {
                 for (i in index until end) {
                     val msg = messages[i]
-                    // entiny: by-reference send of protected media is always rejected by the server
                     if (!byReference && needsMediaReupload(msg) && files[msg] == null) continue
                     ChatResendHelper.buildResendAction(
                         helper, account, msg, did, null, threadMsg, null, notify, scheduleDate,
                         scheduleRepeatPeriod, mono, suggest, null, hideCaption, payStars, files[msg],
                         isCloudViewOnce(msg), allowRich = true, preserveMediaSpoilers = byReference,
+                        onPrepared = { receipt?.track(msg, it) },
                     )?.let { actions.add(it) }
                 }
             }
@@ -271,6 +312,8 @@ object RestrictedFeaturesHelper {
         temporaryFiles: MutableList<File>,
         generation: Long = InuHooks.slotGeneration(account),
         showForwardProgress: Boolean = true,
+        confirm: ((Long) -> Boolean)? = null,
+        onCancel: (() -> Unit)? = null,
         isCancelled: (() -> Boolean)? = null,
     ): Map<MessageObject, File> {
         val loader = FileLoader.getInstance(account)
@@ -284,8 +327,11 @@ object RestrictedFeaturesHelper {
             if (!needsMediaReupload(msg)) continue
             val existing = localMediaFile(loader, msg)
             if (existing != null) {
-                forwardableMediaFile(existing, temporaryFiles)?.let { resolved[msg] = it }
-                continue
+                val ready = forwardableMediaFile(existing, temporaryFiles)
+                if (ready != null) {
+                    resolved[msg] = ready
+                    continue
+                }
             }
             val key = downloadKey(msg) ?: continue
             siblings.getOrPut(key) { ArrayList() }.add(msg)
@@ -294,7 +340,10 @@ object RestrictedFeaturesHelper {
         if (pending.isEmpty()) return resolved
 
         val totalBytes = pending.values.sumOf { it.document?.size ?: 0L }
-        if (showForwardProgress && totalBytes > LARGE_BATCH_BYTES && !confirmLargeBatch(account, generation, totalBytes)) return resolved
+        if (showForwardProgress && !(confirm?.invoke(totalBytes) ?: (totalBytes <= LARGE_BATCH_BYTES || confirmLargeBatch(account, generation, totalBytes)))) {
+            onCancel?.invoke()
+            return resolved
+        }
         val progress = if (showForwardProgress) RestrictedForwardProgress(totalBytes, pending.size).also { it.start() } else null
         try {
             // entiny: one retry for files that failed, then the rest goes on without them
@@ -312,6 +361,7 @@ object RestrictedFeaturesHelper {
                 pending = failed
             }
         } finally {
+            if (progress?.canceled == true) onCancel?.invoke()
             progress?.finish()
         }
         return resolved
@@ -377,6 +427,10 @@ object RestrictedFeaturesHelper {
         val media = message.messageOwner?.media ?: return
         (media.document as? TLRPC.TL_document)?.let { loader.cancelLoadFile(it); return }
         fullPhotoSize(media)?.let { loader.cancelLoadFile(it) }
+    }
+
+    internal fun reportTransferFailure(account: Int, generation: Long) {
+        showForwardToast(account, generation, LocaleController.getString(R.string.ErrorOccurred))
     }
 
     private fun showForwardToast(account: Int, generation: Long, text: String) {
@@ -451,9 +505,17 @@ object RestrictedFeaturesHelper {
 
     private fun localMediaFile(loader: FileLoader, message: MessageObject): File? {
         val attach = message.messageOwner?.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }
-        if (attach != null && attach.exists() && attach.length() > 0L) return attach
-        return loader.getPathToMessage(message.messageOwner)?.takeIf { it.exists() && it.length() > 0L }
-            ?: loader.getPathToMessage(message.messageOwner, true, true)?.takeIf { it.exists() && it.length() > 0L }
+        fun usable(file: File): Boolean {
+            if (!file.isFile || !file.canRead() || file.length() == 0L) return false
+            if (file.name.endsWith(".enc")) return File(FileLoader.getInternalCacheDir(), file.name + ".key").isFile
+            val size = message.messageOwner?.media?.document?.size ?: 0L
+            return size <= 0L || file.length() == size
+        }
+        if (attach != null && usable(attach)) return attach
+        loader.getPathToMessage(message.messageOwner)?.takeIf(::usable)?.let { return it }
+        val cache = loader.getPathToMessage(message.messageOwner, true, true) ?: return null
+        if (usable(cache)) return cache
+        return if (message.shouldEncryptPhotoOrVideo() && cache.path.isNotEmpty()) File(cache.path + ".enc").takeIf(::usable) else null
     }
 
     private fun downloadKey(message: MessageObject): String? {
@@ -494,7 +556,7 @@ object RestrictedFeaturesHelper {
         private val latch = CountDownLatch(1)
         private val loaded = java.util.concurrent.ConcurrentHashMap<String, File>()
 
-        fun loadedFile(key: String): File? = loaded[key]?.takeIf { it.exists() && it.length() > 0L }
+        fun loadedFile(key: String): File? = loaded[key]?.takeIf { it.isFile && it.length() > 0L }
 
         fun subscribe() {
             val center = NotificationCenter.getInstance(account)
