@@ -44,6 +44,9 @@ internal object AiModelCatalog {
             InuConfig.AI_PROVIDER_OPENROUTER -> listOf("openai/gpt-6.3-astra")
             else -> emptyList()
         }
-        return listOf(standard).filter(String::isNotBlank) to higher
+        val efficient = if (voice && kind == InuConfig.TRANSCRIBE_PROVIDER_GEMINI) {
+            listOf(standard, "gemini-3.5-flash-lite")
+        } else listOf(standard).filter(String::isNotBlank)
+        return efficient to higher
     }
 }

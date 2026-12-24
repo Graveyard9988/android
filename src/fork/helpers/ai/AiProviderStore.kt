@@ -62,8 +62,10 @@ object AiProviderStore {
         else -> ""
     }
 
+    internal const val GEMINI_VOICE = "gemini-3.8-flash"
+
     fun defaultVoiceModel(kind: Int) = when (kind) {
-        InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> "gemini-3.5-flash-lite"
+        InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> GEMINI_VOICE
         InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> "gpt-transcribe"
         InuConfig.TRANSCRIBE_PROVIDER_GROQ -> "whisper-large-v3-turbo"
         InuConfig.TRANSCRIBE_PROVIDER_CF -> "@cf/openai/whisper-large-v3-turbo"

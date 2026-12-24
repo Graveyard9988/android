@@ -378,7 +378,10 @@ object TranscribeHelper {
         val head = "{\"contents\":[{\"parts\":[" +
             JSONObject().put("text", instruction).toString() +
             ",{\"inlineData\":{\"mimeType\":" + JSONObject.quote(mime) + ",\"data\":\""
-        val tail = "\"}}]}],\"generationConfig\":{\"temperature\":0}}"
+        val config = if (model == AiProviderStore.GEMINI_VOICE) {
+            JSONObject().put("thinkingConfig", JSONObject().put("thinkingLevel", "LOW"))
+        } else JSONObject().put("temperature", 0)
+        val tail = "\"}}]}],\"generationConfig\":$config}"
 
         val code: Int
         val resp: String
