@@ -1,0 +1,61 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index 5913293e18..b7aa7361b2 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -1497,7 +1497,9 @@ public class NotificationsController extends BaseController implements Notificat
+                         }
+                         pushDialogs.put(dialog_id, newCount);
+                     }
+-                    if (old_unread_count != total_unread_count || storiesUpdated) {
++                    boolean newMention = isFcm && notifyCheck && canAddValue && messageObject.messageOwner.mentioned
++                            && delayedPushMessages.size() > inu_delayedCount && !pushMessages.isEmpty() && pushMessages.get(0) == messageObject;
++                    if (old_unread_count != total_unread_count || storiesUpdated || newMention) {
+                         delayedPushMessages.clear();
+                         if (BuildVars.LOGS_ENABLED) {
+                             FileLog.d("NotificationsController processNewMessages: added branch: " + notifyCheck);
+@@ -4493,18 +4495,22 @@ public class NotificationsController extends BaseController implements Notificat
+         return result;
+     }
+ 
++    private boolean inu_notificationsEnabled(SharedPreferences preferences, long settingsDialogId, long topicId, boolean isChannel, boolean isReactionPush, boolean isStoryReactionPush) {
++        int override = getNotifyOverride(preferences, settingsDialogId, topicId);
++        return override == -1
++                ? isGlobalNotificationsEnabled(settingsDialogId, isChannel, isReactionPush, isStoryReactionPush)
++                : override != 2;
++    }
++
+     private String inu_validateChannelIdForDialog(long dialogId, long topicId, boolean story, MessageObject lastMessageObject, long chatId, long userId, boolean isChannel, String name) {
+         try {
+             SharedPreferences preferences = getAccountInstance().getNotificationsSettings();
+             boolean isReactionPush = lastMessageObject != null && lastMessageObject.isReactionPush;
+-            int notifyOverride = getNotifyOverride(preferences, dialogId, topicId);
+-            boolean value;
+-            if (notifyOverride == -1) {
+-                value = isGlobalNotificationsEnabled(dialogId, isChannel, isReactionPush, isReactionPush);
+-            } else {
+-                value = notifyOverride != 2;
+-            }
+-            InuDialogNotificationSettings s = inu_computeDialogNotificationSettings(preferences, dialogId, topicId, story, isReactionPush, lastMessageObject != null && lastMessageObject.isStoryReactionPush, chatId, userId, isChannel, !value);
++            boolean isStoryReactionPush = lastMessageObject != null && lastMessageObject.isStoryReactionPush;
++            long settingsDialogId = lastMessageObject != null && lastMessageObject.messageOwner != null && lastMessageObject.messageOwner.mentioned
++                    ? lastMessageObject.getFromChatId() : dialogId;
++            boolean value = inu_notificationsEnabled(preferences, settingsDialogId, topicId, isChannel, isReactionPush, isStoryReactionPush);
++            InuDialogNotificationSettings s = inu_computeDialogNotificationSettings(preferences, dialogId, topicId, story, isReactionPush, isStoryReactionPush, chatId, userId, isChannel, !value);
+             int configImportance;
+             if (s.importance == 1 || s.importance == 2) {
+                 configImportance = NotificationManager.IMPORTANCE_HIGH;
+@@ -4673,13 +4679,7 @@ public class NotificationsController extends BaseController implements Notificat
+             int ledColor = 0xff0000ff;
+             int importance = 0;
+ 
+-            int notifyOverride = getNotifyOverride(preferences, override_dialog_id, topicId);
+-            boolean value;
+-            if (notifyOverride == -1) {
+-                value = isGlobalNotificationsEnabled(dialog_id, isChannel, lastMessageObject.isReactionPush, lastMessageObject.isReactionPush);
+-            } else {
+-                value = notifyOverride != 2;
+-            }
++            boolean value = inu_notificationsEnabled(preferences, override_dialog_id, topicId, isChannel, lastMessageObject.isReactionPush, lastMessageObject.isStoryReactionPush);
+ 
+             String name;
+             String chatName;
