@@ -25,6 +25,7 @@ object ReadTimeHelper {
     private val loadingDialogs = SparseArray<HashSet<Long>>()
 
     internal fun resetSlot(account: Int) {
+        ReadNotifications.reset(account)
         synchronized(cache) {
             cache.remove(account)
             loadedDialogs.remove(account)
@@ -56,10 +57,15 @@ object ReadTimeHelper {
     @JvmStatic
     fun onReadOutbox(account: Int, userId: Long, maxId: Int, date: Int) {
         if (userId <= 0L || date <= 0) return
+        val useBulletin = InuConfig.NOTIFY_ON_READ.value && account == UserConfig.selectedAccount &&
+            !ApplicationLoader.mainInterfacePaused && InuHooks.isSlotReady(account)
+        if (!useBulletin) {
+            ReadNotifications.onRead(account, userId, maxId, date)
+        }
         if (!InuConfig.SAVE_READ_TIME.value && !InuConfig.NOTIFY_ON_READ.value) return
         val generation = InuHooks.slotGeneration(account)
         if (!InuHooks.isSlotReady(account)) return
-        if (InuConfig.NOTIFY_ON_READ.value) notifyRead(account, userId, maxId, date, generation)
+        if (useBulletin) notifyRead(account, userId, maxId, date, generation)
         if (!InuConfig.SAVE_READ_TIME.value) return
         val storage = MessagesStorage.getInstance(account) ?: return
         ensureDialogLoaded(account, userId, generation)

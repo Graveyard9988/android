@@ -47,6 +47,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
 | FE004 | self-destructing media | active | keep view-once media with a 1 next to the time when shown as regular media, mark it as viewed manually when automatic receipts are off, and keep secret-chat media and timed text playable |
 | FE005 | save user info | active | phone country, registration date, change log of name, username, bio and photo |
+| FE252 | silent read notifications | active | optional private and group alerts with per-account chat selection from the entinyGram menu |
 | FE006 | read time | active | tap the time of your outgoing private message to see the saved read time, including while local history loads. optionally show an in-app alert when a private chat sends a new read receipt |
 | FE007 | presence logger | active | per-contact online and offline history with notifications |
 | FE008 | force relay calls | active | route calls through telegram servers to hide your ip |
@@ -1186,6 +1187,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E588 | incomplete-media-downloads | active | optionally reject short or gapped downloads and late chunks after cancel, off by default |  |
 | E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
 | E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
+| E596 | group-read-notifications | active | observe group read receipts before their outbox boundary advances | |
 | E591 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E595 | local-instant-view | active | try local article extraction after the browser finishes loading | |
 | E592 | separate-database | active | hand the message archive over before telegram's database is deleted and offer to erase it on logout |  |

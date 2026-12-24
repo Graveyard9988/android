@@ -141,6 +141,9 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 quality ?: LocaleController.getString(R.string.InuPhotoHistoryThumb)))
         }
         items.add(mkTwoLineCheckItem(TOGGLE_SAVE_READ_TIME, R.string.InuSaveReadTime, R.string.InuSaveReadTimeInfo, InuConfig.SAVE_READ_TIME.value, experimental = true))
+        items.add(mkTwoLineCheckItem(TOGGLE_READ_NOTIFICATIONS, R.string.InuReadNotifications, 0, InuConfig.READ_NOTIFICATIONS.value, slug = "read-notifications"))
+        items.add(mkTwoLineCheckItem(TOGGLE_GROUP_READ_NOTIFICATIONS, R.string.InuGroupReadNotifications, 0, InuConfig.GROUP_READ_NOTIFICATIONS.value, slug = "group-read-notifications"))
+        items.add(mkTwoLineCheckItem(TOGGLE_READ_NOTIFICATIONS_PICKED, R.string.InuReadNotificationsPicked, 0, InuConfig.READ_NOTIFICATIONS_PICKED.value, slug = "read-notifications-picked"))
         items.add(mkTwoLineCheckItem(TOGGLE_NOTIFY_ON_READ, R.string.InuNotifyOnRead, R.string.InuNotifyOnReadInfo, InuConfig.NOTIFY_ON_READ.value, slug = "notify-on-read"))
         items.add(UItem.asShadow(null))
     }
@@ -195,6 +198,18 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             }
             BUTTON_PHOTO_QUALITY -> showPhotoQuality()
             TOGGLE_SAVE_READ_TIME -> view.updateSettingsCheck(InuConfig.SAVE_READ_TIME.toggle())
+            TOGGLE_READ_NOTIFICATIONS -> {
+                view.updateSettingsCheck(InuConfig.READ_NOTIFICATIONS.toggle())
+                desu.inugram.helpers.chat.ReadNotifications.preferencesChanged()
+            }
+            TOGGLE_GROUP_READ_NOTIFICATIONS -> {
+                view.updateSettingsCheck(InuConfig.GROUP_READ_NOTIFICATIONS.toggle())
+                desu.inugram.helpers.chat.ReadNotifications.preferencesChanged()
+            }
+            TOGGLE_READ_NOTIFICATIONS_PICKED -> {
+                view.updateSettingsCheck(InuConfig.READ_NOTIFICATIONS_PICKED.toggle())
+                desu.inugram.helpers.chat.ReadNotifications.preferencesChanged()
+            }
             TOGGLE_NOTIFY_ON_READ -> view.updateSettingsCheck(InuConfig.NOTIFY_ON_READ.toggle())
         }
     }
@@ -224,6 +239,9 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
         private val BUTTON_PHOTO_QUALITY = InuUtils.generateId()
         private val TOGGLE_SAVE_CONTACT_PHOTOS = InuUtils.generateId()
         private val TOGGLE_SAVE_READ_TIME = InuUtils.generateId()
+        private val TOGGLE_READ_NOTIFICATIONS = InuUtils.generateId()
+        private val TOGGLE_GROUP_READ_NOTIFICATIONS = InuUtils.generateId()
+        private val TOGGLE_READ_NOTIFICATIONS_PICKED = InuUtils.generateId()
         private val TOGGLE_NOTIFY_ON_READ = InuUtils.generateId()
 
         @JvmField
@@ -258,6 +276,9 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("save-user-info", R.string.InuSaveUserInfo, TOGGLE_SAVE_USER_INFO),
                 SearchRegistry.Entry("save-contact-photos", R.string.InuSaveContactPhotos, TOGGLE_SAVE_CONTACT_PHOTOS),
                 SearchRegistry.Entry("save-read-time", R.string.InuSaveReadTime, TOGGLE_SAVE_READ_TIME, Schemas.LEGACY_ENTRY_SLUGS["save-read-time"].orEmpty()),
+                SearchRegistry.Entry("read-notifications", R.string.InuReadNotifications, TOGGLE_READ_NOTIFICATIONS),
+                SearchRegistry.Entry("group-read-notifications", R.string.InuGroupReadNotifications, TOGGLE_GROUP_READ_NOTIFICATIONS),
+                SearchRegistry.Entry("read-notifications-picked", R.string.InuReadNotificationsPicked, TOGGLE_READ_NOTIFICATIONS_PICKED),
                 SearchRegistry.Entry("notify-on-read", R.string.InuNotifyOnRead, TOGGLE_NOTIFY_ON_READ),
             ),
         )
