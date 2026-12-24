@@ -301,7 +301,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE157 | memory | active | image caches freed shortly after minimize, closed chats and photo viewers no longer leak through the emoji panel |
 | FE158 | system emoji | active | draw emoji with the system font |
 | FE159 | quiet voice messages when locked | active | headset, car or lock screen controls cannot start voice or round messages on a locked phone - *inspired by HushTelegram* |
-| FE160 | cache management | active | stock storage chart per category, every category opens: archives, saved media browser, or a clear sheet |
+| FE160 | cache management | active | stock storage chart per category, every category opens: archives, saved media browser (newest first by default, optional largest first across pages), or a clear sheet |
 | FE204 | clear everything, keep the login | active | an item in the storage usage menu (three dots) restarts the app and deletes every internal file: cache, media, chat database, downloads, imported fonts and packs, saved deleted messages. the login keys of every account and the settings stay; secret chats are lost (2026-12-13) |
 | FE161 | stability & ui fixes | active | photo viewer close crash, topics panel flicker, interrupted theme switches recover, rtl truncation in the header |
 | FE162 | **push notifications** in optimized builds | active | **push notifications** in optimized builds |
