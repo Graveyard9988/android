@@ -43,7 +43,8 @@ class UrlCleaner internal constructor(private val rules: List<AdGuardRule>) {
         private val sharePath = Regex("^/(?:p|reels?|stories|tv)/[^/?]+")
         private val keyPattern = Regex("[a-z]{4}")
         private val preserved = setOf("code", "user", "page", "name", "lang", "text", "next", "data", "time",
-            "post", "from", "type", "auth", "link", "hash", "path", "view", "file", "mode", "item")
+            "post", "from", "type", "auth", "link", "hash", "path", "view", "file", "mode", "item", "sort", "size", "feed", "slug", "list",
+            "city", "date", "tags", "host", "site", "shop", "uuid", "guid", "href", "dest")
         private val tokenPattern = Regex("[A-Za-z0-9_-]{14,20}={0,2}")
 
         private fun shareTag(key: String, value: String?): Boolean {
@@ -55,6 +56,8 @@ class UrlCleaner internal constructor(private val rules: List<AdGuardRule>) {
             } catch (_: IllegalArgumentException) {
                 return false
             }
+            if (java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes) != token.trimEnd('=')) return false
+            if (bytes.none { it.toInt().toChar() in '0'..'9' } || bytes.none { it.toInt().toChar() in 'a'..'z' }) return false
             return bytes.size in 10..15 && bytes.all { it.toInt().toChar() in 'a'..'z' || it.toInt().toChar() in '0'..'9' }
         }
 
