@@ -93,7 +93,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE040 | **whole-chat translation without premium** via google | active | **whole-chat translation without premium** via google, deepl, bing, azure, mymemory or any openai-compatible llm. auto-translate per chat with exceptions |
-| FE041 | translate before sending | active | in the send preview, as you send, and drafts from the input menu |
+| FE041 | translate before sending | active | in the send preview, as you send, and drafts from the input menu with undo until the next edit |
 | FE042 | **llm translation with conversation context** | active | **llm translation with conversation context**, auto-detected endpoints, models picked from the provider list |
 | FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice |
 | FE044 | ai by task | active | voice-to-text, AI editor and summaries each get their own provider and model. Editor and summary temperatures apply where supported |

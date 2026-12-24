@@ -4,6 +4,9 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.text.Editable
+import android.text.SpannedString
+import android.text.TextWatcher
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -149,10 +152,20 @@ object ChatInputMenuHelper {
     fun addPreviewTranslateItem(enterView: ChatActivityEnterView, options: ItemOptions) {
         if (!InuConfig.TRANSLATE_IN_SEND_PREVIEW.value) return
         if (TextUtils.isEmpty(enterView.fieldText)) return
-        val toLang = outgoingLanguage(enterView)
         options.add(R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage)) {
-            translateText(enterView, toLang)
+            translateText(enterView)
         }
+    }
+
+    private fun snapshot(text: CharSequence) = SpannedString(android.text.SpannableStringBuilder(text))
+
+    private class DraftUndo(
+        val account: Int, val dialog: Long, val original: SpannedString, val replacement: SpannedString,
+        val start: Int, val end: Int,
+    ) : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+        override fun afterTextChanged(s: Editable) = s.removeSpan(this)
     }
 
     private fun showMenu(enterView: ChatActivityEnterView, anchor: View) {
@@ -173,10 +186,23 @@ object ChatInputMenuHelper {
             }
         }
 
-        val toLang = outgoingLanguage(enterView)
-        val transTitle = "${LocaleController.getString(R.string.TranslateMessage)} (${toLang.uppercase()})"
-        options.add(R.drawable.msg_translate, transTitle) {
-            translateText(enterView, toLang)
+        options.add(R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage)) {
+            translateText(enterView)
+        }
+
+        val field = enterView.messageEditText
+        val draft = field?.text
+        val undo = draft?.getSpans(0, draft.length, DraftUndo::class.java)?.singleOrNull()
+        if (undo != null && draft != null && snapshot(draft) == undo.replacement && activity != null && activity.currentAccount == undo.account && activity.dialogId == undo.dialog) {
+            options.add(R.drawable.msg_edit, LocaleController.getString(R.string.Undo)) {
+                if (enterView.parentFragment === activity && activity.currentAccount == undo.account &&
+                    activity.dialogId == undo.dialog && field != null && field.text === draft &&
+                    draft.getSpanStart(undo) == 0 && snapshot(draft) == undo.replacement && !activity.isPaused) {
+                    enterView.setFieldText(undo.original)
+                    val length = field.length()
+                    field.setSelection(undo.start.coerceIn(0, length), undo.end.coerceIn(0, length))
+                }
+            }
         }
 
         if (activity != null && !activity.isSecretChat && InuConfig.TRANSLATE_CHAT_CONTROLS.value) {
@@ -195,10 +221,12 @@ object ChatInputMenuHelper {
         options.show()
     }
 
-    private fun translateText(enterView: ChatActivityEnterView, toLang: String) {
+    private fun translateText(enterView: ChatActivityEnterView) {
         val editText = enterView.messageEditText ?: return
-        val selStart = editText.selectionStart
-        val selEnd = editText.selectionEnd
+        val anchor = editText.selectionStart
+        val focus = editText.selectionEnd
+        val selStart = minOf(anchor, focus)
+        val selEnd = maxOf(anchor, focus)
         val hasSelection = selStart in 0 until selEnd
         val textToTranslate = if (hasSelection) {
             editText.text.subSequence(selStart, selEnd)
@@ -210,16 +238,24 @@ object ChatInputMenuHelper {
         val fragment = enterView.parentFragment
         val account = fragment?.currentAccount ?: org.telegram.messenger.UserConfig.selectedAccount
         val dialog = fragment?.dialogId ?: 0L
-        val original = editText.text.toString()
+        val sourceDraft = editText.text
+        val original = snapshot(sourceDraft)
         val alert = TranslateAlert3(enterView.context, fragment?.resourceProvider)
-            .setToLanguage(toLang)
+            .setToLanguage(outgoingLanguage(enterView))
             .setText(textToTranslate)
             .setOnUse { translated ->
-                if (enterView.parentFragment !== fragment || editText.text.toString() != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
+                if (TextUtils.isEmpty(translated) || editText.text !== sourceDraft) return@setOnUse
+                if (enterView.parentFragment !== fragment || snapshot(editText.text) != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
+                if (fragment != null && (fragment.currentAccount != account || fragment.isPaused || !enterView.isAttachedToWindow)) return@setOnUse
+                if (org.telegram.messenger.UserConfig.selectedAccount != account || enterView.messageEditText !== editText) return@setOnUse
                 if (hasSelection) {
                     editText.text.replace(selStart, selEnd, translated)
                 } else {
                     enterView.setFieldText(translated)
+                }
+                val current = editText.text
+                if (fragment != null && current.isNotEmpty() && current.toString() != original.toString()) {
+                    current.setSpan(DraftUndo(account, dialog, original, snapshot(current), anchor, focus), 0, current.length, android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE)
                 }
             }
         if (EntinyTranslate.isActive(account, dialog)) {
