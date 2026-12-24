@@ -17,6 +17,29 @@ Review first, report, then act. Merging, pushing, commenting, labelling and clos
 
 Say the cost in stock lines and files next to the value. Before writing anything for a feature request, `rg` for an existing implementation under another name.
 
+## labels
+
+Every issue and PR gets at least one type label, by what the user gets:
+
+| type | use it for |
+| --- | --- |
+| `bug` | a fix of broken behavior or a crash |
+| `feature` | new or extended behavior |
+| `performance` | speed, memory, battery |
+| `question` | a question or discussion |
+| `upstream` | stock Telegram or inugram behavior, added next to the type |
+
+A PR that both fixes and adds gets `bug` and `feature`.
+
+| status | set it | drop it |
+| --- | --- | --- |
+| `status: needs info` | waiting for steps, logs or details | on the answer, merge or close |
+| `status: planned` | accepted and queued | when done or closed |
+| `status: wontfix` | closed as out of scope | on reopen |
+| `status: duplicate` | closed as tracked elsewhere | on reopen |
+
+In `entinyGram/engine` use its own labels: `bug`, `enhancement`, `question`.
+
 ## review
 
 1. `git fetch origin 'refs/pull/*/head:refs/remotes/origin/pr/*'`.

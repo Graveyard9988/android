@@ -89,6 +89,10 @@ subject `[area] short lowercase sentence`, body one terse `- ` fragment per chan
 - reuse scratch list in m3 own-sections draw
 ```
 
+## labels
+
+every issue and pull request in `entinyGram/android` carries a type label. add it when you open, review, merge or close one, without a separate approval. the set and the status labels are in the `triage` skill.
+
 ## skills
 
 read the one that fits from `docs/skills/<name>/SKILL.md`.
