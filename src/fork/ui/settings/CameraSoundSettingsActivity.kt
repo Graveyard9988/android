@@ -24,6 +24,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(UItem.asCheck(TOGGLE_SHUTTER, LocaleController.getString(R.string.InuMuteCameraShutter)).setChecked(InuConfig.MUTE_CAMERA_SHUTTER.value))
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuRoundVideos)))
         items.add(
             UItem.asButton(
@@ -241,6 +242,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_AUDIO_SOURCE.value = which
                 listView.adapter.update(true)
             }
+            TOGGLE_SHUTTER -> (view as? TextCheckCell)?.isChecked = InuConfig.MUTE_CAMERA_SHUTTER.toggle()
             TOGGLE_ROUND_RECORDER_MIRROR_FRONT ->
                 view.updateSettingsCheck(InuConfig.ROUND_RECORDER_MIRROR_FRONT.toggle())
             TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> view.updateSettingsCheck(InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle())
@@ -269,6 +271,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ROUND_BITRATE = InuUtils.generateId()
         private val BUTTON_ROUND_AUDIO_BITRATE = InuUtils.generateId()
         private val BUTTON_ROUND_AUDIO_SOURCE = InuUtils.generateId()
+        private val TOGGLE_SHUTTER = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_MIRROR_FRONT = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_DUAL_CAMERA = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_ZOOM_SLIDER = InuUtils.generateId()
@@ -333,6 +336,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("round-audio-bitrate", R.string.InuRoundAudioBitrate, BUTTON_ROUND_AUDIO_BITRATE),
                 SearchRegistry.Entry("round-audio-source", R.string.InuRoundAudioSource, BUTTON_ROUND_AUDIO_SOURCE),
                 SearchRegistry.Entry("round-composition", R.string.RoundVideoCompositionEnabled, TOGGLE_ROUND_COMPOSITION),
+                SearchRegistry.Entry("mute-camera-shutter", R.string.InuMuteCameraShutter, TOGGLE_SHUTTER),
                 SearchRegistry.Entry("round-recorder-mirror-front", R.string.InuRoundRecorderMirrorFront, TOGGLE_ROUND_RECORDER_MIRROR_FRONT),
                 SearchRegistry.Entry("round-recorder-zoom-slider", R.string.InuRoundRecorderZoomSlider, TOGGLE_ROUND_RECORDER_ZOOM_SLIDER),
                 SearchRegistry.Entry("round-recorder-dual-camera", R.string.InuRoundRecorderDualCamera, TOGGLE_ROUND_RECORDER_DUAL_CAMERA),

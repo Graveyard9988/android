@@ -761,6 +761,7 @@ object InuConfig {
     @JvmField val DONT_AUTOPLAY_WIDGETS = flag("dont_autoplay_widgets")
 
     // entiny: 1=Front, 2=Rear, 3=Ask
+    @JvmField val MUTE_CAMERA_SHUTTER = flag("mute_camera_shutter")
     @JvmField val ROUND_DEFAULT_CAMERA = intFlag("round_default_camera", 1)
     @JvmField val ROUND_RECORDER_MIRROR_FRONT = flag("round_recorder_mirror_front")
     @JvmField val ROUND_RECORDER_ZOOM_SLIDER = flag("round_recorder_zoom_slider")
