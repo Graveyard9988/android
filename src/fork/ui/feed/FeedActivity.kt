@@ -23,6 +23,7 @@ import desu.inugram.ui.settings.FeedExcludedChannelsSettingsActivity
 import me.vkryl.android.animator.BoolAnimator
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
@@ -30,6 +31,7 @@ import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.ChatActivityContainer
 import org.telegram.ui.Components.Bulletin
@@ -83,6 +85,7 @@ class FeedActivity @JvmOverloads constructor(
     override fun onFragmentCreate(): Boolean {
         viewportFullyVisible = !hasMainTabs
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.didReceiveNewMessages)
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.reactionsDidLoad)
         FeedController.getInstance(currentAccount).addNeedReloadListener(needReloadListener)
         lastSelectionKey = FeedConfig.getInstance(currentAccount).selectionKey
         lastConfigGeneration = FeedConfig.getInstance(currentAccount).generation
@@ -99,6 +102,7 @@ class FeedActivity @JvmOverloads constructor(
         }
         Bulletin.removeDelegate(this)
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.didReceiveNewMessages)
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.reactionsDidLoad)
         FeedController.peekInstance(currentAccount)?.removeNeedReloadListener(needReloadListener)
         super.onFragmentDestroy()
     }
@@ -399,6 +403,20 @@ class FeedActivity @JvmOverloads constructor(
     }
 
     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+        if (id == NotificationCenter.reactionsDidLoad) {
+            // Rows bound before the reaction catalog arrived have counts but no icon requests.
+            val list = chat?.chatListView ?: return
+            val catalog = MediaDataController.getInstance(currentAccount).reactionsMap
+            for (i in 0 until list.childCount) {
+                val cell = list.getChildAt(i) as? ChatMessageCell ?: continue
+                if (cell.messageObject == null) continue
+                val buttons = cell.reactionsLayoutInBubble.reactionButtons
+                if (buttons.any { catalog.containsKey(it.key) && it.imageReceiver.imageKey == null }) {
+                    cell.forceResetMessageObject()
+                }
+            }
+            return
+        }
         if (id == NotificationCenter.didReceiveNewMessages) {
             val scheduled = args[2] as Boolean
             if (scheduled || chatContainer == null || !FeedController.getInstance(currentAccount).isIncludedChannelPost(args[0] as Long)) return
