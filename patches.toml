@@ -3952,11 +3952,6 @@ author = "w2ppx very@eepy.today"
 date = "2026-12-12T22:12:43+03:00"
 message = "fix detached emoji, avatar span, and paused SpoilerEffect2 thread leaks"
 
-[patches."notifications/group-read-notifications.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-24T02:07:32+03:30"
-message = "Observe group outbox updates before the read boundary advances."
-
 [patches."bugfix/jni-native-leaks.patch"]
 author = "w2ppx very@eepy.today"
 date = "2026-12-12T22:22:36+03:00"
@@ -3966,11 +3961,6 @@ message = "fix native JNI resource, bitmap lock, and local ref leaks"
 author = "w2ppx very@eepy.today"
 date = "2026-12-12T22:23:41+03:00"
 message = "fix WebmEncoder native FFmpeg and FrameDrawer resource leaks"
-
-[patches."chat/local-instant-view.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-24T02:07:26+03:30"
-message = "Offer local Instant View when the first web page finishes loading."
 
 [patches."chat/forward-pro-comments.patch"]
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
@@ -3982,20 +3972,10 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-22T09:46:16+02:00"
 message = "Keep the reading position after replying while unread messages remain."
 
-[patches."media/camera-shutter.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-24T02:07:19+03:30"
-message = "Respect the camera shutter preference before taking a photo."
-
 [patches."appearance/app-name-telegram.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-22T09:56:09+02:00"
 message = "Add launcher aliases to name the app Telegram with any icon."
-
-[patches."bugfix/grouped-mentions.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-24T18:53:15+03:30"
-message = "Respect sender settings for mentions and refresh new mentions even when the unread count stays unchanged."
 
 [patches."chat/markdown-inline-links.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -4011,3 +3991,23 @@ message = "Keep the message archive when Telegram's database is deleted or the a
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-23T01:30:08+02:00"
 message = "Declare all files access so it can be granted in system settings."
+
+[patches."media/camera-shutter.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-24T02:07:19+03:30"
+message = "Respect the camera shutter preference before taking a photo."
+
+[patches."chat/local-instant-view.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-24T02:07:26+03:30"
+message = "Offer local Instant View when the first web page finishes loading."
+
+[patches."notifications/group-read-notifications.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-24T02:07:32+03:30"
+message = "Observe group outbox updates before the read boundary advances."
+
+[patches."notifications/grouped-mentions.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-24T18:53:15+03:30"
+message = "Respect sender settings for mentions and refresh new mentions even when the unread count stays unchanged."

@@ -1,8 +1,9 @@
 package desu.inugram.helpers.chat
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.dialogs.HiddenDialogsHelper
@@ -124,20 +125,22 @@ object ReadNotifications {
         val service = manager() ?: return false
         if (!service.areNotificationsEnabled()) return false
         val title = LocaleController.getString(R.string.InuNotifyOnRead)
-        service.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_LOW).apply {
-            setSound(null, null)
-            enableVibration(false)
-        })
-        if (service.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            service.createNotificationChannel(NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_LOW).apply {
+                setSound(null, null)
+                enableVibration(false)
+            })
+            if (service.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        }
         val tag = "$CHANNEL:$account:$dialog"
         val others = service.activeNotifications.filter { it.tag?.startsWith("$CHANNEL:") == true && it.tag != tag }
         others.sortedByDescending { it.postTime }.drop(7).forEach { service.cancel(it.tag, it.id) }
         val locked = SharedConfig.appLocked || SharedConfig.isWaitingForPasscodeEnter || AndroidUtilities.needShowPasscode() || SharedConfig.passcodeHash.isNotEmpty()
         val body = if (locked || dialog < 0) LocaleController.getString(R.string.InuMessageWasRead)
             else LocaleController.formatString(R.string.InuReadReceiptAlert, UserObject.getUserName(controller.getUser(dialog)))
-        service.notify(tag, 1, Notification.Builder(ApplicationLoader.applicationContext, CHANNEL)
+        service.notify(tag, 1, NotificationCompat.Builder(ApplicationLoader.applicationContext, CHANNEL)
             .setSmallIcon(R.drawable.notification).setContentTitle(title).setContentText(body)
-            .setVisibility(Notification.VISIBILITY_SECRET).setOnlyAlertOnce(true).setAutoCancel(true).build())
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET).setOnlyAlertOnce(true).setAutoCancel(true).build())
         return true
     }
 }

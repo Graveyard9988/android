@@ -238,7 +238,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE125 | photos, gifs & stickers | active | hd photos at q87 without double compression, small gifs in bubbles, whole sticker or emoji pack as zip |
 | FE126 | square camera tile | active | the attach gallery camera takes one cell |
 | FE127 | attach menu hiding | active | hide the camera preview tile, the record button or any attach tab (gallery, camera, files, poll, location and more) from the attach menu, chosen in camera and sound settings |
-| FE250 | mute camera shutter | active | silence attachment and story photos where Android permits it |
+| FE253 | mute camera shutter | active | silence attachment and story photos where Android permits it |
 | FE128 | camera, player & gestures | active | mirrored front camera, original-quality video playback, tap-to-fullscreen gifs, music sleep timer, halved swipe distances, no pull-down-to-stories |
 | FE214 | play video files in the app | active | tapping a video sent as a file (mp4, m4v, mov, mkv, webm, 3gp) plays it in the built-in player while it downloads, instead of waiting for the full download and an external app; the download button still saves it; messages still sending and secret chat videos play from their local file once it exists; off by default (HushTelegram issue #121) |
 | FE237 | branded round videos | active | round videos you record carry the entinyGram icon and name in place of the Telegram ones |
@@ -478,7 +478,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI117 | more bulk actions in message selection mode | inherited | more bulk actions in message selection mode (save, translate, gallery, pin/unpin, no-quote forward) |
 | FI118 | three-dot menu in shared media selection mode | inherited | three-dot menu in shared media selection mode (save, gallery, no-quote forward, plugin actions) |
 | FI119 | in-place message translation | inherited | in-place message translation, with optional web preview translation, original-text appending and on-device source-language auto-detection (hides Translate when already in your language) |
-| FE251 | automatic instant view | active | locally extract readable articles on first load in the built-in browser |
+| FE254 | automatic instant view | active | locally extract readable articles on first load in the built-in browser |
 | FI120 | instant view pages translator | inherited | instant view pages translator |
 | FI121 | show original time/date in the forwarded header | inherited | show original time/date in the forwarded header, with regular, icon-only label, and compact one-line modes |
 | FI122 | show forward count next to the view count on channel posts | inherited | show forward count next to the view count on channel posts |
@@ -1188,6 +1188,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E589 | story-text-outline | active | cycle through all five existing text styles in the story editor |  |
 | E590 | proxy-list-menu | active | add an optional compact menu and sort mode to the stock proxy list |  |
 | E596 | group-read-notifications | active | observe group read receipts before their outbox boundary advances | |
+| E597 | grouped-mentions | active | alert on mentions from allowed senders in muted groups and forum topics |  |
 | E591 | shared-media-range | active | optionally select loaded items between two selections in shared media |  |
 | E595 | local-instant-view | active | try local article extraction after the browser finishes loading | |
 | E592 | separate-database | active | hand the message archive over before telegram's database is deleted and offer to erase it on logout |  |
