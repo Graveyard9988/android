@@ -150,6 +150,7 @@ object RestrictedFeaturesHelper {
         val (tooBig, fits) = messages.partition { (it.document?.size ?: 0L) > limit }
         // entiny: re-upload hits the account upload limit, so skip oversized files up front instead of a silent "!"
         if (tooBig.isNotEmpty()) showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardTooLarge, AndroidUtilities.formatFileSize(limit)))
+        if (tooBig.isNotEmpty()) ForwardTransfers.current(account, generation)?.markFailed()
         val selection = ArrayList(fits)
         if (selection.isEmpty()) return
         val transfers = ForwardTransfers.current(account, generation)?.takeIf {
@@ -196,6 +197,7 @@ object RestrictedFeaturesHelper {
                 }
                 val delivered = sendable.count { !needsMediaReupload(it) || files[it] != null }
                 if (delivered < sendable.size) {
+                    transfers?.markFailed()
                     showForwardToast(account, generation, LocaleController.formatString(R.string.InuForwardPartial, delivered, sendable.size))
                 }
                 val missingViewOnce = sendable.any { isCloudViewOnce(it) && needsMediaReupload(it) && files[it] == null }
@@ -210,6 +212,7 @@ object RestrictedFeaturesHelper {
                     }
                 }
                 if (actions.isEmpty()) {
+                    transfers?.markFailed()
                     transfers?.let { AndroidUtilities.runOnUIThread { it.next() } }
                     temporaryFiles.forEach { it.delete() }
                     return@postRunnable

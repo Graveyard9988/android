@@ -167,7 +167,13 @@ object GhostScheduleHelper {
     @JvmStatic
     fun beginShare(account: Int, peer: Long, scheduleDate: Int, repeat: Int, stars: Long, mono: Long, suggestion: MessageSuggestionParams?): Scope {
         val first = forwardDate(account, peer, scheduleDate, repeat, stars, mono, suggestion)
-        return openScope(account, peer, first, scheduleDate == 0)
+        val scope = openScope(account, peer, first, scheduleDate == 0)
+        val previous = ordered.get()
+        ordered.set(OrderedShare(account, peer))
+        return Scope(first) {
+            ordered.set(previous)
+            scope.close()
+        }
     }
 
     @JvmStatic
@@ -193,8 +199,45 @@ object GhostScheduleHelper {
         }
     }
 
+    private class OrderedShare(val account: Int, val peer: Long) {
+        var last: ((SendMessagesHelper.SendMessageParams) -> Unit)? = null
+    }
+
+    private val ordered = ThreadLocal<OrderedShare>()
+
+    internal fun orderForward(
+        account: Int, peer: Long, last: (SendMessagesHelper.SendMessageParams) -> Unit,
+    ): (Int, SendMessagesHelper.SendMessageParams?) -> Int {
+        ordered.get()?.takeIf { it.account == account && it.peer == peer }?.last = last
+        val plan = share.get()?.takeIf { it.account == account && it.peer == peer }
+        return { original, params ->
+            if (plan == null || original - plan.first !in 0..1 || !InuHooks.isCurrentSlot(account, plan.generation)) {
+                original
+            } else synchronized(parts) {
+                val offset = original - plan.first
+                val now = ConnectionsManager.getInstance(account).currentTime
+                if (plan.base < now + MIN) plan.base = date(account, peer, now + AHEAD)
+                if (params != null) deferred[params] = Part(plan, offset, false)
+                plan.base + offset
+            }
+        }
+    }
+
+    internal fun recoverComment(account: Int, generation: Long, params: SendMessagesHelper.SendMessageParams) {
+        params.message?.takeIf { it.isNotEmpty() }?.let { offerRecovery(account, generation, it, 0) }
+    }
+
     @JvmStatic
     fun sendLast(account: Int, params: SendMessagesHelper.SendMessageParams) {
+        val queue = ordered.get()
+        if (queue != null && queue.account == account && queue.peer == params.peer) {
+            val last = queue.last
+            if (last != null) {
+                queue.last = null
+                last(params)
+                return
+            }
+        }
         val plan = share.get()
         if (plan != null && plan.account == account && plan.peer == params.peer) {
             synchronized(parts) {

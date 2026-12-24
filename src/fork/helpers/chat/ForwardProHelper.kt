@@ -809,15 +809,25 @@ object ForwardProHelper {
                 return 0
             }
             val sender = SendMessagesHelper.getInstance(account)
+            val restricted = if (InuConfig.ALLOW_FORWARD_RESTRICTED.value && !across && stars == 0L && repeat == 0) {
+                RestrictedFeaturesHelper.splitRestrictedForward(ArrayList(messages), controller)?.toHashSet()
+            } else null
+            val order = restricted?.let { transfers.destination(did) }
             for (batch in batches) {
                 if (batch.rich != null) return -1
-                val outgoing = if (batch.copy) CopyList(batch.messages) else batch.messages
-                val result = transfers.dispatch {
-                    sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, scheduleDate, repeat, topic, timestamp, stars, mono, null)
+                fun submit(items: ArrayList<MessageObject>, date: Int): Int {
+                    val outgoing = if (batch.copy) CopyList(items) else items
+                    return sender.sendMessage(outgoing, did, hideAuthor, hideCaption, notify, date, repeat, topic, timestamp, stars, mono, null)
                 }
-                if (result != 0) {
-                    owner.parentActivity?.let { android.widget.Toast.makeText(it, getString(R.string.ErrorOccurred), android.widget.Toast.LENGTH_LONG).show() }
-                    return result
+                if (order != null && restricted != null) {
+                    val result = order.inOrder(batch.messages, restricted, scheduleDate, ::submit)
+                    if (result != 0) return result
+                } else {
+                    val result = submit(batch.messages, scheduleDate)
+                    if (result != 0) {
+                        owner.parentActivity?.let { android.widget.Toast.makeText(it, getString(R.string.ErrorOccurred), android.widget.Toast.LENGTH_LONG).show() }
+                        return result
+                    }
                 }
             }
             return 0

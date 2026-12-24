@@ -209,14 +209,17 @@ internal object RestrictedReferenceSender {
         }
 
         val reused = unit.any { transfers?.media(it) != null }
-        var outcome = send(account, generation, request)
+        var outcome = send(account, generation, request, transfers, scheduleDate)
         if (!reused && !outcome.sent && outcome.errorText != null && FileRefController.isFileRefError(outcome.errorText)) {
-            if (refreshReferences(account, generation, unit, inputs)) outcome = send(account, generation, request)
+            if (refreshReferences(account, generation, unit, inputs)) outcome = send(account, generation, request, transfers, scheduleDate)
         }
         if (!InuHooks.isCurrentSlot(account, generation)) return false
         if (outcome.sent) return true
         // entiny: timeouts and empty responses may still have landed, so a resend would duplicate the post
-        if (outcome.errorText == TIMEOUT_ERROR || outcome.errorText == NO_RESPONSE_ERROR) return true
+        if (outcome.errorText == TIMEOUT_ERROR || outcome.errorText == NO_RESPONSE_ERROR) {
+            transfers?.markFailed()
+            return true
+        }
         Log.d(TAG, "reference send refused: ${outcome.errorText}")
         val error = outcome.errorText
         if (transfers != null && error != null && (error.startsWith("FLOOD_WAIT") || error in destinationErrors)) {
@@ -231,12 +234,19 @@ internal object RestrictedReferenceSender {
         return false
     }
 
-    private fun send(account: Int, generation: Long, request: TLObject): Outcome {
+    private fun send(account: Int, generation: Long, request: TLObject, transfers: ForwardTransfers?, scheduleDate: Int): Outcome {
         if (!InuHooks.isCurrentSlot(account, generation)) return Outcome(false, null)
         val latch = CountDownLatch(1)
         var sent = false
         var errorText: String? = null
         val connection = ConnectionsManager.getInstance(account)
+        if (transfers != null && scheduleDate > 0) {
+            val target = transfers.date(scheduleDate)
+            when (request) {
+                is TLRPC.TL_messages_sendMedia -> request.schedule_date = target
+                is TLRPC.TL_messages_sendMultiMedia -> request.schedule_date = target
+            }
+        }
         val requestId = connection.sendRequest(request) { response, error ->
             if (!InuHooks.isCurrentSlot(account, generation)) {
                 latch.countDown()

@@ -1,6 +1,7 @@
 package desu.inugram.helpers.restrictions
 
 import desu.inugram.InuHooks
+import desu.inugram.helpers.security.GhostScheduleHelper
 import java.util.UUID
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessageObject
@@ -8,7 +9,11 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.tgnet.TLRPC
 
-internal class ForwardTransfers(private val account: Int, private val generation: Long) {
+internal class ForwardTransfers private constructor(
+    private val account: Int, private val generation: Long, private val queue: Queue,
+) {
+    constructor(account: Int, generation: Long) : this(account, generation, Queue())
+
     companion object {
         private const val TOKEN = "inuForwardTransfer"
         private val waiting = HashSet<Receipt>()
@@ -23,8 +28,74 @@ internal class ForwardTransfers(private val account: Int, private val generation
             active.get()?.takeIf { it.account == account && it.generation == generation }
     }
 
-    private val jobs = ArrayDeque<Runnable>()
-    private val uploaded = HashMap<MessageObject, TLRPC.MessageMedia>()
+    private class Queue {
+        val jobs = ArrayDeque<Runnable>()
+        val uploaded = HashMap<MessageObject, TLRPC.MessageMedia>()
+        val comments = HashSet<SendMessagesHelper.SendMessageParams>()
+        var cancelled = false
+    }
+
+    private val jobs get() = queue.jobs
+    private val uploaded get() = queue.uploaded
+    private var timing: ((Int, SendMessagesHelper.SendMessageParams?) -> Int)? = null
+    @Volatile private var failed = false
+
+    fun destination(peer: Long): ForwardTransfers {
+        val child = ForwardTransfers(account, generation, queue)
+        child.timing = GhostScheduleHelper.orderForward(account, peer, child::comment)
+        return child
+    }
+
+    fun date(original: Int, params: SendMessagesHelper.SendMessageParams? = null) =
+        timing?.invoke(original, params) ?: original
+
+    fun markFailed() {
+        failed = true
+    }
+
+    private fun comment(params: SendMessagesHelper.SendMessageParams) {
+        if (queue.cancelled) return GhostScheduleHelper.recoverComment(account, generation, params)
+        queue.comments.add(params)
+        enqueue {
+            queue.comments.remove(params)
+            if (failed) {
+                GhostScheduleHelper.recoverComment(account, generation, params)
+            } else {
+                params.scheduleDate = date(params.scheduleDate, params)
+                SendMessagesHelper.getInstance(account).sendMessage(params)
+            }
+            next()
+        }
+    }
+
+    // entiny: the stock restricted hook enqueues during sendMessage, so only ordinary runs need a queue slot here.
+    fun inOrder(
+        messages: List<MessageObject>, restricted: Set<MessageObject>, scheduleDate: Int,
+        send: (ArrayList<MessageObject>, Int) -> Int,
+    ): Int {
+        var start = 0
+        while (start < messages.size) {
+            val restrictedRun = messages[start] in restricted
+            var end = start + 1
+            while (end < messages.size && (messages[end] in restricted) == restrictedRun) end++
+            val run = ArrayList(messages.subList(start, end))
+            if (restrictedRun) {
+                val result = dispatch { send(run, scheduleDate) }
+                if (result != 0) return result
+            } else {
+                ordinary { send(run, date(scheduleDate)) }
+            }
+            start = end
+        }
+        return 0
+    }
+
+    private fun ordinary(send: () -> Int) {
+        enqueue {
+            if (send() != 0) reportFailure()
+            next()
+        }
+    }
 
     fun dispatch(send: () -> Int): Int {
         val previous = active.get()
@@ -37,13 +108,17 @@ internal class ForwardTransfers(private val account: Int, private val generation
     }
 
     fun enqueue(job: Runnable) {
+        if (queue.cancelled || !InuHooks.isCurrentSlot(account, generation)) return
         jobs.addLast(job)
         if (jobs.size == 1) job.run()
     }
 
     fun cancel() {
+        queue.cancelled = true
         jobs.clear()
         uploaded.clear()
+        queue.comments.distinctBy { it.message }.forEach { GhostScheduleHelper.recoverComment(account, generation, it) }
+        queue.comments.clear()
     }
 
     fun next() {
@@ -56,6 +131,7 @@ internal class ForwardTransfers(private val account: Int, private val generation
     }
 
     fun reportFailure() {
+        markFailed()
         RestrictedFeaturesHelper.reportTransferFailure(account, generation)
     }
 
@@ -69,7 +145,7 @@ internal class ForwardTransfers(private val account: Int, private val generation
         private var finished = false
 
         fun track(source: MessageObject, params: SendMessagesHelper.SendMessageParams) {
-            if (params.document == null && params.photo == null) return
+            params.scheduleDate = date(params.scheduleDate, params)
             val token = UUID.randomUUID().toString()
             tokens[token] = source
             if (params.params == null) params.params = HashMap()
@@ -107,7 +183,7 @@ internal class ForwardTransfers(private val account: Int, private val generation
                 }
                 NotificationCenter.messageSendError -> {
                     val oldId = args.getOrNull(0) as? Int ?: return
-                    tokens.remove(local.remove(oldId) ?: return)
+                    if (tokens.remove(local.remove(oldId) ?: return) != null) markFailed()
                 }
             }
             if (tokens.isEmpty()) run()
@@ -121,7 +197,14 @@ internal class ForwardTransfers(private val account: Int, private val generation
         override fun run() {
             if (!finished) {
                 finish()
-                next()
+                if (!InuHooks.isCurrentSlot(account, generation)) {
+                    jobs.clear()
+                    uploaded.clear()
+                    queue.comments.clear()
+                } else if (tokens.isNotEmpty()) {
+                    reportFailure()
+                    this@ForwardTransfers.cancel()
+                } else next()
             }
         }
 
