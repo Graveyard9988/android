@@ -95,7 +95,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE040 | **whole-chat translation without premium** via google | active | **whole-chat translation without premium** via google, deepl, bing, azure, mymemory or any openai-compatible llm. auto-translate per chat with exceptions |
 | FE041 | translate before sending | active | in the send preview, as you send, and drafts from the input menu with undo until the next edit |
 | FE042 | **llm translation with conversation context** | active | **llm translation with conversation context**, auto-detected endpoints, models picked from the provider list |
-| FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice |
+| FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice. the model picker groups efficient and higher-quality options, filters incompatible models and keeps manual entry |
 | FE044 | ai by task | active | voice-to-text, AI editor and summaries each get their own provider and model. Editor and summary temperatures apply where supported |
 | FE045 | ai compose & tools | active | the stock ai editor (styles, translate, fix, emojis) on your own endpoint |
 | FE223 | offline translation | active | download and remove Google ML Kit language packs for on-device translation over Wi-Fi |
@@ -112,7 +112,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE240 | joined channel search | active | optionally include joined channels from personal results in Channels search | |
 | FE242 | proxy list menu | active | an optional three-dot menu in the proxy list sorts by ping or by date added, checks all proxies, imports links from the clipboard, copies or shares all of them and deletes unavailable ones | |
 | FE241 | strict downloads | active | optionally reject incomplete downloads and ignore late chunks on cancellation | |
-| FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini Flash, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
+| FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini audio input, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
 
 ### appearance & customization

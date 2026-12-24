@@ -80,8 +80,13 @@ object AiComposeHelper {
     }
 
     internal fun chatModel(url: String, selected: String): String = selected.trim().ifBlank {
-        if (host(url).equals("api.openai.com", true)) AiProviderStore.defaultChatModel(InuConfig.TRANSCRIBE_PROVIDER_OPENAI)
-        else "gpt-4o-mini"
+        when (host(url).lowercase()) {
+            "api.openai.com" -> AiProviderStore.defaultChatModel(InuConfig.TRANSCRIBE_PROVIDER_OPENAI)
+            "openrouter.ai" -> AiProviderStore.defaultChatModel(InuConfig.AI_PROVIDER_OPENROUTER)
+            "generativelanguage.googleapis.com" -> AiProviderStore.defaultChatModel(InuConfig.TRANSCRIBE_PROVIDER_GEMINI)
+            "api.groq.com" -> AiProviderStore.defaultChatModel(InuConfig.TRANSCRIBE_PROVIDER_GROQ)
+            else -> "gpt-4o-mini"
+        }
     }
 
     @JvmStatic
