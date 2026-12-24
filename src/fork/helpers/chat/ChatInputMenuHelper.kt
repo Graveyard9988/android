@@ -186,9 +186,7 @@ object ChatInputMenuHelper {
             }
         }
 
-        val toLang = outgoingLanguage(enterView)
-        val transTitle = "${LocaleController.getString(R.string.TranslateMessage)} (${toLang.uppercase()})"
-        options.add(R.drawable.msg_translate, transTitle) {
+        options.add(R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage)) {
             translateText(enterView)
         }
 
