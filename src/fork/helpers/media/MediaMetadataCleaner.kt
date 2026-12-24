@@ -16,13 +16,18 @@ internal object MediaMetadataCleaner {
 
     fun copy(source: File, cache: File, orientation: () -> Int): File {
         val header = ByteArray(12)
-        if (source.length() < header.size) return source
+        val heif = source.extension.lowercase() in setOf("heic", "heif", "avif")
+        if (source.length() < header.size) {
+            require(!heif)
+            return source
+        }
         DataInputStream(source.inputStream()).use { it.readFully(header) }
         val ext = source.extension.lowercase()
         val kind = when {
             header[0] == (-1).toByte() && header[1] == 0xd8.toByte() -> "jpg"
             header.text(0, 8) == "\u0089PNG\r\n\u001a\n" -> "png"
             header.text(0) == "RIFF" && header.text(8) == "WEBP" -> "webp"
+            heif || header.text(4) == "ftyp" && header.text(8) in setOf("heic", "heix", "hevc", "hevx", "mif1", "msf1", "avif", "avis") -> "heif"
             header.text(4) == "ftyp" && (ext in setOf("mp4", "mov", "m4v", "3gp") ||
                 ext !in setOf("m4a", "m4b", "heic", "heif", "avif") && header.text(8) in videoBrands) -> "mp4"
             ext == "mov" && header.text(4) in setOf("moov", "mdat", "wide", "free") -> "mp4"
@@ -30,11 +35,12 @@ internal object MediaMetadataCleaner {
         }
         val out = File.createTempFile("inu_media_", ".${ext.takeIf(extension::matches) ?: kind}", cache)
         try {
-            if (kind == "mp4") {
+            if (kind == "mp4" || kind == "heif") {
                 source.inputStream().use { input -> out.outputStream().use { input.copyTo(it, 128 * 1024) } }
                 RandomAccessFile(out, "rw").use { file ->
                     check(file.length() == source.length())
-                    check(cleanBoxes(file, file.length(), 0, ByteArray(8192)))
+                    if (kind == "heif") HeifMetadata(file).clean()
+                    else check(cleanBoxes(file, file.length(), 0, ByteArray(8192)))
                 }
             } else {
                 val rotation = orientation()
