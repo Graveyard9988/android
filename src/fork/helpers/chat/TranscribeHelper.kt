@@ -275,7 +275,7 @@ object TranscribeHelper {
         val apiKey = p.key.trim()
         val url = "https://api.groq.com/openai/v1/audio/transcriptions"
         val parts = mutableMapOf(
-            "model" to p.voiceModel.trim().ifBlank { "whisper-large-v3-turbo" },
+            "model" to p.voiceModel.trim().ifBlank { AiProviderStore.defaultVoiceModel(p.kind) },
             "response_format" to "json",
             "temperature" to "0"
         )
@@ -304,7 +304,9 @@ object TranscribeHelper {
         } else if (prompt.isNotBlank()) {
             parts["prompt"] = prompt
         }
-        languageHint().takeIf { it.isNotBlank() }?.let { parts["language"] = it }
+        val transcribe = parts["model"] == "gpt-transcribe" || parts["model"]?.startsWith("gpt-transcribe-20") == true
+        if (transcribe) parts.remove("temperature")
+        languageHint().takeIf { it.isNotBlank() }?.let { parts[if (transcribe) "languages[]" else "language"] = it }
 
         val headers = mapOf("Authorization" to "Bearer $apiKey")
         val resp = postMultipart(url, headers, parts, "file", fileName, mime, file)
@@ -346,7 +348,7 @@ object TranscribeHelper {
             throw IOException(LocaleController.formatString(R.string.InuAiTranscribeErrorTooLargeInline, "Gemini"))
         }
         val apiKey = p.key.trim()
-        val model = p.voiceModel.trim().removePrefix("models/").ifBlank { "gemini-3.5-flash" }
+        val model = p.voiceModel.trim().removePrefix("models/").ifBlank { AiProviderStore.defaultVoiceModel(p.kind) }
         val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
 
         val instruction = buildString {
@@ -486,7 +488,7 @@ object TranscribeHelper {
         if (accountId.isEmpty() || apiToken.isEmpty()) {
             throw IOException("Cloudflare Account ID or API Token missing")
         }
-        val model = p.voiceModel.trim().ifBlank { "@cf/openai/whisper" }
+        val model = p.voiceModel.trim().ifBlank { AiProviderStore.defaultVoiceModel(p.kind) }
         val binary = CF_BINARY_MODELS.contains(model.lowercase())
         if (!binary && file.length() > MAX_INLINE_AUDIO_BYTES) {
             throw IOException(LocaleController.formatString(R.string.InuAiTranscribeErrorTooLargeInline, "Cloudflare"))
@@ -514,7 +516,7 @@ object TranscribeHelper {
             } else {
                 val head = StringBuilder("{\"task\":\"transcribe\"")
                 languageHint().takeIf { it.isNotBlank() }?.let { head.append(",\"language\":").append(JSONObject.quote(it)) }
-                prompt.takeIf { it.isNotBlank() }?.let { head.append(",\"prompt\":").append(JSONObject.quote(it)) }
+                prompt.takeIf { it.isNotBlank() }?.let { head.append(if (model == "@cf/openai/whisper-large-v3-turbo") ",\"initial_prompt\":" else ",\"prompt\":").append(JSONObject.quote(it)) }
                 head.append(",\"audio\":\"")
                 conn.outputStream.buffered().use { out ->
                     out.write(head.toString().toByteArray())

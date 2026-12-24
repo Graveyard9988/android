@@ -22,6 +22,17 @@ internal object AiProtocol {
             return
         }
         when {
+            host == "generativelanguage.googleapis.com" -> {
+                val id = model.removePrefix("models/")
+                val supported = when (effort) {
+                    "none" -> !id.startsWith("gemini-3") && !id.startsWith("gemini-4") && id != "gemini-helium"
+                    "minimal" -> !id.startsWith("gemini-4")
+                    "xhigh" -> id in setOf("gemini-helium", "gemini-4-neon", "gemini-4-hydrogen")
+                    else -> effort in setOf("low", "medium", "high")
+                }
+                if (supported) body.put("reasoning_effort", effort)
+            }
+            openAI && model == "gpt-6-luna" && effort == "minimal" -> body.put("reasoning_effort", "low")
             host == "openrouter.ai" -> body.put("reasoning", JSONObject().put("effort", effort).put("exclude", answerOnly))
             openAI && (!reasoning || model.contains("-chat") || model.startsWith("o1-mini") || model.startsWith("o1-preview")) -> return
             else -> body.put("reasoning_effort", effort)

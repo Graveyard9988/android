@@ -14,7 +14,10 @@ object AiModelsHelper {
         IOException("plain HTTP is not allowed: ${AiComposeHelper.host(url)}")
 
     @JvmStatic
-    fun fetchGeminiModels(apiKey: String, callback: (Result<List<String>>) -> Unit) {
+    fun fetchGeminiModels(apiKey: String, callback: (Result<List<String>>) -> Unit) =
+        geminiModels(apiKey, false, callback)
+
+    private fun geminiModels(apiKey: String, voice: Boolean, callback: (Result<List<String>>) -> Unit) {
         AiProtocol.worker.execute {
             val result = runCatching {
                 val headers = mapOf("x-goog-api-key" to apiKey.trim())
@@ -33,7 +36,7 @@ object AiModelsHelper {
                         val methods = m.optJSONArray("supportedGenerationMethods") ?: continue
                         if ((0 until methods.length()).none { methods.optString(it) == "generateContent" }) continue
                         val id = (m.opt("name") as? String)?.removePrefix("models/") ?: continue
-                        if (id.isNotBlank()) names.add(id)
+                        if (id.isNotBlank() && AiModelCatalog.supports(InuConfig.TRANSCRIBE_PROVIDER_GEMINI, voice, id, m)) names.add(id)
                     }
                     token = data.opt("nextPageToken") as? String ?: ""
                     if (token.isNotEmpty() && (!seen.add(token) || seen.size >= 20)) {
@@ -48,7 +51,11 @@ object AiModelsHelper {
 
     @JvmStatic
     @JvmOverloads
-    fun fetchOpenAiCompatModels(baseUrl: String, apiKey: String, filterSubstring: String? = null, callback: (Result<List<String>>) -> Unit) {
+    fun fetchOpenAiCompatModels(baseUrl: String, apiKey: String, filterSubstring: String? = null, callback: (Result<List<String>>) -> Unit) =
+        compatibleModels(baseUrl, apiKey, filterSubstring, null, false, callback)
+
+    private fun compatibleModels(baseUrl: String, apiKey: String, filterSubstring: String?, kind: Int?,
+                                 voice: Boolean, callback: (Result<List<String>>) -> Unit) {
         AiProtocol.worker.execute {
             val result = runCatching {
                 val normalized = baseUrl.trim().trimEnd('/').removeSuffix("/chat/completions")
@@ -65,7 +72,7 @@ object AiModelsHelper {
                 (0 until data.length()).mapNotNull { i ->
                     val item = data.optJSONObject(i)
                     val id = item?.opt("id") as? String ?: item?.opt("name") as? String ?: data.opt(i) as? String
-                    id?.trim()?.removePrefix("models/")?.takeIf { it.isNotBlank() }
+                    id?.trim()?.removePrefix("models/")?.takeIf { it.isNotBlank() && (kind == null || AiModelCatalog.supports(kind, voice, it, item)) }
                 }.distinct()
                     .filter { filterSubstring == null || it.contains(filterSubstring, ignoreCase = true) }
                     .sorted()
@@ -80,20 +87,27 @@ object AiModelsHelper {
     @JvmStatic
     fun fetchProviderModels(p: AiProviderStore.Provider, voice: Boolean, callback: (Result<List<String>>) -> Unit) {
         when (p.kind) {
-            InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> fetchGeminiModels(p.key, callback)
-            InuConfig.TRANSCRIBE_PROVIDER_CF -> callback(Result.success(emptyList()))
-            else -> {
-                fetchOpenAiCompatModels(AiProviderStore.baseUrl(p), p.key) { result ->
-                    callback(result.map { ids ->
-                        when {
-                            !voice -> ids
-                            p.kind == InuConfig.TRANSCRIBE_PROVIDER_OPENAI -> ids.filter(AiProtocol::voiceModel)
-                            p.kind == InuConfig.TRANSCRIBE_PROVIDER_GROQ -> ids.filter { it.startsWith("whisper-") }
-                            else -> ids
-                        }
-                    })
-                }
+            InuConfig.TRANSCRIBE_PROVIDER_GEMINI -> geminiModels(p.key, voice, callback)
+            InuConfig.TRANSCRIBE_PROVIDER_CF -> cloudflareModels(p, callback)
+            else -> compatibleModels(AiProviderStore.baseUrl(p), p.key, null, p.kind, voice, callback)
+        }
+    }
+
+    private fun cloudflareModels(p: AiProviderStore.Provider, callback: (Result<List<String>>) -> Unit) {
+        AiProtocol.worker.execute {
+            val result = runCatching {
+                val account = p.accountId.trim()
+                require(account.matches(Regex("[a-fA-F0-9]{32}"))) { "Invalid Cloudflare account ID" }
+                val url = "https://api.cloudflare.com/client/v4/accounts/$account/ai/models/search?search=whisper&per_page=100"
+                val (code, response) = Http.request(url, headers = bearer(p.key.trim()), connectTimeout = 15_000, readTimeout = 15_000)
+                if (code !in 200..299) throw IOException("Cloudflare models API error ($code)")
+                val data = JSONObject(response).getJSONArray("result")
+                val supported = setOf("@cf/openai/whisper", "@cf/openai/whisper-tiny-en", "@cf/openai/whisper-large-v3-turbo")
+                (0 until data.length()).mapNotNull { i ->
+                    data.optJSONObject(i)?.optString("name")?.takeIf { it in supported }
+                }.distinct().sorted()
             }
+            AndroidUtilities.runOnUIThread { callback(result) }
         }
     }
 
