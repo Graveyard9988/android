@@ -29,15 +29,16 @@ object LocalInstantView {
         if (uri.scheme !in setOf("http", "https") || uri.userInfo != null || excluded.containsMatchIn(Uri.decode(url))) return
         if (listOf("t.me", "telegram.org", "telegram.me", "telegram.dog", "telegra.ph").any { host == it || host.endsWith(".$it") }) return
         if (web.url != url || web.canGoBack()) return
-        attempted[web] = true
-        fun activePage() = InuConfig.AUTO_INSTANT_VIEW.value && active.asBoolean && !ApplicationLoader.mainInterfacePaused &&
-            layout.isShown && layout.hasWindowFocus() && layout.webView === web && web.url == url && !web.canGoBack()
+        fun samePage() = InuConfig.AUTO_INSTANT_VIEW.value && layout.webView === web && web.url == url && !web.canGoBack()
+        fun activePage() = samePage() && active.asBoolean && !ApplicationLoader.mainInterfacePaused &&
+            layout.isShown && layout.hasWindowFocus()
         fun extract(wait: Int, retry: Boolean) {
-            if (!activePage()) return
-            if (!web.isPageLoaded || web.progress != 100) {
-                if (wait < 6) web.postDelayed({ extract(wait + 1, retry) }, 500L)
+            if (!samePage() || web in attempted) return
+            if (!activePage() || !web.isPageLoaded || web.progress != 100) {
+                if (wait < 60 && layout.isAttachedToWindow) layout.postDelayed({ extract(wait + 1, retry) }, 500L)
                 return
             }
+            attempted[web] = true
             WebInstantView.generate(web, false) { result ->
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     val page = result?.webpage
@@ -48,7 +49,8 @@ object LocalInstantView {
                         open.run(page)
                     } else {
                         if (page != null) WebInstantView.recycle(page)
-                        if (retry && activePage()) web.postDelayed({ extract(0, false) }, 1500L)
+                        attempted.remove(web)
+                        if (retry && samePage()) web.postDelayed({ extract(0, false) }, 1500L)
                     }
                 }
             }
