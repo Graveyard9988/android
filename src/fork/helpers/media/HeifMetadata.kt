@@ -46,13 +46,13 @@ internal class HeifMetadata(private val file: RandomAccessFile) {
     private fun scrub(entries: List<Box>, depth: Int = 0) {
         require(depth < 12)
         for (box in entries) when (box.type) {
-            "moov", "trak", "mdia", "minf", "stbl", "edts", "dinf", "moof", "traf", "iprp", "ipco" ->
+            "meco", "moov", "trak", "mdia", "minf", "stbl", "edts", "dinf", "moof", "traf", "iprp", "ipco" ->
                 scrub(boxes(box.start, box.end), depth + 1)
             "hdlr" -> {
                 require(box.end - box.start >= 24)
                 erase(box.start + 24, box.end)
             }
-            "uuid", "xml ", "bxml", "udta", "free", "skip", "XMP ", "Exif", "meta", "loci", "©xyz", "name", "©nam", "©day" ->
+            "XMP_", "uuid", "xml ", "bxml", "udta", "free", "skip", "XMP ", "Exif", "meta", "loci", "©xyz", "name", "©nam", "©day" ->
                 erase(box.start, box.end)
         }
     }
@@ -96,8 +96,24 @@ internal class HeifMetadata(private val file: RandomAccessFile) {
             require(ids.add(id) && number(2) == 0L)
             val type = if (version < 2L) "mime" else tag()
             redactName(entry.end)
-            if (type in setOf("Exif", "mime", "uri ")) targets.add(id)
+            if (type in setOf("Exif", "mime", "uri ")) {
+                targets.add(id)
+                val tail = file.filePointer
+                require(tail <= entry.end)
+                val placeholder = when (type) {
+                    "mime" -> "application/octet-stream".takeIf { entry.end - tail > it.length } ?: "x/x"
+                    "uri " -> "about:blank".takeIf { entry.end - tail > it.length } ?: "x:x"
+                    else -> ""
+                }
+                if (placeholder.isNotEmpty()) require(entry.end - tail > placeholder.length)
+                erase(tail, entry.end)
+                file.seek(tail)
+                file.writeBytes(placeholder)
+            } else {
+                require(version >= 2 && file.filePointer == entry.end)
+            }
         }
+        require(entries.isNotEmpty())
         if (targets.isEmpty()) return
         val locations = children.single { it.type == "iloc" }
         file.seek(locations.start)
@@ -111,7 +127,7 @@ internal class HeifMetadata(private val file: RandomAccessFile) {
         val seen = mutableSetOf<Long>()
         repeat(items.toInt()) {
             val id = number(idSize)
-            require(seen.add(id))
+            require(id in ids && seen.add(id))
             val method = if (version == 0L) 0 else file.readUnsignedShort() and 15
             val reference = number(2)
             val base = number((sizes shr 4) and 15)
