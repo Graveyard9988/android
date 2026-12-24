@@ -567,11 +567,21 @@ object ForwardProHelper {
         private val edited = batches.singleOrNull()?.rich
         val hasRichEdit get() = edited != null
         private var converted = false
-        private var staged: Runnable? = null
+        private class Prepared(val dialog: Long, val topic: MessageObject?, val notify: Boolean, val date: Int,
+                               val repeat: Int, val stars: Long, val mono: Long, val action: Runnable)
+        private var staged: Prepared? = null
+
+        private fun takePrepared(did: Long, topic: MessageObject?, notify: Boolean, date: Int, repeat: Int, stars: Long, mono: Long): Runnable? {
+            val item = staged ?: return null
+            staged = null
+            if (item.dialog != did || item.topic !== topic || item.notify != notify || item.date != date ||
+                item.repeat != repeat || item.stars != stars || item.mono != mono || !canSend(did)) return null
+            return item.action
+        }
 
         fun confirmConversion(resume: Runnable): Boolean {
             val rich = edited ?: return false
-            if (owner.messagesController.richEditorAllowed()) return false
+            if (converted || owner.messagesController.richEditorAllowed()) return false
             RichCopyHelper.askToConvert(rich) {
                 if (!converted) {
                     converted = true
@@ -586,17 +596,16 @@ object ForwardProHelper {
         ): Runnable? {
             val rich = edited ?: return null
             val source = messages.single()
+            staged = null
             val action = when {
                 converted -> RichCopyHelper.prepareText(account, rich, source, did, topic, notify, date, mono, repeat, stars)
                 owner.messagesController.richEditorAllowed() -> RichCopyHelper.prepareRichCopy(account, rich, source, did, topic, notify, date, mono, repeat, stars)
                 else -> null
             } ?: return null
-            staged = action
+            val item = Prepared(did, topic, notify, date, repeat, stars, mono, action)
+            staged = item
             return Runnable {
-                if (staged === action) {
-                    staged = null
-                    action.run()
-                }
+                if (staged === item) takePrepared(did, topic, notify, date, repeat, stars, mono)?.run()
             }
         }
 
