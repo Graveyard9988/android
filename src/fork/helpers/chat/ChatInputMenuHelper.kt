@@ -152,9 +152,8 @@ object ChatInputMenuHelper {
     fun addPreviewTranslateItem(enterView: ChatActivityEnterView, options: ItemOptions) {
         if (!InuConfig.TRANSLATE_IN_SEND_PREVIEW.value) return
         if (TextUtils.isEmpty(enterView.fieldText)) return
-        val toLang = outgoingLanguage(enterView)
         options.add(R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage)) {
-            translateText(enterView, toLang)
+            translateText(enterView)
         }
     }
 
@@ -190,7 +189,7 @@ object ChatInputMenuHelper {
         val toLang = outgoingLanguage(enterView)
         val transTitle = "${LocaleController.getString(R.string.TranslateMessage)} (${toLang.uppercase()})"
         options.add(R.drawable.msg_translate, transTitle) {
-            translateText(enterView, toLang)
+            translateText(enterView)
         }
 
         val field = enterView.messageEditText
@@ -224,7 +223,7 @@ object ChatInputMenuHelper {
         options.show()
     }
 
-    private fun translateText(enterView: ChatActivityEnterView, toLang: String) {
+    private fun translateText(enterView: ChatActivityEnterView) {
         val editText = enterView.messageEditText ?: return
         val anchor = editText.selectionStart
         val focus = editText.selectionEnd
@@ -241,11 +240,13 @@ object ChatInputMenuHelper {
         val fragment = enterView.parentFragment
         val account = fragment?.currentAccount ?: org.telegram.messenger.UserConfig.selectedAccount
         val dialog = fragment?.dialogId ?: 0L
-        val original = snapshot(editText.text)
+        val sourceDraft = editText.text
+        val original = snapshot(sourceDraft)
         val alert = TranslateAlert3(enterView.context, fragment?.resourceProvider)
-            .setToLanguage(toLang)
+            .setToLanguage(outgoingLanguage(enterView))
             .setText(textToTranslate)
             .setOnUse { translated ->
+                if (TextUtils.isEmpty(translated) || editText.text !== sourceDraft) return@setOnUse
                 if (enterView.parentFragment !== fragment || snapshot(editText.text) != original || (fragment?.dialogId ?: 0L) != dialog) return@setOnUse
                 if (fragment != null && (fragment.currentAccount != account || fragment.isPaused || !enterView.isAttachedToWindow)) return@setOnUse
                 if (org.telegram.messenger.UserConfig.selectedAccount != account || enterView.messageEditText !== editText) return@setOnUse
