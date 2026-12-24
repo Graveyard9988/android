@@ -471,6 +471,8 @@ object InuConfig {
     val FORWARD_PRO_COMMENT_ORDER = flag("forward_pro_comment_order_control")
     val FORWARD_PRO_COMMENT_FORMAT = flag("forward_pro_comment_format_control")
     val FORWARD_PRO_REPLACE = flag("forward_pro_replace")
+    val FORWARD_PRO_NO_PREVIEW = flag("forward_pro_no_preview")
+    val FORWARD_PRO_ALBUM = flag("forward_pro_album")
     val FORWARD_PRO_LINKS = flag("forward_pro_links")
     val FORWARD_PRO_CAPTION = flag("forward_pro_caption")
     val FORWARD_PRO_SENDER = flag("forward_pro_sender")

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.widget.Toast
 import desu.inugram.InuHooks
+import desu.inugram.helpers.security.GhostScheduleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.FileLog
@@ -382,6 +383,7 @@ object RichCopyHelper {
     }
 
     private fun post(account: Int, request: TLObject, onError: (TLRPC.TL_error?) -> Unit) {
+        GhostScheduleHelper.prepareRichRequest(account, request)
         ConnectionsManager.getInstance(account).sendRequest(request, RequestDelegate { response, error ->
             if (error == null && response is TLRPC.Updates) {
                 AndroidUtilities.runOnUIThread {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index ba2bcf3158..bc3042db30 100644
+index 15d4ac7021..88e131eebb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9569,7 +9569,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9573,7 +9573,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      private final static int ERROR_TYPE_UNSUPPORTED = 1;
      private final static int ERROR_TYPE_FILE_TOO_LARGE = 2;
  
@@ -11,7 +11,7 @@ index ba2bcf3158..bc3042db30 100644
          final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
  
          if ((path == null || path.length() == 0) && uri == null) {
-@@ -9703,7 +9703,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9707,7 +9707,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  attributeAudio.voice = true;
              }
          }
@@ -20,7 +20,7 @@ index ba2bcf3158..bc3042db30 100644
          if (originalPath != null) {
              if (originalPath.endsWith("attheme")) {
                  sendNew = true;
-@@ -9737,7 +9737,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9741,7 +9741,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              document.id = 0;
              document.date = accountInstance.getConnectionsManager().getCurrentTime();
              TLRPC.TL_documentAttributeFilename fileName = new TLRPC.TL_documentAttributeFilename();
@@ -29,7 +29,7 @@ index ba2bcf3158..bc3042db30 100644
              document.file_reference = new byte[0];
              document.attributes.add(fileName);
              document.size = f.length();
-@@ -9781,7 +9781,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9785,7 +9785,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  try {
                      Bitmap bitmap = ImageLoader.loadBitmap(f.getAbsolutePath(), null, 90, 90, true);
                      if (bitmap != null) {
@@ -38,7 +38,7 @@ index ba2bcf3158..bc3042db30 100644
                          document.attributes.add(new TLRPC.TL_documentAttributeAnimated());
                          TLRPC.PhotoSize thumb = ImageLoader.scaleAndSaveImage(bitmap, 90, 90, 55, isEncrypted);
                          if (thumb != null) {
-@@ -9840,7 +9840,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9844,7 +9844,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          final String pathFinal = path;
          final String parentFinal = parentObject;
          final HashMap<String, String> params = new HashMap<>();
@@ -47,7 +47,7 @@ index ba2bcf3158..bc3042db30 100644
              params.put("originalPath", originalPath);
          }
          if (forceDocument && attributeAudio == null && !inu_sendMp4DocumentAsVideo) {
-@@ -10338,7 +10338,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10342,7 +10342,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  (p, op, u, c, e, did, reply, top, q, n, date, args) -> prepareSendingDocuments(accountInstance, p, op, u, c, e, mime, did, reply, top, storyItem, q, editingMessageObject, n, date, scheduleRepeatPeriod, inputContent, args, effectId, invertMedia, payStars, monoForumPeerId, suggestionParams, pollSendParams, pollSendIndexes, pollSendUriIndexes, forcedPollDoNotSendFinal))) {
              return;
          }
@@ -56,7 +56,7 @@ index ba2bcf3158..bc3042db30 100644
              int error = 0;
              long[] groupId = new long[1];
              int mediaCount = 0;
-@@ -10360,7 +10360,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10364,7 +10364,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -65,7 +65,7 @@ index ba2bcf3158..bc3042db30 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10393,7 +10393,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10397,7 +10397,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      Uri uri = uris.get(a);
                      boolean inu_keyboardSticker = inputContent != null && uri != null && uri.equals(inputContent.getContentUri())
                              && "image/webp".equals(mime) && desu.inugram.helpers.chat.StickerSendHelper.isKeyboardSticker(inputContent.getDescription());
@@ -74,7 +74,7 @@ index ba2bcf3158..bc3042db30 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10410,7 +10410,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10414,7 +10414,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  inputContent.releasePermission();
              }
              handleError(error, accountInstance);
@@ -83,7 +83,7 @@ index ba2bcf3158..bc3042db30 100644
      }
  
      private static void handleError(int error, AccountInstance accountInstance) {
-@@ -11132,7 +11132,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11136,7 +11136,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          final boolean inu_cleanMetadata = desu.inugram.InuConfig.CLEAN_MEDIA_METADATA.getValue();
          final boolean forceDisableCheckSentMedia = forcedPollGroupId != 0 || inu_cleanMetadata;
          final boolean groupMediaFinal = groupMedia;
@@ -92,7 +92,7 @@ index ba2bcf3158..bc3042db30 100644
              long beginTime = System.currentTimeMillis();
              HashMap<SendingMediaInfo, MediaSendPrepareWorker> workers;
              int count = media.size();
-@@ -12014,14 +12014,18 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12018,14 +12018,18 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -113,7 +113,7 @@ index ba2bcf3158..bc3042db30 100644
      }
  
  
-@@ -12572,7 +12576,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12576,7 +12580,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {

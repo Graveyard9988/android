@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index bc3042db30..69eb3ebc19 100644
+index 88e131eebb..f50aebbc43 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -8073,6 +8073,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8077,6 +8077,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                          getMessagesController().dialogs_read_outbox_max.put(message.dialog_id, value);
                                      }
                                      message.unread = value < message.id;
@@ -12,7 +12,7 @@ index bc3042db30..69eb3ebc19 100644
                                  }
                              } else {
                                  isSentError = true;
-@@ -8598,6 +8601,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8602,6 +8605,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                          getMessagesController().dialogs_read_outbox_max.put(message.dialog_id, value);
                                      }
                                      message.unread = value < message.id;

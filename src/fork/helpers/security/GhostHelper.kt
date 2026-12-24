@@ -85,15 +85,17 @@ object GhostHelper {
         }
     }
 
-    private fun consumeMediaViews(account: Int, dialogId: Long, ids: List<Int>): Boolean {
-        if (ids.isEmpty() || dialogId == 0L) return false
-        synchronized(allowedReadContents) {
+    private fun filterContentReads(account: Int, dialogId: Long, ids: MutableList<Int>): Boolean {
+        val media = synchronized(allowedReadContents) {
             val now = android.os.SystemClock.elapsedRealtime()
-            val keys = ids.map { Triple(account, dialogId, it) }
-            if (!keys.all { key -> allowedReadContents[key]?.let { now - it in 0L until 60_000L } == true }) return false
-            keys.forEach { allowedReadContents.remove(it) }
-            return true
+            ids.filterTo(HashSet()) { id ->
+                allowedReadContents.remove(Triple(account, dialogId, id))?.let { now - it in 0L until 60_000L } == true
+            }
         }
+        val hideViews = media.isNotEmpty() && shouldSuppress(dialogId, SuppressKind.READ, account)
+        val hideVoice = shouldSuppress(dialogId, SuppressKind.VOICE_READ, account)
+        ids.removeAll { if (it in media) hideViews else hideVoice }
+        return ids.isEmpty()
     }
 
     // entiny: a private or basic group content read carries no peer, so the sender names the chat
@@ -655,9 +657,7 @@ object GhostHelper {
                     is TLRPC.TL_messages_readMessageContents -> request.id
                     else -> (request as TLRPC.TL_channels_readMessageContents).id
                 }
-                val mediaView = consumeMediaViews(account, dialogId, ids)
-                if (mediaView) shouldSuppress(dialogId, SuppressKind.READ, account)
-                else shouldSuppress(dialogId, SuppressKind.VOICE_READ, account)
+                filterContentReads(account, dialogId, ids)
             }
             is TL_stories.TL_stories_readStories,
             is TL_stories.TL_stories_incrementStoryViews -> {

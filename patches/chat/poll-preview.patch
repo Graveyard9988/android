@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index c479443362..cfc338c7d4 100644
+index d913d5d16d..cfe2c0f977 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3962,7 +3962,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3964,7 +3964,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public int sendVote(final MessageObject messageObject, final ArrayList<TLRPC.PollAnswer> answers, final Runnable finishRunnable) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index cfc338c7d4..067a984a65 100644
+index cfe2c0f977..343ece9ece 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9600,7 +9600,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9604,7 +9604,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  extension = null;
              }
          }
@@ -11,7 +11,7 @@ index cfc338c7d4..067a984a65 100644
          if (!f.exists() || f.length() == 0) {
              return ERROR_TYPE_UNSUPPORTED;
          }
-@@ -9612,6 +9612,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9616,6 +9616,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          boolean isEncrypted = DialogObject.isEncryptedDialog(dialogId);
  
          String name = f.getName();
@@ -26,7 +26,7 @@ index cfc338c7d4..067a984a65 100644
          String ext = "";
          if (extension != null) {
              ext = extension;
-@@ -11111,7 +11119,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11115,7 +11123,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              }
          }
          final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
@@ -36,7 +36,7 @@ index cfc338c7d4..067a984a65 100644
          final boolean groupMediaFinal = groupMedia;
          mediaSendQueue.postRunnable(() -> {
              long beginTime = System.currentTimeMillis();
-@@ -11655,6 +11664,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11659,6 +11668,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                      document.flags |= 1;
                                  }
                              }
@@ -46,7 +46,7 @@ index cfc338c7d4..067a984a65 100644
                              if (cover == null) {
                                  cover = ImageLoader.fileToSize(info.coverPath, false);
                              }
-@@ -11679,6 +11691,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11683,6 +11695,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName);
                                  SharedConfig.saveConfig();
                                  path = cacheFile.getAbsolutePath();
@@ -60,7 +60,7 @@ index cfc338c7d4..067a984a65 100644
                              }
                              final TLRPC.TL_document videoFinal = document;
                              final String parentFinal = parentObject;
-@@ -12332,8 +12351,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12336,8 +12355,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              String thumbKey = null;
  
              if (videoEditedInfo != null || videoPath.endsWith("mp4") || isRound) {
@@ -78,7 +78,7 @@ index cfc338c7d4..067a984a65 100644
                  File temp = new File(originalPath);
                  long startTime = 0;
  
-@@ -12355,7 +12382,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12359,7 +12386,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  }
                  TLRPC.TL_document document = null;
                  String parentObject = null;
@@ -87,7 +87,7 @@ index cfc338c7d4..067a984a65 100644
                      Object[] sentData = accountInstance.getMessagesStorage().getSentFile(originalPath, !isEncrypted ? MessagesStorage.SENT_FILE_TYPE_VIDEO : MessagesStorage.SENT_FILE_TYPE_VIDEO_ENCRYPTED);
                      if (sentData != null && sentData[0] instanceof TLRPC.TL_document) {
                          document = (TLRPC.TL_document) sentData[0];
-@@ -12486,7 +12513,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12490,7 +12517,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  }
                  TLRPC.PhotoSize cover = null;
                  if (cover == null) {

@@ -12,7 +12,7 @@ index 2adb915261..0ec7bf94b1 100644
                  }
                  if (!isSecret) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 067a984a65..96fbf5c45e 100644
+index 343ece9ece..16135c3859 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2258,6 +2258,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -25,7 +25,7 @@ index 067a984a65..96fbf5c45e 100644
          int sendResult = 0;
          if (scheduleDate == 0) {
              final int inu_date = desu.inugram.helpers.security.GhostScheduleHelper.forwardDate(currentAccount, peer, scheduleDate, scheduleRepeatPeriod, payStars, monoForumPeerId, suggestionParams);
-@@ -2371,6 +2374,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2373,6 +2376,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                      continue;
                  }
@@ -35,7 +35,7 @@ index 067a984a65..96fbf5c45e 100644
                  boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
                  if (!canSendStickers && mediaIsSticker) {
                      if (sendResult == 0) {
-@@ -9979,7 +9985,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9983,7 +9989,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          accountInstance.getSendMessagesHelper().editRichMessage(editingMessageObject, rich, users, fragment, false);
      }
  

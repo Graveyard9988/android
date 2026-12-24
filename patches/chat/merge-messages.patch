@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 2b403dcc38..1d856d5e55 100644
+index 461caa892b..26638cd4f6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4502,6 +4502,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4505,6 +4505,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          desu.inugram.helpers.chat.CalculatorHelper.apply(sendMessageParams);
@@ -10,7 +10,7 @@ index 2b403dcc38..1d856d5e55 100644
          String message = sendMessageParams.message;
          sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
          String caption = sendMessageParams.caption;
-@@ -12570,6 +12571,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12574,6 +12575,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          public ChatActivity.ReplyQuote replyQuote;
          public SendMessageChatArguments sendMessageChatArguments;
          public boolean invert_media;

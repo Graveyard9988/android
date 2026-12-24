@@ -217,10 +217,10 @@ index cd7f275cd3..2014abd8ed 100644
                          }
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 8038e652dd..c479443362 100644
+index efa9b9b487..d913d5d16d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2909,6 +2909,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2911,6 +2911,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                              updateMediaPaths(msgObj1, message, message.id, null, true, message.params);
                                              int existFlags = msgObj1.getMediaExistanceFlags();
                                              newMsgObj1.id = message.id;
@@ -228,7 +228,7 @@ index 8038e652dd..c479443362 100644
                                              sentCount++;
  
                                              if (scheduled != currentSchedule) {
-@@ -8050,6 +8051,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8054,6 +8055,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  }
                                  existFlags = msgObj.getMediaExistanceFlags();
                                  newMsgObj.id = message.id;
@@ -236,7 +236,7 @@ index 8038e652dd..c479443362 100644
                                  newMsgObj.quick_reply_shortcut_id = message.quick_reply_shortcut_id;
                                  if (newMsgObj.quick_reply_shortcut_id != 0) {
                                      newMsgObj.flags |= 1073741824;
-@@ -8601,6 +8603,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8605,6 +8607,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  updateMediaPaths(msgObj, message, message.id, originalPath, false, params);
                                  existFlags = msgObj.getMediaExistanceFlags();
                                  newMsgObj.id = message.id;

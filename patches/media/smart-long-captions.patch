@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 96fbf5c45e..ba2bcf3158 100644
+index 16135c3859..15d4ac7021 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4517,7 +4517,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4520,7 +4520,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
          String message = sendMessageParams.message;
          sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
@@ -12,7 +12,7 @@ index 96fbf5c45e..ba2bcf3158 100644
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
          VideoEditedInfo videoEditedInfo = sendMessageParams.videoEditedInfo;
-@@ -4535,7 +4536,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4538,7 +4539,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          TLRPC.TL_messageMediaWebPage mediaWebPage = sendMessageParams.mediaWebPage;
          boolean searchLinks = sendMessageParams.searchLinks;
          MessageObject retryMessageObject = sendMessageParams.retryMessageObject;
@@ -21,7 +21,7 @@ index 96fbf5c45e..ba2bcf3158 100644
          TLRPC.ReplyMarkup replyMarkup = sendMessageParams.replyMarkup;
          HashMap<String, String> params = sendMessageParams.params;
          boolean notify = sendMessageParams.notify;
-@@ -5421,6 +5422,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5425,6 +5426,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  reply = null;
              }
              newMsgObj = new MessageObject(currentAccount, newMsg, reply, true, true);
@@ -29,7 +29,7 @@ index 96fbf5c45e..ba2bcf3158 100644
              newMsgObj.sendAnimationData = sendAnimationData;
              newMsgObj.wasJustSent = true;
              newMsgObj.sentHighQuality = sendMessageParams.sendingHighQuality;
-@@ -8090,6 +8092,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8094,6 +8096,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                              newMsgObj.errorAllowedPriceStars = 0;
                              newMsgObj.errorNewPriceStars = 0;
                              getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
@@ -37,7 +37,7 @@ index 96fbf5c45e..ba2bcf3158 100644
                              getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer2, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
                              getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                  int mode = finalCurrentSchedule ? ChatActivity.MODE_SCHEDULED : 0;
-@@ -8654,6 +8657,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8658,6 +8661,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  });
                              } else {
                                  getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, 0L, existFlags, scheduled);

@@ -1,0 +1,127 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index f50aebbc43..66a884734e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -4512,13 +4512,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+ 
+     public void sendMessage(SendMessageParams sendMessageParams) {
+         if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptParams(this, currentAccount, sendMessageParams)) return;
+-        final boolean inu_unscheduled = sendMessageParams.scheduleDate == 0;
+         desu.inugram.helpers.UrlCleanerHelper.markPendingRedirects(sendMessageParams);
+         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
+                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
+         desu.inugram.helpers.chat.CalculatorHelper.apply(sendMessageParams);
+         if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
+         String message = sendMessageParams.message;
++        final boolean inu_unscheduled = sendMessageParams.scheduleDate == 0;
+         sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
+         final desu.inugram.helpers.chat.LongCaptions.Plan inu_captionPlan = desu.inugram.helpers.chat.LongCaptions.prepare(currentAccount, sendMessageParams);
+         String caption = inu_captionPlan == null ? sendMessageParams.caption : inu_captionPlan.getFirst().getText();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+index 80c51bc6a3..ef6424012e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+@@ -2554,6 +2554,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+     }
+ 
+     private void inu_sendInternal(boolean withSound, int scheduleDate, int repeat) {
++        if (inu_forwardPro != null && (isDismissed() || !inu_forwardPro.activeFor(currentAccount))) return;
+         final boolean inu_rawComment = frameLayout2.getTag() != null && commentTextView.length() > 0;
+         final ForwardProHelper.Payload inu_payload = inu_forwardPro == null ? null : inu_forwardPro.prepare(inu_rawComment ? commentTextView.getText() : null);
+         if (inu_forwardPro != null && (inu_payload == null || selectedDialogs.isEmpty())) return;
+@@ -2571,9 +2572,31 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         final ForwardProHelper.Content inu_comment = inu_payload == null ? null : inu_payload.getComment();
+         final boolean inu_hasComment = inu_payload == null ? inu_rawComment : inu_comment != null;
+         final boolean inu_after = inu_comment != null && inu_forwardPro.getCommentAfter();
+-        final int inu_later = inu_hasComment && scheduleDate > 0 && scheduleDate < 0x7ffffffd ? scheduleDate + 1 : scheduleDate;
+-        final int inu_forwardDate = inu_after ? scheduleDate : inu_later;
+-        final int inu_commentDate = inu_after ? inu_later : scheduleDate;
++        if (repeat != 0 && inu_payload != null && inu_payload.getHasCopiedAlbum()) {
++            Toast.makeText(getContext(), LocaleController.getString(R.string.InuForwardProAlbumRepeat), Toast.LENGTH_LONG).show();
++            return;
++        }
++        final long[] inu_targets = new long[inu_payload == null ? 0 : selectedDialogs.size()];
++        final TLRPC.TL_forumTopic[] inu_topics = new TLRPC.TL_forumTopic[inu_targets.length];
++        for (int i = 0; i < inu_targets.length; i++) {
++            inu_targets[i] = selectedDialogs.keyAt(i);
++            inu_topics[i] = selectedDialogTopics.get(selectedDialogs.valueAt(i));
++        }
++        Runnable inu_resume = () -> inu_dispatch(withSound, scheduleDate, repeat, inu_payload, inu_comment, inu_hasComment, inu_after, inu_targets, inu_topics);
++        if (inu_payload != null && inu_payload.needsConversion() && inu_payload.confirmConversion(inu_resume)) return;
++        inu_resume.run();
++    }
++
++    private boolean inu_unchanged(long[] ids, TLRPC.TL_forumTopic[] topics, int date) {
++        if (isDismissed() || !inu_forwardPro.activeFor(currentAccount) || selectedDialogs.size() != ids.length) return false;
++        for (int i = 0; i < ids.length; i++) {
++            if (ids[i] != selectedDialogs.keyAt(i) || topics[i] != selectedDialogTopics.get(selectedDialogs.valueAt(i))) return false;
++        }
++        return date == 0 || inu_canScheduleForward();
++    }
++
++    private void inu_dispatch(boolean withSound, int scheduleDate, int repeat, ForwardProHelper.Payload inu_payload, ForwardProHelper.Content inu_comment, boolean inu_hasComment, boolean inu_after, long[] inu_ids, TLRPC.TL_forumTopic[] inu_topics) {
++        if (inu_payload != null && !inu_unchanged(inu_ids, inu_topics, scheduleDate)) return;
+         final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
+         for (int a = 0; a < selectedDialogs.size(); a++) {
+             long key = selectedDialogs.keyAt(a);
+@@ -2669,6 +2692,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 inu_forwardPro.accepted(writeButton, inu_ids);
+                 onSend(selectedDialogs, sendingMessageObjects.size(), null, false);
+             } else if (sendingMessageObjects != null) {
++                if (inu_payload != null && !inu_unchanged(inu_ids, inu_topics, scheduleDate)) return;
+                 List<Long> removeKeys = new ArrayList<>();
+                 for (int a = 0; a < selectedDialogs.size(); a++) {
+                     long key = selectedDialogs.keyAt(a);
+@@ -2681,6 +2705,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                     if (price != null && price > 0) hadPaid = true;
+                     TLRPC.TL_forumTopic topic = selectedDialogTopics.get(selectedDialogs.get(key));
+                     long monoForumPeerId = topic != null && isMonoForum ? DialogObject.getPeerDialogId(topic.from_id) : 0;
++                    try (desu.inugram.helpers.security.GhostScheduleHelper.Scope inu_scope = desu.inugram.helpers.security.GhostScheduleHelper.beginShare(currentAccount, key, scheduleDate, repeat, price == null ? 0L : price, monoForumPeerId, null)) {
++                    final int inu_first = inu_scope.getFirst();
++                    final int inu_later = inu_hasComment && inu_first > 0 && inu_first < 0x7ffffffd ? inu_first + 1 : inu_first;
++                    final int inu_forwardDate = inu_after ? inu_first : inu_later;
++                    final int inu_commentDate = inu_after ? inu_later : inu_first;
+ 
+                     MessageObject replyTopMsg = topic != null && !isMonoForum ? new MessageObject(currentAccount, topic.topicStartMessage, false, false) : null;
+                     if (replyTopMsg != null) {
+@@ -2697,6 +2726,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                     }
+                     int result;
+                     SendMessagesHelper.SendMessageParams inu_deferred = null;
++                    if (inu_payload != null && inu_payload.getHasRichEdit() && !inu_payload.stageEdit(key, replyTopMsg, inu_notify, inu_forwardDate, repeat, price == null ? 0L : price, monoForumPeerId)) {
++                        Toast.makeText(getContext(), LocaleController.getString(R.string.InuForwardProInvalid), Toast.LENGTH_SHORT).show();
++                        removeKeys.add(key);
++                        continue;
++                    }
+                     if (inu_payload == null ? frameLayout2.getTag() != null && commentTextView.length() > 0 : inu_hasComment) {
+                         SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(text[0] == null ? null : text[0].toString(), key, replyTopMsg, replyTopMsg, null, inu_payload == null || inu_payload.getPreviewCommentLinks(), inu_comment == null ? entities : new ArrayList<>(entities), null, null, inu_notify, inu_commentDate, repeat, null, false);
+                         params.payStars = price == null ? 0 : price;
+@@ -2713,7 +2747,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                             : inu_payload.send(key, inu_notify, replyTopMsg, video_timestamp, price == null ? 0 : price, monoForumPeerId, inu_forwardDate, repeat);
+                     }
+                     if (result == 0 && inu_deferred != null) {
+-                        SendMessagesHelper.getInstance(currentAccount).sendMessage(inu_deferred);
++                        desu.inugram.helpers.security.GhostScheduleHelper.sendLast(currentAccount, inu_deferred);
+                     }
+                     if (result != 0) {
+                         removeKeys.add(key);
+@@ -2725,6 +2759,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                             break;
+                         }
+                     }
++                    }
+                 }
+                 for (long key : removeKeys) {
+                     TLRPC.Dialog dialog = selectedDialogs.get(key);
+@@ -2807,6 +2842,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+ 
+                 onSend(selectedDialogs, 1, selectedDialogTopics.get(selectedDialogs.valueAt(0)), !hadPaid);
+             }
++            if (inu_payload != null && selectedDialogs.isEmpty()) {
++                updateSelectedCount(1);
++                listAdapter.notifyDataSetChanged();
++                return;
++            }
+             if (delegate != null) {
+                 delegate.didShare();
+             }

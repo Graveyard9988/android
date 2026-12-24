@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 1d856d5e55..8038e652dd 100644
+index 26638cd4f6..efa9b9b487 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2293,6 +2293,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2295,6 +2295,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  });
                  return 0;
              }
@@ -10,7 +10,7 @@ index 1d856d5e55..8038e652dd 100644
              if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue()) {
                  messages = new ArrayList<>(messages);
                  ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
-@@ -2303,6 +2304,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2305,6 +2306,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  }
              }
