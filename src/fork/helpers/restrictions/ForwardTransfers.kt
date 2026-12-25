@@ -30,7 +30,7 @@ internal class ForwardTransfers private constructor(
 
     private class Queue {
         val jobs = ArrayDeque<Runnable>()
-        val uploaded = HashMap<MessageObject, TLRPC.MessageMedia>()
+        val uploaded = HashMap<MessageObject, TLRPC.Message>()
         val comments = HashSet<SendMessagesHelper.SendMessageParams>()
         var cancelled = false
     }
@@ -54,6 +54,7 @@ internal class ForwardTransfers private constructor(
     }
 
     private fun comment(params: SendMessagesHelper.SendMessageParams) {
+        if (!InuHooks.isCurrentSlot(account, generation)) return
         if (queue.cancelled) return GhostScheduleHelper.recoverComment(account, generation, params)
         queue.comments.add(params)
         enqueue {
@@ -127,7 +128,10 @@ internal class ForwardTransfers private constructor(
             return
         }
         jobs.removeFirstOrNull()
-        jobs.firstOrNull()?.run()
+        val following = jobs.firstOrNull() ?: return
+        AndroidUtilities.runOnUIThread {
+            if (!queue.cancelled && InuHooks.isCurrentSlot(account, generation) && jobs.firstOrNull() === following) following.run()
+        }
     }
 
     fun reportFailure() {
@@ -144,12 +148,18 @@ internal class ForwardTransfers private constructor(
         private val events = intArrayOf(NotificationCenter.didReceiveNewMessages, NotificationCenter.messageReceivedByServer, NotificationCenter.messageSendError)
         private var finished = false
 
+        fun markMissing() = markFailed()
+
+        fun schedule(original: Int) = date(original)
+
         fun track(source: MessageObject, params: SendMessagesHelper.SendMessageParams) {
             params.scheduleDate = date(params.scheduleDate, params)
+            // entiny: stock treats a null params map specially for standalone MP4 documents.
+            if (params.params == null && params.document != null && params.path?.endsWith("mp4", ignoreCase = true) == true &&
+                !MessageObject.isVideoDocument(params.document)) return
             val token = UUID.randomUUID().toString()
             tokens[token] = source
-            if (params.params == null) params.params = HashMap()
-            params.params[TOKEN] = token
+            params.params = (params.params ?: HashMap<String, String>()).apply { put(TOKEN, token) }
         }
 
         fun start(actions: List<Runnable>) {
@@ -177,9 +187,12 @@ internal class ForwardTransfers private constructor(
                 }
                 NotificationCenter.messageReceivedByServer -> {
                     val sent = args.getOrNull(2) as? TLRPC.Message ?: return
-                    val token = sent.params?.get(TOKEN) ?: return
+                    val token = sent.params?.get(TOKEN) ?: local[args.getOrNull(0) as? Int ?: return] ?: return
                     val source = tokens.remove(token) ?: return
-                    sent.media?.let { uploaded[source] = it }
+                    val media = sent.media
+                    val original = source.messageOwner?.media
+                    if ((original?.photo is TLRPC.TL_photo && media?.photo is TLRPC.TL_photo) ||
+                        (original?.document is TLRPC.TL_document && media?.document is TLRPC.TL_document)) uploaded[source] = sent
                 }
                 NotificationCenter.messageSendError -> {
                     val oldId = args.getOrNull(0) as? Int ?: return

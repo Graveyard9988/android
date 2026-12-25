@@ -214,6 +214,11 @@
     <string name="InuArchiveMediaPublic">在公开群组和频道中下载</string>
     <string name="InuArchiveMediaPublicInfo">默认关闭：公开聊天最耗流量。设备上已有的文件仍会保存</string>
     <string name="InuArchiveOpenChat">打开聊天</string>
+    <string name="InuArchiveExclusionAlways">始终保存</string>
+    <string name="InuArchiveExclusionDefaultAlways">默认（始终保存）</string>
+    <string name="InuArchiveExclusionDefaultNever">默认（从不保存）</string>
+    <string name="InuArchiveExclusionNever">从不保存</string>
+    <string name="InuArchiveExclusionUserNote">为此用户或机器人选择“从不保存”后，将在私聊和群组中同时排除。</string>
     <string name="InuArchiveScope">保存位置</string>
     <string name="InuArchiveScopeAdd">添加聊天</string>
     <string name="InuArchiveScopeAll">所有聊天</string>
@@ -228,6 +233,7 @@
     <string name="InuArchiveScopeNever">从不保存于</string>
     <string name="InuArchiveScopeOnly">仅 %1$d 个</string>
     <string name="InuArchiveScopeSecret">私密聊天</string>
+    <string name="InuArchiveScopeUserNote">为用户或机器人选择“从不保存”后，将在私聊和群组中同时排除。也可以在聊天或个人资料的三点菜单中单独设置。</string>
     <string name="InuArchiveTitle">已删除和已编辑</string>
     <string name="InuAttachCamera">相机</string>
     <string name="InuAttachHideMenu">在附件菜单中隐藏</string>
@@ -539,6 +545,8 @@
     <string name="InuSlopBlockedAvatars">已屏蔽用户头像</string>
     <string name="InuCodeBlock">代码块</string>
     <string name="InuCodeLanguage">代码语言</string>
+    <string name="InuCollapseLongMessages">缩短长消息</string>
+    <string name="InuCollapseLongMessagesInfo">仅显示长消息和长帖子的开头。点按文字末尾的链接可阅读其余内容。</string>
     <string name="InuCommandsNearStickers">命令按钮靠近贴纸</string>
     <string name="InuCommandsNearStickersInfo">将机器人命令按钮移到贴纸按钮旁边。</string>
     <string name="InuCommunityDisplayMode">社区</string>
@@ -600,6 +608,7 @@
     <string name="InuDelay">延迟</string>
     <string name="InuDeleteAllProfilePhotos">删除所有头像</string>
     <string name="InuDeleteAllProfilePhotosConfirm">确定要删除所有头像吗？此操作无法撤销。</string>
+    <string name="InuDeleteExclusion">删除保存排除</string>
     <string name="InuDeletedArchive">已删除存档</string>
     <string name="InuDeletedAt">已删除 %1$s</string>
     <string name="InuLogoutEraseArchive">同时清除已删除和已编辑消息的存档</string>
@@ -819,6 +828,7 @@
     <string name="InuEditedMessageDateModeEdit">编辑时间</string>
     <string name="InuEditedMessageDateModeSend">发送时间</string>
     <string name="InuEditedMessageDateModeTelegram">默认</string>
+    <string name="InuEditExclusion">编辑历史排除</string>
     <string name="InuEditHistory">编辑历史</string>
     <string name="InuEditHistoryDiff">高亮显示更改</string>
     <string name="InuEditHistoryDiffInfo">在编辑历史中为新增的词加下划线，为删除的词加删除线</string>
@@ -1089,7 +1099,7 @@
     <string name="InuHideProfileLiveActionsButton">隐藏直播与语音聊天按钮</string>
     <string name="InuHideProfileStoryButton">隐藏故事按钮</string>
     <string name="InuHideProxySponsorChat">隐藏代理赞助商聊天</string>
-    <string name="InuHideProxySponsorChatInfo">屏蔽某些 MTProto 代理在连接时置顶在聊天列表顶部的推广聊天/频道</string>
+    <string name="InuHideProxySponsorChatInfo">屏蔽某些 MTProto 代理在连接时置顶在聊天列表顶部的推广聊天/频道及其动态</string>
     <string name="InuHidePsaPromoChat">隐藏 PSA 推广聊天</string>
     <string name="InuHideReactionEntry">隐藏回应出现动画</string>
     <string name="InuHideReactionEntryInfo">…在回应被添加到消息时</string>
@@ -1611,7 +1621,10 @@
     <string name="InuParanoiaHideGram">隐藏 GRAM</string>
     <string name="InuParanoiaHideMyStories">隐藏我的快拍</string>
     <string name="InuParanoiaHideOtherAccounts">隐藏其他账号</string>
+    <string name="InuParanoiaHideMyGifts">隐藏我的礼物</string>
+    <string name="InuParanoiaHideMyGiftsInfo">仅在此设备上隐藏，其他人仍可看到</string>
     <string name="InuParanoiaHideStars">隐藏 Telegram Stars</string>
+    <string name="InuParanoiaHideStarsInfo">余额、交易、付费订阅和我的评级</string>
     <string name="InuParanoiaLauncherShortcut">启动器快捷方式</string>
     <string name="InuParanoiaLauncherShortcutInfo">在应用图标上添加长按快捷方式，以快速进入偏执模式。激活时该快捷方式会隐藏。</string>
     <string name="InuParanoiaEnterAccount">进入时的账号</string>
@@ -1823,6 +1836,7 @@
     <string name="InuPluginFindingHook">方法挂钩</string>
     <string name="InuPluginFindingHookInfo">插件可改变应用方法的行为。</string>
     <string name="InuPluginScanCoverageFlow">分析器无法解析代码中的某些调用或分支。</string>
+    <string name="InuPluginScanContained">代码中的某些分支未能追踪。该插件没有使用网络或代表您的账号操作的权限。</string>
     <string name="InuPluginFindingDestination">网络目标</string>
     <string name="InuPluginFindingDestinationInfo">在插件代码中识别到的地址。</string>
     <string name="InuPluginFindingDataTransfer">通过网络发送数据</string>
@@ -1838,7 +1852,8 @@
     <string name="InuPluginFindingMessages">消息访问</string>
     <string name="InuPluginFindingMessagesInfo">代码会与 Telegram 消息或聊天交互。</string>
     <string name="InuPluginFindingPrivacy">个人数据</string>
-    <string name="InuPluginFindingPrivacyInfo">代码可能访问剪贴板或私有存储。</string>
+    <string name="InuPluginFindingPrivacyInfo">代码可能访问聊天、剪贴板或私有存储。</string>
+    <string name="InuPluginFindingReadInfo">插件可以在设备上读取这些数据。它没有使用网络或代表您的账号操作的权限。</string>
     <string name="InuPluginFindingScope">权限范围</string>
     <string name="InuPluginFindingScopeInfo">操作可能超出插件声明的权限。</string>
     <string name="InuPluginFindingDevice">设备访问</string>
@@ -2719,6 +2734,9 @@
     <string name="InuForwardProProfile">个人资料中的媒体</string>
     <string name="InuForwardProSearch">全局搜索中的媒体</string>
     <string name="InuForwardProControls">转发面板控件</string>
+    <string name="InuForwardProOrder">按钮顺序</string>
+    <string name="InuForwardProOrderInfo">拖动以更改转发窗口中按钮的顺序。已关闭的按钮不会在此显示。</string>
+    <string name="InuForwardProAccount">账号</string>
     <string name="InuForwardProSender">隐藏发送者姓名</string>
     <string name="InuForwardProCaption">隐藏媒体说明</string>
     <string name="InuForwardProEdit">编辑文本或媒体说明</string>

@@ -170,6 +170,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.InuSmallGifs),
             ).setChecked(InuConfig.SMALL_GIFS.value)
         )
+        items.add(mkTwoLineCheckItem(TOGGLE_COLLAPSE_LONG_MESSAGES, R.string.InuCollapseLongMessages, R.string.InuCollapseLongMessagesInfo, InuConfig.COLLAPSE_LONG_MESSAGES.value))
         items.add(UItem.asShadow(null))
     }
 
@@ -414,6 +415,11 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
             }
 
+            TOGGLE_COLLAPSE_LONG_MESSAGES -> {
+                view.updateSettingsCheck(InuConfig.COLLAPSE_LONG_MESSAGES.toggle())
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
+            }
+
             TOGGLE_WIDE_CHANNEL_POSTS -> {
                 val new = InuConfig.WIDE_CHANNEL_POSTS.toggle()
                 (view as? TextCheckCell)?.isChecked = new
@@ -519,6 +525,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_HIDE_ONLINE_DOT = InuUtils.generateId()
         private val TOGGLE_BUBBLE_TAILS = InuUtils.generateId()
         private val TOGGLE_SMALL_GIFS = InuUtils.generateId()
+        private val TOGGLE_COLLAPSE_LONG_MESSAGES = InuUtils.generateId()
         private val TOGGLE_WIDE_CHANNEL_POSTS = InuUtils.generateId()
         private val SECTION_CUSTOMIZE_MESSAGES = InuUtils.generateId()
         private val SECTION_COMPACT_MODE = InuUtils.generateId()
@@ -588,6 +595,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
                     aliases = listOf("presence-color-dots", "online-dots", "chat-presence-dots", "chat-online-dots")),
                 SearchRegistry.Entry("bubble-tails", R.string.InuBubbleTails, TOGGLE_BUBBLE_TAILS),
                 SearchRegistry.Entry("small-gifs", R.string.InuSmallGifs, TOGGLE_SMALL_GIFS),
+                SearchRegistry.Entry("collapse-long-messages", R.string.InuCollapseLongMessages, TOGGLE_COLLAPSE_LONG_MESSAGES),
                 SearchRegistry.Entry("wide-channel-posts", R.string.InuWideChannelPosts, TOGGLE_WIDE_CHANNEL_POSTS),
                 SearchRegistry.Entry("wide-channel-posts-inset", R.string.InuWideChannelPostsInset, TOGGLE_WIDE_CHANNEL_POSTS),
                 SearchRegistry.Entry("customize-messages", R.string.InuCustomizeMessages, SECTION_CUSTOMIZE_MESSAGES, Schemas.LEGACY_ENTRY_SLUGS["customize-messages"].orEmpty()),

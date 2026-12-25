@@ -13,7 +13,7 @@ import org.telegram.ui.Components.UItem
 internal object SystemNetworkSchemas {
     val SYSTEM = schema("system", R.string.InuRootSystem, R.drawable.entiny_app_controls) {
         section {
-            link(R.string.InuNotificationsPage, R.drawable.entiny_service_notification, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
+            link(R.string.InuNotificationsPage, R.drawable.entiny_bell, slug = "notifications-open") { SchemaPageActivity(NOTIFICATIONS) }
             link(R.string.InuDownloadsPage, R.drawable.entiny_download_folder, slug = "downloads-open") { SchemaPageActivity(DOWNLOADS) }
             link(R.string.InuBackupSettings, R.drawable.entiny_cloud, slug = "backup-settings-open") { BackupSettingsActivity() }
             link(R.string.InuCacheManagement, R.drawable.entiny_trash, slug = "additional-cache-management") { CacheManagementSettingsActivity() }
@@ -85,7 +85,7 @@ internal object SystemNetworkSchemas {
         }
     }
 
-    val NOTIFICATIONS = schema("notifications", R.string.InuNotificationsPage, R.drawable.entiny_service_notification, R.string.InuRootSystem) {
+    val NOTIFICATIONS = schema("notifications", R.string.InuNotificationsPage, R.drawable.entiny_bell, R.string.InuRootSystem) {
         section(R.string.InuNotificationsPage) {
             choice(
                 InuConfig.NOTIFICATION_ICON, R.string.InuNotificationIcon,

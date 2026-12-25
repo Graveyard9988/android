@@ -24,6 +24,7 @@ class FeedChatIntegration(
     private var channelsChangedCallback: Runnable? = null
     private var destroyed = false
     private var initialScrollApplied = false
+    private var openAtNewest = false
     private var pendingDividerScroll = false
     private var pendingInitialScrollRestore: ScrollAnchor? = null
     private var reactionsRefreshScheduled = false
@@ -521,6 +522,11 @@ class FeedChatIntegration(
 
         val feedController = FeedController.getInstance(currentAccount)
         val initialUnreadScroll = feedController.consumeInitialUnreadScroll()
+        if (openAtNewest) {
+            openAtNewest = false
+            applyUnreadDivider(false)
+            return
+        }
         val savedPosition = feedController.savedScrollPosition
         val savedRow = if (savedPosition != null) feedController.getMessage(savedPosition.dialogId, savedPosition.messageId) else null
 
@@ -723,6 +729,15 @@ class FeedChatIntegration(
         if (newestVisibleIndex == Int.MIN_VALUE || dividerIndex >= newestVisibleIndex) return false
         host.scrollToMessageAnimated(dividerIndex, AndroidUtilities.dp(UNREAD_DIVIDER_SCROLL_OFFSET_DP.toFloat()))
         host.invalidateVisiblePart()
+        return true
+    }
+
+    fun jumpToUnloadedNewest(): Boolean {
+        val feedController = FeedController.getInstance(currentAccount)
+        if (!host.isListReady() || !feedController.hasUnloadedNewer()) return false
+        feedController.clearScrollPosition()
+        openAtNewest = true
+        host.reloadFeed()
         return true
     }
 

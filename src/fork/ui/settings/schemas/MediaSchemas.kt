@@ -7,16 +7,16 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 
 internal object MediaSchemas {
-    val MEDIA = schema("media-calls", R.string.InuMediaAndCalls, R.drawable.entiny_phone) {
+    val MEDIA = schema("media-calls", R.string.InuMediaAndCalls, R.drawable.entiny_media_hub) {
         section {
-            link(R.string.InuMediaPhotosVideo, R.drawable.msg_photos, slug = "media-photos-video-open") { SchemaPageActivity(MEDIA_PHOTOS_VIDEO) }
+            link(R.string.InuMediaPhotosVideo, R.drawable.entiny_photo_video, slug = "media-photos-video-open") { SchemaPageActivity(MEDIA_PHOTOS_VIDEO) }
             link(R.string.InuCameraSound, R.drawable.entiny_camera, slug = "camera-sound-open") { CameraSoundSettingsActivity() }
             link(R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, slug = "media-voice-music-open") { SchemaPageActivity(MEDIA_VOICE_MUSIC) }
             link(R.string.InuCallsSection, R.drawable.entiny_phone, slug = "media-calls-open") { SchemaPageActivity(MEDIA_CALLS) }
         }
     }
 
-    val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.msg_photos, R.string.InuMediaAndCalls) {
+    val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.entiny_photo_video, R.string.InuMediaAndCalls) {
         section(R.string.InuSettingsSectionSending) {
             toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
             toggle(InuConfig.RENAME_DOCUMENTS, R.string.InuRenameDocuments)

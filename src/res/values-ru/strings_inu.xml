@@ -214,6 +214,11 @@
     <string name="InuArchiveMediaPublic">Загружать в публичных группах и каналах</string>
     <string name="InuArchiveMediaPublicInfo">По умолчанию выключено: публичные чаты тратят больше всего трафика. Файлы, которые уже есть на устройстве, сохраняются в любом случае</string>
     <string name="InuArchiveOpenChat">Открыть чат</string>
+    <string name="InuArchiveExclusionAlways">Всегда сохранять</string>
+    <string name="InuArchiveExclusionDefaultAlways">По умолчанию (Всегда)</string>
+    <string name="InuArchiveExclusionDefaultNever">По умолчанию (Никогда)</string>
+    <string name="InuArchiveExclusionNever">Никогда не сохранять</string>
+    <string name="InuArchiveExclusionUserNote">Если выбрать «Никогда не сохранять» для этого пользователя или бота, его сообщения не будут сохраняться ни в личных, ни в групповых чатах.</string>
     <string name="InuArchiveScope">Где сохранять</string>
     <string name="InuArchiveScopeAdd">Добавить чаты</string>
     <string name="InuArchiveScopeAll">Все чаты</string>
@@ -228,6 +233,7 @@
     <string name="InuArchiveScopeNever">Никогда не сохранять в</string>
     <string name="InuArchiveScopeOnly">Только %1$d</string>
     <string name="InuArchiveScopeSecret">Секретные чаты</string>
+    <string name="InuArchiveScopeUserNote">Если выбрать «Никогда не сохранять» для пользователя или бота, его сообщения не будут сохраняться ни в личных, ни в групповых чатах. Это также можно настроить для чата или профиля в меню с тремя точками.</string>
     <string name="InuArchiveTitle">Удалённые и изменённые</string>
     <string name="InuAttachCamera">Камера</string>
     <string name="InuAttachHideMenu">Скрыть в меню вложений</string>
@@ -545,6 +551,8 @@
     <string name="InuSlopBlockedAvatars">Аватарки заблокированных</string>
     <string name="InuCodeBlock">Блок кода</string>
     <string name="InuCodeLanguage">Язык кода</string>
+    <string name="InuCollapseLongMessages">Сокращать длинные сообщения</string>
+    <string name="InuCollapseLongMessagesInfo">Показывает только начало длинных сообщений и постов. Остальное открывается нажатием на ссылку в конце текста.</string>
     <string name="InuCommandsNearStickers">Команды рядом со стикерами</string>
     <string name="InuCommandsNearStickersInfo">Переносит кнопку команд бота ближе к кнопке стикеров.</string>
     <string name="InuCommunityDisplayMode">Сообщества</string>
@@ -606,6 +614,7 @@
     <string name="InuDelay">Задержка</string>
     <string name="InuDeleteAllProfilePhotos">Удалить все фото</string>
     <string name="InuDeleteAllProfilePhotosConfirm">Вы уверены, что хотите удалить все фотографии профиля? Это действие нельзя отменить.</string>
+    <string name="InuDeleteExclusion">Исключение сохранения удалённых</string>
     <string name="InuDeletedArchive">Архив удалённых</string>
     <string name="InuDeletedAt">Удалено %1$s</string>
     <string name="InuLogoutEraseArchive">Стереть архив удалённых и изменённых сообщений</string>
@@ -827,6 +836,7 @@
     <string name="InuEditedMessageDateModeEdit">Дата изменения</string>
     <string name="InuEditedMessageDateModeSend">Дата отправки</string>
     <string name="InuEditedMessageDateModeTelegram">По умолчанию</string>
+    <string name="InuEditExclusion">Исключение истории правок</string>
     <string name="InuEditHistory">История редактирования</string>
     <string name="InuEditHistoryDiff">Подсвечивать изменения</string>
     <string name="InuEditHistoryDiffInfo">Подчёркивает добавленные слова и зачёркивает удалённые в истории правок</string>
@@ -1100,7 +1110,7 @@
     <string name="InuHideProfileLiveActionsButton">Кнопки трансляции и голосового чата</string>
     <string name="InuHideProfileStoryButton">Кнопка историй</string>
     <string name="InuHideProxySponsorChat">Скрыть спонсорский чат прокси</string>
-    <string name="InuHideProxySponsorChatInfo">Блокирует рекламный чат или канал, который некоторые MTProto-прокси закрепляют вверху списка чатов</string>
+    <string name="InuHideProxySponsorChatInfo">Блокирует рекламный чат или канал, который некоторые MTProto-прокси закрепляют вверху списка чатов, и его истории</string>
     <string name="InuHidePsaPromoChat">Служебный промо-чат</string>
     <string name="InuHideReactionEntry">Анимация появления реакции</string>
     <string name="InuHideReactionEntryInfo">…когда реакция добавляется к сообщению</string>
@@ -1625,7 +1635,10 @@
     <string name="InuParanoiaHideGram">Скрыть GRAM</string>
     <string name="InuParanoiaHideMyStories">Скрыть мои истории</string>
     <string name="InuParanoiaHideOtherAccounts">Скрыть другие аккаунты</string>
+    <string name="InuParanoiaHideMyGifts">Скрыть мои подарки</string>
+    <string name="InuParanoiaHideMyGiftsInfo">Только на этом устройстве, другие по-прежнему их видят</string>
     <string name="InuParanoiaHideStars">Скрыть Telegram Stars</string>
+    <string name="InuParanoiaHideStarsInfo">Баланс, транзакции, платные подписки и мой рейтинг</string>
     <string name="InuParanoiaLauncherShortcut">Ярлык на иконке лаунчера</string>
     <string name="InuParanoiaLauncherShortcutInfo">Добавляет ярлык по долгому нажатию на иконку приложения для быстрого входа в режим паранойи. Скрыт, пока режим активен.</string>
     <string name="InuParanoiaEnterAccount">Аккаунт при входе</string>
@@ -1840,6 +1853,7 @@
     <string name="InuPluginFindingHook">Перехват методов</string>
     <string name="InuPluginFindingHookInfo">Плагин может менять поведение методов приложения.</string>
     <string name="InuPluginScanCoverageFlow">Анализатор не смог определить некоторые вызовы или ветви кода.</string>
+    <string name="InuPluginScanContained">Некоторые ветви кода не удалось проследить. Разрешения на сеть или действия от имени аккаунта у плагина нет.</string>
     <string name="InuPluginFindingDestination">Сетевые адреса</string>
     <string name="InuPluginFindingDestinationInfo">Адреса, найденные в коде плагина.</string>
     <string name="InuPluginFindingDataTransfer">Передача данных по сети</string>
@@ -1855,7 +1869,8 @@
     <string name="InuPluginFindingMessages">Доступ к сообщениям</string>
     <string name="InuPluginFindingMessagesInfo">Код обращается к сообщениям или чатам Telegram.</string>
     <string name="InuPluginFindingPrivacy">Личные данные</string>
-    <string name="InuPluginFindingPrivacyInfo">Код может обращаться к буферу обмена или частному хранилищу.</string>
+    <string name="InuPluginFindingPrivacyInfo">Код может обращаться к чатам, буферу обмена или частному хранилищу.</string>
+    <string name="InuPluginFindingReadInfo">Плагин может читать эти данные на устройстве. Разрешения на сеть или действия от имени аккаунта у него нет.</string>
     <string name="InuPluginFindingScope">Границы разрешений</string>
     <string name="InuPluginFindingScopeInfo">Действие может выходить за пределы заявленных разрешений.</string>
     <string name="InuPluginFindingDevice">Доступ к устройству</string>
@@ -2751,6 +2766,9 @@
     <string name="InuForwardProProfile">Медиа в профиле</string>
     <string name="InuForwardProSearch">Медиа в глобальном поиске</string>
     <string name="InuForwardProControls">Кнопки в окне пересылки</string>
+    <string name="InuForwardProOrder">Порядок кнопок</string>
+    <string name="InuForwardProOrderInfo">Перетаскивайте, чтобы изменить порядок кнопок в окне пересылки. Выключенные кнопки здесь не показываются.</string>
+    <string name="InuForwardProAccount">Аккаунт</string>
     <string name="InuForwardProSender">Скрыть имя автора</string>
     <string name="InuForwardProCaption">Скрыть подписи</string>
     <string name="InuForwardProEdit">Изменить текст или подпись</string>

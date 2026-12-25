@@ -176,7 +176,7 @@ class LocalNamesSettingsActivity : SettingsPageActivity() {
         val PAGE = SearchRegistry.Page(
             slug = "local-names-page",
             titleRes = R.string.InuLocalNames,
-            iconRes = R.drawable.entiny_profile_accounts,
+            iconRes = R.drawable.entiny_local_name,
             factory = ::LocalNamesSettingsActivity,
             parentTitleRes = R.string.InuRootInterface,
             autoCollect = false,

@@ -149,6 +149,21 @@ internal object PluginScanSheet {
             textSize = size
             setTextColor(color)
         }
+        fun codeBlock(evidence: List<String>): View {
+            val snippets = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                evidence.forEach { code ->
+                    addView(label(code, 13f, ink).apply {
+                        typeface = Typeface.MONOSPACE
+                        setTextIsSelectable(true)
+                        setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+                    }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+                }
+            }
+            return (if (evidence.size > 5) EvidenceScroll(context, snippets) else snippets).apply {
+                background = outline(inset, 12f)
+            }
+        }
         val body = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(12f), dp(16f), dp(24f))
@@ -177,7 +192,13 @@ internal object PluginScanSheet {
                 reason.endsWith("_not_resolved") || reason.endsWith("_not_modeled") || reason == "unresolved_call_target"
             }
             getString(if (hasUnresolvedFlow) R.string.InuPluginScanCoverageFlow else R.string.InuPluginScanCoverage)
-        } else if (report == null) getString(R.string.InuPluginScanFailed) else null
+        } else if (report == null) {
+            getString(R.string.InuPluginScanFailed)
+        } else if (report.getJSONArray("limits").length() == 0 &&
+            (report.optJSONObject("coverage")?.optJSONArray("unsupported_constructs")?.length() ?: 0) > 0) {
+            getString(R.string.InuPluginScanContained)
+        } else null
+        val unresolved = report?.let { EntinyScanner.unresolved(it, source) }.orEmpty()
         if (risk != null || coverage != null) {
             val summary = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -190,10 +211,12 @@ internal object PluginScanSheet {
                         LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 30))
                 }
                 if (coverage != null) addView(label(coverage, 14f, muted))
+                if (unresolved.isNotEmpty()) addView(codeBlock(unresolved),
+                    LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 10f, 0f, 0f))
             }
             body.addView(summary, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 14f))
         }
-        val groups = EntinyScanner.findings(result, source).groupBy { findingCopy(it.rule, it.category) }
+        val groups = EntinyScanner.findings(result, source).groupBy { findingCopy(it) }
         for ((copy, findings) in groups) {
             val severity = findings.maxOf { it.severity }
             val evidence = findings.flatMap { it.evidence }.distinct()
@@ -227,20 +250,7 @@ internal object PluginScanSheet {
                 val message = getString(copy.second)
                 if (message.isNotBlank()) addView(label(message, 14f, muted))
                 if (evidence.isNotEmpty()) {
-                    val snippets = LinearLayout(context).apply {
-                        orientation = LinearLayout.VERTICAL
-                        evidence.forEach { code ->
-                            addView(label(code, 13f, ink).apply {
-                                typeface = Typeface.MONOSPACE
-                                setTextIsSelectable(true)
-                                setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
-                            }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
-                        }
-                    }
-                    val codeBlock = if (evidence.size > 5) EvidenceScroll(context, snippets) else snippets
-                    addView(codeBlock.apply {
-                        background = outline(inset, 12f)
-                    }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 8f, 0f, 0f))
+                    addView(codeBlock(evidence), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 8f, 0f, 0f))
                 }
             }
             if (details.childCount > 0) {
@@ -270,7 +280,7 @@ internal object PluginScanSheet {
                 } else {
                     MeasureSpec.getSize(heightMeasureSpec)
                 }
-                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(minOf(preferred, available), MeasureSpec.EXACTLY))
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(minOf(preferred, available), MeasureSpec.AT_MOST))
             }
         }.apply {
             isNestedScrollingEnabled = false
@@ -283,26 +293,31 @@ internal object PluginScanSheet {
         sheet.show()
     }
 
-    private fun findingCopy(rule: String, category: String): Pair<Int, Int> = when {
-        rule == "unsafe-grant" -> R.string.InuPluginFindingGrant to R.string.InuPluginFindingGrantInfo
-        rule == "reflection" || rule == "dex-reflection-call" -> R.string.InuPluginFindingReflection to R.string.InuPluginFindingReflectionInfo
-        rule == "method-hook" || rule == "extera-hook-entry" || rule == "native-hook-symbol" ->
-            R.string.InuPluginFindingHook to R.string.InuPluginFindingHookInfo
-        EntinyScanner.isDestination(rule) -> R.string.InuPluginFindingDestination to R.string.InuPluginFindingDestinationInfo
-        "sensitive-to-network" in rule -> R.string.InuPluginFindingDataTransfer to R.string.InuPluginFindingDataTransferInfo
-        "remote-code" in rule || rule == "remote-archive-drop" ->
-            R.string.InuPluginFindingRemoteCode to R.string.InuPluginFindingRemoteCodeInfo
-        category == "account" -> R.string.InuPluginFindingAccount to R.string.InuPluginFindingAccountInfo
-        category == "network" -> R.string.InuPluginFindingNetwork to R.string.InuPluginFindingNetworkInfo
-        category == "files" -> R.string.InuPluginFindingFiles to R.string.InuPluginFindingFilesInfo
-        category == "messages" -> R.string.InuPluginFindingMessages to R.string.InuPluginFindingMessagesInfo
-        category == "privacy" -> R.string.InuPluginFindingPrivacy to R.string.InuPluginFindingPrivacyInfo
-        category == "permissions" -> R.string.InuPluginFindingScope to R.string.InuPluginFindingScopeInfo
-        category == "device" -> R.string.InuPluginFindingDevice to R.string.InuPluginFindingDeviceInfo
-        category == "packages" -> R.string.InuPluginFindingDependency to R.string.InuPluginFindingDependencyInfo
-        category == "security" -> R.string.InuPluginFindingSecurity to R.string.InuPluginFindingSecurityInfo
-        category == "app" -> R.string.InuPluginFindingApp to R.string.InuPluginFindingAppInfo
-        else -> R.string.InuPluginFindingCode to R.string.InuPluginFindingCodeInfo
+    private fun findingCopy(finding: EntinyScanner.FindingGroup): Pair<Int, Int> {
+        val rule = finding.rule
+        val category = finding.category
+        return when {
+            rule == "unsafe-grant" -> R.string.InuPluginFindingGrant to R.string.InuPluginFindingGrantInfo
+            rule == "reflection" || rule == "dex-reflection-call" -> R.string.InuPluginFindingReflection to R.string.InuPluginFindingReflectionInfo
+            rule == "method-hook" || rule == "extera-hook-entry" || rule == "native-hook-symbol" ->
+                R.string.InuPluginFindingHook to R.string.InuPluginFindingHookInfo
+            EntinyScanner.isDestination(rule) -> R.string.InuPluginFindingDestination to R.string.InuPluginFindingDestinationInfo
+            "sensitive-to-network" in rule -> R.string.InuPluginFindingDataTransfer to R.string.InuPluginFindingDataTransferInfo
+            "remote-code" in rule || rule == "remote-archive-drop" ->
+                R.string.InuPluginFindingRemoteCode to R.string.InuPluginFindingRemoteCodeInfo
+            category == "account" -> R.string.InuPluginFindingAccount to R.string.InuPluginFindingAccountInfo
+            category == "network" -> R.string.InuPluginFindingNetwork to R.string.InuPluginFindingNetworkInfo
+            category == "files" -> R.string.InuPluginFindingFiles to R.string.InuPluginFindingFilesInfo
+            category == "messages" -> R.string.InuPluginFindingMessages to R.string.InuPluginFindingMessagesInfo
+            category == "privacy" && finding.severity == 0 -> R.string.InuPluginFindingPrivacy to R.string.InuPluginFindingReadInfo
+            category == "privacy" -> R.string.InuPluginFindingPrivacy to R.string.InuPluginFindingPrivacyInfo
+            category == "permissions" -> R.string.InuPluginFindingScope to R.string.InuPluginFindingScopeInfo
+            category == "device" -> R.string.InuPluginFindingDevice to R.string.InuPluginFindingDeviceInfo
+            category == "packages" -> R.string.InuPluginFindingDependency to R.string.InuPluginFindingDependencyInfo
+            category == "security" -> R.string.InuPluginFindingSecurity to R.string.InuPluginFindingSecurityInfo
+            category == "app" -> R.string.InuPluginFindingApp to R.string.InuPluginFindingAppInfo
+            else -> R.string.InuPluginFindingCode to R.string.InuPluginFindingCodeInfo
+        }
     }
 
     private class EvidenceScroll(context: Context, private val snippets: LinearLayout) : ScrollView(context) {

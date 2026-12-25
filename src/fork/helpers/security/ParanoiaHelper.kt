@@ -109,7 +109,7 @@ object ParanoiaHelper {
 
     @JvmStatic
     fun hidesStoriesOf(account: Int, dialogId: Long): Boolean =
-        shouldHideMyStories() && dialogId == UserConfig.getInstance(account).clientUserId
+        shouldHideMyStories() && isSelf(account, dialogId)
 
     var hideStars: Boolean
         get() = prefs.getBoolean("hideStars", false)
@@ -124,6 +124,20 @@ object ParanoiaHelper {
 
     @JvmStatic
     fun shouldHideStars(ton: Boolean): Boolean = isParanoia() && if (ton) hideGram else hideStars
+
+    var hideMyGifts: Boolean
+        get() = prefs.getBoolean("hideMyGifts", false)
+        set(value) = prefs.edit { putBoolean("hideMyGifts", value) }
+
+    private fun isSelf(account: Int, dialogId: Long): Boolean =
+        dialogId == UserConfig.getInstance(account).clientUserId
+
+    @JvmStatic
+    fun hidesGiftsOf(account: Int, dialogId: Long): Boolean =
+        isParanoia() && hideMyGifts && (dialogId == 0L || isSelf(account, dialogId))
+
+    @JvmStatic
+    fun hidesRatingOf(account: Int, dialogId: Long): Boolean = shouldHideStars(false) && isSelf(account, dialogId)
 
     @JvmStatic
     fun shouldHideRevenue(account: Int, dialogId: Long, ton: Boolean): Boolean =
@@ -143,6 +157,9 @@ object ParanoiaHelper {
         status.history.clear()
         status.flags = status.flags and 1.inv()
         status.next_offset = null
+        status.subscriptions.clear()
+        status.flags = status.flags and 4.inv()
+        status.subscriptions_next_offset = null
     }
 
     var disguiseIcon: Boolean

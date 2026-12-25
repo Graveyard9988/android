@@ -5,6 +5,7 @@ import android.widget.Toast
 import desu.inugram.InuConfig
 import desu.inugram.helpers.StickerDownloadHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
+import desu.inugram.helpers.restrictions.RestrictedReferenceSender
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.FileLoader
@@ -272,13 +273,14 @@ internal object ChatResendHelper {
         allowRich: Boolean = false,
         preserveMediaSpoilers: Boolean = false,
         onPrepared: ((SendMessagesHelper.SendMessageParams) -> Unit)? = null,
+        stickerScheduleDate: (() -> Int)? = null,
     ): Runnable? {
         if (target.isAnyKindOfSticker) {
             // entiny: stickers in public sets can be referenced by ID even in protected chats without re-upload
             return Runnable {
                 helper.sendSticker(
                     target.document, null, did, replyTo, threadMsg, null, quote, null,
-                    notify, scheduleDate, scheduleRepeatPeriod, false, target, sendMessageChatArguments, payStars, mono, suggest,
+                    notify, stickerScheduleDate?.invoke() ?: scheduleDate, scheduleRepeatPeriod, false, target, sendMessageChatArguments, payStars, mono, suggest,
                 )
             }
         }
@@ -332,7 +334,12 @@ internal object ChatResendHelper {
                         photo, localFile?.absolutePath, did, replyTo, threadMsg,
                         caption, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod,
                         media.ttl_seconds, parent, false,
-                    )
+                    ).also {
+                        if (localFile == null) return@also
+                        val key = rememberSentCopy(it, target)
+                        // entiny: stock does not remember scheduled files, so there is no copy to wait for
+                        if (key != null && scheduleDate == 0) RestrictedReferenceSender.onPhotoUploadStarted(account, key)
+                    }
                 }
                 media.document is TLRPC.TL_document -> {
                     val source = media.document as TLRPC.TL_document
@@ -342,7 +349,11 @@ internal object ChatResendHelper {
                         document, null, path, did, replyTo, threadMsg,
                         caption, entities, null, null, notify, scheduleDate, scheduleRepeatPeriod,
                         media.ttl_seconds, parent, null, false,
-                    )
+                    ).also {
+                        // entiny: params on a non-video mp4 change nosound_video in the upload request
+                        val plainMp4 = localFile?.name?.endsWith("mp4", ignoreCase = true) == true && !MessageObject.isVideoDocument(source)
+                        if (localFile != null && !plainMp4) rememberSentCopy(it, target)
+                    }
                 }
                 media is TLRPC.TL_messageMediaVenue || media is TLRPC.TL_messageMediaGeo ->
                     SendMessagesHelper.SendMessageParams.of(media, did, replyTo, threadMsg, null, null, notify, scheduleDate, scheduleRepeatPeriod)
@@ -370,6 +381,12 @@ internal object ChatResendHelper {
             text, did, replyTo, threadMsg,
             webPage, webPage != null, msg.entities, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false,
         )
+    }
+
+    private fun rememberSentCopy(params: SendMessagesHelper.SendMessageParams, source: MessageObject): String? {
+        val key = RestrictedReferenceSender.sentCopyKey(source) ?: return null
+        params.params = hashMapOf("originalPath" to key)
+        return key
     }
 
     private fun freshPhoto(account: Int, file: File): TLRPC.TL_photo? =

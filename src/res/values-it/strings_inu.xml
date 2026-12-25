@@ -215,6 +215,11 @@
     <string name="InuArchiveMediaPublic">Scarica nei gruppi e canali pubblici</string>
     <string name="InuArchiveMediaPublicInfo">Disattivato per impostazione predefinita: le chat pubbliche consumano più dati. I file già sul dispositivo vengono salvati comunque</string>
     <string name="InuArchiveOpenChat">Apri chat</string>
+    <string name="InuArchiveExclusionAlways">Salva sempre</string>
+    <string name="InuArchiveExclusionDefaultAlways">Predefinito (Sempre)</string>
+    <string name="InuArchiveExclusionDefaultNever">Predefinito (Mai)</string>
+    <string name="InuArchiveExclusionNever">Non salvare mai</string>
+    <string name="InuArchiveExclusionUserNote">Impostando «Non salvare mai» per questo utente o bot, viene escluso sia nelle chat private sia nei gruppi.</string>
     <string name="InuArchiveScope">Dove salvare</string>
     <string name="InuArchiveScopeAdd">Aggiungi chat</string>
     <string name="InuArchiveScopeAll">Tutte le chat</string>
@@ -229,6 +234,7 @@
     <string name="InuArchiveScopeNever">Non salvare mai in</string>
     <string name="InuArchiveScopeOnly">Solo %1$d</string>
     <string name="InuArchiveScopeSecret">Chat segrete</string>
+    <string name="InuArchiveScopeUserNote">Impostando «Non salvare mai» per un utente o bot, viene escluso sia nelle chat private sia nei gruppi. Puoi impostarlo anche per singola chat o profilo dal menu con i tre puntini.</string>
     <string name="InuArchiveTitle">Eliminati e modificati</string>
     <string name="InuAttachCamera">Fotocamera</string>
     <string name="InuAttachHideMenu">Nascondi nel menu allegati</string>
@@ -546,6 +552,8 @@
     <string name="InuSlopBlockedAvatars">Avatar bloccati</string>
     <string name="InuCodeBlock">Blocco di codice</string>
     <string name="InuCodeLanguage">Linguaggio del codice</string>
+    <string name="InuCollapseLongMessages">Accorcia i messaggi lunghi</string>
+    <string name="InuCollapseLongMessagesInfo">Mostra solo l\'inizio dei messaggi e dei post lunghi. Tocca il link alla fine del testo per leggere il resto.</string>
     <string name="InuCommandsNearStickers">Comandi vicino agli sticker</string>
     <string name="InuCommandsNearStickersInfo">Sposta il pulsante dei comandi del bot accanto a quello degli sticker.</string>
     <string name="InuCommunityDisplayMode">Community</string>
@@ -607,6 +615,7 @@
     <string name="InuDelay">Ritardo</string>
     <string name="InuDeleteAllProfilePhotos">Elimina tutte le foto</string>
     <string name="InuDeleteAllProfilePhotosConfirm">Sei sicuro di voler eliminare tutte le foto del profilo? Questa azione non può essere annullata.</string>
+    <string name="InuDeleteExclusion">Esclusione eliminati</string>
     <string name="InuDeletedArchive">Messaggi eliminati</string>
     <string name="InuDeletedAt">Eliminato %1$s</string>
     <string name="InuLogoutEraseArchive">Cancella anche l\'archivio dei messaggi eliminati e modificati</string>
@@ -836,6 +845,7 @@ Sistema: %6$s
     <string name="InuEditedMessageDateModeEdit">Data di modifica</string>
     <string name="InuEditedMessageDateModeSend">Data di invio</string>
     <string name="InuEditedMessageDateModeTelegram">Predefinito</string>
+    <string name="InuEditExclusion">Esclusione modifiche</string>
     <string name="InuEditHistory">Cronologia delle modifiche</string>
     <string name="InuEditHistoryDiff">Evidenzia le modifiche</string>
     <string name="InuEditHistoryDiffInfo">Sottolinea le parole aggiunte e barra quelle rimosse nella cronologia delle modifiche</string>
@@ -1106,7 +1116,7 @@ Tocca per personalizzare…</string>
     <string name="InuHideProfileLiveActionsButton">Nascondi i pulsanti dirette e chat vocale</string>
     <string name="InuHideProfileStoryButton">Nascondi il pulsante storie</string>
     <string name="InuHideProxySponsorChat">Nascondi la chat sponsor del proxy</string>
-    <string name="InuHideProxySponsorChatInfo">Blocca la chat/canale promosso che alcuni proxy MTProto fissano in cima all\'elenco chat mentre sei connesso</string>
+    <string name="InuHideProxySponsorChatInfo">Blocca la chat/canale promosso che alcuni proxy MTProto fissano in cima all\'elenco chat mentre sei connesso, e le sue storie</string>
     <string name="InuHidePsaPromoChat">Nascondi la chat promozionale PSA</string>
     <string name="InuHideReactionEntry">Nascondi l\'animazione di comparsa delle reazioni</string>
     <string name="InuHideReactionEntryInfo">…quando viene aggiunta una reazione a un messaggio</string>
@@ -1635,7 +1645,10 @@ Probabilmente ci sono diversi difetti grafici, quindi tienilo presente.</string>
     <string name="InuParanoiaHideGram">Nascondi GRAM</string>
     <string name="InuParanoiaHideMyStories">Nascondi le mie storie</string>
     <string name="InuParanoiaHideOtherAccounts">Nascondi gli altri account</string>
+    <string name="InuParanoiaHideMyGifts">Nascondi i miei regali</string>
+    <string name="InuParanoiaHideMyGiftsInfo">Solo su questo dispositivo, gli altri li vedono ancora</string>
     <string name="InuParanoiaHideStars">Nascondi stelle di Telegram</string>
+    <string name="InuParanoiaHideStarsInfo">Saldo, transazioni, abbonamenti a pagamento e la mia valutazione</string>
     <string name="InuParanoiaLauncherShortcut">Scorciatoia del launcher</string>
     <string name="InuParanoiaLauncherShortcutInfo">Aggiunge una scorciatoia con tocco prolungato sull\'icona dell\'app per entrare rapidamente in modalità paranoia. Nascosta mentre è attiva.</string>
     <string name="InuParanoiaEnterAccount">Account all\'ingresso</string>
@@ -1848,6 +1861,7 @@ Probabilmente ci sono diversi difetti grafici, quindi tienilo presente.</string>
     <string name="InuPluginFindingHook">Intercettazione dei metodi</string>
     <string name="InuPluginFindingHookInfo">Il plugin può modificare il comportamento dei metodi dell’app.</string>
     <string name="InuPluginScanCoverageFlow">Non è stato possibile risolvere alcune chiamate o diramazioni del codice.</string>
+    <string name="InuPluginScanContained">Non è stato possibile seguire alcune diramazioni del codice. Il plugin non ha il permesso di usare la rete o agire per conto del tuo account.</string>
     <string name="InuPluginFindingDestination">Destinazioni di rete</string>
     <string name="InuPluginFindingDestinationInfo">Indirizzi individuati nel codice del plugin.</string>
     <string name="InuPluginFindingDataTransfer">Dati inviati in rete</string>
@@ -1863,7 +1877,8 @@ Probabilmente ci sono diversi difetti grafici, quindi tienilo presente.</string>
     <string name="InuPluginFindingMessages">Accesso ai messaggi</string>
     <string name="InuPluginFindingMessagesInfo">Il codice interagisce con messaggi o chat di Telegram.</string>
     <string name="InuPluginFindingPrivacy">Dati personali</string>
-    <string name="InuPluginFindingPrivacyInfo">Il codice può accedere agli appunti o allo spazio di archiviazione privato.</string>
+    <string name="InuPluginFindingPrivacyInfo">Il codice può accedere alle chat, agli appunti o allo spazio di archiviazione privato.</string>
+    <string name="InuPluginFindingReadInfo">Il plugin può leggere questi dati sul dispositivo. Non ha il permesso di usare la rete o agire per conto del tuo account.</string>
     <string name="InuPluginFindingScope">Ambito delle autorizzazioni</string>
     <string name="InuPluginFindingScopeInfo">L’operazione potrebbe superare i permessi dichiarati dal plugin.</string>
     <string name="InuPluginFindingDevice">Accesso al dispositivo</string>
@@ -2757,6 +2772,9 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuForwardProProfile">Media del profilo</string>
     <string name="InuForwardProSearch">Media nella ricerca globale</string>
     <string name="InuForwardProControls">Comandi di inoltro</string>
+    <string name="InuForwardProOrder">Ordine dei pulsanti</string>
+    <string name="InuForwardProOrderInfo">Trascina per cambiare l\'ordine dei pulsanti nella finestra di inoltro. I pulsanti disattivati non compaiono qui.</string>
+    <string name="InuForwardProAccount">Scelta account</string>
     <string name="InuForwardProSender">Nascondi il nome del mittente</string>
     <string name="InuForwardProCaption">Nascondi le didascalie</string>
     <string name="InuForwardProEdit">Modifica testo o didascalia</string>

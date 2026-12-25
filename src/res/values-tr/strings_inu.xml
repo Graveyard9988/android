@@ -214,6 +214,11 @@
     <string name="InuArchiveMediaPublic">Herkese açık gruplarda ve kanallarda indir</string>
     <string name="InuArchiveMediaPublicInfo">Varsayılan olarak kapalı: herkese açık sohbetler en çok veriyi kullanır. Cihazda zaten olan dosyalar yine de kaydedilir</string>
     <string name="InuArchiveOpenChat">Sohbeti aç</string>
+    <string name="InuArchiveExclusionAlways">Her zaman kaydet</string>
+    <string name="InuArchiveExclusionDefaultAlways">Varsayılan (Her zaman)</string>
+    <string name="InuArchiveExclusionDefaultNever">Varsayılan (Asla)</string>
+    <string name="InuArchiveExclusionNever">Asla kaydetme</string>
+    <string name="InuArchiveExclusionUserNote">Bu kullanıcı veya bot için «Asla kaydetme» seçildiğinde hem özel sohbetlerde hem gruplarda hariç tutulur.</string>
     <string name="InuArchiveScope">Kaydetme yeri</string>
     <string name="InuArchiveScopeAdd">Sohbet ekle</string>
     <string name="InuArchiveScopeAll">Tüm sohbetler</string>
@@ -228,6 +233,7 @@
     <string name="InuArchiveScopeNever">Asla kaydetme</string>
     <string name="InuArchiveScopeOnly">Yalnızca %1$d</string>
     <string name="InuArchiveScopeSecret">Gizli sohbetler</string>
+    <string name="InuArchiveScopeUserNote">Bir kullanıcı veya bot için «Asla kaydetme» seçildiğinde hem özel sohbetlerde hem gruplarda hariç tutulur. Bunu sohbet veya profilin üç nokta menüsünden de ayarlayabilirsiniz.</string>
     <string name="InuArchiveTitle">Silinenler ve düzenlenenler</string>
     <string name="InuAttachCamera">Kamera</string>
     <string name="InuAttachHideMenu">Ek menüde gizle</string>
@@ -539,6 +545,8 @@
     <string name="InuSlopBlockedAvatars">Engellenen avatarlar</string>
     <string name="InuCodeBlock">Kod bloğu</string>
     <string name="InuCodeLanguage">Kod dili</string>
+    <string name="InuCollapseLongMessages">Uzun mesajları kısalt</string>
+    <string name="InuCollapseLongMessagesInfo">Uzun mesaj ve gönderilerin yalnızca başını gösterir. Devamını okumak için metnin sonundaki bağlantıya dokunun.</string>
     <string name="InuCommandsNearStickers">Komutlar çıkartmaların yanında</string>
     <string name="InuCommandsNearStickersInfo">Bot komutları düğmesini çıkartma düğmesinin yanına taşır.</string>
     <string name="InuCommunityDisplayMode">Topluluklar</string>
@@ -600,6 +608,7 @@
     <string name="InuDelay">Gecikme</string>
     <string name="InuDeleteAllProfilePhotos">Tüm fotoğrafları sil</string>
     <string name="InuDeleteAllProfilePhotosConfirm">Tüm profil fotoğraflarını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</string>
+    <string name="InuDeleteExclusion">Silinen kaydetme hariç tutma</string>
     <string name="InuDeletedArchive">Silinen mesajlar</string>
     <string name="InuDeletedAt">Silindi: %1$s</string>
     <string name="InuLogoutEraseArchive">Silinen ve düzenlenen mesajların arşivini de sil</string>
@@ -820,6 +829,7 @@
     <string name="InuEditedMessageDateModeEdit">Düzenleme tarihi</string>
     <string name="InuEditedMessageDateModeSend">Gönderim tarihi</string>
     <string name="InuEditedMessageDateModeTelegram">Varsayılan</string>
+    <string name="InuEditExclusion">Düzenleme geçmişi hariç tutma</string>
     <string name="InuEditHistory">Düzenleme geçmişi</string>
     <string name="InuEditHistoryDiff">Değişiklikleri vurgula</string>
     <string name="InuEditHistoryDiffInfo">Düzenleme geçmişinde eklenen kelimelerin altını çizer, silinenlerin üstünü çizer</string>
@@ -1091,7 +1101,7 @@
     <string name="InuHideProfileLiveActionsButton">Canlı yayın ve sesli sohbet düğmelerini gizle</string>
     <string name="InuHideProfileStoryButton">Hikaye düğmesini gizle</string>
     <string name="InuHideProxySponsorChat">Vekil sunucu sponsor sohbetini gizle</string>
-    <string name="InuHideProxySponsorChatInfo">Bağlıyken bazı MTProto vekil sunucularının sohbet listenizin en üstüne sabitlediği tanıtım sohbetini/kanalını engeller</string>
+    <string name="InuHideProxySponsorChatInfo">Bağlıyken bazı MTProto vekil sunucularının sohbet listenizin en üstüne sabitlediği tanıtım sohbetini/kanalını ve hikâyelerini engeller</string>
     <string name="InuHidePsaPromoChat">PSA tanıtım sohbetini gizle</string>
     <string name="InuHideReactionEntry">Tepki belirme animasyonunu gizle</string>
     <string name="InuHideReactionEntryInfo">…bir mesaja tepki eklendiğinde</string>
@@ -1614,7 +1624,10 @@
     <string name="InuParanoiaHideGram">GRAM\'ı gizle</string>
     <string name="InuParanoiaHideMyStories">Hikayelerimi gizle</string>
     <string name="InuParanoiaHideOtherAccounts">Diğer hesapları gizle</string>
+    <string name="InuParanoiaHideMyGifts">Hediyelerimi gizle</string>
+    <string name="InuParanoiaHideMyGiftsInfo">Yalnızca bu cihazda, başkaları görmeye devam eder</string>
     <string name="InuParanoiaHideStars">Telegram Stars\'ı gizle</string>
+    <string name="InuParanoiaHideStarsInfo">Bakiye, işlemler, ücretli abonelikler ve puanım</string>
     <string name="InuParanoiaLauncherShortcut">Başlatıcı kısayolu</string>
     <string name="InuParanoiaLauncherShortcutInfo">Paranoia moduna hızlıca girmek için uygulama simgesine uzun basma kısayolu ekleyin. Etkinleştiğinde gizlenir.</string>
     <string name="InuParanoiaEnterAccount">Girişteki hesap</string>
@@ -1827,6 +1840,7 @@
     <string name="InuPluginFindingHook">Yöntem kancaları</string>
     <string name="InuPluginFindingHookInfo">Eklenti, uygulama yöntemlerinin davranışını değiştirebilir.</string>
     <string name="InuPluginScanCoverageFlow">Kod içindeki bazı çağrılar veya dallar çözümlenemedi.</string>
+    <string name="InuPluginScanContained">Kodun bazı dalları izlenemedi. Eklentinin ağı kullanma veya hesabınız adına işlem yapma izni yoktur.</string>
     <string name="InuPluginFindingDestination">Ağ adresleri</string>
     <string name="InuPluginFindingDestinationInfo">Eklenti kodunda bulunan adresler.</string>
     <string name="InuPluginFindingDataTransfer">Ağ üzerinden veri aktarımı</string>
@@ -1842,7 +1856,8 @@
     <string name="InuPluginFindingMessages">Mesaj erişimi</string>
     <string name="InuPluginFindingMessagesInfo">Kod, Telegram mesajlarıyla veya sohbetleriyle etkileşime girer.</string>
     <string name="InuPluginFindingPrivacy">Kişisel veriler</string>
-    <string name="InuPluginFindingPrivacyInfo">Kod panoya veya özel depolama alanına erişebilir.</string>
+    <string name="InuPluginFindingPrivacyInfo">Kod sohbetlere, panoya veya özel depolama alanına erişebilir.</string>
+    <string name="InuPluginFindingReadInfo">Eklenti bu verileri cihazda okuyabilir. Ağı kullanma veya hesabınız adına işlem yapma izni yoktur.</string>
     <string name="InuPluginFindingScope">İzin kapsamı</string>
     <string name="InuPluginFindingScopeInfo">İşlem, eklentinin bildirdiği izinlerin dışına çıkabilir.</string>
     <string name="InuPluginFindingDevice">Cihaz erişimi</string>
@@ -2728,6 +2743,9 @@
     <string name="InuForwardProProfile">Profil medyası</string>
     <string name="InuForwardProSearch">Genel aramadaki medya</string>
     <string name="InuForwardProControls">Yönlendirme denetimleri</string>
+    <string name="InuForwardProOrder">Düğme sırası</string>
+    <string name="InuForwardProOrderInfo">İletme penceresindeki düğmelerin sırasını değiştirmek için sürükleyin. Kapalı düğmeler burada gösterilmez.</string>
+    <string name="InuForwardProAccount">Hesap</string>
     <string name="InuForwardProSender">Gönderen adını gizle</string>
     <string name="InuForwardProCaption">Açıklamaları gizle</string>
     <string name="InuForwardProEdit">Metni veya açıklamayı düzenle</string>

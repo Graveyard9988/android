@@ -1,0 +1,108 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index b317627053..de09c10033 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -828,6 +828,7 @@ public class MessageObject {
+         isSpoilersRevealed = old.isSpoilersRevealed;
+         isMediaSpoilersRevealed = old.isMediaSpoilersRevealed;
+         expandedQuotes = old.expandedQuotes;
++        inu_textExpanded = desu.inugram.helpers.chat.LongMessageCollapse.staysExpanded(old);
+         expandedExplanation = old.expandedExplanation;
+         factCheckExpanded = old.factCheckExpanded;
+         messageOwner.replyStory = old.messageOwner.replyStory;
+@@ -7166,7 +7167,7 @@ public class MessageObject {
+             // A rich message fills its max width, so any change of it must regenerate the layout
+             // (e.g. a Fold's inner tablet chat pane is only ~18dp wider than its cover screen).
+             final int tolerance = type == TYPE_ARTICLE ? 0 : dp(52);
+-            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode() || inu_wideLayoutKey != desu.inugram.helpers.chat.WidePostLayout.layoutKey(this)) {
++            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode() || inu_wideLayoutKey != desu.inugram.helpers.chat.WidePostLayout.layoutKey(this) || inu_textCollapsible != desu.inugram.helpers.chat.LongMessageCollapse.isCollapsed(this)) {
+                 layoutCreated = false;
+             }
+         }
+@@ -9107,6 +9108,7 @@ public class MessageObject {
+ 
+     public void generateLayout(TLRPC.User fromUser) {
+         inu_wideLayoutKey = desu.inugram.helpers.chat.WidePostLayout.layoutKey(this);
++        inu_textCollapsible = desu.inugram.helpers.chat.LongMessageCollapse.isCollapsed(this);
+         if (type == TYPE_ARTICLE) {
+             final int maxWidth = getMaxMessageTextWidth();
+             if (richLayout == null || messageOwner != null && richLayout.needsUpdate(getDisplayRichMessage(), maxWidth)) {
+@@ -9229,6 +9231,12 @@ public class MessageObject {
+             }
+         }
+ 
++        final CharSequence inu_collapsedText = desu.inugram.helpers.chat.LongMessageCollapse.collapse(this, text, textLayout, paint, maxWidth);
++        if (inu_collapsedText != text) {
++            text = inu_collapsedText;
++            textLayout = makeStaticLayout(text, paint, maxWidth, 1f, totalAnimatedEmojiCount >= 4 ? -1 : 0, emojiOnlyCount > 0);
++        }
++
+         if (hasSingleQuote) {
+             maxWidth += AndroidUtilities.dp(32);
+         } else if (hasSingleCode) {
+@@ -9714,6 +9722,12 @@ public class MessageObject {
+                 }
+             }
+ 
++            final CharSequence inu_collapsedText = desu.inugram.helpers.chat.LongMessageCollapse.collapse(messageObject, text, textLayout, textPaint, width);
++            if (inu_collapsedText != text) {
++                text = inu_collapsedText;
++                textLayout = makeStaticLayout(text, textPaint, width, 1f, 0f, false);
++            }
++
+             if (hasSingleQuote) {
+                 width += AndroidUtilities.dp(32);
+             } else if (hasSingleCode) {
+@@ -10527,6 +10541,9 @@ public class MessageObject {
+     public byte inu_wideState;
+     public int inu_wideGeneration;
+     public int inu_wideLayoutKey;
++    public boolean inu_textCollapsible;
++    public boolean inu_textExpanded;
++    public int inu_visibleTextLength;
+ 
+     public boolean inu_isWide() {
+         return desu.inugram.helpers.chat.WidePostLayout.isWide(this);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 3df3b93992..052907f633 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -4478,6 +4478,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+ 
+         boolean result = checkSpoilersMotionEvent(event, 0);
+ 
++        if (!result) {
++            result = desu.inugram.helpers.chat.LongMessageCollapse.onTouch(this, event);
++        }
+         if (!result) {
+             result = checkTextBlockMotionEvent(event);
+         }
+@@ -11809,6 +11812,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         }
+         highlightedQuote = quote;
+         int end = start + length;
++        if (desu.inugram.helpers.chat.LongMessageCollapse.hidesMatch(this, messageObject, end, quote)) return true;
+         if (quote && currentMessagesGroup == null && groupedMessagesToSet == null) {
+             final boolean hadQuoteHighlight = quoteHighlight == null || !quoteHighlight.done();
+             if (quoteHighlight == null || quoteHighlight.todo || quoteHighlight.poll || quoteHighlight.id != messageObject.getId() || quoteHighlight.start != start || quoteHighlight.end != end) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 6e9543a29d..9bf198846c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -18501,6 +18501,7 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     private int getScrollOffsetForMessage(MessageObject object) {
++        if (!TextUtils.isEmpty(highlightMessageQuote) && desu.inugram.helpers.chat.LongMessageCollapse.reveal(object, getValidGroupedMessage(object))) updateMessageAnimatedInternal(object, false);
+         return getScrollOffsetForMessage(getHeightForMessage(object, !TextUtils.isEmpty(highlightMessageQuote))) - scrollOffsetForQuote(object);
+     }
+     private int getScrollOffsetForMessage(int messageHeight) {
+@@ -41986,7 +41987,7 @@ public class ChatActivity extends BaseFragment implements
+         return msg;
+     }
+ 
+-    private class ChatMessageCellDelegate implements ChatMessageCell.ChatMessageCellDelegate {
++    public class ChatMessageCellDelegate implements ChatMessageCell.ChatMessageCellDelegate {
+         @Override
+         public boolean isReplyOrSelf() {
+             return UserObject.isReplyUser(currentUser) || UserObject.isUserSelf(currentUser);

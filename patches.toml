@@ -4016,3 +4016,18 @@ message = "Respect sender settings for mentions and refresh new mentions even wh
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-22T23:42:29+03:30"
 message = "Schedule shared messages and comments per destination in ghost mode."
+
+[patches."privacy/paranoia-gifts-subscriptions.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-25T11:07:32+02:00"
+message = "Hide own gifts, paid subscriptions and the stars rating in paranoia mode."
+
+[patches."privacy/proxy-sponsor-stories.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-25T11:20:29+02:00"
+message = "Hide stories of the proxy sponsor channel together with its chat."
+
+[patches."chat/collapse-long-messages.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-25T11:58:22+02:00"
+message = "Shorten long messages and captions with an inline show more link."

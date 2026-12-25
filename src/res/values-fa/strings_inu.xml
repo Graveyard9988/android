@@ -214,6 +214,11 @@
     <string name="InuArchiveMediaPublic">دانلود در گروه‌ها و کانال‌های عمومی</string>
     <string name="InuArchiveMediaPublicInfo">به‌طور پیش‌فرض خاموش: گفتگوهای عمومی بیشترین داده را مصرف می‌کنند. فایل‌هایی که روی دستگاه هستند در هر حال ذخیره می‌شوند</string>
     <string name="InuArchiveOpenChat">باز کردن گفتگو</string>
+    <string name="InuArchiveExclusionAlways">همیشه ذخیره شود</string>
+    <string name="InuArchiveExclusionDefaultAlways">پیش‌فرض (همیشه)</string>
+    <string name="InuArchiveExclusionDefaultNever">پیش‌فرض (هرگز)</string>
+    <string name="InuArchiveExclusionNever">هرگز ذخیره نشود</string>
+    <string name="InuArchiveExclusionUserNote">انتخاب «هرگز ذخیره نشود» برای این کاربر یا ربات، او را هم در گفتگوی خصوصی و هم در گروه‌ها مستثنا می‌کند.</string>
     <string name="InuArchiveScope">محل ذخیره</string>
     <string name="InuArchiveScopeAdd">افزودن گفتگوها</string>
     <string name="InuArchiveScopeAll">همه گفتگوها</string>
@@ -228,6 +233,7 @@
     <string name="InuArchiveScopeNever">هرگز ذخیره نشود در</string>
     <string name="InuArchiveScopeOnly">فقط %1$d</string>
     <string name="InuArchiveScopeSecret">گفتگوهای محرمانه</string>
+    <string name="InuArchiveScopeUserNote">انتخاب «هرگز ذخیره نشود» برای یک کاربر یا ربات، او را هم در گفتگوی خصوصی و هم در گروه‌ها مستثنا می‌کند. این گزینه را می‌توانید برای هر گفتگو یا پروفایل از منوی سه‌نقطه نیز تنظیم کنید.</string>
     <string name="InuArchiveTitle">حذف‌شده و ویرایش‌شده</string>
     <string name="InuAttachCamera">دوربین</string>
     <string name="InuAttachHideMenu">پنهان کردن در منوی پیوست</string>
@@ -545,6 +551,8 @@
     <string name="InuSlopBlockedAvatars">آواتار مسدودشده‌ها</string>
     <string name="InuCodeBlock">بلوک کد</string>
     <string name="InuCodeLanguage">زبان کد</string>
+    <string name="InuCollapseLongMessages">کوتاه کردن پیام‌های بلند</string>
+    <string name="InuCollapseLongMessagesInfo">فقط ابتدای پیام‌ها و پست‌های بلند را نشان می‌دهد. برای خواندن ادامه، روی پیوند انتهای متن بزنید.</string>
     <string name="InuCommandsNearStickers">فرمان‌ها کنار استیکرها</string>
     <string name="InuCommandsNearStickersInfo">دکمه فرمان‌های ربات را کنار دکمه استیکر می‌برد.</string>
     <string name="InuCommunityDisplayMode">انجمن‌ها</string>
@@ -606,6 +614,7 @@
     <string name="InuDelay">تأخیر</string>
     <string name="InuDeleteAllProfilePhotos">حذف همه عکس‌ها</string>
     <string name="InuDeleteAllProfilePhotosConfirm">مطمئن هستید که می‌خواهید همه عکس‌های نمایه را حذف کنید؟ این کار قابل بازگشت نیست.</string>
+    <string name="InuDeleteExclusion">استثنای ذخیره حذف‌شده‌ها</string>
     <string name="InuDeletedArchive">پیام‌های حذف‌شده</string>
     <string name="InuDeletedAt">%1$s حذف شد</string>
     <string name="InuLogoutEraseArchive">پاک کردن بایگانی پیام‌های حذف‌شده و ویرایش‌شده</string>
@@ -824,6 +833,7 @@
     <string name="InuEditedMessageDateModeEdit">تاریخ ویرایش</string>
     <string name="InuEditedMessageDateModeSend">تاریخ ارسال</string>
     <string name="InuEditedMessageDateModeTelegram">پیش‌فرض</string>
+    <string name="InuEditExclusion">استثنای تاریخچه ویرایش</string>
     <string name="InuEditHistory">تاریخچه ویرایش</string>
     <string name="InuEditHistoryDiff">برجسته کردن تغییرات</string>
     <string name="InuEditHistoryDiffInfo">در تاریخچه ویرایش، کلمات افزوده‌شده را زیرخط و حذف‌شده‌ها را خط‌خورده نشان می‌دهد</string>
@@ -1093,7 +1103,7 @@
     <string name="InuHideProfileLiveActionsButton">پنهان کردن دکمه‌های پخش زنده و گفتگوی صوتی</string>
     <string name="InuHideProfileStoryButton">پنهان کردن دکمه استوری</string>
     <string name="InuHideProxySponsorChat">پنهان کردن گفتگوی حامی پروکسی</string>
-    <string name="InuHideProxySponsorChatInfo">گفتگو/کانال تبلیغاتی را که برخی پروکسی‌های MTProto هنگام اتصال بالای فهرست گفتگوی شما سنجاق می‌کنند مسدود می‌کند</string>
+    <string name="InuHideProxySponsorChatInfo">گفتگو/کانال تبلیغاتی را که برخی پروکسی‌های MTProto هنگام اتصال بالای فهرست گفتگوی شما سنجاق می‌کنند، همراه با استوری‌های آن مسدود می‌کند</string>
     <string name="InuHidePsaPromoChat">پنهان کردن گفتگوی تبلیغاتی PSA</string>
     <string name="InuHideReactionEntry">پنهان کردن انیمیشن ظاهر شدن واکنش</string>
     <string name="InuHideReactionEntryInfo">…وقتی واکنشی به پیام اضافه می‌شود</string>
@@ -1621,7 +1631,10 @@
     <string name="InuParanoiaHideGram">پنهان کردن GRAM</string>
     <string name="InuParanoiaHideMyStories">پنهان کردن استوری‌های من</string>
     <string name="InuParanoiaHideOtherAccounts">پنهان کردن حساب‌های دیگر</string>
+    <string name="InuParanoiaHideMyGifts">پنهان کردن هدیه‌های من</string>
+    <string name="InuParanoiaHideMyGiftsInfo">فقط در این دستگاه، دیگران همچنان آن‌ها را می‌بینند</string>
     <string name="InuParanoiaHideStars">پنهان کردن ستاره‌های تلگرام</string>
+    <string name="InuParanoiaHideStarsInfo">موجودی، تراکنش‌ها، اشتراک‌های پولی و امتیاز من</string>
     <string name="InuParanoiaLauncherShortcut">میان‌بر لانچر</string>
     <string name="InuParanoiaLauncherShortcutInfo">میان‌بری با نگه داشتن نماد برنامه برای ورود سریع به حالت پارانویا اضافه می‌کند. هنگام فعال بودن پنهان می‌شود.</string>
     <string name="InuParanoiaEnterAccount">حساب هنگام ورود</string>
@@ -1834,6 +1847,7 @@
     <string name="InuPluginFindingHook">قلاب متدها</string>
     <string name="InuPluginFindingHookInfo">افزونه می‌تواند رفتار متدهای برنامه را تغییر دهد.</string>
     <string name="InuPluginScanCoverageFlow">تحلیلگر نتوانست بعضی فراخوانی‌ها یا شاخه‌های کد را بررسی کند.</string>
+    <string name="InuPluginScanContained">بعضی شاخه‌های کد دنبال نشدند. افزونه اجازهٔ استفاده از شبکه یا اقدام از طرف حساب شما را ندارد.</string>
     <string name="InuPluginFindingDestination">مقصدهای شبکه</string>
     <string name="InuPluginFindingDestinationInfo">نشانی‌هایی که در کد افزونه پیدا شدند.</string>
     <string name="InuPluginFindingDataTransfer">ارسال داده از طریق شبکه</string>
@@ -1849,7 +1863,8 @@
     <string name="InuPluginFindingMessages">دسترسی به پیام‌ها</string>
     <string name="InuPluginFindingMessagesInfo">کد با پیام‌ها یا گفتگوهای تلگرام تعامل دارد.</string>
     <string name="InuPluginFindingPrivacy">داده‌های شخصی</string>
-    <string name="InuPluginFindingPrivacyInfo">کد می‌تواند به تخته‌گیره یا فضای ذخیره‌سازی خصوصی دسترسی داشته باشد.</string>
+    <string name="InuPluginFindingPrivacyInfo">کد می‌تواند به گفتگوها، تخته‌گیره یا فضای ذخیره‌سازی خصوصی دسترسی داشته باشد.</string>
+    <string name="InuPluginFindingReadInfo">افزونه می‌تواند این داده‌ها را روی دستگاه بخواند. اجازهٔ استفاده از شبکه یا اقدام از طرف حساب شما را ندارد.</string>
     <string name="InuPluginFindingScope">دامنهٔ مجوزها</string>
     <string name="InuPluginFindingScopeInfo">عملیات ممکن است فراتر از مجوزهای اعلام‌شدهٔ افزونه باشد.</string>
     <string name="InuPluginFindingDevice">دسترسی به دستگاه</string>
@@ -2735,6 +2750,9 @@
     <string name="InuForwardProProfile">رسانه‌های نمایه</string>
     <string name="InuForwardProSearch">رسانه‌های جستجوی سراسری</string>
     <string name="InuForwardProControls">کنترل‌های بازفرستادن</string>
+    <string name="InuForwardProOrder">ترتیب دکمه‌ها</string>
+    <string name="InuForwardProOrderInfo">برای تغییر ترتیب دکمه‌های پنجرهٔ فوروارد، آن‌ها را بکشید. دکمه‌های خاموش اینجا نمایش داده نمی‌شوند.</string>
+    <string name="InuForwardProAccount">حساب</string>
     <string name="InuForwardProSender">پنهان کردن نام فرستنده</string>
     <string name="InuForwardProCaption">پنهان کردن زیرنویس‌ها</string>
     <string name="InuForwardProEdit">ویرایش متن یا زیرنویس</string>

@@ -102,7 +102,7 @@ class AiSettingsActivity : SettingsPageActivity() {
         val PAGE = SearchRegistry.Page(
             slug = "ai-compose",
             titleRes = R.string.InuAiChatTitle,
-            iconRes = R.drawable.entiny_ai_translation,
+            iconRes = R.drawable.entiny_ai_chat,
             factory = ::AiSettingsActivity,
             parentTitleRes = R.string.InuAiAndTranslator,
             entries = listOf(

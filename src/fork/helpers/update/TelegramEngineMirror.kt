@@ -86,6 +86,8 @@ internal class TelegramEngineMirror {
         return downloadFile(message, doc) {}
     }
 
+    fun scannerIndex(): String = lookup("#scannerindex").message.substringAfter('\n')
+
     fun <T> catalog(abi: String, verify: (ByteArray, ByteArray) -> T): T {
         resolveChannel()
         val posts = messages {

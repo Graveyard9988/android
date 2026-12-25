@@ -14,6 +14,7 @@ import desu.inugram.helpers.menu.DialogsMenuConfig
 import desu.inugram.helpers.menu.DrawerMenuConfig
 import desu.inugram.helpers.menu.MainTabsMenuConfig
 import desu.inugram.helpers.menu.MessageMenuConfig
+import desu.inugram.helpers.menu.ForwardProButtonsConfig
 import desu.inugram.helpers.menu.ProfileInfoMenuConfig
 import desu.inugram.helpers.menu.ProfileMenuConfig
 import desu.inugram.helpers.pillstack.PillStackMenuConfig
@@ -478,6 +479,7 @@ object InuConfig {
     val FORWARD_PRO_SENDER = flag("forward_pro_sender")
     val FORWARD_PRO_HAPTICS = flag("forward_pro_haptics")
     val FORWARD_PRO_NOTICE = flag("forward_pro_notice")
+    val FORWARD_PRO_BUTTONS = ForwardProButtonsConfig("forward_pro_buttons")
     @JvmField val INSTANT_MARK_REACTIONS_READ = flag("instant_mark_reactions_read")
     @JvmField val DISABLE_BOT_DRAFT_TOP = flag("disable_bot_draft_top")
     @JvmField val MENTION_SEPARATOR = strFlag("mention_separator", "")
@@ -760,6 +762,7 @@ object InuConfig {
     @JvmField val COMPACT_MODE_CHANNELS = flag("compact_mode_channels")
     @JvmField val COMPACT_MODE_GROUPS = flag("compact_mode_groups")
     @JvmField val COMPACT_MODE_DMS = flag("compact_mode_dms")
+    @JvmField val COLLAPSE_LONG_MESSAGES = flag("collapse_long_messages")
     @JvmField val WIDE_CHANNEL_POSTS = flag("wide_channel_posts")
     @JvmField val WIDE_CHANNEL_POSTS_INSET = floatFlag("wide_channel_posts_inset", 8.0f)
     @JvmField val DONT_AUTOPLAY_WIDGETS = flag("dont_autoplay_widgets")

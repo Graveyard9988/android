@@ -89,6 +89,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         super.onResume()
         PluginManager.addOnChangedListener(onPluginsChanged)
         if (BuildConfig.INU_EXTERNAL_ENGINES) ExternalEngines.refreshUpdates()
+        PluginScanner.refresh()
         onPluginsChanged()
     }
 

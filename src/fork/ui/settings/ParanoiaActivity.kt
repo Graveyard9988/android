@@ -103,10 +103,10 @@ class ParanoiaActivity : SettingsPageActivity() {
             ).setChecked(ParanoiaHelper.hideMyStories)
         )
         items.add(
-            UItem.asCheck(
-                TOGGLE_HIDE_STARS,
-                LocaleController.getString(R.string.InuParanoiaHideStars)
-            ).setChecked(ParanoiaHelper.hideStars)
+            mkTwoLineCheckItem(TOGGLE_HIDE_STARS, R.string.InuParanoiaHideStars, R.string.InuParanoiaHideStarsInfo, ParanoiaHelper.hideStars)
+        )
+        items.add(
+            mkTwoLineCheckItem(TOGGLE_HIDE_MY_GIFTS, R.string.InuParanoiaHideMyGifts, R.string.InuParanoiaHideMyGiftsInfo, ParanoiaHelper.hideMyGifts)
         )
         items.add(
             UItem.asCheck(
@@ -156,6 +156,7 @@ class ParanoiaActivity : SettingsPageActivity() {
             TOGGLE_HIDE_FOLDERS -> toggleCheck(view, ParanoiaHelper.hideFolders) { ParanoiaHelper.hideFolders = it }
             TOGGLE_HIDE_MY_STORIES -> toggleCheck(view, ParanoiaHelper.hideMyStories) { ParanoiaHelper.hideMyStories = it }
             TOGGLE_HIDE_STARS -> toggleCheck(view, ParanoiaHelper.hideStars) { ParanoiaHelper.hideStars = it }
+            TOGGLE_HIDE_MY_GIFTS -> toggleCheck(view, ParanoiaHelper.hideMyGifts) { ParanoiaHelper.hideMyGifts = it }
             TOGGLE_HIDE_GRAM -> toggleCheck(view, ParanoiaHelper.hideGram) { ParanoiaHelper.hideGram = it }
             TOGGLE_DISABLE_NOTIFICATIONS -> toggleCheck(view, ParanoiaHelper.disableNotifications) { ParanoiaHelper.disableNotifications = it }
             TOGGLE_HIDE_SETTINGS -> toggleCheck(view, ParanoiaHelper.hideSettings) { ParanoiaHelper.hideSettings = it }
@@ -266,6 +267,7 @@ class ParanoiaActivity : SettingsPageActivity() {
         private val TOGGLE_HIDE_FOLDERS = InuUtils.generateId()
         private val TOGGLE_HIDE_MY_STORIES = InuUtils.generateId()
         private val TOGGLE_HIDE_STARS = InuUtils.generateId()
+        private val TOGGLE_HIDE_MY_GIFTS = InuUtils.generateId()
         private val TOGGLE_HIDE_GRAM = InuUtils.generateId()
         private val TOGGLE_DISABLE_NOTIFICATIONS = InuUtils.generateId()
         private val TOGGLE_HIDE_SETTINGS = InuUtils.generateId()
@@ -279,6 +281,7 @@ class ParanoiaActivity : SettingsPageActivity() {
             parentTitleRes = R.string.InuRootPrivacy,
             entries = listOf(
                 SearchRegistry.Entry("paranoia-hide-stars", R.string.InuParanoiaHideStars, TOGGLE_HIDE_STARS),
+                SearchRegistry.Entry("paranoia-hide-my-gifts", R.string.InuParanoiaHideMyGifts, TOGGLE_HIDE_MY_GIFTS),
                 SearchRegistry.Entry("paranoia-hide-gram", R.string.InuParanoiaHideGram, TOGGLE_HIDE_GRAM),
                 SearchRegistry.Entry("paranoia-hide-settings", R.string.InuHideInugramSettings, TOGGLE_HIDE_SETTINGS),
                 SearchRegistry.Entry("paranoia-whitelist", R.string.InuParanoiaWhitelist, TOGGLE_WHITELIST),

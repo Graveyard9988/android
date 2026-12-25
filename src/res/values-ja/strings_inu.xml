@@ -214,6 +214,11 @@
     <string name="InuArchiveMediaPublic">公開グループとチャンネルでもダウンロード</string>
     <string name="InuArchiveMediaPublicInfo">デフォルトはオフ: 公開チャットは最も通信量を使います。端末にあるファイルはどちらでも保存されます</string>
     <string name="InuArchiveOpenChat">チャットを開く</string>
+    <string name="InuArchiveExclusionAlways">常に保存する</string>
+    <string name="InuArchiveExclusionDefaultAlways">デフォルト（常に保存）</string>
+    <string name="InuArchiveExclusionDefaultNever">デフォルト（保存しない）</string>
+    <string name="InuArchiveExclusionNever">保存しない</string>
+    <string name="InuArchiveExclusionUserNote">このユーザーまたはボットに「保存しない」を設定すると、個人チャットとグループの両方で除外されます。</string>
     <string name="InuArchiveScope">保存先</string>
     <string name="InuArchiveScopeAdd">チャットを追加</string>
     <string name="InuArchiveScopeAll">すべてのチャット</string>
@@ -228,6 +233,7 @@
     <string name="InuArchiveScopeNever">保存しないチャット</string>
     <string name="InuArchiveScopeOnly">%1$d 件のみ</string>
     <string name="InuArchiveScopeSecret">秘密のチャット</string>
+    <string name="InuArchiveScopeUserNote">ユーザーまたはボットに「保存しない」を設定すると、個人チャットとグループの両方で除外されます。チャットやプロフィールの三点メニューからも個別に設定できます。</string>
     <string name="InuArchiveTitle">削除・編集済み</string>
     <string name="InuAttachCamera">カメラ</string>
     <string name="InuAttachHideMenu">添付メニューで非表示</string>
@@ -539,6 +545,8 @@
     <string name="InuSlopBlockedAvatars">ブロックしたアバター</string>
     <string name="InuCodeBlock">コードブロック</string>
     <string name="InuCodeLanguage">コードの言語</string>
+    <string name="InuCollapseLongMessages">長いメッセージを短く表示</string>
+    <string name="InuCollapseLongMessagesInfo">長いメッセージや投稿は冒頭だけを表示します。文末のリンクをタップすると続きを読めます。</string>
     <string name="InuCommandsNearStickers">コマンドをスタンプの隣に</string>
     <string name="InuCommandsNearStickersInfo">ボットのコマンドボタンをスタンプボタンの隣に移動します。</string>
     <string name="InuCommunityDisplayMode">コミュニティ</string>
@@ -600,6 +608,7 @@
     <string name="InuDelay">遅延</string>
     <string name="InuDeleteAllProfilePhotos">すべての写真を削除</string>
     <string name="InuDeleteAllProfilePhotosConfirm">すべてのプロフィール写真を削除してもよろしいですか？この操作は取り消せません。</string>
+    <string name="InuDeleteExclusion">削除保存の除外</string>
     <string name="InuDeletedArchive">削除済みアーカイブ</string>
     <string name="InuDeletedAt">削除日時: %1$s</string>
     <string name="InuLogoutEraseArchive">削除・編集済みメッセージのアーカイブも消去</string>
@@ -819,6 +828,7 @@
     <string name="InuEditedMessageDateModeEdit">編集日時</string>
     <string name="InuEditedMessageDateModeSend">送信日時</string>
     <string name="InuEditedMessageDateModeTelegram">デフォルト</string>
+    <string name="InuEditExclusion">編集履歴の除外</string>
     <string name="InuEditHistory">編集履歴</string>
     <string name="InuEditHistoryDiff">変更をハイライト</string>
     <string name="InuEditHistoryDiffInfo">編集履歴で追加された単語に下線、削除された単語に取り消し線を付けます</string>
@@ -1089,7 +1099,7 @@
     <string name="InuHideProfileLiveActionsButton">ライブ配信・ボイスチャットボタンを非表示</string>
     <string name="InuHideProfileStoryButton">ストーリーボタンを非表示</string>
     <string name="InuHideProxySponsorChat">プロキシのスポンサーチャットを非表示</string>
-    <string name="InuHideProxySponsorChatInfo">接続時に一部のMTProtoプロキシがチャット一覧の一番上に固定するプロモーションチャット/チャンネルをブロックします</string>
+    <string name="InuHideProxySponsorChatInfo">接続時に一部のMTProtoプロキシがチャット一覧の一番上に固定するプロモーションチャット/チャンネルと、そのストーリーをブロックします</string>
     <string name="InuHidePsaPromoChat">PSAプロモーションチャットを非表示</string>
     <string name="InuHideReactionEntry">リアクション登場アニメーションを非表示</string>
     <string name="InuHideReactionEntryInfo">…メッセージにリアクションが追加されるとき</string>
@@ -1611,7 +1621,10 @@
     <string name="InuParanoiaHideGram">GRAM を非表示</string>
     <string name="InuParanoiaHideMyStories">自分のストーリーを非表示</string>
     <string name="InuParanoiaHideOtherAccounts">他のアカウントを非表示</string>
+    <string name="InuParanoiaHideMyGifts">自分のギフトを隠す</string>
+    <string name="InuParanoiaHideMyGiftsInfo">この端末でのみ非表示。他の人には引き続き表示されます</string>
     <string name="InuParanoiaHideStars">Telegram Stars を非表示</string>
+    <string name="InuParanoiaHideStarsInfo">残高、取引、有料サブスクリプション、自分の評価</string>
     <string name="InuParanoiaLauncherShortcut">ランチャーショートカット</string>
     <string name="InuParanoiaLauncherShortcutInfo">アプリアイコンの長押しでパラノイアモードにすばやく入るショートカットを追加します。有効化中は非表示になります。</string>
     <string name="InuParanoiaEnterAccount">有効化時のアカウント</string>
@@ -1823,6 +1836,7 @@
     <string name="InuPluginFindingHook">メソッドフック</string>
     <string name="InuPluginFindingHookInfo">プラグインはアプリのメソッドの動作を変更できます。</string>
     <string name="InuPluginScanCoverageFlow">コード内の一部の呼び出しや分岐を解析できませんでした。</string>
+    <string name="InuPluginScanContained">コード内の一部の分岐を追跡できませんでした。このプラグインにはネットワークの使用やアカウントとしての操作は許可されていません。</string>
     <string name="InuPluginFindingDestination">ネットワーク接続先</string>
     <string name="InuPluginFindingDestinationInfo">プラグインのコードから見つかったアドレスです。</string>
     <string name="InuPluginFindingDataTransfer">ネットワーク経由のデータ送信</string>
@@ -1838,7 +1852,8 @@
     <string name="InuPluginFindingMessages">メッセージアクセス</string>
     <string name="InuPluginFindingMessagesInfo">コードは Telegram のメッセージやチャットに関与します。</string>
     <string name="InuPluginFindingPrivacy">個人データ</string>
-    <string name="InuPluginFindingPrivacyInfo">コードはクリップボードや非公開ストレージにアクセスできます。</string>
+    <string name="InuPluginFindingPrivacyInfo">コードはチャット、クリップボード、非公開ストレージにアクセスできます。</string>
+    <string name="InuPluginFindingReadInfo">プラグインは端末上でこのデータを読み取れます。ネットワークの使用やアカウントとしての操作は許可されていません。</string>
     <string name="InuPluginFindingScope">権限の範囲</string>
     <string name="InuPluginFindingScopeInfo">操作がプラグインの宣言した権限を超える可能性があります。</string>
     <string name="InuPluginFindingDevice">デバイスへのアクセス</string>
@@ -2719,6 +2734,9 @@
     <string name="InuForwardProProfile">プロフィールのメディア</string>
     <string name="InuForwardProSearch">全体検索のメディア</string>
     <string name="InuForwardProControls">転送画面のボタン</string>
+    <string name="InuForwardProOrder">ボタンの並び順</string>
+    <string name="InuForwardProOrderInfo">ドラッグして転送ウィンドウのボタンを並べ替えます。オフのボタンはここに表示されません。</string>
+    <string name="InuForwardProAccount">アカウント</string>
     <string name="InuForwardProSender">送信者名を非表示にする</string>
     <string name="InuForwardProCaption">キャプションを非表示にする</string>
     <string name="InuForwardProEdit">本文またはキャプションを編集</string>

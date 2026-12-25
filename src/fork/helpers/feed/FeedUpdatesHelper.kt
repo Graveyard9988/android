@@ -133,6 +133,10 @@ internal object FeedUpdatesHelper {
         return FeedController.SavedScrollPosition(dialogId, messageId, offsetTop)
     }
 
+    fun clearScrollPosition(account: Int) {
+        MessagesController.getMainSettings(account).edit().remove(scrollPositionKey(account)).apply()
+    }
+
     fun saveScrollPosition(account: Int, dialogId: Long, messageId: Int, offsetTop: Int) {
         if (dialogId == 0L || messageId <= 0) return
         MessagesController.getMainSettings(account).edit()

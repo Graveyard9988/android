@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import org.telegram.ui.ChatActivity
 
 interface MenuOrderItem {
@@ -182,6 +183,8 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
         REGEX_CHAT_FILTERS("regex_chat_filters", R.string.InuRegexChatFilters, R.drawable.msg_block2),
         DELETED_MESSAGES("deleted_messages", R.string.InuDeletedArchive, R.drawable.msg_delete),
         EDITED_MESSAGES("edited_messages", R.string.InuEditedArchive, R.drawable.msg_edit),
+        DELETE_EXCLUSION("delete_exclusion", R.string.InuDeleteExclusion, R.drawable.inu_delete_exclusion),
+        EDIT_EXCLUSION("edit_exclusion", R.string.InuEditExclusion, R.drawable.inu_edit_exclusion),
         GHOST_MODE("ghost_mode", R.string.InuGhostMode, R.drawable.inu_ghost),
         CHAT_EXPORT("chat_export", R.string.InuChatExport, R.drawable.msg_share_solar),
         CHAT_PROXY("chat_proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
@@ -204,6 +207,7 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
         val isEntinyMenuItem: Boolean
             get() = when (this) {
                 CLEAR_DELETED, TYPING_SPOOF, REGEX_CHAT_FILTERS, DELETED_MESSAGES, EDITED_MESSAGES,
+                DELETE_EXCLUSION, EDIT_EXCLUSION,
                 GHOST_MODE, CHAT_LOCAL_NAME, CHAT_MARK_READ, SHOW_HIDDEN_MESSAGES -> true
                 else -> false
             }
@@ -216,6 +220,8 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
                 SILENT_BROADCAST -> InuConfig.NOTIFY_BELL_IN_MENU.value
                 BUSINESS_BOT -> InuConfig.HIDE_BUSINESS_BOT_BANNER.value
                 REGEX_CHAT_FILTERS -> InuConfig.REGEX_FILTER_ENABLED.value
+                DELETE_EXCLUSION -> InuConfig.SAVE_DELETED_MESSAGES.value
+                EDIT_EXCLUSION -> InuConfig.SAVE_EDITED_MESSAGES.value
                 ACTIONS -> InuConfig.PLUGINS_ENABLED.value
                 else -> true
             }
@@ -623,4 +629,39 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
             Item.DIVIDER_8,
         )
     }
+}
+
+class ForwardProButtonsConfig(key: String) : MenuOrderConfig<ForwardProButtonsConfig.Item>(key, Item.entries, emptySet()) {
+    enum class Item(
+        override val key: String,
+        override val labelRes: Int,
+        override val iconRes: Int,
+    ) : MenuOrderItem {
+        SENDER("sender", R.string.InuForwardWithoutAuthor, R.drawable.msg_contact),
+        CAPTION("caption", R.string.InuForwardWithoutCaption, R.drawable.msg_photos),
+        EDIT("edit", R.string.Edit, R.drawable.msg_edit),
+        ACCOUNT("account", R.string.InuForwardProAccount, R.drawable.msg_openprofile),
+        LINKS("links", R.string.InuForwardProLinks, R.drawable.msg_link),
+        NO_PREVIEW("no_preview", R.string.InuForwardProNoPreview, R.drawable.msg_link),
+        ALBUM("album", R.string.InuForwardProAlbum, R.drawable.msg_photos),
+        SILENT("silent", R.string.InuForwardProSilent, R.drawable.msg_mute),
+        COMMENT_ORDER("comment_order", R.string.InuForwardProCommentLast, R.drawable.msg_forward),
+        COMMENT_FORMAT("comment_format", R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined);
+
+        override val isFeatureOn: Boolean
+            get() = when (this) {
+                SENDER -> InuConfig.FORWARD_PRO_SENDER.value
+                CAPTION -> InuConfig.FORWARD_PRO_CAPTION.value
+                EDIT -> InuConfig.FORWARD_PRO_EDIT.value
+                ACCOUNT -> UserConfig.getActivatedAccountsCount() > 1
+                LINKS -> InuConfig.FORWARD_PRO_LINKS.value
+                NO_PREVIEW -> InuConfig.FORWARD_PRO_NO_PREVIEW.value
+                ALBUM -> InuConfig.FORWARD_PRO_ALBUM.value
+                SILENT -> InuConfig.FORWARD_PRO_SILENT.value
+                COMMENT_ORDER -> InuConfig.FORWARD_PRO_COMMENT_ORDER.value
+                COMMENT_FORMAT -> InuConfig.FORWARD_PRO_COMMENT_FORMAT.value
+            }
+    }
+
+    override fun itemByKey(key: String): Item? = Item.entries.firstOrNull { it.key == key }
 }

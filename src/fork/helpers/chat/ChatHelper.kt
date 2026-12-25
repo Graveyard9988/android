@@ -818,7 +818,8 @@ object ChatHelper {
             val cp = text.codePointAt(i)
             val width = Character.charCount(cp)
             val type = Character.getType(cp).toByte()
-            val isMark = type == Character.NON_SPACING_MARK || cp == 0x0674 || cp in 0xFC5E..0xFC63
+            // entiny: marks of real scripts (Burmese, Arabic, Tibetan) stack past two, so only generic diacritics count
+            val isMark = width == 1 && ZalgoFilter.isCombining(cp.toChar())
             val drop = if (isMark) !allowMarks || ++marks > 2 else cp == 0x2066 || cp == 0x2067
             if (!isMark) marks = 0
             allowMarks = !drop && (isMark || cp > 32 && !Character.isWhitespace(cp) && type != Character.CONTROL &&

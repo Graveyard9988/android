@@ -215,6 +215,11 @@
     <string name="InuArchiveMediaPublic">Download in public groups and channels</string>
     <string name="InuArchiveMediaPublicInfo">Off by default: public chats use the most traffic. Files already on the device are saved anyway</string>
     <string name="InuArchiveOpenChat">Open chat</string>
+    <string name="InuArchiveExclusionAlways">Always save</string>
+    <string name="InuArchiveExclusionDefaultAlways">Default (Always)</string>
+    <string name="InuArchiveExclusionDefaultNever">Default (Never)</string>
+    <string name="InuArchiveExclusionNever">Never save</string>
+    <string name="InuArchiveExclusionUserNote">Setting Never save for this user or bot excludes them in both DMs and group chats.</string>
     <string name="InuArchiveScope">Where to save</string>
     <string name="InuArchiveScopeAdd">Add chats</string>
     <string name="InuArchiveScopeAll">All chats</string>
@@ -229,6 +234,7 @@
     <string name="InuArchiveScopeNever">Never save in</string>
     <string name="InuArchiveScopeOnly">Only %1$d</string>
     <string name="InuArchiveScopeSecret">Secret chats</string>
+    <string name="InuArchiveScopeUserNote">Setting Never save for a user or bot excludes them in both DMs and group chats. You can also set this per chat or profile from the three-dot menu.</string>
     <string name="InuArchiveTitle">Deleted and edited</string>
     <string name="InuAttachCamera">Camera</string>
     <string name="InuAttachHideMenu">Hide in attach menu</string>
@@ -542,6 +548,8 @@
     <string name="InuSlopBlockedAvatars">Blocked avatars</string>
     <string name="InuCodeBlock">Code block</string>
     <string name="InuCodeLanguage">Code language</string>
+    <string name="InuCollapseLongMessages">Shorten long messages</string>
+    <string name="InuCollapseLongMessagesInfo">Shows only the beginning of long messages and posts. Tap the link at the end of the text to read the rest.</string>
     <string name="InuCommandsNearStickers">Commands next to stickers</string>
     <string name="InuCommandsNearStickersInfo">Moves the bot commands button next to the sticker button.</string>
     <string name="InuCommunityDisplayMode">Communities</string>
@@ -603,6 +611,7 @@
     <string name="InuDelay">Delay</string>
     <string name="InuDeleteAllProfilePhotos">Delete all photos</string>
     <string name="InuDeleteAllProfilePhotosConfirm">Are you sure you want to delete all profile photos? This action cannot be undone.</string>
+    <string name="InuDeleteExclusion">Delete exclusion</string>
     <string name="InuDeletedArchive">Deleted messages</string>
     <string name="InuDeletedAt">Deleted %1$s</string>
     <string name="InuLogoutEraseArchive">Also erase the archive of deleted and edited messages</string>
@@ -825,6 +834,7 @@
     <string name="InuEditedMessageDateModeEdit">Edit date</string>
     <string name="InuEditedMessageDateModeSend">Send date</string>
     <string name="InuEditedMessageDateModeTelegram">Default</string>
+    <string name="InuEditExclusion">Edit exclusion</string>
     <string name="InuEditHistory">Edit history</string>
     <string name="InuEditHistoryDiff">Highlight changes</string>
     <string name="InuEditHistoryDiffInfo">Underlines added words and strikes out removed ones in edit history</string>
@@ -1096,7 +1106,7 @@
     <string name="InuHideProfileLiveActionsButton">Live stream &amp; voice chat buttons</string>
     <string name="InuHideProfileStoryButton">Story button</string>
     <string name="InuHideProxySponsorChat">Hide proxy sponsor chat</string>
-    <string name="InuHideProxySponsorChatInfo">Blocks the promoted chat/channel some MTProto proxies pin to the top of your chat list while connected</string>
+    <string name="InuHideProxySponsorChatInfo">Blocks the promoted chat/channel some MTProto proxies pin to the top of your chat list while connected, and its stories</string>
     <string name="InuHidePsaPromoChat">PSA promo chat</string>
     <string name="InuHideReactionEntry">Reaction appear animation</string>
     <string name="InuHideReactionEntryInfo">…when a reaction is added to a message</string>
@@ -1617,7 +1627,10 @@
     <string name="InuParanoiaHideGram">Hide GRAM</string>
     <string name="InuParanoiaHideMyStories">Hide my stories</string>
     <string name="InuParanoiaHideOtherAccounts">Hide other accounts</string>
+    <string name="InuParanoiaHideMyGifts">Hide my gifts</string>
+    <string name="InuParanoiaHideMyGiftsInfo">On this device only, others still see them</string>
     <string name="InuParanoiaHideStars">Hide Telegram Stars</string>
+    <string name="InuParanoiaHideStarsInfo">Balance, transactions, paid subscriptions and my rating</string>
     <string name="InuParanoiaLauncherShortcut">Launcher shortcut</string>
     <string name="InuParanoiaLauncherShortcutInfo">Add a long-press shortcut on the app icon to quickly enter paranoia mode. Hidden while active.</string>
     <string name="InuParanoiaMode">Paranoia mode</string>
@@ -1830,6 +1843,7 @@
     <string name="InuPluginFindingHook">Method hooks</string>
     <string name="InuPluginFindingHookInfo">The plugin can change how app methods behave.</string>
     <string name="InuPluginScanCoverageFlow">The analyzer could not resolve some calls or branches in the code.</string>
+    <string name="InuPluginScanContained">Some branches of the code were not traced. The plugin has no permission to use the network or act for your account.</string>
     <string name="InuPluginFindingDestination">Network destinations</string>
     <string name="InuPluginFindingDestinationInfo">Addresses identified in the plugin code.</string>
     <string name="InuPluginFindingDataTransfer">Data sent over the network</string>
@@ -1845,7 +1859,8 @@
     <string name="InuPluginFindingMessages">Message access</string>
     <string name="InuPluginFindingMessagesInfo">The code interacts with Telegram messages or chats.</string>
     <string name="InuPluginFindingPrivacy">Personal data</string>
-    <string name="InuPluginFindingPrivacyInfo">The code can access data such as the clipboard or private storage.</string>
+    <string name="InuPluginFindingPrivacyInfo">The code can access data such as chats, the clipboard or private storage.</string>
+    <string name="InuPluginFindingReadInfo">The plugin can read this data on the device. It has no permission to use the network or act for your account.</string>
     <string name="InuPluginFindingScope">Permission scope</string>
     <string name="InuPluginFindingScopeInfo">The operation may fall outside the permissions declared by the plugin.</string>
     <string name="InuPluginFindingDevice">Device access</string>
@@ -2731,6 +2746,9 @@
     <string name="InuForwardProProfile">Profile media</string>
     <string name="InuForwardProSearch">Global search media</string>
     <string name="InuForwardProControls">Sheet controls</string>
+    <string name="InuForwardProOrder">Button order</string>
+    <string name="InuForwardProOrderInfo">Drag to change the order of the buttons in the forward window. Turned off buttons are not shown here.</string>
+    <string name="InuForwardProAccount">Account</string>
     <string name="InuForwardProSender">Hide sender name</string>
     <string name="InuForwardProCaption">Hide captions</string>
     <string name="InuForwardProEdit">Edit text or caption</string>

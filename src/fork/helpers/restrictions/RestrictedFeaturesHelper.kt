@@ -260,7 +260,7 @@ object RestrictedFeaturesHelper {
             var end = index + 1
             if (groupId != 0L) {
                 while (end < messages.size && messages[end].groupId == groupId &&
-                    (!byReference || messages[end].dialogId == target.dialogId)) end++
+                    messages[end].dialogId == target.dialogId) end++
             }
 
             val album = if (end - index > 1) {
@@ -277,11 +277,11 @@ object RestrictedFeaturesHelper {
                 emptyList<Pair<MessageObject, SendMessagesHelper.SendMessageParams>>()
             }
 
-            if (album.size > 1) {
+            if (album.size > 1 && album.size == end - index) {
                 val newGroupId = Utilities.random.nextLong()
                 album.forEachIndexed { i, (source, params) ->
-                    if (byReference) params.hasMediaSpoilers = source.messageOwner.media?.spoiler == true
-                    params.params = HashMap<String, String>().apply {
+                    params.hasMediaSpoilers = source.messageOwner.media?.spoiler == true
+                    params.params = (params.params ?: HashMap<String, String>()).apply {
                         put("groupId", newGroupId.toString())
                         if (i == album.size - 1) put("final", "1")
                     }
@@ -296,12 +296,23 @@ object RestrictedFeaturesHelper {
                 for (i in index until end) {
                     val msg = messages[i]
                     if (!byReference && needsMediaReupload(msg) && files[msg] == null) continue
+                    val prepared = album.firstOrNull { it.first === msg }?.second
+                    if (prepared != null) {
+                        prepared.monoForumPeer = mono
+                        prepared.suggestionParams = suggest
+                        prepared.payStars = payStars
+                        prepared.hasMediaSpoilers = msg.messageOwner.media?.spoiler == true
+                        receipt?.track(msg, prepared)
+                        actions.add(Runnable { helper.sendMessage(prepared) })
+                        continue
+                    }
                     ChatResendHelper.buildResendAction(
                         helper, account, msg, did, null, threadMsg, null, notify, scheduleDate,
                         scheduleRepeatPeriod, mono, suggest, null, hideCaption, payStars, files[msg],
-                        isCloudViewOnce(msg), allowRich = true, preserveMediaSpoilers = byReference,
+                        isCloudViewOnce(msg), allowRich = true, preserveMediaSpoilers = true,
                         onPrepared = { receipt?.track(msg, it) },
-                    )?.let { actions.add(it) }
+                        stickerScheduleDate = { receipt?.schedule(scheduleDate) ?: scheduleDate },
+                    )?.let { actions.add(it) } ?: receipt?.markMissing()
                 }
             }
             index = end
@@ -357,7 +368,7 @@ object RestrictedFeaturesHelper {
                 val failed = LinkedHashMap<String, MessageObject>()
                 for ((key, msg) in pending) {
                     // entiny: path DB lags behind fileLoaded, so fall back to the file the notification delivered
-                    val file = localMediaFile(loader, msg) ?: loadedNow[key]
+                    val file = localMediaFile(loader, msg) ?: loadedNow[key]?.takeIf { usableMediaFile(it, msg) }
                     val usable = file?.let { forwardableMediaFile(it, temporaryFiles) }
                     if (usable != null) siblings[key].orEmpty().forEach { resolved[it] = usable } else failed[key] = msg
                 }
@@ -508,17 +519,18 @@ object RestrictedFeaturesHelper {
 
     private fun localMediaFile(loader: FileLoader, message: MessageObject): File? {
         val attach = message.messageOwner?.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }
-        fun usable(file: File): Boolean {
-            if (!file.isFile || !file.canRead() || file.length() == 0L) return false
-            if (file.name.endsWith(".enc")) return File(FileLoader.getInternalCacheDir(), file.name + ".key").isFile
-            val size = message.messageOwner?.media?.document?.size ?: 0L
-            return size <= 0L || file.length() == size
-        }
-        if (attach != null && usable(attach)) return attach
-        loader.getPathToMessage(message.messageOwner)?.takeIf(::usable)?.let { return it }
+        if (attach != null && usableMediaFile(attach, message)) return attach
+        loader.getPathToMessage(message.messageOwner)?.takeIf { usableMediaFile(it, message) }?.let { return it }
         val cache = loader.getPathToMessage(message.messageOwner, true, true) ?: return null
-        if (usable(cache)) return cache
-        return if (message.shouldEncryptPhotoOrVideo() && cache.path.isNotEmpty()) File(cache.path + ".enc").takeIf(::usable) else null
+        if (usableMediaFile(cache, message)) return cache
+        return if (message.shouldEncryptPhotoOrVideo() && cache.path.isNotEmpty()) File(cache.path + ".enc").takeIf { usableMediaFile(it, message) } else null
+    }
+
+    private fun usableMediaFile(file: File, message: MessageObject): Boolean {
+        if (!file.isFile || !file.canRead() || file.length() == 0L) return false
+        if (file.name.endsWith(".enc")) return File(FileLoader.getInternalCacheDir(), file.name + ".key").isFile
+        val size = message.messageOwner?.media?.document?.size ?: 0L
+        return size <= 0L || file.length() == size
     }
 
     private fun downloadKey(message: MessageObject): String? {

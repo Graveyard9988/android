@@ -19,17 +19,16 @@ internal object ChatSchemas {
     val CHATS = schema("chats-messages", R.string.InuRootChats, R.drawable.entiny_message_menu) {
         section {
             link(R.string.InuMessageDesign, R.drawable.entiny_message_design, slug = "message-design-open") { MessageDesignSettingsActivity() }
-            link(R.string.InuMessageInput, R.drawable.msg_edit, slug = "chat-input-open") { SchemaPageActivity(CHAT_INPUT) }
-            link(R.string.InuChatGestures, R.drawable.entiny_options_menu, slug = "chat-gestures-open") { SchemaPageActivity(CHAT_GESTURES) }
-            link(R.string.InuForwardAndReplies, R.drawable.msg_forward, slug = "chat-forwarding-open") { SchemaPageActivity(CHAT_FORWARDING) }
+            link(R.string.InuMessageInput, R.drawable.entiny_message_input, slug = "chat-input-open") { SchemaPageActivity(CHAT_INPUT) }
+            link(R.string.InuChatGestures, R.drawable.entiny_chat_gestures, slug = "chat-gestures-open") { SchemaPageActivity(CHAT_GESTURES) }
+            link(R.string.InuForwardAndReplies, R.drawable.entiny_forward, slug = "chat-forwarding-open") { SchemaPageActivity(CHAT_FORWARDING) }
             link(R.string.InuChatReactionsStickers, R.drawable.entiny_smile, slug = "chat-reactions-stickers-open") { SchemaPageActivity(CHAT_REACTIONS_STICKERS) }
             link(R.string.InuChatLinksSearch, R.drawable.entiny_link, slug = "chat-links-search-open") { SchemaPageActivity(CHAT_LINKS_SEARCH) }
-            toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
             link(R.string.InuChatFilters, R.drawable.entiny_regex_filter, slug = "chat-filters-open") { SchemaPageActivity(CHAT_FILTERS) }
         }
     }
 
-    val CHAT_INPUT = schema("chat-input", R.string.InuMessageInput, R.drawable.msg_edit, R.string.InuRootChats) {
+    val CHAT_INPUT = schema("chat-input", R.string.InuMessageInput, R.drawable.entiny_message_input, R.string.InuRootChats) {
         preview(view = ScreenSettingsHelpers::inputBarPreview)
         tab(R.string.InuCategoryAppearance) {
             section(footerRes = R.string.InuActionButtonStyleInfo) {
@@ -122,7 +121,7 @@ internal object ChatSchemas {
         }
     }
 
-    val CHAT_GESTURES = schema("chat-gestures", R.string.InuChatGestures, R.drawable.entiny_options_menu, R.string.InuRootChats) {
+    val CHAT_GESTURES = schema("chat-gestures", R.string.InuChatGestures, R.drawable.entiny_chat_gestures, R.string.InuRootChats) {
         section(R.string.InuMenus) {
             toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
             toggle(InuConfig.IOS_MESSAGE_MENU, R.string.InuIosMessageMenu, onChange = { page, _ -> page.refresh() })
@@ -180,12 +179,13 @@ internal object ChatSchemas {
             )
             toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
             toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
+            toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
         }
     }
 
-    val CHAT_FORWARDING = schema("chat-forwarding", R.string.InuForwardAndReplies, R.drawable.msg_forward, R.string.InuRootChats) {
+    val CHAT_FORWARDING = schema("chat-forwarding", R.string.InuForwardAndReplies, R.drawable.entiny_forward, R.string.InuRootChats) {
         section(R.string.InuForwardAndReplies) {
-            link(R.string.InuForwardPro, R.drawable.msg_forward, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
+            link(R.string.InuForwardPro, R.drawable.entiny_forward_pro, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
             toggle(
                 InuConfig.SELECTION_TOP_NO_QUOTE.setting, R.string.InuSelectionTopNoQuote, R.string.InuSelectionTopNoQuoteInfo,
                 visible = { InuConfig.SELECTION_TOP_NO_QUOTE.available },
@@ -223,7 +223,7 @@ internal object ChatSchemas {
             toggle(InuConfig.HIDE_GROUP_STICKER_PACK, R.string.InuHideGroupStickerPack)
         }
         section(R.string.InuReactions) {
-            link(R.string.InuPinnedReactions, R.drawable.entiny_smile, slug = "pinned-reactions") { PinnedReactionsActivity() }
+            link(R.string.InuPinnedReactions, R.drawable.entiny_pinned_reaction, slug = "pinned-reactions") { PinnedReactionsActivity() }
             slider(InuConfig.REACTIONS_IN_ROW, R.string.InuReactionsInRow, 6f, InuConfig.REACTIONS_IN_ROW.maxFit().toFloat(), step = 1f)
             toggle(InuConfig.REACTION_BAR_BELOW, R.string.InuReactionBarBelow, R.string.InuReactionBarBelowInfo, experimental = true)
             toggle(InuConfig.INSTANT_MARK_REACTIONS_READ, R.string.InuInstantMarkReactionsRead)
@@ -253,7 +253,7 @@ internal object ChatSchemas {
             toggle(InuConfig.AUTO_INSTANT_VIEW, R.string.InuAutoInstantView)
             toggle(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE, R.string.InuDisableBrowserSwipeCollapse)
             link(
-                R.string.InuWebPreviewReplacements,
+                R.string.InuWebPreviewReplacements, R.drawable.entiny_web_preview_replace,
                 badge = {
                     if (InuConfig.WEB_PREVIEW_REPLACEMENTS_ENABLED.value) WebPreviewHelper.load().size.toString()
                     else null
@@ -344,7 +344,7 @@ internal object ChatSchemas {
         }
     }
 
-    val FORWARD_PRO = schema("forward-pro", R.string.InuForwardPro, R.drawable.msg_forward) {
+    val FORWARD_PRO = schema("forward-pro", R.string.InuForwardPro, R.drawable.entiny_forward_pro) {
         section {
             toggle(InuConfig.FORWARD_PRO_ENABLED, R.string.InuForwardProEnabled)
         }
@@ -356,11 +356,12 @@ internal object ChatSchemas {
             toggle(InuConfig.FORWARD_PRO_SEARCH, R.string.InuForwardProSearch)
         }
         section(R.string.InuForwardProControls) {
+            link(R.string.InuForwardProOrder, R.drawable.entiny_forward_order, slug = "forward-pro-order-open", chevron = true) { ForwardProOrderActivity() }
             toggle(InuConfig.FORWARD_PRO_DESTINATIONS, R.string.InuForwardDestEnabled)
-            toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
-            slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_SENDER, R.string.InuForwardProSender)
             toggle(InuConfig.FORWARD_PRO_CAPTION, R.string.InuForwardProCaption)
+            toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
+            slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_REPLACE, R.string.InuBulkReplace)
             toggle(InuConfig.FORWARD_PRO_LINKS, R.string.InuForwardProLinks)
             toggle(InuConfig.FORWARD_PRO_NO_PREVIEW, R.string.InuForwardProNoPreview)

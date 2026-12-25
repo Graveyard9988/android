@@ -215,6 +215,11 @@
     <string name="InuArchiveMediaPublic">Descargar en grupos y canales públicos</string>
     <string name="InuArchiveMediaPublicInfo">Desactivado por defecto: los chats públicos gastan más datos. Los archivos que ya están en el dispositivo se guardan igualmente</string>
     <string name="InuArchiveOpenChat">Abrir chat</string>
+    <string name="InuArchiveExclusionAlways">Guardar siempre</string>
+    <string name="InuArchiveExclusionDefaultAlways">Predeterminado (Siempre)</string>
+    <string name="InuArchiveExclusionDefaultNever">Predeterminado (Nunca)</string>
+    <string name="InuArchiveExclusionNever">No guardar nunca</string>
+    <string name="InuArchiveExclusionUserNote">Elegir «No guardar nunca» para este usuario o bot lo excluye tanto en chats privados como en grupos.</string>
     <string name="InuArchiveScope">Dónde guardar</string>
     <string name="InuArchiveScopeAdd">Añadir chats</string>
     <string name="InuArchiveScopeAll">Todos los chats</string>
@@ -229,6 +234,7 @@
     <string name="InuArchiveScopeNever">No guardar nunca en</string>
     <string name="InuArchiveScopeOnly">Solo %1$d</string>
     <string name="InuArchiveScopeSecret">Chats secretos</string>
+    <string name="InuArchiveScopeUserNote">Elegir «No guardar nunca» para un usuario o bot lo excluye tanto en chats privados como en grupos. También puedes ajustarlo por chat o perfil desde el menú de tres puntos.</string>
     <string name="InuArchiveTitle">Eliminados y editados</string>
     <string name="InuAttachCamera">Cámara</string>
     <string name="InuAttachHideMenu">Ocultar en el menú de adjuntos</string>
@@ -546,6 +552,8 @@
     <string name="InuSlopBlockedAvatars">Avatares bloqueados</string>
     <string name="InuCodeBlock">Bloque de código</string>
     <string name="InuCodeLanguage">Lenguaje del código</string>
+    <string name="InuCollapseLongMessages">Acortar mensajes largos</string>
+    <string name="InuCollapseLongMessagesInfo">Muestra solo el comienzo de los mensajes y publicaciones largos. Toca el enlace al final del texto para leer el resto.</string>
     <string name="InuCommandsNearStickers">Comandos junto a los stickers</string>
     <string name="InuCommandsNearStickersInfo">Mueve el botón de comandos del bot junto al botón de stickers.</string>
     <string name="InuCommunityDisplayMode">Comunidades</string>
@@ -607,6 +615,7 @@
     <string name="InuDelay">Retraso</string>
     <string name="InuDeleteAllProfilePhotos">Eliminar todas las fotos</string>
     <string name="InuDeleteAllProfilePhotosConfirm">¿Seguro que quieres eliminar todas las fotos de perfil? Esta acción no se puede deshacer.</string>
+    <string name="InuDeleteExclusion">Exclusión de eliminados</string>
     <string name="InuDeletedArchive">Mensajes eliminados</string>
     <string name="InuDeletedAt">Eliminado %1$s</string>
     <string name="InuLogoutEraseArchive">Borrar también el archivo de mensajes eliminados y editados</string>
@@ -836,6 +845,7 @@ Sistema: %6$s
     <string name="InuEditedMessageDateModeEdit">Fecha de edición</string>
     <string name="InuEditedMessageDateModeSend">Fecha de envío</string>
     <string name="InuEditedMessageDateModeTelegram">Predeterminado</string>
+    <string name="InuEditExclusion">Exclusión de ediciones</string>
     <string name="InuEditHistory">Historial de ediciones</string>
     <string name="InuEditHistoryDiff">Resaltar cambios</string>
     <string name="InuEditHistoryDiffInfo">Subraya las palabras añadidas y tacha las eliminadas en el historial de ediciones</string>
@@ -1106,7 +1116,7 @@ Toca para personalizar…</string>
     <string name="InuHideProfileLiveActionsButton">Ocultar botones de transmisión en vivo y chat de voz</string>
     <string name="InuHideProfileStoryButton">Ocultar botón de historias</string>
     <string name="InuHideProxySponsorChat">Ocultar chat patrocinador del proxy</string>
-    <string name="InuHideProxySponsorChatInfo">Bloquea el chat promocionado que algunos proxies fijan arriba.</string>
+    <string name="InuHideProxySponsorChatInfo">Bloquea el chat promocionado que algunos proxies fijan arriba y sus historias.</string>
     <string name="InuHidePsaPromoChat">Ocultar chat promocional de PSA</string>
     <string name="InuHideReactionEntry">Ocultar animación de aparición de reacciones</string>
     <string name="InuHideReactionEntryInfo">…cuando se añade una reacción a un mensaje</string>
@@ -1634,7 +1644,10 @@ Toca para personalizar…</string>
     <string name="InuParanoiaHideGram">Ocultar GRAM</string>
     <string name="InuParanoiaHideMyStories">Ocultar mis historias</string>
     <string name="InuParanoiaHideOtherAccounts">Ocultar otras cuentas</string>
+    <string name="InuParanoiaHideMyGifts">Ocultar mis regalos</string>
+    <string name="InuParanoiaHideMyGiftsInfo">Solo en este dispositivo, los demás los siguen viendo</string>
     <string name="InuParanoiaHideStars">Ocultar estrellas de Telegram</string>
+    <string name="InuParanoiaHideStarsInfo">Saldo, transacciones, suscripciones de pago y mi valoración</string>
     <string name="InuParanoiaLauncherShortcut">Atajo del lanzador</string>
     <string name="InuParanoiaLauncherShortcutInfo">Añade un atajo de pulsación larga en el icono de la app para entrar rápido al modo paranoia. Se oculta mientras está activo.</string>
     <string name="InuParanoiaEnterAccount">Cuenta al entrar</string>
@@ -1847,6 +1860,7 @@ Toca para personalizar…</string>
     <string name="InuPluginFindingHook">Interceptación de métodos</string>
     <string name="InuPluginFindingHookInfo">El complemento puede modificar el comportamiento de los métodos de la aplicación.</string>
     <string name="InuPluginScanCoverageFlow">No se pudieron resolver algunas llamadas o ramas del código.</string>
+    <string name="InuPluginScanContained">No se pudieron seguir algunas ramas del código. El plugin no tiene permiso para usar la red ni actuar en nombre de tu cuenta.</string>
     <string name="InuPluginFindingDestination">Destinos de red</string>
     <string name="InuPluginFindingDestinationInfo">Direcciones identificadas en el código del complemento.</string>
     <string name="InuPluginFindingDataTransfer">Datos enviados por la red</string>
@@ -1862,7 +1876,8 @@ Toca para personalizar…</string>
     <string name="InuPluginFindingMessages">Acceso a mensajes</string>
     <string name="InuPluginFindingMessagesInfo">El código interactúa con mensajes o chats de Telegram.</string>
     <string name="InuPluginFindingPrivacy">Datos personales</string>
-    <string name="InuPluginFindingPrivacyInfo">El código puede acceder al portapapeles o al almacenamiento privado.</string>
+    <string name="InuPluginFindingPrivacyInfo">El código puede acceder a los chats, al portapapeles o al almacenamiento privado.</string>
+    <string name="InuPluginFindingReadInfo">El plugin puede leer estos datos en el dispositivo. No tiene permiso para usar la red ni actuar en nombre de tu cuenta.</string>
     <string name="InuPluginFindingScope">Alcance de permisos</string>
     <string name="InuPluginFindingScopeInfo">La operación puede exceder los permisos declarados por el complemento.</string>
     <string name="InuPluginFindingDevice">Acceso al dispositivo</string>
@@ -2756,6 +2771,9 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuForwardProProfile">Multimedia del perfil</string>
     <string name="InuForwardProSearch">Multimedia de la búsqueda global</string>
     <string name="InuForwardProControls">Controles de reenvío</string>
+    <string name="InuForwardProOrder">Orden de los botones</string>
+    <string name="InuForwardProOrderInfo">Arrastra para cambiar el orden de los botones en la ventana de reenvío. Los botones desactivados no aparecen aquí.</string>
+    <string name="InuForwardProAccount">Cuenta</string>
     <string name="InuForwardProSender">Ocultar el nombre del remitente</string>
     <string name="InuForwardProCaption">Ocultar los pies de foto</string>
     <string name="InuForwardProEdit">Editar texto o pie de foto</string>
