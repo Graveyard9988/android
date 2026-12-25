@@ -1830,6 +1830,7 @@
     <string name="InuPluginFindingHook">Method hooks</string>
     <string name="InuPluginFindingHookInfo">The plugin can change how app methods behave.</string>
     <string name="InuPluginScanCoverageFlow">The analyzer could not resolve some calls or branches in the code.</string>
+    <string name="InuPluginScanContained">Some branches of the code were not traced. The plugin has no permission to use the network or act for your account.</string>
     <string name="InuPluginFindingDestination">Network destinations</string>
     <string name="InuPluginFindingDestinationInfo">Addresses identified in the plugin code.</string>
     <string name="InuPluginFindingDataTransfer">Data sent over the network</string>
@@ -1845,7 +1846,8 @@
     <string name="InuPluginFindingMessages">Message access</string>
     <string name="InuPluginFindingMessagesInfo">The code interacts with Telegram messages or chats.</string>
     <string name="InuPluginFindingPrivacy">Personal data</string>
-    <string name="InuPluginFindingPrivacyInfo">The code can access data such as the clipboard or private storage.</string>
+    <string name="InuPluginFindingPrivacyInfo">The code can access data such as chats, the clipboard or private storage.</string>
+    <string name="InuPluginFindingReadInfo">The plugin can read this data on the device. It has no permission to use the network or act for your account.</string>
     <string name="InuPluginFindingScope">Permission scope</string>
     <string name="InuPluginFindingScopeInfo">The operation may fall outside the permissions declared by the plugin.</string>
     <string name="InuPluginFindingDevice">Device access</string>

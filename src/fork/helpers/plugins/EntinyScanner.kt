@@ -32,10 +32,7 @@ object EntinyScanner {
         val hits = (0 until findings.length()).map(findings::getJSONObject)
         val wantedLines = hits.filter { it.optString("artifact") == "root" }
             .map { it.getJSONObject("location").optInt("line") }.filter { it > 0 }.toSet()
-        val lines = HashMap<Int, String>()
-        source.lineSequence().take(wantedLines.maxOrNull() ?: 0).forEachIndexed { index, code ->
-            if (index + 1 in wantedLines) lines[index + 1] = code.trim().take(280)
-        }
+        val lines = codeLines(source, wantedLines)
         return hits
             .groupBy { it.getString("rule") }
             .map { (rule, group) ->
@@ -55,6 +52,21 @@ object EntinyScanner {
                 }.distinct()
                 FindingGroup(rule, strongest.optString("category"), severity(strongest.optString("severity")), group.size, evidence)
             }.sortedByDescending { it.severity }
+    }
+
+    fun unresolved(report: JSONObject, source: String): List<String> {
+        val spots = report.optJSONObject("coverage")?.optJSONArray("unresolved") ?: return emptyList()
+        val wanted = (0 until spots.length()).map { spots.getJSONObject(it).optInt("line") }.filter { it > 0 }.toSortedSet()
+        val lines = codeLines(source, wanted)
+        return wanted.mapNotNull { line -> lines[line]?.ifBlank { null }?.let { "$line  $it" } }
+    }
+
+    private fun codeLines(source: String, wanted: Set<Int>): Map<Int, String> {
+        val lines = HashMap<Int, String>()
+        source.lineSequence().take(wanted.maxOrNull() ?: 0).forEachIndexed { index, code ->
+            if (index + 1 in wanted) lines[index + 1] = code.trim().take(280)
+        }
+        return lines
     }
 
     fun isDestination(rule: String): Boolean =

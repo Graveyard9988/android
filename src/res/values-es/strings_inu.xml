@@ -1847,6 +1847,7 @@ Toca para personalizar…</string>
     <string name="InuPluginFindingHook">Interceptación de métodos</string>
     <string name="InuPluginFindingHookInfo">El complemento puede modificar el comportamiento de los métodos de la aplicación.</string>
     <string name="InuPluginScanCoverageFlow">No se pudieron resolver algunas llamadas o ramas del código.</string>
+    <string name="InuPluginScanContained">No se pudieron seguir algunas ramas del código. El plugin no tiene permiso para usar la red ni actuar en nombre de tu cuenta.</string>
     <string name="InuPluginFindingDestination">Destinos de red</string>
     <string name="InuPluginFindingDestinationInfo">Direcciones identificadas en el código del complemento.</string>
     <string name="InuPluginFindingDataTransfer">Datos enviados por la red</string>
@@ -1862,7 +1863,8 @@ Toca para personalizar…</string>
     <string name="InuPluginFindingMessages">Acceso a mensajes</string>
     <string name="InuPluginFindingMessagesInfo">El código interactúa con mensajes o chats de Telegram.</string>
     <string name="InuPluginFindingPrivacy">Datos personales</string>
-    <string name="InuPluginFindingPrivacyInfo">El código puede acceder al portapapeles o al almacenamiento privado.</string>
+    <string name="InuPluginFindingPrivacyInfo">El código puede acceder a los chats, al portapapeles o al almacenamiento privado.</string>
+    <string name="InuPluginFindingReadInfo">El plugin puede leer estos datos en el dispositivo. No tiene permiso para usar la red ni actuar en nombre de tu cuenta.</string>
     <string name="InuPluginFindingScope">Alcance de permisos</string>
     <string name="InuPluginFindingScopeInfo">La operación puede exceder los permisos declarados por el complemento.</string>
     <string name="InuPluginFindingDevice">Acceso al dispositivo</string>

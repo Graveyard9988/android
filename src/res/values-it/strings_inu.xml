@@ -1848,6 +1848,7 @@ Probabilmente ci sono diversi difetti grafici, quindi tienilo presente.</string>
     <string name="InuPluginFindingHook">Intercettazione dei metodi</string>
     <string name="InuPluginFindingHookInfo">Il plugin può modificare il comportamento dei metodi dell’app.</string>
     <string name="InuPluginScanCoverageFlow">Non è stato possibile risolvere alcune chiamate o diramazioni del codice.</string>
+    <string name="InuPluginScanContained">Non è stato possibile seguire alcune diramazioni del codice. Il plugin non ha il permesso di usare la rete o agire per conto del tuo account.</string>
     <string name="InuPluginFindingDestination">Destinazioni di rete</string>
     <string name="InuPluginFindingDestinationInfo">Indirizzi individuati nel codice del plugin.</string>
     <string name="InuPluginFindingDataTransfer">Dati inviati in rete</string>
@@ -1863,7 +1864,8 @@ Probabilmente ci sono diversi difetti grafici, quindi tienilo presente.</string>
     <string name="InuPluginFindingMessages">Accesso ai messaggi</string>
     <string name="InuPluginFindingMessagesInfo">Il codice interagisce con messaggi o chat di Telegram.</string>
     <string name="InuPluginFindingPrivacy">Dati personali</string>
-    <string name="InuPluginFindingPrivacyInfo">Il codice può accedere agli appunti o allo spazio di archiviazione privato.</string>
+    <string name="InuPluginFindingPrivacyInfo">Il codice può accedere alle chat, agli appunti o allo spazio di archiviazione privato.</string>
+    <string name="InuPluginFindingReadInfo">Il plugin può leggere questi dati sul dispositivo. Non ha il permesso di usare la rete o agire per conto del tuo account.</string>
     <string name="InuPluginFindingScope">Ambito delle autorizzazioni</string>
     <string name="InuPluginFindingScopeInfo">L’operazione potrebbe superare i permessi dichiarati dal plugin.</string>
     <string name="InuPluginFindingDevice">Accesso al dispositivo</string>

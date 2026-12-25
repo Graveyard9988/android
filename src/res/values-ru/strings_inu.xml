@@ -1840,6 +1840,7 @@
     <string name="InuPluginFindingHook">Перехват методов</string>
     <string name="InuPluginFindingHookInfo">Плагин может менять поведение методов приложения.</string>
     <string name="InuPluginScanCoverageFlow">Анализатор не смог определить некоторые вызовы или ветви кода.</string>
+    <string name="InuPluginScanContained">Некоторые ветви кода не удалось проследить. Разрешения на сеть или действия от имени аккаунта у плагина нет.</string>
     <string name="InuPluginFindingDestination">Сетевые адреса</string>
     <string name="InuPluginFindingDestinationInfo">Адреса, найденные в коде плагина.</string>
     <string name="InuPluginFindingDataTransfer">Передача данных по сети</string>
@@ -1855,7 +1856,8 @@
     <string name="InuPluginFindingMessages">Доступ к сообщениям</string>
     <string name="InuPluginFindingMessagesInfo">Код обращается к сообщениям или чатам Telegram.</string>
     <string name="InuPluginFindingPrivacy">Личные данные</string>
-    <string name="InuPluginFindingPrivacyInfo">Код может обращаться к буферу обмена или частному хранилищу.</string>
+    <string name="InuPluginFindingPrivacyInfo">Код может обращаться к чатам, буферу обмена или частному хранилищу.</string>
+    <string name="InuPluginFindingReadInfo">Плагин может читать эти данные на устройстве. Разрешения на сеть или действия от имени аккаунта у него нет.</string>
     <string name="InuPluginFindingScope">Границы разрешений</string>
     <string name="InuPluginFindingScopeInfo">Действие может выходить за пределы заявленных разрешений.</string>
     <string name="InuPluginFindingDevice">Доступ к устройству</string>

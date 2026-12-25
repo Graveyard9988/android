@@ -1823,6 +1823,7 @@
     <string name="InuPluginFindingHook">方法挂钩</string>
     <string name="InuPluginFindingHookInfo">插件可改变应用方法的行为。</string>
     <string name="InuPluginScanCoverageFlow">分析器无法解析代码中的某些调用或分支。</string>
+    <string name="InuPluginScanContained">代码中的某些分支未能追踪。该插件没有使用网络或代表您的账号操作的权限。</string>
     <string name="InuPluginFindingDestination">网络目标</string>
     <string name="InuPluginFindingDestinationInfo">在插件代码中识别到的地址。</string>
     <string name="InuPluginFindingDataTransfer">通过网络发送数据</string>
@@ -1838,7 +1839,8 @@
     <string name="InuPluginFindingMessages">消息访问</string>
     <string name="InuPluginFindingMessagesInfo">代码会与 Telegram 消息或聊天交互。</string>
     <string name="InuPluginFindingPrivacy">个人数据</string>
-    <string name="InuPluginFindingPrivacyInfo">代码可能访问剪贴板或私有存储。</string>
+    <string name="InuPluginFindingPrivacyInfo">代码可能访问聊天、剪贴板或私有存储。</string>
+    <string name="InuPluginFindingReadInfo">插件可以在设备上读取这些数据。它没有使用网络或代表您的账号操作的权限。</string>
     <string name="InuPluginFindingScope">权限范围</string>
     <string name="InuPluginFindingScopeInfo">操作可能超出插件声明的权限。</string>
     <string name="InuPluginFindingDevice">设备访问</string>

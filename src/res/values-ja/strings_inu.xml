@@ -1823,6 +1823,7 @@
     <string name="InuPluginFindingHook">メソッドフック</string>
     <string name="InuPluginFindingHookInfo">プラグインはアプリのメソッドの動作を変更できます。</string>
     <string name="InuPluginScanCoverageFlow">コード内の一部の呼び出しや分岐を解析できませんでした。</string>
+    <string name="InuPluginScanContained">コード内の一部の分岐を追跡できませんでした。このプラグインにはネットワークの使用やアカウントとしての操作は許可されていません。</string>
     <string name="InuPluginFindingDestination">ネットワーク接続先</string>
     <string name="InuPluginFindingDestinationInfo">プラグインのコードから見つかったアドレスです。</string>
     <string name="InuPluginFindingDataTransfer">ネットワーク経由のデータ送信</string>
@@ -1838,7 +1839,8 @@
     <string name="InuPluginFindingMessages">メッセージアクセス</string>
     <string name="InuPluginFindingMessagesInfo">コードは Telegram のメッセージやチャットに関与します。</string>
     <string name="InuPluginFindingPrivacy">個人データ</string>
-    <string name="InuPluginFindingPrivacyInfo">コードはクリップボードや非公開ストレージにアクセスできます。</string>
+    <string name="InuPluginFindingPrivacyInfo">コードはチャット、クリップボード、非公開ストレージにアクセスできます。</string>
+    <string name="InuPluginFindingReadInfo">プラグインは端末上でこのデータを読み取れます。ネットワークの使用やアカウントとしての操作は許可されていません。</string>
     <string name="InuPluginFindingScope">権限の範囲</string>
     <string name="InuPluginFindingScopeInfo">操作がプラグインの宣言した権限を超える可能性があります。</string>
     <string name="InuPluginFindingDevice">デバイスへのアクセス</string>
