@@ -760,6 +760,7 @@ object InuConfig {
     @JvmField val COMPACT_MODE_CHANNELS = flag("compact_mode_channels")
     @JvmField val COMPACT_MODE_GROUPS = flag("compact_mode_groups")
     @JvmField val COMPACT_MODE_DMS = flag("compact_mode_dms")
+    @JvmField val COLLAPSE_LONG_MESSAGES = flag("collapse_long_messages")
     @JvmField val WIDE_CHANNEL_POSTS = flag("wide_channel_posts")
     @JvmField val WIDE_CHANNEL_POSTS_INSET = floatFlag("wide_channel_posts_inset", 8.0f)
     @JvmField val DONT_AUTOPLAY_WIDGETS = flag("dont_autoplay_widgets")

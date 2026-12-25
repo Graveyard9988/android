@@ -152,6 +152,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE077 | message time size | active | slider for the size of the time, views and forwards in message bubbles, 10 to 18, default 12 |
 | FE078 | convenient link copying | active | copy links to settings as `t.me/entinySettings` links that are easy to share, off by default |
 | FE079 | custom channel feed | active | all subscribed channels in one chat-style timeline with grouped albums, a jump button for newer posts, categories, folders, Liquid Glass and a mode switch alongside Telegram News |
+| FE255 | shorten long messages | active | cut long messages, posts and captions in all chats and the channel feed after a few lines with an inline Show more link |
 | FE080 | blocked avatars | plugin | replaced avatars of blocked users; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/blocked-avatars) (2026-12-02) |
 | FE081 | colored online dots | plugin | colored presence dots; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/presence-dots) (2026-12-02) |
 | FE082 | disable profile avatar blur | removed | duplicate of the profile photo blur switch (2026-11-30) |
@@ -1158,6 +1159,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E533 | clean-media-metadata | active | clean uploads and video covers and bypass previously sent media when metadata removal is enabled | |
 | E534 | phone-country | active | label visible profile phone numbers by country or anonymous number | ported from [wwgtr/android](https://github.com/wwgtr/android/commit/dc79146cf0c4a28b034aec5a21a2d95340ebb18d) |
 | E535 | custom-feed-glass-fix | merged | avoid synchronous glass invalidation recursion between ChatActivity and MainTabsActivity in the custom channel feed | squashed into `feed/custom-feed` (2026-12-16) |
+| E600 | collapse-long-messages | active | shorten long messages and captions with an inline Show more link | |
 | E536 | external-engine-host-build-fixes | merged | apply host.pro in library R8 release builds | custom feed parts moved into `feed/custom-feed` (2026-12-16); squashed into `plugins/external-engines` (2026-12-20) |
 | E537 | local-folders-pins-and-tabs | merged | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | squashed into `dialogs/local-folders`, debug canvas hunk dropped (2026-12-16) |
 | E557 | full-wipe | active | add a clear-everything item to the storage usage menu | 2026-12-13 |
