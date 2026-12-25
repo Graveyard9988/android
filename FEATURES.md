@@ -54,7 +54,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE009 | sign-up privacy | active | ask telegram not to tell contacts when you register a new number |
 | FE010 | hide account in system | active | removes entinyGram from android's system accounts list and stops creating it; contacts are not synced to the phone book while it is on. off by default - *inspired by Nagram* |
 | FE011 | chat preview buttons | active | open chat and close buttons in the press-and-hold chat preview menu |
-| FE012 | adblock & content filtering | active | hide sponsored messages, proxy sponsor chat and business bot banner |
+| FE012 | adblock & content filtering | active | hide sponsored messages, proxy sponsor chat with its stories and business bot banner |
 | FE013 | regex filters | active | regex rules spoiler or hide messages, including inline buttons, or cut matched fragments out of message text and captions (text cleaner), under "hide the clutter"; named rules with pattern validation and a live test on sample text; in hide mode the chat list preview shows the last unfiltered message instead of a blank one, and hidden posts no longer keep the chat unread; the message menu adds a picked word or phrase as a new rule or appends it to an existing one |
 | FE014 | hide last message preview | active | chat list previews show under a spoiler |
 | FE015 | ghost icons in chat list and headers | active | show ghost indicators for chats where activity is hidden, with separate options to hide them in the chat list and in headers; removed before: marked every chat covered by ghost mode; showed even when nothing was hidden (2026-11-30); restored (2026-12-05) |
@@ -638,6 +638,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E565 | offline-models | merged | enable local language models for offline translation, merged into build-configuration (2026-12-16) | |
 | E566 | paranoia-channels | active | keep chats hidden by paranoia mode out of the Channels search tab |  |
 | E598 | paranoia-gifts-subscriptions | active | hide own gifts, paid subscriptions and the stars rating in paranoia mode |  |
+| E599 | proxy-sponsor-stories | active | hide stories of the proxy sponsor channel together with its chat |  |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
