@@ -2,6 +2,8 @@ package desu.inugram.helpers.chat
 
 import desu.inugram.helpers.archive.ArchiveChatHistory
 import desu.inugram.helpers.archive.ArchiveCache
+import desu.inugram.helpers.archive.ArchiveExclusionHelper
+import desu.inugram.helpers.archive.ArchiveScope
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -146,6 +148,10 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.TYPING_SPOOF -> notEncrypted &&
                 TypingSpoofHelper.canSpoofTyping(activity.currentAccount, activity.dialogId)
             ChatMenuConfig.Item.CHAT_MARK_READ -> notEncrypted && GhostHelper.shouldSuppressRead(activity.dialogId, activity.currentAccount)
+            ChatMenuConfig.Item.DELETE_EXCLUSION ->
+                ArchiveExclusionHelper.canToggle(activity.currentAccount, activity.dialogId, ArchiveScope.Kind.DELETED)
+            ChatMenuConfig.Item.EDIT_EXCLUSION ->
+                ArchiveExclusionHelper.canToggle(activity.currentAccount, activity.dialogId, ArchiveScope.Kind.EDITED)
             ChatMenuConfig.Item.REGEX_CHAT_FILTERS,
             ChatMenuConfig.Item.SHOW_HIDDEN_MESSAGES -> activity.currentEncryptedChat == null
             else -> true
@@ -569,6 +575,10 @@ object ChatActionsHelper {
             ChatMenuConfig.Item.GO_TO_MESSAGE.id -> showGoToMessageDialog(activity)
             ChatMenuConfig.Item.DELETED_MESSAGES.id -> ArchiveChatHistory.open(activity, activity.dialogId, ArchiveChatHistory.KIND_DELETED)
             ChatMenuConfig.Item.EDITED_MESSAGES.id -> ArchiveChatHistory.open(activity, activity.dialogId, ArchiveChatHistory.KIND_EDITED)
+            ChatMenuConfig.Item.DELETE_EXCLUSION.id ->
+                ArchiveExclusionHelper.showDialog(activity, activity.currentAccount, activity.dialogId, ArchiveScope.Kind.DELETED)
+            ChatMenuConfig.Item.EDIT_EXCLUSION.id ->
+                ArchiveExclusionHelper.showDialog(activity, activity.currentAccount, activity.dialogId, ArchiveScope.Kind.EDITED)
             ChatMenuConfig.Item.STATISTICS.id -> {
                 val chat = activity.currentChat
                 if (chat != null) activity.presentFragment(StatisticActivity.create(chat, false))

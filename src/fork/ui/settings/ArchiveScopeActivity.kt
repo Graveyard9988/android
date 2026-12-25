@@ -34,7 +34,14 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
         for (id in entry.ids) items.add(UItem.asFilterChat(true, id))
         items.add(UItem.asCheck(CHECK_SECRET[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeSecret)).setChecked(entry.flags and ArchiveScope.FLAG_SECRET != 0))
         items.add(UItem.asCheck(CHECK_BOTS_IN_GROUPS[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeBotsInGroups)).setChecked(entry.flags and ArchiveScope.FLAG_BOT_IN_GROUP != 0))
-        items.add(UItem.asShadow(null))
+        items.add(UItem.asShadow(LocaleController.getString(R.string.InuArchiveScopeUserNote)))
+
+        val opposite = ArchiveScope.entry(kind, !never)
+        if (opposite.ids.isNotEmpty()) {
+            items.add(UItem.asHeader(LocaleController.getString(if (never) R.string.InuArchiveScopeAlways else R.string.InuArchiveScopeNever)))
+            for (id in opposite.ids) items.add(UItem.asFilterChat(true, id))
+            items.add(UItem.asShadow(null))
+        }
     }
 
     private fun typeRows(): List<Triple<Int, String, String>> = listOf(
@@ -62,7 +69,8 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.viewType == UniversalAdapter.VIEW_TYPE_FILTER_CHAT) {
             if (item.dialogId != 0L) {
-                update { ArchiveScope.Entry(it.flags, it.ids - item.dialogId) }
+                ArchiveScope.setOverride(kind, item.dialogId, ArchiveScope.Override.DEFAULT)
+                listView?.adapter?.update(true)
             } else {
                 update { ArchiveScope.Entry(it.flags and item.flags.inv(), it.ids) }
             }

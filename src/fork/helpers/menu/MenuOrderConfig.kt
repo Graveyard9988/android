@@ -183,6 +183,8 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
         REGEX_CHAT_FILTERS("regex_chat_filters", R.string.InuRegexChatFilters, R.drawable.msg_block2),
         DELETED_MESSAGES("deleted_messages", R.string.InuDeletedArchive, R.drawable.msg_delete),
         EDITED_MESSAGES("edited_messages", R.string.InuEditedArchive, R.drawable.msg_edit),
+        DELETE_EXCLUSION("delete_exclusion", R.string.InuDeleteExclusion, R.drawable.inu_delete_exclusion),
+        EDIT_EXCLUSION("edit_exclusion", R.string.InuEditExclusion, R.drawable.inu_edit_exclusion),
         GHOST_MODE("ghost_mode", R.string.InuGhostMode, R.drawable.inu_ghost),
         CHAT_EXPORT("chat_export", R.string.InuChatExport, R.drawable.msg_share_solar),
         CHAT_PROXY("chat_proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
@@ -205,6 +207,7 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
         val isEntinyMenuItem: Boolean
             get() = when (this) {
                 CLEAR_DELETED, TYPING_SPOOF, REGEX_CHAT_FILTERS, DELETED_MESSAGES, EDITED_MESSAGES,
+                DELETE_EXCLUSION, EDIT_EXCLUSION,
                 GHOST_MODE, CHAT_LOCAL_NAME, CHAT_MARK_READ, SHOW_HIDDEN_MESSAGES -> true
                 else -> false
             }
@@ -217,6 +220,8 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
                 SILENT_BROADCAST -> InuConfig.NOTIFY_BELL_IN_MENU.value
                 BUSINESS_BOT -> InuConfig.HIDE_BUSINESS_BOT_BANNER.value
                 REGEX_CHAT_FILTERS -> InuConfig.REGEX_FILTER_ENABLED.value
+                DELETE_EXCLUSION -> InuConfig.SAVE_DELETED_MESSAGES.value
+                EDIT_EXCLUSION -> InuConfig.SAVE_EDITED_MESSAGES.value
                 ACTIONS -> InuConfig.PLUGINS_ENABLED.value
                 else -> true
             }
