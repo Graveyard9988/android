@@ -24,7 +24,6 @@ internal object ChatSchemas {
             link(R.string.InuForwardAndReplies, R.drawable.msg_forward, slug = "chat-forwarding-open") { SchemaPageActivity(CHAT_FORWARDING) }
             link(R.string.InuChatReactionsStickers, R.drawable.entiny_smile, slug = "chat-reactions-stickers-open") { SchemaPageActivity(CHAT_REACTIONS_STICKERS) }
             link(R.string.InuChatLinksSearch, R.drawable.entiny_link, slug = "chat-links-search-open") { SchemaPageActivity(CHAT_LINKS_SEARCH) }
-            toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
             link(R.string.InuChatFilters, R.drawable.entiny_regex_filter, slug = "chat-filters-open") { SchemaPageActivity(CHAT_FILTERS) }
         }
     }
@@ -180,6 +179,7 @@ internal object ChatSchemas {
             )
             toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
             toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
+            toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
         }
     }
 
