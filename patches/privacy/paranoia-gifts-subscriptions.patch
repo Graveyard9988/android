@@ -1,0 +1,173 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
+index 5b2533a28a..fb0f63dca7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
+@@ -770,7 +770,7 @@ public class ChatThemeController extends BaseController {
+         final boolean withGifts = TLObject.hasFlag(flags, THEME_LIST_WITH_GIFTS);
+ 
+         final List<EmojiThemes> result = new ArrayList<>();
+-        if (withGifts && giftsThemeList.themes != null) {
++        if (withGifts && giftsThemeList.themes != null && !desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(currentAccount, 0)) {
+             result.addAll(giftsThemeList.themes);
+         }
+ 
+@@ -793,7 +793,7 @@ public class ChatThemeController extends BaseController {
+     }
+ 
+     public boolean isGiftThemesFullyLoaded() {
+-        return giftsThemeList.completed;
++        return giftsThemeList.completed || desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(currentAccount, 0);
+     }
+ 
+     private void requestNextChatThemes(ResultCallback<Void> callback) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index 54ffe2631a..956b53bb77 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -5247,7 +5247,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+ 
+     public boolean drawAvatarOverlays(Canvas canvas) {
+         boolean needInvalidate = false, stars = false;
+-        if (chat != null && (chat.flags2 & 2048) != 0) {
++        if (chat != null && (chat.flags2 & 2048) != 0 && !desu.inugram.helpers.security.ParanoiaHelper.shouldHideStars(false)) {
+             stars = true;
+             float bottom =  avatarImage.getImageY2();
+             float right = avatarImage.getImageX2();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index a25f63fabe..6e9543a29d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -20869,7 +20869,7 @@ public class ChatActivity extends BaseFragment implements
+         if (avatarContainer != null) {
+             avatarContainer.setCommunityItemVisible(currentChat != null && currentChat.linked_community_id != 0
+                 || currentUser != null && currentUser.linked_community_id != 0);
+-            avatarContainer.setStars(currentChat != null && (currentChat.flags2 & 2048) != 0, animated);
++            avatarContainer.setStars(currentChat != null && (currentChat.flags2 & 2048) != 0 && !desu.inugram.helpers.security.ParanoiaHelper.shouldHideStars(false), animated);
+             if (currentEncryptedChat != null) {
+                 avatarContainer.setTime(currentEncryptedChat.ttl, animated);
+             } else if (userInfo != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+index 7632f5e380..7f01b6018f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
+@@ -1693,7 +1693,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+             this.initialTab = TAB_STORIES;
+         } else if (main_tab instanceof TLRPC.TL_profileTabPosts && (isStoriesView() || !desu.inugram.InuConfig.HIDE_PROFILE_STORIES_TAB.getValue()) && (userInfo != null && userInfo.stories_pinned_available && !desu.inugram.helpers.security.ParanoiaHelper.hidesStoriesOf(parent.getCurrentAccount(), userInfo.id) || chatInfo != null && chatInfo.stories_pinned_available || isStoriesView())) {
+             this.initialTab = TAB_STORIES;
+-        } else if (main_tab instanceof TLRPC.TL_profileTabGifts && (userInfo != null && userInfo.stargifts_count > 0 || chatInfo != null && chatInfo.stargifts_count > 0)) {
++        } else if (main_tab instanceof TLRPC.TL_profileTabGifts && (userInfo != null && userInfo.stargifts_count > 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(parent.getCurrentAccount(), userInfo.id) || chatInfo != null && chatInfo.stargifts_count > 0)) {
+             this.initialTab = TAB_GIFTS;
+         } else if (main_tab instanceof TLRPC.TL_profileTabFiles && (hasMedia[1] == -1 || hasMedia[1] > 0)) {
+             this.initialTab = TAB_FILES;
+@@ -1707,7 +1707,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+             this.initialTab = TAB_VOICE;
+         } else if (!inuPreferMediaTab && (userInfo != null && userInfo.stories_pinned_available && !desu.inugram.helpers.security.ParanoiaHelper.hidesStoriesOf(parent.getCurrentAccount(), userInfo.id) || chatInfo != null && chatInfo.stories_pinned_available || isStoriesView())) {
+             this.initialTab = getInitialTab();
+-        } else if (!inuPreferMediaTab && (userInfo != null && userInfo.stargifts_count > 0 || chatInfo != null && chatInfo.stargifts_count > 0)) {
++        } else if (!inuPreferMediaTab && (userInfo != null && userInfo.stargifts_count > 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(parent.getCurrentAccount(), userInfo.id) || chatInfo != null && chatInfo.stargifts_count > 0)) {
+             this.initialTab = TAB_GIFTS;
+         } else if (initialTab != -1 && topicId == 0) {
+             this.initialTab = initialTab;
+@@ -6987,7 +6987,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+         boolean hasEditBotPreviews = user != null && user.bot && user.bot_has_main_app && user.bot_can_edit;
+         boolean hasBotPreviews = user != null && user.bot && !user.bot_can_edit && (userInfo != null && userInfo.bot_info != null && userInfo.bot_info.has_preview_medias) && !hasEditBotPreviews;
+         boolean hasStories = (isStoriesView() || !desu.inugram.InuConfig.HIDE_PROFILE_STORIES_TAB.getValue()) && (DialogObject.isUserDialog(dialog_id) || DialogObject.isChatDialog(dialog_id)) && !DialogObject.isEncryptedDialog(dialog_id) && (userInfo != null && userInfo.stories_pinned_available && !desu.inugram.helpers.security.ParanoiaHelper.hidesStoriesOf(profileActivity.getCurrentAccount(), userInfo.id) || info != null && info.stories_pinned_available || isStoriesView()) && includeStories();
+-        boolean hasGifts = !desu.inugram.InuConfig.HIDE_PROFILE_GIFTS_TAB.getValue() && giftsContainer != null && (userInfo != null && userInfo.stargifts_count > 0 || info != null && info.stargifts_count > 0);
++        boolean hasGifts = !desu.inugram.InuConfig.HIDE_PROFILE_GIFTS_TAB.getValue() && giftsContainer != null && (userInfo != null && userInfo.stargifts_count > 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(profileActivity.getCurrentAccount(), userInfo.id) || info != null && info.stargifts_count > 0);
+         final TLRPC.ProfileTab main_tab = info != null ? info.main_tab : userInfo != null ? userInfo.main_tab : null;
+         int changed = 0;
+         if (wasReordering != scrollSlidingTextTabStrip.isReordering()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 2f556e1d4a..75534186a9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -4191,7 +4191,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         int initialTab = -1;
+         if (openCommonChats) {
+             initialTab = SharedMediaLayout.TAB_COMMON_GROUPS;
+-        } else if (openGifts && (userInfo != null && userInfo.stargifts_count > 0 || chatInfo != null && chatInfo.stargifts_count > 0)) {
++        } else if (openGifts && (userInfo != null && userInfo.stargifts_count > 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(currentAccount, userInfo.id) || chatInfo != null && chatInfo.stargifts_count > 0)) {
+             initialTab = SharedMediaLayout.TAB_GIFTS;
+             openedGifts = true;
+         } else if (openSimilar) {
+@@ -6173,7 +6173,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         checkPhotoDescriptionAlpha();
+         avatarContainer2.addView(animatedStatusView);
+ 
+-        if (!desu.inugram.InuConfig.HIDE_STARS_RATING.getValue()) {
++        if (!desu.inugram.InuConfig.HIDE_STARS_RATING.getValue() && !desu.inugram.helpers.security.ParanoiaHelper.hidesRatingOf(currentAccount, userId)) {
+         ratingView = new StarRatingView(context);
+         ratingView.setLayoutParams(LayoutHelper.createFrame(32, 32, Gravity.LEFT, 109 - 6, -2, 0, 0));
+         ratingView.setResourcesProvider(resourcesProvider);
+@@ -11919,7 +11919,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (!hasMedia && userInfo != null && userInfo.bot_info != null) {
+             hasMedia = userInfo.bot_info.has_preview_medias;
+         }
+-        if (!hasMedia && (userInfo != null && userInfo.stargifts_count > 0 || chatInfo != null && chatInfo.stargifts_count > 0)) {
++        if (!hasMedia && (userInfo != null && userInfo.stargifts_count > 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(currentAccount, userInfo.id) || chatInfo != null && chatInfo.stargifts_count > 0)) {
+             hasMedia = true;
+         }
+         if (!hasMedia && chatInfo != null) {
+@@ -12770,7 +12770,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         fallbackImage.setImage(ImageLocation.getForPhoto(smallSize, getUserInfo().fallback_photo), "50_50", (Drawable) null, 0, null, UserConfig.getInstance(currentAccount).getCurrentUser(), 0);
+                     }
+                 } else {
+-                    if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0) {
++                    if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesRatingOf(currentAccount, userId)) {
+                         newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
+                     } else {
+                         if (desu.inugram.helpers.security.GhostHelper.isGhostActive() && desu.inugram.InuConfig.GHOST_PRESENCE_MODE.getValue() == desu.inugram.InuConfig.GhostPresenceModeItem.HIDDEN) {
+@@ -12937,7 +12937,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             if (userId == UserConfig.getInstance(currentAccount).clientUserId) {
+                 if (hasFallbackPhoto) {
+                     // the status is hidden over the fallback photo, which the description explains
+-                    if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0) {
++                    if (userInfo != null && userInfo.stars_rating != null && userInfo.stars_rating.stars < 0 && !desu.inugram.helpers.security.ParanoiaHelper.hidesRatingOf(currentAccount, userId)) {
+                         newString2 = getString(R.string.StarRatingLevelNegative).toLowerCase(Locale.ROOT);
+                     } else {
+                         newString2 = LocaleController.getString(R.string.Online);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsController.java
+index 270c0ff7b6..7f585d81e4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarsController.java
+@@ -692,6 +692,7 @@ public class StarsController {
+             subscriptionsLoading = false;
+             if (res instanceof TL_stars.StarsStatus) {
+                 TL_stars.StarsStatus r = (TL_stars.StarsStatus) res;
++                desu.inugram.helpers.security.ParanoiaHelper.filterStarsStatus(ton, r);
+                 MessagesController.getInstance(currentAccount).putUsers(r.users, false);
+                 MessagesController.getInstance(currentAccount).putChats(r.chats, false);
+ 
+@@ -714,7 +715,7 @@ public class StarsController {
+     public final ArrayList<TL_stars.StarsSubscription> insufficientSubscriptions = new ArrayList<>();
+     private boolean insufficientSubscriptionsLoading;
+     public void loadInsufficientSubscriptions() {
+-        if (insufficientSubscriptionsLoading) return;
++        if (insufficientSubscriptionsLoading || desu.inugram.helpers.security.ParanoiaHelper.shouldHideStars(ton)) return;
+         insufficientSubscriptionsLoading = true;
+         TL_stars.TL_getStarsSubscriptions req = new TL_stars.TL_getStarsSubscriptions();
+         req.peer = new TLRPC.TL_inputPeerSelf();
+@@ -3213,6 +3214,11 @@ public class StarsController {
+ 
+         public void load() {
+             if (loading || loaded) return;
++            if (desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(currentAccount, dialogId)) {
++                loaded = true;
++                AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftCollectionsLoaded, dialogId, GiftsCollections.this));
++                return;
++            }
+ 
+             loading = true;
+ 
+@@ -3776,6 +3782,11 @@ public class StarsController {
+ 
+         public void load() {
+             if (loading || endReached) return;
++            if (desu.inugram.helpers.security.ParanoiaHelper.hidesGiftsOf(currentAccount, dialogId)) {
++                endReached = true;
++                AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftsLoaded, dialogId, GiftsList.this));
++                return;
++            }
+ 
+             boolean first = lastOffset == null;
+             loading = true;
