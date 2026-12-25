@@ -289,6 +289,7 @@ class FeedChatHost(
     }
 
     fun onPageDownClicked(inCaseLoading: Runnable?) {
+        if (integration.jumpToUnloadedNewest()) return
         if (integration.scrollToUnreadDividerIfAbove()) return
         integration.settleUnreadDivider()
         chat.scrollToLastMessage(true, false, inCaseLoading)

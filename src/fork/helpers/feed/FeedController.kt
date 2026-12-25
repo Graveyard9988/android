@@ -762,6 +762,8 @@ class FeedController private constructor(
         return true
     }
 
+    fun hasUnloadedNewer(): Boolean = hasMoreNewer
+
     fun canPageNewer(): Boolean = hasMoreNewer && !loadingNewer && !store.getNewestCursor().isEmpty()
 
     fun markAllRead() {
@@ -798,6 +800,8 @@ class FeedController private constructor(
 
     fun saveScrollPosition(dialogId: Long, messageId: Int, offsetTop: Int) =
         FeedUpdatesHelper.saveScrollPosition(currentAccount, dialogId, messageId, offsetTop)
+
+    fun clearScrollPosition() = FeedUpdatesHelper.clearScrollPosition(currentAccount)
 
     fun setUiActive(active: Boolean) {
         if (!active) {
