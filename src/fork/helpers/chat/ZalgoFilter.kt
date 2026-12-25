@@ -54,7 +54,7 @@ object ZalgoFilter {
         if (start >= 0) cut(start, text.length)
     }
 
-    private fun isCombining(c: Char): Boolean =
+    internal fun isCombining(c: Char): Boolean =
         c in '̀'..'ͯ' || c in '᪰'..'᫿' || c in '᷀'..'᷿' || (c in '⃐'..'⃿' && c != '⃣') || c in '︠'..'︯'
 
     private const val ZALGO_KEEP = 2

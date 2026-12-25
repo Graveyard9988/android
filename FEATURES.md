@@ -1719,7 +1719,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I508 | edit-pending-messages | active | edit text messages that are still sending |  |
 | I509 | album-caption-quotes | active | fix caption quotes in albums: width, clipping, touch, press animation |  |
 | I510 | widget-png-bounds | active | bound widget PNG decoding against hostile chunk lengths and deflate bombs |  |
-| I511 | zalgo-cap | active | cap combining marks at 2 per character like desktop |  |
+| I511 | zalgo-cap | active | cap combining diacritics at 2 per character like desktop, marks of real scripts are kept |  |
 | I512 | paste-image-caption | active | keep input text as caption when pasting an image |  |
 | I513 | network-state-latch | active | re-check network on default network callback so accounts don't stay waiting for network |  |
 | I514 | search-unread-counter | active | fix unread counter alignment in search results |  |
