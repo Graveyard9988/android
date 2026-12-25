@@ -4031,3 +4031,8 @@ message = "Hide stories of the proxy sponsor channel together with its chat."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-25T11:58:22+02:00"
 message = "Shorten long messages and captions with an inline show more link."
+
+[patches."archive/disable-deleted-replies.patch"]
+author = "KMohZaid 68484509+KMohZaid@users.noreply.github.com"
+date = "2026-12-25T18:08:49Z"
+message = "Disable local replies and quotes to kept deleted messages when the setting is enabled."

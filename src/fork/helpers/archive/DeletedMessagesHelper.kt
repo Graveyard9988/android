@@ -129,6 +129,24 @@ object DeletedMessagesHelper {
         return isKept(msg.currentAccount, msg.getDialogId(), msg.id)
     }
 
+    @JvmStatic
+    fun isReplyDisabled(msg: MessageObject?): Boolean {
+        if (!InuConfig.DISABLE_DELETED_REPLIES.value || msg == null) return false
+        return isKept(msg)
+    }
+
+    @JvmStatic
+    fun isReplyDisabled(
+        replyToMsg: MessageObject?,
+        replyQuote: org.telegram.ui.ChatActivity.ReplyQuote?,
+        replyToTopMsg: MessageObject?,
+    ): Boolean {
+        if (!InuConfig.DISABLE_DELETED_REPLIES.value) return false
+        val quoteMsg = replyQuote?.message
+        if (quoteMsg != null && quoteMsg !== replyToTopMsg && isKept(quoteMsg)) return true
+        return replyToMsg != null && replyToMsg !== replyToTopMsg && isKept(replyToMsg)
+    }
+
     private fun archiveMessage(account: Int, dialogId: Long, message: TLRPC.Message?): Boolean {
         if (!shouldArchive(account, dialogId, message)) return false
         persist(account, dialogId, message!!.id, archiveText(message.message, message), message.date, message)

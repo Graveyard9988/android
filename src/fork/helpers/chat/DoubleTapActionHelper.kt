@@ -2,6 +2,7 @@ package desu.inugram.helpers.chat
 
 import android.view.View
 import desu.inugram.InuConfig
+import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.translate.TranslateHelper
 import org.telegram.messenger.ChatObject
@@ -120,7 +121,8 @@ object DoubleTapActionHelper {
         }
 
         return when (action) {
-            DoubleTapAction.REPLY -> activity.chatMode != ChatActivity.MODE_WELCOME_MESSAGES && message.id > 0
+            DoubleTapAction.REPLY -> activity.chatMode != ChatActivity.MODE_WELCOME_MESSAGES &&
+                message.id > 0 && !DeletedMessagesHelper.isReplyDisabled(message)
             DoubleTapAction.EDIT -> message.canEditMessage(activity.currentChat)
             DoubleTapAction.DELETE -> message.canDeleteMessage(activity.isInScheduleMode, activity.currentChat)
             DoubleTapAction.SAVE -> !message.messageOwner.noforwards &&

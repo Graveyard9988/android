@@ -953,6 +953,7 @@ object InuConfig {
     @JvmField val SAVE_DELETED_BOTS = flag("save_deleted_bots")
     @JvmField val SAVE_DELETED_SECRET = flag("save_deleted_secret")
     @JvmField val SAVE_DELETED_OWN = flag("save_deleted_own")
+    @JvmField val DISABLE_DELETED_REPLIES = flag("disable_deleted_replies")
     @JvmField val KEEP_REMOVED_CHATS = flag("keep_removed_chats")
     @JvmField val ALLOW_FORWARD_RESTRICTED = flag("allow_forward_restricted")
     @JvmField val ALLOW_SCREENSHOTS = flag("allow_screenshots")
