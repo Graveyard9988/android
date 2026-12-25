@@ -238,7 +238,7 @@ object RestrictedFeaturesHelper {
             if (album.size > 1) {
                 val newGroupId = Utilities.random.nextLong()
                 album.forEachIndexed { i, params ->
-                    params.params = HashMap<String, String>().apply {
+                    params.params = (params.params ?: HashMap<String, String>()).apply {
                         put("groupId", newGroupId.toString())
                         if (i == album.size - 1) put("final", "1")
                     }
