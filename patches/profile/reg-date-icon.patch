@@ -1,12 +1,30 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7bc8096390..0131a55531 100644
+index 7bc8096390..d31222ffe8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -14912,6 +14912,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          detailCell.setImage(null);
                          detailCell.setImageClickListener(null);
                      }
-+                    if (position == inu_idRow) ProfileHelper.bindRegDateIcon(ProfileActivity.this, detailCell, dontApplyPeerColor(getContentColor(Theme.key_actionBarDefaultIcon), false), userId, chatId);
++                    if (position == inu_idRow) inu_regDateIcon = ProfileHelper.bindRegDateIcon(ProfileActivity.this, detailCell, dontApplyPeerColor(getContentColor(Theme.key_switch2TrackChecked), false), userId, chatId);
                      detailCell.setTag(position);
                      detailCell.textView.setLoading(loadingSpan);
                      detailCell.valueTextView.setLoading(loadingSpan);
+@@ -18328,6 +18329,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     }
+ 
+     private Drawable giftRowIconDrawable, qrRowIconDrawable, editColorLockedIcon;
++    private Drawable inu_regDateIcon;
+     private ColoredImageSpan unofficialRiskSpan;
+     private final int[] lastExtraColors = new int[7];
+ 
+@@ -18353,6 +18355,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             if (qrRowIconDrawable != null) {
+                 lastExtraColors[4] = setFilterIfChanged(qrRowIconDrawable, dontApplyPeerColor(getContentColor(Theme.key_actionBarDefaultIcon), false), lastExtraColors[4], PorterDuff.Mode.MULTIPLY);
+             }
++            if (inu_regDateIcon != null) {
++                inu_regDateIcon.setColorFilter(new PorterDuffColorFilter(dontApplyPeerColor(getContentColor(Theme.key_switch2TrackChecked), false), PorterDuff.Mode.MULTIPLY));
++            }
+             if (editColorLockedIcon != null) {
+                 lastExtraColors[5] = setFilterIfChanged(editColorLockedIcon, getThemedColor(Theme.key_actionBarDefaultSubmenuItemIcon), lastExtraColors[5], PorterDuff.Mode.SRC_IN);
+             }

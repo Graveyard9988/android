@@ -726,13 +726,14 @@ object ProfileHelper {
         !shouldShowIdRow() && hasRegDate(userId, chat)
 
     @JvmStatic
-    fun bindRegDateIcon(fragment: BaseFragment, cell: TextDetailCell, color: Int, userId: Long, chatId: Long) {
+    fun bindRegDateIcon(fragment: BaseFragment, cell: TextDetailCell, color: Int, userId: Long, chatId: Long): Drawable? {
         val chat = if (chatId != 0L) fragment.messagesController.getChat(chatId) else null
-        if (!hasRegDate(userId, chat) || getRegDateValue(userId, chat).isEmpty()) return
-        val icon = ContextCompat.getDrawable(cell.context, R.drawable.msg_calendar2)?.mutate() ?: return
+        if (!hasRegDate(userId, chat) || getRegDateValue(userId, chat).isEmpty()) return null
+        val icon = ContextCompat.getDrawable(cell.context, R.drawable.msg_calendar2)?.mutate() ?: return null
         icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY)
         cell.setImage(icon, LocaleController.getString(R.string.InuProfileRegDate))
         cell.setImageClickListener { showRegDate(fragment, userId, chatId) }
+        return icon
     }
 
     private fun showRegDate(fragment: BaseFragment, userId: Long, chatId: Long) {
@@ -741,9 +742,7 @@ object ProfileHelper {
         if (value.isEmpty()) return
         val title = if (userId != 0L) LocaleController.getString(R.string.InuProfileRegDateApprox)
         else getRegDateSubtitle(userId, chat, null)
-        BulletinFactory.of(fragment).createSimpleBulletin(
-            title, value.removePrefix("~ "), LocaleController.getString(R.string.Copy),
-        ) { copyRegDate(fragment, value) }.show()
+        BulletinFactory.of(fragment).createSimpleBulletin(title, value.removePrefix("~ ")).show()
     }
 
     private fun copyRegDate(fragment: BaseFragment, value: String) {
