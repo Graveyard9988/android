@@ -31,14 +31,12 @@ internal object RestrictedReferenceSender {
         "USER_BANNED_IN_CHANNEL", "PEER_ID_INVALID", "TOPIC_CLOSED",
     )
 
-    private val rejectedSources = ConcurrentHashMap<String, Long>()
-    private val failedMessages = ConcurrentHashMap.newKeySet<String>()
+    private val failedMessages = ConcurrentHashMap<String, Long>()
     private val uploadingPhotos = ConcurrentHashMap<String, Long>()
 
     fun resetSlot(account: Int) {
         val prefix = "$account:"
-        rejectedSources.keys.removeAll { it.startsWith(prefix) }
-        failedMessages.removeAll { it.startsWith(prefix) }
+        failedMessages.keys.removeAll { it.startsWith(prefix) }
         uploadingPhotos.keys.removeAll { it.startsWith(prefix) }
     }
 
@@ -58,6 +56,7 @@ internal object RestrictedReferenceSender {
         threadMsg: MessageObject?,
         mono: Long,
         hideCaption: Boolean,
+        transfers: ForwardTransfers?,
     ): List<MessageObject> {
         if (!InuHooks.isCurrentSlot(account, generation)) return emptyList()
         if (scheduleRepeatPeriod != 0) return batch
@@ -65,25 +64,32 @@ internal object RestrictedReferenceSender {
         val units = splitUnits(batch)
         for ((index, unit) in units.withIndex()) {
             if (!InuHooks.isCurrentSlot(account, generation)) return emptyList()
-            val copies = unit.mapNotNull { sentCopy(account, it) ?: awaitPhotoCopy(account, generation, it) }
-            if (copies.size == unit.size && sendUnit(account, generation, unit, copies, true, peer, notify, scheduleDate, threadMsg, mono, hideCaption)) continue
+            val copies = unit.mapNotNull { msg ->
+                transfers?.media(msg)?.let { sent ->
+                    val media = sent.media
+                    referenceInput(msg, media?.photo as? TLRPC.TL_photo, media?.document as? TLRPC.TL_document)
+                        ?.let { Reference(it, MessageObject(account, sent, false, false)) }
+                } ?: sentCopy(account, msg) ?: if (transfers == null) awaitPhotoCopy(account, generation, msg) else null
+            }
+            if (!InuHooks.isCurrentSlot(account, generation)) return emptyList()
+            if (copies.size == unit.size && sendUnit(account, generation, unit, copies, true, peer, notify, scheduleDate, threadMsg, mono, hideCaption, transfers)) continue
             val sources = unit.mapNotNull { sourceReference(it) }
             // entiny: one unit falling back sends the rest through the download path too, so the order stays
-            if (!isEligible(account, generation, unit) || !sendUnit(account, generation, unit, sources, false, peer, notify, scheduleDate, threadMsg, mono, hideCaption)) {
+            if (!isEligible(account, generation, unit) || !sendUnit(account, generation, unit, sources, false, peer, notify, scheduleDate, threadMsg, mono, hideCaption, transfers)) {
                 return units.drop(index).flatten()
             }
         }
         return emptyList()
     }
 
-    private fun splitUnits(batch: List<MessageObject>): List<List<MessageObject>> {
+    fun splitUnits(batch: List<MessageObject>): List<List<MessageObject>> {
         val units = ArrayList<List<MessageObject>>()
         var index = 0
         while (index < batch.size) {
             val groupId = batch[index].groupId
             var end = index + 1
             if (groupId != 0L) {
-                while (end < batch.size && batch[end].groupId == groupId && end - index < MAX_ALBUM) end++
+                while (end < batch.size && batch[end].groupId == groupId && batch[end].dialogId == batch[index].dialogId && end - index < MAX_ALBUM) end++
             }
             units.add(batch.subList(index, end))
             index = end
@@ -91,16 +97,13 @@ internal object RestrictedReferenceSender {
         return units
     }
 
-    private fun sourceKey(account: Int, generation: Long, message: MessageObject) = "$account:$generation:${message.dialogId}"
-
     private fun messageKey(account: Int, generation: Long, message: MessageObject) = "$account:$generation:${message.dialogId}:${message.id}"
 
     private fun isEligible(account: Int, generation: Long, unit: List<MessageObject>): Boolean {
         val now = SystemClock.uptimeMillis()
         return unit.all { msg ->
-            val rejectedAt = rejectedSources[sourceKey(account, generation, msg)]
+            val rejectedAt = failedMessages[messageKey(account, generation, msg)]
             (rejectedAt == null || now - rejectedAt > REJECT_TTL_MS) &&
-                !failedMessages.contains(messageKey(account, generation, msg)) &&
                 isReusable(msg) && sourceReference(msg) != null
         }
     }
@@ -112,14 +115,14 @@ internal object RestrictedReferenceSender {
 
     fun sentCopyKey(message: MessageObject): String? {
         if (!isReusable(message)) return null
-        val media = message.messageOwner.media
+        val media = message.messageOwner.media ?: return null
         (media.photo as? TLRPC.TL_photo)?.let { return "inu_copy_photo_${it.id}" }
         return (media.document as? TLRPC.TL_document)?.let { "inu_copy_document_${it.id}" }
     }
 
     private fun sentCopy(account: Int, message: MessageObject): Reference? {
         val key = sentCopyKey(message) ?: return null
-        val types = if (message.messageOwner.media.photo is TLRPC.TL_photo) {
+        val types = if (message.messageOwner.media?.photo is TLRPC.TL_photo) {
             intArrayOf(MessagesStorage.SENT_FILE_TYPE_PHOTO)
         } else {
             intArrayOf(MessagesStorage.SENT_FILE_TYPE_AUDIO, MessagesStorage.SENT_FILE_TYPE_VIDEO)
@@ -212,6 +215,7 @@ internal object RestrictedReferenceSender {
         threadMsg: MessageObject?,
         mono: Long,
         hideCaption: Boolean,
+        transfers: ForwardTransfers?,
     ): Boolean {
         if (references.size != unit.size) return false
         val inputs = references.map { it.input }
@@ -270,38 +274,44 @@ internal object RestrictedReferenceSender {
             }
         }
 
-        var outcome = send(account, generation, request)
+        var outcome = send(account, generation, request, transfers, scheduleDate)
         if (!outcome.sent && outcome.errorText != null && FileRefController.isFileRefError(outcome.errorText)) {
-            if (refreshReferences(account, generation, references)) outcome = send(account, generation, request)
+            if (refreshReferences(account, generation, references)) outcome = send(account, generation, request, transfers, scheduleDate)
         }
         if (!InuHooks.isCurrentSlot(account, generation)) return false
         if (outcome.sent) return true
         // entiny: timeouts and empty responses may still have landed, so a resend would duplicate the post
-        if (outcome.errorText == TIMEOUT_ERROR || outcome.errorText == NO_RESPONSE_ERROR) return true
+        if (outcome.errorText == TIMEOUT_ERROR || outcome.errorText == NO_RESPONSE_ERROR) {
+            transfers?.markFailed()
+            return true
+        }
         Log.d(TAG, "reference send refused: ${outcome.errorText}")
-        // entiny: a refused copy says nothing about the source chat, the next upload replaces it
-        if (copies) return false
-        if (outcome.errorText != null && FileRefController.isFileRefError(outcome.errorText)) {
-            unit.forEach { failedMessages.add(messageKey(account, generation, it)) }
-        } else if (isSourceRefusal(outcome.errorText)) {
-            // entiny: a refusal about the source usually means the whole chat is protected, so stop trying it for a while
-            rejectedSources[sourceKey(account, generation, unit[0])] = SystemClock.uptimeMillis()
+        val error = outcome.errorText
+        if (transfers != null && error != null && (error.startsWith("FLOOD_WAIT") || error in DESTINATION_ERRORS)) {
+            transfers.reportFailure()
+            return true
+        }
+        if (!copies && error != null && (error == "CHAT_FORWARDS_RESTRICTED" || FileRefController.isFileRefError(error))) {
+            val now = SystemClock.uptimeMillis()
+            failedMessages.entries.removeAll { now - it.value >= REJECT_TTL_MS }
+            unit.forEach { failedMessages[messageKey(account, generation, it)] = now }
         }
         return false
     }
 
-    // entiny: destination rights, rate limits and lost responses say nothing about the source chat
-    private fun isSourceRefusal(text: String?): Boolean {
-        if (text == null || text == NO_RESPONSE_ERROR) return false
-        return !text.startsWith("FLOOD_WAIT") && text !in DESTINATION_ERRORS
-    }
-
-    private fun send(account: Int, generation: Long, request: TLObject): Outcome {
+    private fun send(account: Int, generation: Long, request: TLObject, transfers: ForwardTransfers?, scheduleDate: Int): Outcome {
         if (!InuHooks.isCurrentSlot(account, generation)) return Outcome(false, null)
         val latch = CountDownLatch(1)
         var sent = false
         var errorText: String? = null
         val connection = ConnectionsManager.getInstance(account)
+        if (transfers != null && scheduleDate > 0) {
+            val target = transfers.date(scheduleDate)
+            when (request) {
+                is TLRPC.TL_messages_sendMedia -> request.schedule_date = target
+                is TLRPC.TL_messages_sendMultiMedia -> request.schedule_date = target
+            }
+        }
         val requestId = connection.sendRequest(request) { response, error ->
             if (!InuHooks.isCurrentSlot(account, generation)) {
                 latch.countDown()

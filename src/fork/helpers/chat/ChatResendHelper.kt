@@ -272,13 +272,15 @@ internal object ChatResendHelper {
         requireLocalMedia: Boolean = false,
         allowRich: Boolean = false,
         preserveMediaSpoilers: Boolean = false,
+        onPrepared: ((SendMessagesHelper.SendMessageParams) -> Unit)? = null,
+        stickerScheduleDate: (() -> Int)? = null,
     ): Runnable? {
         if (target.isAnyKindOfSticker) {
             // entiny: stickers in public sets can be referenced by ID even in protected chats without re-upload
             return Runnable {
                 helper.sendSticker(
                     target.document, null, did, replyTo, threadMsg, null, quote, null,
-                    notify, scheduleDate, scheduleRepeatPeriod, false, target, sendMessageChatArguments, payStars, mono, suggest,
+                    notify, stickerScheduleDate?.invoke() ?: scheduleDate, scheduleRepeatPeriod, false, target, sendMessageChatArguments, payStars, mono, suggest,
                 )
             }
         }
@@ -291,6 +293,7 @@ internal object ChatResendHelper {
         params.suggestionParams = suggest
         params.payStars = payStars
         if (preserveMediaSpoilers) params.hasMediaSpoilers = target.messageOwner.media?.spoiler == true
+        onPrepared?.invoke(params)
         return Runnable { helper.sendMessage(params) }
     }
 
