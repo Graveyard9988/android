@@ -16,6 +16,7 @@ import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.dialogs.FolderHelper
 import desu.inugram.helpers.feed.FeedMessageUtils
+import desu.inugram.helpers.menu.ForwardProButtonsConfig
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.security.PasscodeHelper
 import desu.inugram.helpers.vibration.VibrationHelper
@@ -345,28 +346,51 @@ object ForwardProHelper {
                 return refreshState
             }
 
-            if (accounts.size > 1) {
-                buttons.addView(accountChip(alert, textColor), if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
+            for (entry in InuConfig.FORWARD_PRO_BUTTONS.value) {
+                when (entry.item) {
+                    ForwardProButtonsConfig.Item.SENDER -> {
+                        button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardWithoutAuthor, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor; destinations?.save("sender", hideAuthor) }
+                    }
+                    ForwardProButtonsConfig.Item.CAPTION -> {
+                        button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardWithoutCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption; destinations?.save("caption", hideCaption) }
+                    }
+                    ForwardProButtonsConfig.Item.EDIT -> {
+                        refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.Edit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
+                    }
+                    ForwardProButtonsConfig.Item.ACCOUNT -> {
+                        if (accounts.size > 1) {
+                            buttons.addView(accountChip(alert, textColor), if (LocaleController.isRTL) 0 else -1, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 36, 3f, 0f, 3f, 0f))
+                        }
+                    }
+                    ForwardProButtonsConfig.Item.LINKS -> {
+                        button(InuConfig.FORWARD_PRO_LINKS.value && !across, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks; destinations?.save("links", stripLinks) }
+                    }
+                    ForwardProButtonsConfig.Item.NO_PREVIEW -> {
+                        refreshPreview = button(InuConfig.FORWARD_PRO_NO_PREVIEW.value && !across, R.string.InuForwardProNoPreview, R.drawable.msg_link, { noPreview }) {
+                            noPreview = !noPreview
+                            saveOption("noPreview", noPreview)
+                        }
+                    }
+                    ForwardProButtonsConfig.Item.ALBUM -> {
+                        button(showAlbum, if (singleAlbum) R.string.InuForwardProSeparate else R.string.InuForwardProAlbum,
+                            R.drawable.msg_photos, { regroup }) { regroup = !regroup; saveOption(albumOption, regroup) }
+                    }
+                    ForwardProButtonsConfig.Item.SILENT -> {
+                        button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent; destinations?.save("silent", silent) }
+                    }
+                    ForwardProButtonsConfig.Item.COMMENT_ORDER -> {
+                        button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
+                            sendCommentLast = !commentAfter
+                            destinations?.save("commentLast", sendCommentLast)
+                        }
+                    }
+                    ForwardProButtonsConfig.Item.COMMENT_FORMAT -> {
+                        button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
+                            formatComment(alert)
+                        }
+                    }
+                }
             }
-
-            refreshPreview = button(InuConfig.FORWARD_PRO_NO_PREVIEW.value && !across, R.string.InuForwardProNoPreview, R.drawable.msg_link, { noPreview }) {
-                noPreview = !noPreview
-                saveOption("noPreview", noPreview)
-            }
-            button(showAlbum, if (singleAlbum) R.string.InuForwardProSeparate else R.string.InuForwardProAlbum,
-                R.drawable.msg_photos, { regroup }) { regroup = !regroup; saveOption(albumOption, regroup) }
-            button(InuConfig.FORWARD_PRO_COMMENT_ORDER.value, R.string.InuForwardProCommentLast, R.drawable.msg_forward, { commentAfter }) {
-                sendCommentLast = !commentAfter
-                destinations?.save("commentLast", sendCommentLast)
-            }
-            button(InuConfig.FORWARD_PRO_COMMENT_FORMAT.value, R.string.InuForwardProCommentFormat, R.drawable.msg_text_outlined, { false }) {
-                formatComment(alert)
-            }
-            button(InuConfig.FORWARD_PRO_SENDER.value, R.string.InuForwardProSender, R.drawable.msg_contact, { hideAuthor }) { hideAuthor = !hideAuthor; destinations?.save("sender", hideAuthor) }
-            button(InuConfig.FORWARD_PRO_CAPTION.value, R.string.InuForwardProCaption, R.drawable.msg_photos, { hideCaption }) { hideCaption = !hideCaption; destinations?.save("caption", hideCaption) }
-            refreshEditButton = button(InuConfig.FORWARD_PRO_EDIT.value && canEdit, R.string.InuForwardProEdit, R.drawable.msg_edit, { edits.isNotEmpty() || richEdit != null }) { edit(alert) }
-            button(InuConfig.FORWARD_PRO_LINKS.value && !across, R.string.InuForwardProLinks, R.drawable.msg_link, { stripLinks }) { stripLinks = !stripLinks; destinations?.save("links", stripLinks) }
-            button(InuConfig.FORWARD_PRO_SILENT.value, R.string.InuForwardProSilent, R.drawable.msg_mute, { silent }) { silent = !silent; destinations?.save("silent", silent) }
             return controls
         }
 

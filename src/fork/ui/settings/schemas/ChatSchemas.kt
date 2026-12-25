@@ -356,11 +356,12 @@ internal object ChatSchemas {
             toggle(InuConfig.FORWARD_PRO_SEARCH, R.string.InuForwardProSearch)
         }
         section(R.string.InuForwardProControls) {
+            link(R.string.InuForwardProOrder, slug = "forward-pro-order-open", chevron = true) { ForwardProOrderActivity() }
             toggle(InuConfig.FORWARD_PRO_DESTINATIONS, R.string.InuForwardDestEnabled)
-            toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
-            slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_SENDER, R.string.InuForwardProSender)
             toggle(InuConfig.FORWARD_PRO_CAPTION, R.string.InuForwardProCaption)
+            toggle(InuConfig.FORWARD_PRO_EDIT, R.string.InuForwardProEdit)
+            slider(InuConfig.FORWARD_PRO_EDITOR_MAX_LINES, R.string.InuForwardProEditorMaxLines, 3f, 24f, step = 1f)
             toggle(InuConfig.FORWARD_PRO_REPLACE, R.string.InuBulkReplace)
             toggle(InuConfig.FORWARD_PRO_LINKS, R.string.InuForwardProLinks)
             toggle(InuConfig.FORWARD_PRO_NO_PREVIEW, R.string.InuForwardProNoPreview)

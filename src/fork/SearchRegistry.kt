@@ -37,6 +37,7 @@ import desu.inugram.ui.settings.ParanoiaActivity
 // #if PLUGINS
 import desu.inugram.ui.settings.PluginsActivity
 // #endif
+import desu.inugram.ui.settings.ForwardProOrderActivity
 import desu.inugram.ui.settings.ProfileInfoMenuOrderActivity
 import desu.inugram.ui.settings.ProfileSettingsMenuOrderActivity
 import desu.inugram.ui.settings.RegexFilterSettingsActivity
@@ -99,6 +100,7 @@ object SearchRegistry {
             add(ChatMenuOrderActivity.PAGE)
             add(MessageMenuOrderActivity.PAGE)
             add(ProfileInfoMenuOrderActivity.PAGE)
+            add(ForwardProOrderActivity.PAGE)
             add(ProfileSettingsMenuOrderActivity.PAGE)
             add(Material3SettingsActivity.PAGE)
             add(DrawerMenuOrderActivity.PAGE)
