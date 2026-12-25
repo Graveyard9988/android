@@ -215,7 +215,7 @@ class WebPreviewReplacementsActivity : SettingsPageActivity() {
         val PAGE = SearchRegistry.Page(
             slug = "web-preview-replacements-page",
             titleRes = R.string.InuWebPreviewReplacements,
-            iconRes = R.drawable.entiny_link,
+            iconRes = R.drawable.entiny_web_preview_replace,
             factory = ::WebPreviewReplacementsActivity,
             parentTitleRes = R.string.InuRootChats,
             autoCollect = false,

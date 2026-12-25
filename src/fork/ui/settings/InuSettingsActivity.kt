@@ -86,7 +86,7 @@ class InuSettingsActivity : SettingsPageActivity() {
 
         items.add(mkSubPageButton(CAT_INTERFACE, R.drawable.entiny_appearance, LocaleController.getString(R.string.InuRootInterface)))
         items.add(mkSubPageButton(CAT_CHATS, R.drawable.entiny_message_menu, LocaleController.getString(R.string.InuRootChats)))
-        items.add(mkSubPageButton(CAT_MEDIA, R.drawable.entiny_phone, LocaleController.getString(R.string.InuMediaAndCalls)))
+        items.add(mkSubPageButton(CAT_MEDIA, R.drawable.entiny_media_hub, LocaleController.getString(R.string.InuMediaAndCalls)))
         items.add(mkSubPageButton(CAT_AI_TRANSLATOR, R.drawable.entiny_ai_translation, LocaleController.getString(R.string.InuAiAndTranslator)))
         items.add(mkSubPageButton(CAT_PRIVACY, R.drawable.entiny_privacy, LocaleController.getString(R.string.InuRootPrivacy)))
         items.add(mkSubPageButton(CAT_RESTRICTED, R.drawable.entiny_permissions, LocaleController.getString(R.string.InuRestrictedFeatures)))

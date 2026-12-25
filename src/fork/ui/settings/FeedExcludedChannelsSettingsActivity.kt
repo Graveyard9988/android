@@ -255,7 +255,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
         val PAGE = SearchRegistry.Page(
             slug = "feed-channels",
             titleRes = R.string.InuFeed,
-            iconRes = R.drawable.inu_news_outline,
+            iconRes = R.drawable.entiny_chat_feed,
             factory = ::FeedExcludedChannelsSettingsActivity,
             autoCollect = false,
             entries = listOf(

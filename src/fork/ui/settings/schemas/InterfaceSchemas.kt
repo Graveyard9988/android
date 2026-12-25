@@ -26,8 +26,8 @@ internal object InterfaceSchemas {
     val INTERFACE = schema("interface", R.string.InuRootInterface, R.drawable.entiny_appearance) {
         section(R.string.InuLayout) {
             link(R.string.InuChatList, R.drawable.entiny_chat_list, slug = "chat-list-open") { SchemaPageActivity(DIALOGS) }
-            link(R.string.InuFolders, R.drawable.settings_folders, slug = "folders-open") { SchemaPageActivity(FOLDERS) }
-            link(R.string.InuFeed, R.drawable.inu_news_outline, slug = "feed-open") { FeedExcludedChannelsSettingsActivity() }
+            link(R.string.InuFolders, R.drawable.entiny_folder, slug = "folders-open") { SchemaPageActivity(FOLDERS) }
+            link(R.string.InuFeed, R.drawable.entiny_chat_feed, slug = "feed-open") { FeedExcludedChannelsSettingsActivity() }
             link(R.string.InuBottomTabs, R.drawable.entiny_dock_bottom, slug = "bottom-tabs-open") { SchemaPageActivity(BOTTOM_TABS) }
             link(R.string.InuSideMenu, R.drawable.entiny_side_menu, slug = "side-menu-open") { SchemaPageActivity(SIDE_MENU) }
         }
@@ -40,7 +40,7 @@ internal object InterfaceSchemas {
                 },
             )
             button(
-                "chat-calendar", R.string.Calendar, R.drawable.msg_calendar2,
+                "chat-calendar", R.string.Calendar, R.drawable.entiny_calendar_style,
                 value = { ChatCalendar.label(InuConfig.CHAT_CALENDAR.value) },
                 click = { page, _ ->
                     val context = page.context ?: return@button
@@ -60,19 +60,19 @@ internal object InterfaceSchemas {
             )
             link(R.string.InuChatHeaderSettings, R.drawable.entiny_chat_header, slug = "chat-header-settings") { ChatHeaderSettingsActivity() }
             link(R.string.InuProfilePage, R.drawable.entiny_profile_accounts, slug = "profile-open") { SchemaPageActivity(AppearanceSchemas.PROFILE) }
-            link(R.string.InuStylePage, R.drawable.entiny_appearance, slug = "style-open") { SchemaPageActivity(AppearanceSchemas.STYLE) }
+            link(R.string.InuStylePage, R.drawable.entiny_style_palette, slug = "style-open") { SchemaPageActivity(AppearanceSchemas.STYLE) }
             link(R.string.InuCleanup, R.drawable.entiny_hide_clutter, slug = "cleanup-open") { SchemaPageActivity(AppearanceSchemas.CLEANUP) }
         }
     }
 
-    val FOLDERS = schema("folders", R.string.InuFolders, R.drawable.settings_folders, R.string.InuRootInterface) {
+    val FOLDERS = schema("folders", R.string.InuFolders, R.drawable.entiny_folder, R.string.InuRootInterface) {
         section {
             toggle(
                 InuConfig.FOLDER_GROUPS, R.string.InuFolderGroups, R.string.InuFolderGroupsInfo,
                 onChange = { page, _ -> page.notifyAllAccounts(NotificationCenter.dialogFiltersUpdated) },
             )
             link(
-                R.string.InuFolderGroupsManage, R.drawable.settings_folders,
+                R.string.InuFolderGroupsManage, R.drawable.entiny_folder_group,
                 visible = { InuConfig.FOLDER_GROUPS.value }, slug = "folder-groups-manage", chevron = true,
             ) { FolderGroupsActivity() }
         }
@@ -204,7 +204,7 @@ internal object InterfaceSchemas {
             }
             section(R.string.DownloadsTabs) {
                 button(
-                    "always-show-downloads", R.string.InuAlwaysShowDownloads, R.drawable.inu_download_arrow,
+                    "always-show-downloads", R.string.InuAlwaysShowDownloads, R.drawable.entiny_faster_download,
                     value = { SchemasActions.downloadsButtonLabel() },
                     click = SchemasActions::showDownloadsButtonSelector,
                 )

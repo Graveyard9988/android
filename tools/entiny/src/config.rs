@@ -28,10 +28,10 @@ pub struct Crate {
 }
 
 pub const ICON_PACK_URL: &str =
-    "https://raw.githubusercontent.com/lezneve/entiny-icons/v1.2.0/icons.json";
+    "https://raw.githubusercontent.com/lezneve/entiny-icons/v1.4.0/icons.json";
 pub const ICON_PACK_SHA256: &str =
-    "6c937eb93bfe693c58a44d0f44a2ebde8bfd7dc22d44e67e59db8a9265dfc14b";
-pub const ICON_PACK_CACHE: &str = ".cache/entiny-icons-1.2.0.json";
+    "3c5dfd3072cc7f8e315c92c1c26e39d4cb528e15944d10035abb9249736cf20f";
+pub const ICON_PACK_CACHE: &str = ".cache/entiny-icons-1.4.0.json";
 
 pub const VENDORED_CRATES: &[Crate] = &[Crate {
     name: "rquickjs-sys",

@@ -21,13 +21,13 @@ internal object PrivacySchemas {
     val PRIVACY = schema("privacy-freedom", R.string.InuRootPrivacy, R.drawable.entiny_privacy) {
         section {
             link(R.string.InuGhostMode, R.drawable.entiny_ghost, slug = "ghost-mode-open") { GhostModeSettingsActivity() }
-            link(R.string.InuAntiDeletion, R.drawable.entiny_saved_messages, slug = "anti-deletion-open") { AntiDeletionSettingsActivity() }
-            link(R.string.InuPrivacySecurity, R.drawable.entiny_account_passcode, slug = "privacy-security-open") { SchemaPageActivity(PRIVACY_SECURITY) }
+            link(R.string.InuAntiDeletion, R.drawable.entiny_anti_deletion, slug = "anti-deletion-open") { AntiDeletionSettingsActivity() }
+            link(R.string.InuPrivacySecurity, R.drawable.entiny_biometric_lock, slug = "privacy-security-open") { SchemaPageActivity(PRIVACY_SECURITY) }
             link(R.string.InuPrivacyAnonymity, R.drawable.entiny_eye_off, slug = "privacy-anonymity-open") { SchemaPageActivity(PRIVACY_ANONYMITY) }
         }
     }
 
-    val PRIVACY_SECURITY = schema("privacy-security", R.string.InuPrivacySecurity, R.drawable.entiny_account_passcode, R.string.InuRootPrivacy) {
+    val PRIVACY_SECURITY = schema("privacy-security", R.string.InuPrivacySecurity, R.drawable.entiny_biometric_lock, R.string.InuRootPrivacy) {
         section {
             link(R.string.InuPerAccountPasscode, R.drawable.entiny_account_passcode, visible = { !PasscodeHelper.isSettingsHidden() }, slug = "account-passcode-open") { PasscodeSettingsActivity() }
             link(R.string.InuParanoiaMode, R.drawable.entiny_paranoia, visible = { !ParanoiaHelper.isParanoia() }, slug = "paranoia-open") { ParanoiaActivity() }
@@ -163,7 +163,7 @@ internal object PrivacySchemas {
     val AI_TRANSLATOR = schema("ai-translator", R.string.InuAiAndTranslator, R.drawable.entiny_ai_translation) {
         section {
             link(R.string.InuTranslator, R.drawable.entiny_translator, slug = "open-translator") { TranslatorSettingsActivity() }
-            link(R.string.InuAiChatTitle, R.drawable.entiny_ai_translation, slug = "ai-settings-open") { AiSettingsActivity() }
+            link(R.string.InuAiChatTitle, R.drawable.entiny_ai_chat, slug = "ai-settings-open") { AiSettingsActivity() }
         }
         section(R.string.InuAnnoyancesAi) {
             boolGroup(

@@ -21,7 +21,7 @@ class ForwardProOrderActivity : MenuOrderActivity<ForwardProButtonsConfig.Item>(
         val PAGE = SearchRegistry.Page(
             slug = "forward-pro-order",
             titleRes = R.string.InuForwardProOrder,
-            iconRes = R.drawable.msg_forward,
+            iconRes = R.drawable.entiny_forward_order,
             factory = ::ForwardProOrderActivity,
             parentTitleRes = R.string.InuForwardPro,
         )

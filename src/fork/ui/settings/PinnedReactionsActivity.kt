@@ -675,7 +675,7 @@ class PinnedReactionsActivity : SettingsPageActivity() {
         val PAGE = SearchRegistry.Page(
             slug = "pinned-reactions-page",
             titleRes = R.string.InuPinnedReactions,
-            iconRes = R.drawable.entiny_smile,
+            iconRes = R.drawable.entiny_pinned_reaction,
             factory = ::PinnedReactionsActivity,
             parentTitleRes = R.string.InuRootChats,
             autoCollect = false,

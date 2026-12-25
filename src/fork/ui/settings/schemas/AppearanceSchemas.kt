@@ -51,7 +51,7 @@ internal object AppearanceSchemas {
             toggle(InuConfig.MEMBER_MESSAGES_MENU, R.string.InuMemberMessagesMenu)
             toggle(InuConfig.OPEN_BY_USER_ID, R.string.InuOpenByUserId, R.string.InuOpenByUserIdInfo)
             link(
-                R.string.InuLocalNames,
+                R.string.InuLocalNames, R.drawable.entiny_local_name,
                 badge = {
                     if (InuConfig.LOCAL_NAMES.value) LocalNameHelper.count(UserConfig.selectedAccount).toString()
                     else null
@@ -84,7 +84,7 @@ internal object AppearanceSchemas {
         }
     }
 
-    val STYLE = schema("style", R.string.InuStylePage, R.drawable.entiny_appearance, R.string.InuRootInterface) {
+    val STYLE = schema("style", R.string.InuStylePage, R.drawable.entiny_style_palette, R.string.InuRootInterface) {
         tab(R.string.InuCategoryAppearance, preview = ::avatarPreview) {
             section {
                 toggle(
