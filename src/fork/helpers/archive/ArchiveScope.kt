@@ -9,6 +9,7 @@ import org.telegram.messenger.ContactsController
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 
 object ArchiveScope {
@@ -19,6 +20,8 @@ object ArchiveScope {
     const val FLAG_BOT_IN_GROUP = 1 shl 21
 
     enum class Kind { DELETED, EDITED }
+
+    enum class Override { DEFAULT, NEVER, ALWAYS }
 
     class Entry(val flags: Int, val ids: List<Long>) {
         val isEmpty: Boolean get() = flags == 0 && ids.isEmpty()
@@ -67,6 +70,7 @@ object ArchiveScope {
 
     fun mode(kind: Kind): Int = config(kind).mode
 
+    @Synchronized
     fun setMode(kind: Kind, mode: Int) {
         val current = config(kind)
         store(kind, Config(mode, current.never, current.only))
@@ -74,17 +78,55 @@ object ArchiveScope {
 
     fun entry(kind: Kind, never: Boolean): Entry = config(kind).let { if (never) it.never else it.only }
 
+    @Synchronized
     fun save(kind: Kind, never: Boolean, entry: Entry) {
         val current = config(kind)
-        store(kind, if (never) Config(current.mode, entry, current.only) else Config(current.mode, current.never, entry))
+        val ids = entry.ids.distinct()
+        val idSet = ids.toHashSet()
+        val clean = Entry(entry.flags, ids)
+        val next = if (never) {
+            Config(current.mode, clean, Entry(current.only.flags, current.only.ids.filter { it !in idSet }))
+        } else {
+            Config(current.mode, Entry(current.never.flags, current.never.ids.filter { it !in idSet }), clean)
+        }
+        store(kind, next)
+    }
+
+    fun overrideOf(kind: Kind, dialogId: Long): Override {
+        val config = config(kind)
+        return when {
+            dialogId in config.never.ids -> Override.NEVER
+            dialogId in config.only.ids -> Override.ALWAYS
+            else -> Override.DEFAULT
+        }
+    }
+
+    @Synchronized
+    fun setOverride(kind: Kind, dialogId: Long, override: Override) {
+        if (dialogId == 0L || DialogObject.isEncryptedDialog(dialogId)) return
+        val current = config(kind)
+        val neverIds = current.never.ids.filter { it != dialogId }
+        val onlyIds = current.only.ids.filter { it != dialogId }
+        val nextNever = Entry(current.never.flags, if (override == Override.NEVER) neverIds + dialogId else neverIds)
+        val nextOnly = Entry(current.only.flags, if (override == Override.ALWAYS) onlyIds + dialogId else onlyIds)
+        store(kind, Config(current.mode, nextNever, nextOnly))
+    }
+
+    fun defaultAllows(account: Int, dialogId: Long, kind: Kind): Boolean {
+        val config = config(kind)
+        return if (config.mode == MODE_ONLY) matchesFlags(config.only.flags, account, dialogId, null)
+        else !matchesFlags(config.never.flags, account, dialogId, null)
     }
 
     @JvmStatic
     @JvmOverloads
     fun allows(account: Int, dialogId: Long, message: TLRPC.Message? = null, kind: Kind = Kind.DELETED): Boolean {
         val config = config(kind)
-        return if (config.mode == MODE_ONLY) matches(config.only, account, dialogId, message)
-        else !matches(config.never, account, dialogId, message)
+        val senderId = senderUserId(account, dialogId, message)
+        if (dialogId in config.never.ids || (senderId != 0L && senderId in config.never.ids)) return false
+        if (dialogId in config.only.ids) return true
+        return if (config.mode == MODE_ONLY) matchesFlags(config.only.flags, account, dialogId, message)
+        else !matchesFlags(config.never.flags, account, dialogId, message)
     }
 
     fun summary(kind: Kind): Pair<Int, Int> {
@@ -92,10 +134,13 @@ object ArchiveScope {
         return if (config.mode == MODE_ONLY) MODE_ONLY to config.only.count else MODE_ALL to config.never.count
     }
 
-    fun matches(entry: Entry, account: Int, dialogId: Long, message: TLRPC.Message?): Boolean {
-        if (entry.isEmpty) return false
-        if (dialogId in entry.ids) return true
-        val flags = entry.flags
+    private fun senderUserId(account: Int, dialogId: Long, message: TLRPC.Message?): Long {
+        if (!DialogObject.isChatDialog(dialogId)) return 0L
+        val id = message?.from_id?.user_id?.takeIf { it > 0L } ?: return 0L
+        return if (id == UserConfig.getInstance(account).clientUserId) 0L else id
+    }
+
+    private fun matchesFlags(flags: Int, account: Int, dialogId: Long, message: TLRPC.Message?): Boolean {
         if (flags == 0) return false
         return when {
             DialogObject.isEncryptedDialog(dialogId) -> flags and FLAG_SECRET != 0

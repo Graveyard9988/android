@@ -27,6 +27,8 @@ import desu.inugram.helpers.plugins.ui.PluginActions
 import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import desu.inugram.helpers.WebAppHelper
+import desu.inugram.helpers.archive.ArchiveExclusionHelper
+import desu.inugram.helpers.archive.ArchiveScope
 import desu.inugram.helpers.chat.BlockedMessagesHelper
 import desu.inugram.helpers.chat.ChatExportHelper
 import desu.inugram.helpers.chat.ChatHelper
@@ -84,6 +86,8 @@ object ProfileHelper {
     const val ACTION_EXPORT_CHAT = 513
     const val ACTION_EDIT_LOCAL_NAME = 514
     const val ACTION_SHOW_CONTACT_CHANGES = 515
+    const val ACTION_DELETE_EXCLUSION = 516
+    const val ACTION_EDIT_EXCLUSION = 517
     const val ACTION_DEBUG_CLEAR_CACHE = 599
 
     private const val GRADIENT_FADE_DARK = 0x80000000.toInt()
@@ -309,6 +313,20 @@ object ProfileHelper {
                 )
             }
         }
+        if (ArchiveExclusionHelper.canToggle(currentAccount, dialogId, ArchiveScope.Kind.DELETED)) {
+            otherItem.addSubItem(
+                ACTION_DELETE_EXCLUSION,
+                R.drawable.inu_delete_exclusion,
+                LocaleController.getString(R.string.InuDeleteExclusion),
+            )
+        }
+        if (ArchiveExclusionHelper.canToggle(currentAccount, dialogId, ArchiveScope.Kind.EDITED)) {
+            otherItem.addSubItem(
+                ACTION_EDIT_EXCLUSION,
+                R.drawable.inu_edit_exclusion,
+                LocaleController.getString(R.string.InuEditExclusion),
+            )
+        }
         if (InuConfig.SAVE_USER_INFO.value && !isSelf && dialogId > 0L) {
             otherItem.addSubItem(
                 ACTION_SHOW_CONTACT_CHANGES,
@@ -476,6 +494,14 @@ object ProfileHelper {
             ACTION_TOGGLE_GHOST_DIALOG -> {
                 val fragment = LaunchActivity.getLastFragment() ?: return true
                 GhostHelper.showChatOverridesDialog(fragment, currentAccount, dialogId)
+            }
+            ACTION_DELETE_EXCLUSION -> {
+                val fragment = LaunchActivity.getLastFragment() ?: return true
+                ArchiveExclusionHelper.showDialog(fragment, currentAccount, dialogId, ArchiveScope.Kind.DELETED)
+            }
+            ACTION_EDIT_EXCLUSION -> {
+                val fragment = LaunchActivity.getLastFragment() ?: return true
+                ArchiveExclusionHelper.showDialog(fragment, currentAccount, dialogId, ArchiveScope.Kind.EDITED)
             }
             ACTION_MARK_AS_READ -> {
                 GhostHelper.markDialogAsRead(currentAccount, dialogId)

@@ -214,6 +214,11 @@
     <string name="InuArchiveMediaPublic">التنزيل في المجموعات والقنوات العامة</string>
     <string name="InuArchiveMediaPublicInfo">معطّل افتراضيًا: الدردشات العامة تستهلك أكبر قدر من البيانات. الملفات الموجودة على الجهاز تُحفظ على أي حال</string>
     <string name="InuArchiveOpenChat">فتح المحادثة</string>
+    <string name="InuArchiveExclusionAlways">الحفظ دائمًا</string>
+    <string name="InuArchiveExclusionDefaultAlways">الافتراضي (دائمًا)</string>
+    <string name="InuArchiveExclusionDefaultNever">الافتراضي (أبدًا)</string>
+    <string name="InuArchiveExclusionNever">عدم الحفظ أبدًا</string>
+    <string name="InuArchiveExclusionUserNote">عند اختيار «عدم الحفظ أبدًا» لهذا المستخدم أو البوت، يُستثنى في المحادثات الخاصة والمجموعات معًا.</string>
     <string name="InuArchiveScope">مكان الحفظ</string>
     <string name="InuArchiveScopeAdd">إضافة محادثات</string>
     <string name="InuArchiveScopeAll">كل المحادثات</string>
@@ -228,6 +233,7 @@
     <string name="InuArchiveScopeNever">عدم الحفظ أبدًا في</string>
     <string name="InuArchiveScopeOnly">%1$d فقط</string>
     <string name="InuArchiveScopeSecret">المحادثات السرية</string>
+    <string name="InuArchiveScopeUserNote">عند اختيار «عدم الحفظ أبدًا» لمستخدم أو بوت، يُستثنى في المحادثات الخاصة والمجموعات معًا. يمكنك أيضًا ضبط ذلك لكل محادثة أو ملف شخصي من قائمة النقاط الثلاث.</string>
     <string name="InuArchiveTitle">المحذوفة والمعدّلة</string>
     <string name="InuAttachCamera">الكاميرا</string>
     <string name="InuAttachHideMenu">إخفاء في قائمة المرفقات</string>
@@ -612,6 +618,7 @@
     <string name="InuDelay">التأخير</string>
     <string name="InuDeleteAllProfilePhotos">حذف كل الصور</string>
     <string name="InuDeleteAllProfilePhotosConfirm">هل أنت متأكد أنك تريد حذف جميع صور الملف الشخصي؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="InuDeleteExclusion">استثناء حفظ المحذوفة</string>
     <string name="InuDeletedArchive">الرسائل المحذوفة</string>
     <string name="InuDeletedAt">حُذفت %1$s</string>
     <string name="InuLogoutEraseArchive">مسح أرشيف الرسائل المحذوفة والمعدّلة أيضًا</string>
@@ -830,6 +837,7 @@
     <string name="InuEditedMessageDateModeEdit">تاريخ التعديل</string>
     <string name="InuEditedMessageDateModeSend">تاريخ الإرسال</string>
     <string name="InuEditedMessageDateModeTelegram">الافتراضي</string>
+    <string name="InuEditExclusion">استثناء سجل التعديلات</string>
     <string name="InuEditHistory">سجل التعديلات</string>
     <string name="InuEditHistoryDiff">تمييز التغييرات</string>
     <string name="InuEditHistoryDiffInfo">يضع خطًا تحت الكلمات المضافة ويشطب المحذوفة في سجل التعديلات</string>
