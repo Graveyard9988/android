@@ -4,6 +4,7 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.tl.TL_iv
 import org.telegram.tgnet.tl.TL_stars
 
 object FeedRequestNormalizer {
@@ -44,6 +45,11 @@ object FeedRequestNormalizer {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
+            }
+            is TL_iv.getRichMessage -> {
+                val r = resolveSingle(currentAccount, controller, request.peer, request.id)
+                if (r.peer != null) request.peer = r.peer
+                request.id = r.id
             }
             is TLRPC.TL_messages_summarizeText -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.id)
