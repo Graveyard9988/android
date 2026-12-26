@@ -97,11 +97,20 @@ internal object ChatMessageMenuHelper {
         if (CurrencyLens.hasPrices(selectedObject)) {
             addOption(R.string.InuCurrencyLensPrices, ChatHelper.OPTION_CONVERT_PRICES, R.drawable.msg_info)
         }
-        if (allowSendActions && !noforwards && activity.currentChat != null && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat)
+        val disableDeletedReply = DeletedMessagesHelper.isReplyDisabled(selectedObject)
+        if (disableDeletedReply) {
+            val idx = options.indexOf(ChatActivity.OPTION_REPLY)
+            if (idx >= 0) {
+                items.removeAt(idx)
+                options.removeAt(idx)
+                icons.removeAt(idx)
+            }
+        }
+        if (!disableDeletedReply && (allowSendActions && !noforwards && activity.currentChat != null && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat)
             // #if PLUGINS
             || PluginChatHistory.showsInChat(activity, selectedObject)
             // #endif
-        ) {
+        )) {
             addOption(R.string.InuReplyIn, ChatHelper.OPTION_REPLY_IN, R.drawable.menu_reply)
         }
 
@@ -755,6 +764,7 @@ internal object ChatMessageMenuHelper {
             }
 
             ChatActivity.OPTION_REPLY -> {
+                if (DeletedMessagesHelper.isReplyDisabled(message)) return true
                 val noforwards = activity.isPeerNoForwards || RestrictedFeaturesHelper.noforwards(message.messageOwner)
                 if (noforwards) return false
                 when (InuConfig.REPLY_LONG_TAP_ACTION.value) {
@@ -850,6 +860,7 @@ internal object ChatMessageMenuHelper {
 
     private fun handleReplyIn(activity: ChatActivity, selectedObject: MessageObject) {
         var replyMsg = resolveReplyTarget(activity, selectedObject)
+        if (DeletedMessagesHelper.isReplyDisabled(replyMsg)) return
         // #if PLUGINS
         if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
             replyMsg = PluginChatHistory.realMessage(replyMsg)
@@ -1061,6 +1072,7 @@ internal object ChatMessageMenuHelper {
         if (authorId == selfId) return false
 
         val replyTarget = resolveReplyTarget(activity, selected)
+        if (DeletedMessagesHelper.isReplyDisabled(replyTarget)) return true
         val args = Bundle().apply { putLong("user_id", authorId) }
         val chat = ChatActivity(args)
         if (!activity.presentFragment(chat, false)) return false
