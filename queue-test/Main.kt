@@ -2,7 +2,6 @@ package desu.inugram.helpers.translate.engine
 import java.io.IOException
 import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicInteger
-object TranslateEngine {const val DRAFT=2}
 class ProviderConfigException:IOException()
 class ProviderRateLimitException(val delayMs:Long):IOException()
 open class TranslationProvider(val id:Int=8,val supportsBatch:Boolean=false){

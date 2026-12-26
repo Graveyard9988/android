@@ -1,5 +1,7 @@
 name: Translation verification
 on:
+  pull_request:
+    branches: [ci/translate-b309966]
   workflow_dispatch:
   push:
     branches: [ci/translate-b309966]
@@ -10,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [c402281edf7d5c59329e2190fee13c56d9e9ee97, 9e99476d56879856e3f2d533339d40888ec1083c, 6526b3e85bd8b0618da63f667424835e7beb8515]
+        revision: [c402281edf7d5c59329e2190fee13c56d9e9ee97, 9e99476d56879856e3f2d533339d40888ec1083c, 0ecf0d8ee004e7a1033852baf16b000a36ef9e74]
     runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
@@ -77,7 +79,7 @@ jobs:
           curl -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip -o /tmp/k.zip
           unzip -q /tmp/k.zip -d /tmp
           lib="$ANDROID_HOME/platforms/android-35/android.jar"
-          /tmp/kotlinc/bin/kotlinc queue-test/*.kt src/fork/helpers/translate/engine/{TranslationQueue,EntityKeeper}.kt -cp "$lib" -include-runtime -d test.jar
+          /tmp/kotlinc/bin/kotlinc queue-test/*.kt src/fork/helpers/translate/engine/{TranslationQueue,EntityKeeper,TranslateEngine}.kt -cp "$lib" -include-runtime -d test.jar
           "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$lib" --min-api 33 --output stress.jar test.jar
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -91,3 +93,4 @@ jobs:
             adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.MainKt
             adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.CaptionKt forced | grep -q PASS
             adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.CaptionKt partial | grep -q PASS
+            adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.ChecksKt

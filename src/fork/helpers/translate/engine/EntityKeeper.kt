@@ -99,18 +99,24 @@ object EntityKeeper {
 
     fun validMarkers(source: String, translated: String): Boolean {
         if ('<' !in source && '<' !in translated) return true
-        fun markers(text: String) = MARKER_PATTERN.findAll(text).map { it.value }.groupingBy { it }.eachCount()
-        if (markers(source) != markers(translated)) return false
+        return markerStructure(source)?.let { it == markerStructure(translated) } ?: false
+    }
+
+    private fun markerStructure(text: String): Map<Pair<String, String?>, Int>? {
+        val markers = mutableMapOf<Pair<String, String?>, Int>()
         val open = ArrayList<String>()
-        for (token in MARKER_PATTERN.findAll(translated)) {
-            when {
-                token.value.startsWith("<inue") -> open.add(token.value.substring(1))
-                token.value.startsWith("</") -> {
-                    if (open.isEmpty() || open.removeAt(open.lastIndex) != token.value.substring(2)) return false
-                }
+        for (token in MARKER_PATTERN.findAll(text)) {
+            val tag = token.value
+            if (tag.startsWith("</")) {
+                if (open.isEmpty() || open.removeAt(open.lastIndex) != tag.substring(2)) return null
+            } else {
+                // entiny: whole spans may move in translation, but protected tokens must stay inside their entity.
+                val key = tag to open.lastOrNull()
+                markers[key] = (markers[key] ?: 0) + 1
+                if (tag.startsWith(OPEN)) open.add(tag.substring(1))
             }
         }
-        return open.isEmpty()
+        return markers.takeIf { open.isEmpty() }
     }
 
     fun restore(translated: String, vault: List<String>): String {
