@@ -177,11 +177,12 @@ internal object TranslationQueue {
             val p = route.provider
             pending.remove(first)
             val group = mutableListOf(first)
-            if (p.supportsBatch && first.priority < 2 && first.retries == 0 && first.segments == null) {
+            if (p.supportsBatch && first.key.context.isEmpty() && first.priority < 2 && first.retries == 0 && first.segments == null) {
                 var size = first.key.marked.length
                 val iterator = pending.iterator()
                 while (iterator.hasNext() && group.size < 16) {
                     val other = iterator.next()
+                    if (other.key.context.isNotEmpty()) continue
                     if (other.key.route != route || other.priority != first.priority || other.retries != 0 || other.segments != null) continue
                     if (size + other.key.marked.length > 12000) continue
                     size += other.key.marked.length
@@ -209,7 +210,7 @@ internal object TranslationQueue {
                 val value = EntityKeeper.translateSegments(texts.first()) { part ->
                     if (first.cancelled) throw IOException("Cancelled")
                     segments[part] ?: try {
-                        val translated = provider.translate(part, route.language, emptyList()).trim()
+                        val translated = provider.translate(part, route.language, first.key.context).trim()
                         if (translated.isBlank() || EntityKeeper.MARKER_PATTERN.containsMatchIn(translated)) {
                             throw IOException("Invalid translation segment")
                         }
@@ -276,6 +277,7 @@ internal object TranslationQueue {
 
     @Synchronized private fun finish(job: Request, value: String?, error: String?, cacheable: Boolean = true) {
         if (job.cancelled) return
+        if (value != null) failures.remove(job.slot)
         if (cacheable && job.version == version && job.priority < 2) {
             if (value != null) cache.put(job.key, value)
             else if (error != null) failures.put(job.slot, job.key to SystemClock.elapsedRealtime())

@@ -105,15 +105,32 @@ object EntityKeeper {
     private fun markerStructure(text: String): Map<Pair<String, String?>, Int>? {
         val markers = mutableMapOf<Pair<String, String?>, Int>()
         val open = ArrayList<String>()
+        // Track visible content in one pass, including nested spans and protected tokens.
+        val starts = ArrayList<Int>()
+        var visible = 0
+        var previous = 0
         for (token in MARKER_PATTERN.findAll(text)) {
+            for (i in previous until token.range.first) {
+                if (!text[i].isWhitespace()) visible++
+            }
+            previous = token.range.last + 1
             val tag = token.value
             if (tag.startsWith("</")) {
                 if (open.isEmpty() || open.removeAt(open.lastIndex) != tag.substring(2)) return null
+                if (starts.removeAt(starts.lastIndex) == visible) {
+                    val empty = tag to open.lastOrNull()
+                    markers[empty] = (markers[empty] ?: 0) + 1
+                }
             } else {
                 // entiny: whole spans may move in translation, but protected tokens must stay inside their entity.
                 val key = tag to open.lastOrNull()
                 markers[key] = (markers[key] ?: 0) + 1
-                if (tag.startsWith(OPEN)) open.add(tag.substring(1))
+                if (tag.startsWith(OPEN)) {
+                    open.add(tag.substring(1))
+                    starts.add(visible)
+                } else {
+                    visible++
+                }
             }
         }
         return markers.takeIf { open.isEmpty() }
@@ -136,7 +153,7 @@ object EntityKeeper {
 
         // entiny: drop crossing entities and sort by start asc / length desc to process parents first
         val sorted = entities
-            .filter { it.offset >= 0 && it.length > 0 && it.offset + it.length <= text.length }
+            .filter { it.offset >= 0 && it.length > 0 && it.length <= text.length - it.offset }
             .sortedWith(compareBy({ it.offset }, { -it.length }))
         val kept = ArrayList<TLRPC.MessageEntity>(sorted.size)
         val ends = ArrayList<Int>()
