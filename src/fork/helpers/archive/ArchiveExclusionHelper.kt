@@ -1,6 +1,7 @@
 package desu.inugram.helpers.archive
 
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
 import desu.inugram.ui.settings.RadioDialogBuilder
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
@@ -31,6 +32,7 @@ object ArchiveExclusionHelper {
     fun showDialog(fragment: BaseFragment, account: Int, dialogId: Long, kind: ArchiveScope.Kind) {
         if (!canToggle(account, dialogId, kind)) return
         val context = fragment.parentActivity ?: return
+        val generation = InuHooks.slotGeneration(account)
         val current = ArchiveScope.overrideOf(account, kind, dialogId)
         val defaultAllows = ArchiveScope.defaultAllows(account, dialogId, kind)
         val title = LocaleController.getString(
@@ -40,7 +42,7 @@ object ArchiveExclusionHelper {
             .setTitle(title)
             .setItems(OPTIONS.map { RadioDialogBuilder.Item(optionLabel(it, defaultAllows)) }, OPTIONS.indexOf(current)) { _, which ->
                 val chosen = OPTIONS[which]
-                if (chosen == current) return@setItems
+                if (chosen == current || !InuHooks.isCurrentSlot(account, generation)) return@setItems
                 ArchiveScope.setOverride(account, kind, dialogId, chosen)
                 if (BulletinFactory.canShowBulletin(fragment)) {
                     BulletinFactory.of(fragment)

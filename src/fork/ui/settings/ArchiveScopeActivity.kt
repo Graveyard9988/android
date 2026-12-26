@@ -1,6 +1,7 @@
 package desu.inugram.ui.settings
 
 import android.view.View
+import desu.inugram.InuHooks
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.archive.ArchiveScope
@@ -59,8 +60,12 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
 
     private fun addChats() {
         val entry = ArchiveScope.entry(currentAccount, kind, never)
+        val account = currentAccount
+        val generation = InuHooks.slotGeneration(account)
+        val editingNever = never
         val picker = UsersSelectActivity(true, ArrayList(entry.ids), entry.flags and STOCK_FLAGS)
         picker.setDelegate { ids, flags ->
+            if (currentAccount != account || !InuHooks.isCurrentSlot(account, generation) || editingNever != never) return@setDelegate
             update { ArchiveScope.Entry((it.flags and STOCK_FLAGS.inv()) or (flags and STOCK_FLAGS), ids) }
         }
         presentFragment(picker)
