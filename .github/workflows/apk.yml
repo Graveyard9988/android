@@ -1,549 +1,80 @@
-name: Build APK
-
+name: Profile dates APK verification
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: |
-          Build mode:
-            release         — GitHub release only (APKs also go to @entinyGramCI)
-            release+tg      — GitHub release + post to @entinyGram main channel
-        required: false
-        default: release
-        type: choice
-        options:
-          - release
-          - release+tg
-      release_cover_url:
-        description: 'Public HTTPS image URL for the main Telegram post (stable release+tg only)'
-        required: false
-        type: string
-      prerelease:
-        description: 'Mark as a pre-release build (CI-channel-only, no GitHub release, adds a pre-release warning to the post)'
-        required: false
-        default: false
-        type: boolean
-      build_arm7:
-        description: 'Also build an armeabi-v7a (32-bit) APK — rare, for old devices only. Not seen by the in-app updater.'
-        required: false
-        default: false
-        type: boolean
-
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions: {}
-
-env:
-  ARTIFACT_NAME: entinygram-${{ github.sha }}
-
-# ─────────────────────────────────────────────────────────────────────────────
+  push:
+    branches: [ci/profile-membership-dates]
+permissions:
+  contents: read
 jobs:
-
-  # ── 1. PREPARE ──────────────────────────────────────────────────────────────
-  # Every APK is built in its own parallel job, so the leg list is computed once
-  # from the dispatch inputs instead of being hard-coded into skipped steps.
-  prepare:
-    name: Prepare
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-
-    steps:
-      - name: Compute build matrix
-        id: matrix
-        env:
-          # Boolean input quirk: `== 'true'` never matches a real boolean, so accept both shapes.
-          BUILD_ARM7: ${{ inputs.build_arm7 == true || inputs.build_arm7 == 'true' }}
-        run: |
-          legs=$(jq -cn '[{name:"arm64",abi:"arm64-v8a",apk:"apk-arm64"}]')
-          if [ "$BUILD_ARM7" = 'true' ]; then
-            legs=$(jq -c '. + [{name:"arm7",abi:"armeabi-v7a",apk:"apk-arm7"}]' <<< "$legs")
-          fi
-          echo "matrix={\"include\":$legs}" >> "$GITHUB_OUTPUT"
-          printf '%s\n' "$legs"
-
-  # ── 2. BUILD (one job per APK) ──────────────────────────────────────────────
-  build:
-    name: Build ${{ matrix.name }}
-    needs: prepare
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
+  verify:
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
-
+      matrix:
+        revision: [c24f8a80e49083fda7f1262e92dc0598b0c2beda]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
     steps:
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+      - run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
         with:
-          tool-cache: false
-          android: false
-          dotnet: true
-          haskell: true
-          large-packages: false
-          swap-storage: true
-
-      # entiny: the cleanup above runs swapoff -a, so the build needs its own swap
-      - name: Add swap
-        run: |
-          sudo fallocate -l 10G /inu-swapfile
-          sudo chmod 600 /inu-swapfile
-          sudo mkswap /inu-swapfile
-          sudo swapon /inu-swapfile
-          free -h
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
-      - name: Configure git identity
-        run: |
-          git config --global user.email ci@entinygram
-          git config --global user.name 'entinygram ci'
-
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+          ref: ${{ matrix.revision }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d # v1.2
-        with:
-          append-timestamp: true
-          key: ${{ runner.os }}-ndk-27.2-${{ matrix.name }}-release
-          restore-keys: |
-            ${{ runner.os }}-ndk-27.2-${{ matrix.name }}-release
-            ${{ runner.os }}-ndk-27.2-
-            ${{ runner.os }}-
-          max-size: 5G
-          verbose: 2
-          save: true
-
-
-      - name: Cache project tools
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.cargo/registry
-            tools/entiny/target
-            engine/target
-          key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
-          restore-keys: |
-            ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
-            ${{ runner.os }}-entiny-
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+          cargo entiny lint-patches
+      - uses: actions/checkout@v4
         with:
           repository: entinyGram/engine
           path: engine
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Cargo.toml
-            /Cargo.lock
-            /tools/src/
-            /bridge/
-            /scanner/host/
-            /inugram/types/grants.json
-            /inugram/types/package.json
-            /exteragram/manifest/
-            /exteragram/overlay/strings/
-            /exteragram/overlay/res/drawable/inu_engine_*.xml
-            /exteragram/overlay/engine/java/de/robv/android/xposed/
-            /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
-            /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
-
-      - name: Prepare the plugin bridge
-        run: |
+      - run: |
+          cargo ndk --version || cargo install cargo-ndk --locked
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
           cargo entiny setup --ci
+          cargo entiny checker
+          cargo entiny check-translations
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           cargo entiny prepare-host --apply --fetch
-
-      - name: Write google-services.json
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
-            echo "::error::GOOGLE_SERVICES_JSON secret missing"
-            exit 1
-          fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > worktree/TMessagesProj/google-services.json
-          printf '%s' "$GOOGLE_SERVICES_JSON" > worktree/TMessagesProj_App/google-services.json
-
-      - name: Compute build info
-        id: info
-        env:
-          INU_DAY_STATE: ${{ vars.INU_DAY_STATE || '' }}
-          INU_TRACK_STATE: ${{ vars.INU_TRACK_STATE || '' }}
-          PRERELEASE: ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && 'true' || 'false' }}
-        run: cargo entiny release-version
-
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
-        with:
-          cache-cleanup: always
-
-      - name: Cache Android NDK & CMake
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
-            ${{ env.ANDROID_HOME }}/cmake/3.31.6
-          key: android-ndk-cmake-27.2.12479018-3.31.6
-
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-        with:
-          packages: >-
-            platforms;android-36
-            build-tools;36.0.0
-            cmake;3.31.6
-            ndk;27.2.12479018
-
-      - name: Tune Gradle
-        run: |
-          echo 'org.gradle.caching=true'                                              >> ~/.gradle/gradle.properties
-          echo 'org.gradle.parallel=true'                                             >> ~/.gradle/gradle.properties
-          echo 'org.gradle.jvmargs=-Xmx8192m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
-          echo 'android.native.buildOutput=verbose'                                   >> ~/.gradle/gradle.properties
-
-      # entiny: wallet-engine builds from source in every variant; run inside gram-wallet so the
-      # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
-      - name: Install wallet engine Rust targets
-        working-directory: worktree/TMessagesProj/jni/gram-wallet
-        run: rustup target add aarch64-linux-android armv7-linux-androideabi
-
-      - name: Reset ccache stats
-        run: ccache -z
-
-      - name: Build ${{ matrix.name }}
-        working-directory: worktree
-        env:
-          COMMIT_ID: ${{ github.sha }}
-          INU_BUILD: ${{ steps.info.outputs.ver-code }}
-          INU_BUILD_TYPE: ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && 'beta' || 'release' }}
-          ABI_FILTERS: ${{ matrix.abi }}
-          CCACHE_COMPILERCHECK: content
-          CCACHE_SLOPPINESS: time_macros,file_macro,include_file_mtime,include_file_ctime,locale,system_headers
-          CCACHE_BASEDIR: ${{ github.workspace }}/worktree
-        run: |
-          # Pre-release and stable builds both compile the release buildType.
-          ENGINE_PUBLIC_KEY=$(cat ../src/engine/public-key.spki)
-          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
-            -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
-            -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
-          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp TMessagesProj_App/build/outputs/apk/release/app.apk "$GITHUB_WORKSPACE/out/${{ steps.info.outputs[matrix.apk] }}"
-
-      - name: Show ccache stats
-        if: always()
-        run: ccache -s -v
-
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: ${{ env.ARTIFACT_NAME }}-unsigned-${{ matrix.name }}
-          path: out/*.apk
-          if-no-files-found: error
-          retention-days: 1
-
-      # Every leg computes the same tag/versionCode/day state, but a single copy is enough
-      # for the metadata job -- arm64 is always built.
-      - name: Upload version info
-        if: ${{ matrix.name == 'arm64' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: ${{ env.ARTIFACT_NAME }}-version
-          path: out/version.json
-          if-no-files-found: error
-          retention-days: 1
-
-  # ── 3. SIGN ─────────────────────────────────────────────────────────────────
-  sign:
-    name: Sign
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: signing
-    permissions:
-      id-token: write
-      attestations: write
-      artifact-metadata: write
-      contents: read
-
-    steps:
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-        with:
-          packages: build-tools;35.0.0
-
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          pattern: ${{ env.ARTIFACT_NAME }}-unsigned-*
-          path: out
-          merge-multiple: true
-
-      - name: Decode keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::KEYSTORE_BASE64 secret missing"
-            exit 1
-          fi
-          umask 077
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-
-      - name: Sign APKs
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD:      ${{ secrets.KEY_PASSWORD }}
-        run: |
-          apksigner=$ANDROID_HOME/build-tools/35.0.0/apksigner
-          for apk in out/*.apk; do
-            "$apksigner" sign \
-              --ks "$RUNNER_TEMP/release.keystore" \
-              --ks-type PKCS12 \
-              --ks-key-alias mrtv \
-              --ks-pass "pass:$KEYSTORE_PASSWORD" \
-              --key-pass "pass:$KEY_PASSWORD" \
-              --v1-signing-enabled true \
-              --in  "$apk" \
-              --out "$apk.signed"
-            "$apksigner" verify --min-sdk-version 23 --print-certs "$apk.signed"
-            mv "$apk.signed" "$apk"
+          for dir in TMessagesProj TMessagesProj_App; do
+            echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
           done
-
-      - name: Wipe keystore
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.keystore"
-
-      - name: Attest signed APKs
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
-        with:
-          subject-path: out/*.apk
-
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: ${{ env.ARTIFACT_NAME }}
-          path: out/*
-          if-no-files-found: error
-          retention-days: 30
-
-  # ── 4. METADATA ─────────────────────────────────────────────────────────────
-  meta:
-    name: Release metadata
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    outputs:
-      tag:         ${{ steps.info.outputs.tag }}
-      day-counter: ${{ steps.info.outputs.day-counter }}
-      date:        ${{ steps.info.outputs.date }}
-      track-state: ${{ steps.info.outputs.track-state }}
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-
-
-      - name: Cache project tools
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.cargo/registry
-            tools/entiny/target
-            engine/target
-          key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
-          restore-keys: |
-            ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
-            ${{ runner.os }}-entiny-
-
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: ${{ env.ARTIFACT_NAME }}-version
-          path: out
-
-      - name: Read version info
-        id: info
-        run: jq -r 'to_entries[] | "\(.key)=\(.value)"' out/version.json >> "$GITHUB_OUTPUT"
-
-      - name: Stage artifacts
-        env:
-          # Boolean input quirk: `== 'true'` never matches a real boolean, so accept both shapes.
-          LAST_UPLOADED_SHA: ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && vars.LAST_BUILD_SHA || vars.LAST_RELEASE_SHA }}
+          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add aarch64-linux-android)
+          cd worktree
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          cpu="$ANDROID_NDK_HOME/sources/android/cpufeatures"
+          test -f "$cpu/cpu-features.c"
+          export CPATH="$cpu"
+          file=TMessagesProj/jni/CMakeLists.txt
+          sed -i "1i include_directories($cpu)" "$file"
+          grep -in cpufeatures "$file"
+          sed -i -E "/include\\(AndroidNdkModules\\)/d; /android_ndk_import_module_cpufeatures\\(/c\\add_library(cpufeatures STATIC $cpu/cpu-features.c)\ntarget_include_directories(cpufeatures PUBLIC $cpu)\ntarget_link_libraries(cpufeatures PUBLIC dl)" "$file"
+          grep -in cpufeatures "$file"
+          df -h .
+      - name: Assemble and sign arm64-v8a APK
         run: |
-          mkdir -p out
-          apk='${{ steps.info.outputs.apk-arm64 }}'
-          build_arm7='${{ inputs.build_arm7 == true || inputs.build_arm7 == 'true' }}'
-          if [ "$build_arm7" = 'true' ]; then
-            apk_files_json=$(jq -cn --arg a "$apk" --arg b '${{ steps.info.outputs.apk-arm7 }}' '[{file:$a},{file:$b}]')
-          else
-            apk_files_json=$(jq -cn --arg f "$apk" '[{file:$f}]')
-          fi
-
-          base="$LAST_UPLOADED_SHA"
-          if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            echo "::warning::last uploaded sha $base not in history, falling back"
-            base=
-          fi
-          if [ -z "$base" ]; then
-            base=$(gh release list --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
-          fi
-          commits_json=$(cargo entiny release-commits "$base" "$GITHUB_SHA")
-
-          jq -n \
-            --arg     verName      '${{ steps.info.outputs.ver-name }}'      \
-            --argjson verCode      '${{ steps.info.outputs.ver-code }}'      \
-            --argjson appVerCode   '${{ steps.info.outputs.app-ver-code }}'  \
-            --arg     buildDate    '${{ steps.info.outputs.date }}'          \
-            --arg     base         '${{ steps.info.outputs.app-ver-name }}'  \
-            --arg     label        '${{ steps.info.outputs.label }}'         \
-            --arg     track        '${{ steps.info.outputs.track }}'         \
-            --argjson apkFiles     "$apk_files_json"                        \
-            --arg     commitSha    "$GITHUB_SHA"                            \
-            --argjson commits      "$commits_json"                          \
-            --arg     repo         "$GITHUB_REPOSITORY"                     \
-            '{verName:$verName,verCode:$verCode,appVerCode:$appVerCode,buildDate:$buildDate,base:$base,label:$label,track:$track,apkFiles:$apkFiles,commitSha:$commitSha,commits:$commits,repo:$repo}' \
-            > out/build-info.json
-
-      - name: Generate release notes
-        env:
-          # Boolean input quirk: `== 'true'` never matches a real boolean, so accept both shapes.
-          PRERELEASE: ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && 'true' || 'false' }}
-        run: cargo entiny release-notes out
-
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+          cd worktree
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          export CPATH="$ANDROID_NDK_HOME/sources/android/cpufeatures"
+          ABI_FILTERS=arm64-v8a INU_BUILD=2026122600 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          apk=TMessagesProj_App/build/outputs/apk/release/app.apk
+          keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose ../verify.apk
+          cd ..
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk verify.apk
+      - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.ARTIFACT_NAME }}-meta
-          path: out/*
-          if-no-files-found: error
-          retention-days: 1
-
-  # ── 5. UPLOAD ───────────────────────────────────────────────────────────────
-  upload:
-    name: Upload
-    needs: [sign, meta]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-
-      - name: Cache project tools
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.cargo/registry
-            tools/entiny/target
-            engine/target
-          key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
-          restore-keys: |
-            ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
-            ${{ runner.os }}-entiny-
-
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: ${{ env.ARTIFACT_NAME }}
-          path: out
-
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: ${{ env.ARTIFACT_NAME }}-meta
-          path: out
-
-      - name: Create GitHub release
-        if: ${{ inputs.prerelease != true && inputs.prerelease != 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag='${{ needs.meta.outputs.tag }}'
-
-          # Pre-releases skip this step (see `if:` above).
-          prev_tag=$(gh release list --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
-
-          # Same compare link goes into the CI channel post (next step).
-          echo "RELEASE_TAG=$tag"        >> "$GITHUB_ENV"
-          echo "PREV_RELEASE_TAG=$prev_tag" >> "$GITHUB_ENV"
-
-          RELEASE_TAG="$tag" PREV_RELEASE_TAG="$prev_tag" \
-            cargo entiny release-github out > release_body.md
-
-          title=$(jq -r 'if (.base // "") != "" and (.label // "") != "" then "entinyGram \(.base) · \(.label)" else empty end' out/build-info.json)
-          title="${title:-$tag}"
-
-          # out/*.apk is arm64 alone, or arm64 + arm7 when build_arm7 was on.
-          gh release create "$tag" \
-            --target "$GITHUB_SHA" \
-            --title  "$title" \
-            --notes-file release_body.md \
-            out/*.apk || \
-          gh release upload "$tag" \
-            --clobber \
-            out/*.apk
-
-      - name: Upload to Telegram (CI channel + optional main channel)
-        env:
-          TELEGRAM_API_ID:       ${{ secrets.TELEGRAM_API_ID }}
-          TELEGRAM_API_HASH:     ${{ secrets.TELEGRAM_API_HASH }}
-          TELEGRAM_BOT_TOKEN:    ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_MAIN_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
-          TELEGRAM_CI_CHANNEL:   ${{ vars.TELEGRAM_CI_CHANNEL || vars.TELEGRAM_CHANNEL }}
-          MTPROTO_SESSION:       ${{ secrets.MTPROTO_SESSION }}
-          GH_VARS_TOKEN:         ${{ secrets.GH_VARS_TOKEN }}
-          PRE_RELEASE:           ${{ inputs.prerelease }}
-          RICH_POST:             ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && '0' || '1' }}
-          RELEASE_COVER_URL:     ${{ inputs.release_cover_url }}
-          GH_TOKEN:              ${{ github.token }}
-          LAST_BUILD_SHA:        ${{ vars.LAST_BUILD_SHA }}
-          INPUT_MODE:            ${{ inputs.mode }}
-        run: |
-          # Tags for the compare link. The release step is skipped for pre-releases,
-          # so use the commit SHA as the diff endpoint (the tag never exists on GitHub).
-          if [ -z "${RELEASE_TAG:-}" ]; then
-            # Pre-release diffs start at the previous build (pre-release or stable), not the last stable tag.
-            export PREV_RELEASE_TAG="$LAST_BUILD_SHA"
-            if [ -z "$PREV_RELEASE_TAG" ]; then
-              export PREV_RELEASE_TAG=$(gh release list --exclude-pre-releases --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || echo "")
-            fi
-            export RELEASE_TAG="$GITHUB_SHA"
-          fi
-          # CI channel always. Main channel only for stable release+tg.
-          if [ "$INPUT_MODE" = 'release+tg' ] && [ "$PRE_RELEASE" != 'true' ]; then
-            cargo entiny release-send out
-          else
-            cargo entiny release-send out --ci-only
-          fi
-
-      - name: Publish changelog to website
-        continue-on-error: true
-        if: ${{ inputs.prerelease != true && inputs.prerelease != 'true' }}
-        env:
-          CHANGELOG_TOKEN: ${{ secrets.CHANGELOG_TOKEN }}
-        run: cargo entiny release-site out
-
-      - name: Bump build variables
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.INU_VARS_TOKEN }}
-          PRE_RELEASE: ${{ inputs.prerelease }}
-        run: |
-          next_day_counter=$((${{ needs.meta.outputs.day-counter }} + 1))
-          gh variable set INU_DAY_STATE --body "${{ needs.meta.outputs.date }}:$next_day_counter"
-          gh variable set INU_TRACK_STATE --body "${{ needs.meta.outputs.track-state }}"
-          head_sha=$(git rev-parse HEAD)
-          # LAST_BUILD_SHA moves on every build; LAST_RELEASE_SHA only on stable.
-          gh variable set LAST_BUILD_SHA --body "$head_sha"
-          if [ "$PRE_RELEASE" != 'true' ]; then
-            gh variable set LAST_RELEASE_SHA --body "$head_sha"
-          fi
+          name: profile-dates-arm64
+          path: verify.apk
+          retention-days: 3
