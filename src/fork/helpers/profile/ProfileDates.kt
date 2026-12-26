@@ -64,8 +64,8 @@ internal object ProfileDates {
 
     private fun join(p: TLRPC.ChannelParticipant?, id: Long): Int? = when (p) {
         null, is TLRPC.TL_channelParticipantCreator, is TLRPC.TL_channelParticipantLeft,
-        is TLRPC.TL_channelParticipantBanned -> null
-        else -> p.date.takeIf { p.user_id == id && !p.left && valid(it) }
+        is TLRPC.TL_channelParticipantBanned, is TLRPC.TL_channelParticipantKicked_layer67 -> null
+        else -> p.date.takeIf { id > 0 && (p.peer?.user_id ?: p.user_id) == id && !p.left && valid(it) }
     }
 
     private fun member(full: TLRPC.ChatFull?, id: Long): Int? {
