@@ -1,0 +1,51 @@
+name: Archive scope verification
+on:
+  push:
+    branches: [ci/archive-scope-b309966]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+          cargo entiny lint-patches
+          cargo entiny checker
+          cargo entiny check-translations
+      - uses: actions/checkout@v4
+        with:
+          repository: entinyGram/engine
+          path: engine
+          persist-credentials: false
+      - run: |
+          cargo entiny setup --ci
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo entiny prepare-host --apply --fetch
+          for dir in TMessagesProj TMessagesProj_App; do
+            echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
+          done
+          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add x86_64-linux-android)
+          cd worktree
+          ABI_FILTERS=x86_64 INU_BUILD=2026122600 INU_BUILD_TYPE=beta COMMIT_ID=$GITHUB_SHA ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="$GITHUB_SHA" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          apk=TMessagesProj_App/build/outputs/apk/release/app.apk
+          keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          script: |
+            adb install verify.apk
+            for i in 1 2; do adb shell am force-stop ua.entaytion.entinygram; adb shell monkey -p ua.entaytion.entinygram 1; sleep 15; adb shell pidof ua.entaytion.entinygram || exit 1; done

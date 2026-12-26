@@ -83,7 +83,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
                 )
             )
             items.add(UItem.asCustom(deletedMarkCell).apply { id = CELL_DELETED_MARK })
-            items.add(UItem.asButton(BUTTON_ARCHIVE_SCOPE, R.drawable.entiny_search, LocaleController.getString(R.string.InuArchiveScope), ArchiveScopeActivity.summary(ArchiveScope.Kind.DELETED)))
+            items.add(UItem.asButton(BUTTON_ARCHIVE_SCOPE, R.drawable.entiny_search, LocaleController.getString(R.string.InuArchiveScope), ArchiveScopeActivity.summary(currentAccount, ArchiveScope.Kind.DELETED)))
             items.add(UItem.asShadow(SHADOW_SCOPE_DELETED, LocaleController.getString(R.string.InuArchiveScopeUserNote)))
             items.add(UItem.asCheck(TOGGLE_SAVE_DELETED_OWN, LocaleController.getString(R.string.InuSaveDeletedOwn)).setChecked(InuConfig.SAVE_DELETED_OWN.value))
             items.add(mkTwoLineCheckItem(TOGGLE_SKIP_DELETED_BOT, R.string.InuSkipDeletedBot, R.string.InuSkipDeletedBotInfo, InuConfig.SKIP_DELETED_BOT_MESSAGES.value))
@@ -102,7 +102,7 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             )
         )
         if (InuConfig.SAVE_EDITED_MESSAGES.value) {
-            items.add(UItem.asButton(BUTTON_SCOPE_EDITED, R.drawable.entiny_search, LocaleController.getString(R.string.InuArchiveScope), ArchiveScopeActivity.summary(ArchiveScope.Kind.EDITED)))
+            items.add(UItem.asButton(BUTTON_SCOPE_EDITED, R.drawable.entiny_search, LocaleController.getString(R.string.InuArchiveScope), ArchiveScopeActivity.summary(currentAccount, ArchiveScope.Kind.EDITED)))
             items.add(UItem.asShadow(SHADOW_SCOPE_EDITED, LocaleController.getString(R.string.InuArchiveScopeUserNote)))
             items.add(
                 mkTwoLineCheckItem(

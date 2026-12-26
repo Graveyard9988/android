@@ -31,7 +31,7 @@ object ArchiveExclusionHelper {
     fun showDialog(fragment: BaseFragment, account: Int, dialogId: Long, kind: ArchiveScope.Kind) {
         if (!canToggle(account, dialogId, kind)) return
         val context = fragment.parentActivity ?: return
-        val current = ArchiveScope.overrideOf(kind, dialogId)
+        val current = ArchiveScope.overrideOf(account, kind, dialogId)
         val defaultAllows = ArchiveScope.defaultAllows(account, dialogId, kind)
         val title = LocaleController.getString(
             if (kind == ArchiveScope.Kind.DELETED) R.string.InuDeleteExclusion else R.string.InuEditExclusion
@@ -41,7 +41,7 @@ object ArchiveExclusionHelper {
             .setItems(OPTIONS.map { RadioDialogBuilder.Item(optionLabel(it, defaultAllows)) }, OPTIONS.indexOf(current)) { _, which ->
                 val chosen = OPTIONS[which]
                 if (chosen == current) return@setItems
-                ArchiveScope.setOverride(kind, dialogId, chosen)
+                ArchiveScope.setOverride(account, kind, dialogId, chosen)
                 if (BulletinFactory.canShowBulletin(fragment)) {
                     BulletinFactory.of(fragment)
                         .createSimpleBulletin(R.raw.info, title, optionLabel(chosen, defaultAllows))
