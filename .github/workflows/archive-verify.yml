@@ -1,11 +1,29 @@
 name: Archive scope verification
 on:
+  workflow_dispatch:
   push:
-    branches: [ci/archive-scope-b309966]
+    branches:
+      - 'ci/archive-scope-b309966'
+      - 'ci/archive-verify-*'
 permissions:
   contents: read
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          df -h .
+          test -c /dev/kvm
+          java -version
+          rustc --version
   verify:
+    needs: preflight
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        round: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
@@ -29,6 +47,7 @@ jobs:
           path: engine
           persist-credentials: false
       - run: |
+          cargo ndk --version || cargo install cargo-ndk --locked
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
           mkdir -p ~/.gradle
           echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
@@ -45,11 +64,19 @@ jobs:
           apk=TMessagesProj_App/build/outputs/apk/release/app.apk
           keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
-          sudo chmod 666 /dev/kvm
+          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-test-${{ matrix.round }}
+          path: verify.apk
+          retention-days: 2
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
           arch: x86_64
           script: |
             adb install verify.apk
-            for i in 1 2; do adb shell am force-stop ua.entaytion.entinygram; adb shell monkey -p ua.entaytion.entinygram 1; sleep 15; adb shell pidof ua.entaytion.entinygram || exit 1; done
+            adb shell monkey -p ua.entaytion.entinygram 1
+            sleep 15
+            adb shell pidof ua.entaytion.entinygram
+            adb shell dumpsys activity activities | grep -E '(mResumedActivity|topResumedActivity).*ua.entaytion.entinygram'
