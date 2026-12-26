@@ -176,7 +176,7 @@ internal object TranslationQueue {
             val p = route.provider
             pending.remove(first)
             val group = mutableListOf(first)
-            if (p.supportsBatch && first.priority < 2) {
+            if (p.supportsBatch && first.priority < 2 && first.retries == 0) {
                 var size = first.key.marked.length
                 val iterator = pending.iterator()
                 while (iterator.hasNext() && group.size < 16) {
@@ -204,6 +204,10 @@ internal object TranslationQueue {
             if (results.size != group.size) throw IOException("Incomplete translation batch")
             group.forEachIndexed { index, job ->
                 val input = inputs[index]
+                if (results[index].isBlank()) {
+                    retryOrFinish(job, IOException("Empty translation"), 0)
+                    return@forEachIndexed
+                }
                 if (!EntityKeeper.validMarkers(input.first, results[index])) {
                     finish(job, null, org.telegram.messenger.LocaleController.getString(org.telegram.messenger.R.string.TranslationFailedAlert1))
                     return@forEachIndexed
@@ -214,17 +218,11 @@ internal object TranslationQueue {
             }
         } catch (error: Exception) {
             synchronized(this) {
-                val now = SystemClock.elapsedRealtime()
                 val delay = (error as? ProviderRateLimitException)?.delayMs ?: 0L
-                if (delay > 0) blocked[provider.id] = maxOf(blocked[provider.id] ?: 0L, now + delay)
-                for (job in group) {
-                    if (job.cancelled) continue
-                    if (job.retries < 2 && pending.size < 200 && error !is ProviderConfigException && delay <= 10000 &&
-                        (error is IOException || error is org.json.JSONException)) {
-                        job.ready = now + maxOf(delay, 1000L shl job.retries++)
-                        pending.add(job)
-                    } else finish(job, null, error.message ?: error.javaClass.simpleName)
+                if (delay > 0 && group.any { !it.cancelled }) {
+                    blocked[provider.id] = maxOf(blocked[provider.id] ?: 0L, SystemClock.elapsedRealtime() + delay)
                 }
+                group.forEach { retryOrFinish(it, error, delay) }
             }
         } finally {
             running.remove()
@@ -233,6 +231,15 @@ internal object TranslationQueue {
                 schedule(SystemClock.elapsedRealtime())
             }
         }
+    }
+
+    @Synchronized private fun retryOrFinish(job: Request, error: Exception, delay: Long) {
+        if (job.cancelled) return
+        if (job.retries < 2 && pending.size < 200 && error !is ProviderConfigException && delay <= 10000 &&
+            (error is IOException || error is org.json.JSONException)) {
+            job.ready = SystemClock.elapsedRealtime() + maxOf(delay, 1000L shl job.retries++)
+            pending.add(job)
+        } else finish(job, null, error.message ?: error.javaClass.simpleName)
     }
 
     @Synchronized private fun finish(job: Request, value: String?, error: String?) {
