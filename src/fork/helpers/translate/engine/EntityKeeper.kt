@@ -77,20 +77,46 @@ object EntityKeeper {
         return text to vault
     }
 
-    fun validMarkers(source: String, translated: String): Boolean {
-        if ('<' !in source && '<' !in translated) return true
-        fun markers(text: String) = MARKER_PATTERN.findAll(text).map { it.value }.groupingBy { it }.eachCount()
-        if (markers(source) != markers(translated)) return false
-        val open = ArrayList<String>()
-        for (token in MARKER_PATTERN.findAll(translated)) {
-            when {
-                token.value.startsWith("<inue") -> open.add(token.value.substring(1))
-                token.value.startsWith("</") -> {
-                    if (open.isEmpty() || open.removeAt(open.lastIndex) != token.value.substring(2)) return false
-                }
+    internal fun translateSegments(source: String, translate: (String) -> String): String? {
+        val parts = MARKER_PATTERN.split(source)
+        val terms = parts.map { it.trim() }.filter { part -> part.any { it.isLetter() } }.distinct()
+        if (terms.isEmpty() || terms.size > 16) return null
+        val translations = terms.associateWith { term ->
+            val result = translate(term).trim()
+            if (result.isEmpty() || MARKER_PATTERN.containsMatchIn(result)) return null
+            result
+        }
+        val markers = MARKER_PATTERN.findAll(source).iterator()
+        return buildString {
+            for (part in parts) {
+                val term = part.trim()
+                val replacement = translations[term]
+                append(if (replacement == null) part else part.replaceFirst(term, replacement))
+                if (markers.hasNext()) append(markers.next().value)
             }
         }
-        return open.isEmpty()
+    }
+
+    fun validMarkers(source: String, translated: String): Boolean {
+        if ('<' !in source && '<' !in translated) return true
+        return markerStructure(source)?.let { it == markerStructure(translated) } ?: false
+    }
+
+    private fun markerStructure(text: String): Map<Pair<String, String?>, Int>? {
+        val markers = mutableMapOf<Pair<String, String?>, Int>()
+        val open = ArrayList<String>()
+        for (token in MARKER_PATTERN.findAll(text)) {
+            val tag = token.value
+            if (tag.startsWith("</")) {
+                if (open.isEmpty() || open.removeAt(open.lastIndex) != tag.substring(2)) return null
+            } else {
+                // entiny: whole spans may move in translation, but protected tokens must stay inside their entity.
+                val key = tag to open.lastOrNull()
+                markers[key] = (markers[key] ?: 0) + 1
+                if (tag.startsWith(OPEN)) open.add(tag.substring(1))
+            }
+        }
+        return markers.takeIf { open.isEmpty() }
     }
 
     fun restore(translated: String, vault: List<String>): String {
