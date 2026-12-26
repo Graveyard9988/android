@@ -84,6 +84,8 @@ jobs:
           api-level: 33
           arch: x86_64
           script: |
+            python3 queue-test/serve.py >/tmp/translation-http.log 2>&1 &
+            adb reverse tcp:18787 tcp:18787
             adb push stress.jar /data/local/tmp/stress.jar
             adb shell chmod 444 /data/local/tmp/stress.jar
             adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.MainKt

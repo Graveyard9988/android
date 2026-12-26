@@ -10,11 +10,15 @@ open class TranslationProvider(val id:Int=8,val supportsBatch:Boolean=false){
  open fun translate(t:String,l:String,c:List<String>):String {
  val i=t.substringBefore(" ").toInt()
  val n=attempts.computeIfAbsent(t){AtomicInteger()}.incrementAndGet()
- Thread.sleep((i%7).toLong())
- if(n==1 && i%30==0) return ""
- if(n==1 && i%19==0) throw java.net.SocketTimeoutException()
- if(n==1 && i%23==0) throw java.net.SocketException("reset")
- return "ترجمه "+t
+ val conn=java.net.URL("http://127.0.0.1:18787/$i/$n").openConnection() as java.net.HttpURLConnection
+ conn.readTimeout=5000
+ conn.connectTimeout=5000
+ conn.setRequestProperty("Connection","close")
+ return try {
+ val result=conn.inputStream.bufferedReader().use{it.readText()}
+ if(result.isEmpty()) "" else result+" "+t
+ } finally {conn.disconnect()}
+
  }
  open fun batch(t:List<String>,l:String)=t.map{translate(it,l,emptyList())}
 }
@@ -39,9 +43,10 @@ for(v in 2..4){
  else->TranslationQueue.run { val s=TranslationQueue.Scope(0,1);submit(TranslationQueue.Slot(s,i,0),TranslationQueue.Route(s,p,"fa"),t,null,emptyList(),1){x,_->done(x?.text)} }
  }
  }
- check(latch.await(30,TimeUnit.SECONDS))
+ check(latch.await(240,TimeUnit.SECONDS))
  println("version=$v successes=$ok callbacks=$count")
  check(count.get()==n && (v==3 || ok.get()==n))
 }
 kotlin.system.exitProcess(0)
 }
+
