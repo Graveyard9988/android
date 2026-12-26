@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [c24f8a80e49083fda7f1262e92dc0598b0c2beda]
+        revision: [d2b55fb65994a8dcafbd66948fa04fe07c7b7e7d]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -44,10 +44,105 @@ jobs:
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           cargo entiny prepare-host --apply --fetch
+          file=src/fork/helpers/profile/ProfileDates.kt
+          sed -i '$d' "$file"
+          cat >> "$file" <<'ENDPROBE'
+              private var started = false
+              private fun note(s: String) { android.util.Log.i("DateProbe",s) }
+              private fun later(f: () -> Unit) = AndroidUtilities.runOnUIThread({ try { f() } catch (e: Throwable) { note("FAIL "+e.javaClass.simpleName+" "+e.stackTrace.firstOrNull()?.lineNumber) } }, 1200L)
+              @JvmStatic fun probe() {
+                  if (started) return
+                  val f = org.telegram.ui.LaunchActivity.getLastFragment() ?: return
+                  started = true
+                  note("START")
+                  InuConfig.SHOW_PROFILE_REG_DATE.value = true
+                  val stamp = 1710892800
+                  for (id in ChatCalendar.choices) {
+                      InuConfig.CHAT_CALENDAR.value = id
+                      val day = ChatCalendar.render(id,stamp.toLong())
+                      val actual = format(stamp)
+                      check(actual.isNotBlank() && (day == null || actual.startsWith(day)))
+                      note("CAL "+id+" "+if(day==null) "fallback" else "rendered")
+                  }
+                  InuConfig.CHAT_CALENDAR.value = "persian"
+                  val chat = TLRPC.TL_chat().apply { id=890001L; title="Date check"; date=stamp; creator=true }
+                  show(f,chat,0L,"")
+                  later {
+                      val d=f.visibleDialog as? AlertDialog
+                      note("DIALOG "+(d?.messageTextView?.text?.toString()?.contains(format(stamp)) == true))
+                      f.dismissCurrentDialog()
+                      val part=TLRPC.TL_channelParticipant().apply {user_id=91L;date=stamp}
+                      check(join(part,91L)==stamp && join(part,92L)==null)
+                      part.left=true
+                      check(join(part,91L)==null && !valid(0) && !valid(Int.MAX_VALUE))
+                      val full=TLRPC.TL_chatFull().apply {participants=TLRPC.TL_chatParticipants().also {it.participants.add(TLRPC.TL_chatParticipant().apply {user_id=91L;date=stamp})}}
+                      check(member(full,91L)==stamp && member(full,92L)==null)
+                      val m=TLRPC.TL_messageService().apply{id=1;date=stamp;action=TLRPC.TL_messageActionChannelMigrateFrom()}
+                      val list=TLRPC.TL_messages_messages().apply{messages.add(m)}
+                      check(origin(list)?.label==R.string.InuProfileUpgraded)
+                      m.action=TLRPC.TL_messageActionChannelCreate()
+                      check(origin(list)?.label==R.string.InuCreatedDate)
+                      list.messages.clear()
+                      list.messages.add(TLRPC.TL_messageEmpty())
+                      list.messages.add(TLRPC.TL_message().apply{id=17;date=stamp})
+                      check(origin(list)?.label==R.string.InuProfileEarliest)
+                      note("FIXTURES_PASS")
+                      val net=f.connectionsManager
+                      check(!f.userConfig.isClientActivated)
+                      if(!net.isTestBackend) net.switchBackend(false)
+                      later { login(f) }
+                  }
+              }
+              private fun login(f:BaseFragment) {
+                  val net=f.connectionsManager
+                  check(net.isTestBackend)
+                  note("TEST_DC")
+                  val number="999662"+(1000..9999).random()
+                  val flags=org.telegram.tgnet.ConnectionsManager.RequestFlagWithoutLogin or org.telegram.tgnet.ConnectionsManager.RequestFlagFailOnServerErrors
+                  fun send(stage:String,q:TLObject,next:(TLObject)->Unit) {
+                      check(net.isTestBackend)
+                      net.sendRequest(q,{ r,e -> later {
+                          if(e!=null || r==null) note("END "+stage+" "+(e?.text?.takeIf{it.matches(Regex("[A-Z_]+"))} ?: "RPC_ERROR"))
+                          else next(r)
+                      } },flags)
+                  }
+                  fun authorized(res:TLObject, fresh:Boolean) {
+                      val u=(res as? TLRPC.TL_auth_authorization)?.user ?: return note("END NO_AUTH")
+                      note("AUTHORIZED")
+                      if(!fresh) return note("END EXISTING_TEST_ACCOUNT")
+                      net.setUserId(u.id)
+                      f.userConfig.setCurrentUser(u)
+                      f.messagesController.putUser(u,false)
+                      send("CREATE",TLRPC.TL_channels_createChannel().apply {megagroup=true;title="Profile dates CI";about=""}) { response ->
+                          val group=(response as TLRPC.Updates).chats.first{it.creator && it.megagroup}
+                          f.messagesController.putChat(group,false)
+                          show(f,group,0L,"")
+                          later { later { later {
+                              val visible=(f.visibleDialog as? AlertDialog)?.messageTextView?.text?.toString().orEmpty()
+                              note("LIVE_CREATION "+(visible.isNotBlank() && origins.containsKey(Key(f.currentAccount,u.id,group.id))))
+                              f.dismissCurrentDialog()
+                              send("PARTICIPANT",TLRPC.TL_channels_getParticipant().apply{channel=MessagesController.getInputChannel(group);participant=TLRPC.TL_inputPeerSelf()}) { p ->
+                                  note("LIVE_CREATOR_FILTER "+(join((p as TLRPC.TL_channels_channelParticipant).participant,u.id)==null))
+                                  send("CLEANUP",TLRPC.TL_channels_deleteChannel().apply{channel=MessagesController.getInputChannel(group)}){note("END LIVE")}
+                              }
+                          } } }
+                      }
+                  }
+                  send("SEND",TLRPC.TL_auth_sendCode().apply{api_id=org.telegram.messenger.BuildVars.APP_ID;api_hash=org.telegram.messenger.BuildVars.APP_HASH;phone_number=number;settings=TLRPC.TL_codeSettings()}){ sent ->
+                      val hash=(sent as? TLRPC.TL_auth_sentCode)?.phone_code_hash ?: return@send note("END NO_HASH")
+                      send("SIGNIN",TLRPC.TL_auth_signIn().apply {phone_number=number;phone_code_hash=hash;phone_code=number.substring(5,6).repeat(5);this.flags=1}) { r ->
+                          if(r is TLRPC.TL_auth_authorizationSignUpRequired) send("SIGNUP",TLRPC.TL_auth_signUp().apply {phone_number=number;phone_code_hash=hash;first_name="Dates";last_name="Test";no_joined_notifications=true}) { authorized(it,true) }
+                          else authorized(r,false)
+                      }
+                  }
+              }
+          }
+          ENDPROBE
+          sed -i '/protected void onResume() {/a\        AndroidUtilities.runOnUIThread(() -> desu.inugram.helpers.profile.ProfileDates.probe(), 6000);' worktree/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
           for dir in TMessagesProj TMessagesProj_App; do
             echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
           done
-          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add aarch64-linux-android)
+          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add x86_64-linux-android)
           cd worktree
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
@@ -60,21 +155,41 @@ jobs:
           sed -i -E "/include\\(AndroidNdkModules\\)/d; /android_ndk_import_module_cpufeatures\\(/c\\add_library(cpufeatures STATIC $cpu/cpu-features.c)\ntarget_include_directories(cpufeatures PUBLIC $cpu)\ntarget_link_libraries(cpufeatures PUBLIC dl)" "$file"
           grep -in cpufeatures "$file"
           df -h .
-      - name: Assemble and sign arm64-v8a APK
+      - name: Assemble and sign x86_64 APK
         run: |
           cd worktree
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
           export CPATH="$ANDROID_NDK_HOME/sources/android/cpufeatures"
-          ABI_FILTERS=arm64-v8a INU_BUILD=2026122600 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          ABI_FILTERS=x86_64 INU_BUILD=2026122600 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
           apk=TMessagesProj_App/build/outputs/apk/release/app.apk
           keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose ../verify.apk
           cd ..
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk verify.apk
-      - uses: actions/upload-artifact@v4
+          sudo chmod 666 /dev/kvm
+          cat > run-check.sh <<'ENDTEST'
+          set -eu
+          adb install verify.apk
+          adb logcat -c
+          adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
+          for i in $(seq 1 50); do
+            sleep 3
+            adb logcat -d -s DateProbe:I > result.log
+            if grep -Eq 'END |FAIL ' result.log; then break; fi
+            adb shell pidof ua.entaytion.entinygram >/dev/null || break
+          done
+          cat result.log
+          adb shell pm clear ua.entaytion.entinygram
+          grep -q FIXTURES_PASS result.log
+          grep -q 'DIALOG true' result.log
+          grep -q 'END LIVE' result.log
+          grep -q 'LIVE_CREATION true' result.log
+          ENDTEST
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: profile-dates-arm64
-          path: verify.apk
-          retention-days: 3
+          api-level: 33
+          arch: x86_64
+          disable-animations: true
+          script: bash run-check.sh
