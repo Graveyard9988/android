@@ -10,6 +10,7 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserConfig
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 
 object ArchiveScope {
@@ -34,7 +35,7 @@ object ArchiveScope {
     private val DEFAULT = Config(MODE_ALL, EMPTY, EMPTY)
 
     private val cachedRaw = arrayOfNulls<String>(Kind.values().size)
-    private val cachedConfig = Array(Kind.values().size) { DEFAULT }
+    private val cachedConfig = Array(Kind.values().size) { mutableMapOf<String, Config>() }
 
     private val MEDIA_LIMITS_MB = intArrayOf(1, 5, 16, 64, 256, 1024, 0)
 
@@ -48,39 +49,53 @@ object ArchiveScope {
     @Synchronized
     fun init() = migrateIfNeeded()
 
+    private fun accountKey(account: Int): String? {
+        val id = UserConfig.getInstance(account).clientUserId
+        if (id <= 0L) return null
+        return if (ConnectionsManager.getInstance(account).isTestBackend()) "test:$id" else id.toString()
+    }
+
     @Synchronized
-    private fun config(kind: Kind): Config {
+    private fun config(account: Int, kind: Kind): Config {
         migrateIfNeeded()
+        val key = accountKey(account) ?: return Config(MODE_ONLY, EMPTY, EMPTY)
         val raw = item(kind).value
         val slot = kind.ordinal
         if (cachedRaw[slot] != raw) {
-            cachedConfig[slot] = parse(raw)
+            cachedConfig[slot].clear()
             cachedRaw[slot] = raw
         }
-        return cachedConfig[slot]
+        return cachedConfig[slot].getOrPut(key) { parse(raw, key) }
     }
 
-    private fun store(kind: Kind, config: Config) {
-        item(kind).value = JSONObject()
-            .put("mode", config.mode)
-            .put("never", entryJson(config.never))
-            .put("only", entryJson(config.only))
-            .toString()
+    private fun encode(config: Config) = JSONObject()
+        .put("mode", config.mode)
+        .put("never", entryJson(config.never))
+        .put("only", entryJson(config.only))
+
+    private fun store(account: Int, kind: Kind, config: Config) {
+        val key = accountKey(account) ?: return
+        val raw = item(kind).value
+        // entiny: keep the old shared scope at the root as the unchanged fallback until each account edits it
+        val root = if (raw.isEmpty()) JSONObject() else runCatching { JSONObject(raw) }.getOrNull() ?: return
+        val accounts = root.optJSONObject("accounts") ?: JSONObject()
+        root.put("accounts", accounts.put(key, encode(config)))
+        item(kind).value = root.toString()
     }
 
-    fun mode(kind: Kind): Int = config(kind).mode
+    fun mode(account: Int, kind: Kind): Int = config(account, kind).mode
 
     @Synchronized
-    fun setMode(kind: Kind, mode: Int) {
-        val current = config(kind)
-        store(kind, Config(mode, current.never, current.only))
+    fun setMode(account: Int, kind: Kind, mode: Int) {
+        val current = config(account, kind)
+        store(account, kind, Config(mode, current.never, current.only))
     }
 
-    fun entry(kind: Kind, never: Boolean): Entry = config(kind).let { if (never) it.never else it.only }
+    fun entry(account: Int, kind: Kind, never: Boolean): Entry = config(account, kind).let { if (never) it.never else it.only }
 
     @Synchronized
-    fun save(kind: Kind, never: Boolean, entry: Entry) {
-        val current = config(kind)
+    fun save(account: Int, kind: Kind, never: Boolean, entry: Entry) {
+        val current = config(account, kind)
         val ids = entry.ids.distinct()
         val idSet = ids.toHashSet()
         val clean = Entry(entry.flags, ids)
@@ -89,11 +104,11 @@ object ArchiveScope {
         } else {
             Config(current.mode, Entry(current.never.flags, current.never.ids.filter { it !in idSet }), clean)
         }
-        store(kind, next)
+        store(account, kind, next)
     }
 
-    fun overrideOf(kind: Kind, dialogId: Long): Override {
-        val config = config(kind)
+    fun overrideOf(account: Int, kind: Kind, dialogId: Long): Override {
+        val config = config(account, kind)
         return when {
             dialogId in config.never.ids -> Override.NEVER
             dialogId in config.only.ids -> Override.ALWAYS
@@ -102,18 +117,18 @@ object ArchiveScope {
     }
 
     @Synchronized
-    fun setOverride(kind: Kind, dialogId: Long, override: Override) {
+    fun setOverride(account: Int, kind: Kind, dialogId: Long, override: Override) {
         if (dialogId == 0L || DialogObject.isEncryptedDialog(dialogId)) return
-        val current = config(kind)
+        val current = config(account, kind)
         val neverIds = current.never.ids.filter { it != dialogId }
         val onlyIds = current.only.ids.filter { it != dialogId }
         val nextNever = Entry(current.never.flags, if (override == Override.NEVER) neverIds + dialogId else neverIds)
         val nextOnly = Entry(current.only.flags, if (override == Override.ALWAYS) onlyIds + dialogId else onlyIds)
-        store(kind, Config(current.mode, nextNever, nextOnly))
+        store(account, kind, Config(current.mode, nextNever, nextOnly))
     }
 
     fun defaultAllows(account: Int, dialogId: Long, kind: Kind): Boolean {
-        val config = config(kind)
+        val config = config(account, kind)
         return if (config.mode == MODE_ONLY) matchesFlags(config.only.flags, account, dialogId, null)
         else !matchesFlags(config.never.flags, account, dialogId, null)
     }
@@ -121,7 +136,7 @@ object ArchiveScope {
     @JvmStatic
     @JvmOverloads
     fun allows(account: Int, dialogId: Long, message: TLRPC.Message? = null, kind: Kind = Kind.DELETED): Boolean {
-        val config = config(kind)
+        val config = config(account, kind)
         val senderId = senderUserId(account, dialogId, message)
         if (dialogId in config.never.ids || (senderId != 0L && senderId in config.never.ids)) return false
         if (dialogId in config.only.ids) return true
@@ -129,8 +144,8 @@ object ArchiveScope {
         else !matchesFlags(config.never.flags, account, dialogId, message)
     }
 
-    fun summary(kind: Kind): Pair<Int, Int> {
-        val config = config(kind)
+    fun summary(account: Int, kind: Kind): Pair<Int, Int> {
+        val config = config(account, kind)
         return if (config.mode == MODE_ONLY) MODE_ONLY to config.only.count else MODE_ALL to config.never.count
     }
 
@@ -205,13 +220,14 @@ object ArchiveScope {
         return Entry(json.optInt("flags"), List(ids?.length() ?: 0) { ids!!.getLong(it) })
     }
 
-    private fun parse(raw: String): Config {
+    private fun parse(raw: String, key: String): Config {
         if (raw.isEmpty()) return DEFAULT
         return try {
-            val json = JSONObject(raw)
+            val root = JSONObject(raw)
+            val json = root.optJSONObject("accounts")?.optJSONObject(key) ?: root
             Config(json.optInt("mode"), parseEntry(json.optJSONObject("never")), parseEntry(json.optJSONObject("only")))
-        } catch (e: Throwable) {
-            DEFAULT
+        } catch (e: Exception) {
+            Config(MODE_ONLY, EMPTY, EMPTY)
         }
     }
 
@@ -234,7 +250,7 @@ object ArchiveScope {
         InuConfig.ARCHIVE_SCOPE_MIGRATED.value = true
         val legacy = Config(InuConfig.ARCHIVE_SCOPE_MODE.value, never, parseLegacyEntry(InuConfig.ARCHIVE_SCOPE_ONLY.value))
         if (legacy.never.isEmpty && legacy.only.isEmpty && legacy.mode == MODE_ALL) return
-        for (kind in Kind.values()) store(kind, legacy)
+        for (kind in Kind.values()) item(kind).value = encode(legacy).toString()
     }
 
     private fun parseLegacyEntry(raw: String): Entry = try {

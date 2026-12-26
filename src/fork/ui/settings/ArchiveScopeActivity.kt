@@ -1,6 +1,7 @@
 package desu.inugram.ui.settings
 
 import android.view.View
+import desu.inugram.InuHooks
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.archive.ArchiveScope
@@ -14,18 +15,18 @@ import org.telegram.ui.UsersSelectActivity
 // entiny: exceptions of one archive; the picker is the one of chat folders, idea from AyuGram's exceptions screen
 class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageActivity() {
 
-    private val never: Boolean get() = ArchiveScope.mode(kind) == ArchiveScope.MODE_ALL
+    private val never: Boolean get() = ArchiveScope.mode(currentAccount, kind) == ArchiveScope.MODE_ALL
 
     override fun getTitle(): CharSequence = LocaleController.getString(titleRes(kind))
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val mode = ArchiveScope.mode(kind)
+        val mode = ArchiveScope.mode(currentAccount, kind)
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuArchiveScopeMode)))
         items.add(UItem.asRadio(RADIO_ALL[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeModeAll)).setChecked(mode == ArchiveScope.MODE_ALL))
         items.add(UItem.asRadio(RADIO_ONLY[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeModeOnly)).setChecked(mode == ArchiveScope.MODE_ONLY))
         items.add(UItem.asShadow(LocaleController.getString(if (never) R.string.InuArchiveScopeInfoAll else R.string.InuArchiveScopeInfoOnly)))
 
-        val entry = ArchiveScope.entry(kind, never)
+        val entry = ArchiveScope.entry(currentAccount, kind, never)
         items.add(UItem.asHeader(LocaleController.getString(if (never) R.string.InuArchiveScopeNever else R.string.InuArchiveScopeAlways)))
         items.add(UItem.asButton(BUTTON_ADD[kind.ordinal], R.drawable.msg2_chats_add, LocaleController.getString(R.string.InuArchiveScopeAdd)))
         for ((flag, type, label) in typeRows()) {
@@ -36,7 +37,7 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
         items.add(UItem.asCheck(CHECK_BOTS_IN_GROUPS[kind.ordinal], LocaleController.getString(R.string.InuArchiveScopeBotsInGroups)).setChecked(entry.flags and ArchiveScope.FLAG_BOT_IN_GROUP != 0))
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuArchiveScopeUserNote)))
 
-        val opposite = ArchiveScope.entry(kind, !never)
+        val opposite = ArchiveScope.entry(currentAccount, kind, !never)
         if (opposite.ids.isNotEmpty()) {
             items.add(UItem.asHeader(LocaleController.getString(if (never) R.string.InuArchiveScopeAlways else R.string.InuArchiveScopeNever)))
             for (id in opposite.ids) items.add(UItem.asFilterChat(true, id))
@@ -53,14 +54,18 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
     )
 
     private fun update(change: (ArchiveScope.Entry) -> ArchiveScope.Entry) {
-        ArchiveScope.save(kind, never, change(ArchiveScope.entry(kind, never)))
+        ArchiveScope.save(currentAccount, kind, never, change(ArchiveScope.entry(currentAccount, kind, never)))
         listView?.adapter?.update(true)
     }
 
     private fun addChats() {
-        val entry = ArchiveScope.entry(kind, never)
+        val entry = ArchiveScope.entry(currentAccount, kind, never)
+        val account = currentAccount
+        val generation = InuHooks.slotGeneration(account)
+        val editingNever = never
         val picker = UsersSelectActivity(true, ArrayList(entry.ids), entry.flags and STOCK_FLAGS)
         picker.setDelegate { ids, flags ->
+            if (currentAccount != account || !InuHooks.isCurrentSlot(account, generation) || editingNever != never) return@setDelegate
             update { ArchiveScope.Entry((it.flags and STOCK_FLAGS.inv()) or (flags and STOCK_FLAGS), ids) }
         }
         presentFragment(picker)
@@ -69,7 +74,7 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.viewType == UniversalAdapter.VIEW_TYPE_FILTER_CHAT) {
             if (item.dialogId != 0L) {
-                ArchiveScope.setOverride(kind, item.dialogId, ArchiveScope.Override.DEFAULT)
+                ArchiveScope.setOverride(currentAccount, kind, item.dialogId, ArchiveScope.Override.DEFAULT)
                 listView?.adapter?.update(true)
             } else {
                 update { ArchiveScope.Entry(it.flags and item.flags.inv(), it.ids) }
@@ -86,8 +91,8 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
     }
 
     private fun setMode(mode: Int) {
-        if (ArchiveScope.mode(kind) == mode) return
-        ArchiveScope.setMode(kind, mode)
+        if (ArchiveScope.mode(currentAccount, kind) == mode) return
+        ArchiveScope.setMode(currentAccount, kind, mode)
         listView?.adapter?.update(true)
     }
 
@@ -128,8 +133,8 @@ class ArchiveScopeActivity(private val kind: ArchiveScope.Kind) : SettingsPageAc
         }
 
         @JvmStatic
-        fun summary(kind: ArchiveScope.Kind): String {
-            val (mode, count) = ArchiveScope.summary(kind)
+        fun summary(account: Int, kind: ArchiveScope.Kind): String {
+            val (mode, count) = ArchiveScope.summary(account, kind)
             return when {
                 mode == ArchiveScope.MODE_ONLY -> LocaleController.formatString(R.string.InuArchiveScopeOnly, count)
                 count == 0 -> LocaleController.getString(R.string.InuArchiveScopeAll)

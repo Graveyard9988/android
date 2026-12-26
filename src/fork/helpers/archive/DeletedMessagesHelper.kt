@@ -345,8 +345,12 @@ object DeletedMessagesHelper {
         if (!hasValidId(dialogId, msgId) || dialogId == 0L) return
         val message = obj?.messageOwner ?: return
         val storage = MessagesStorage.getInstance(account) ?: return
+        val generation = InuHooks.slotGeneration(account)
         val run = Runnable {
-            if (!force && !shouldSaveForDialog(account, dialogId, message)) return@Runnable
+            if (!InuHooks.isCurrentSlot(account, generation)) return@Runnable
+            if (force) {
+                if (!DialogObject.isEncryptedDialog(dialogId) && !ArchiveScope.allows(account, dialogId, message)) return@Runnable
+            } else if (!shouldSaveForDialog(account, dialogId, message)) return@Runnable
             runCatching {
                 persist(account, dialogId, msgId, archiveText(message.message, message), if (date > 0) date else message.date, message)
             }.onFailure { FileLog.e("Deleted message was not archived", it) }
