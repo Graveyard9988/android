@@ -53,3 +53,26 @@ jobs:
           script: |
             adb install verify.apk
             for i in 1 2; do adb shell am force-stop ua.entaytion.entinygram; adb shell monkey -p ua.entaytion.entinygram 1; sleep 15; adb shell pidof ua.entaytion.entinygram || exit 1; done
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo chmod 666 /dev/kvm
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          curl -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip -o /tmp/k.zip
+          unzip -q /tmp/k.zip -d /tmp
+          lib="$ANDROID_HOME/platforms/android-35/android.jar"
+          /tmp/kotlinc/bin/kotlinc queue-test/*.kt src/fork/helpers/translate/engine/{TranslationQueue,EntityKeeper}.kt -cp "$lib" -include-runtime -d test.jar
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$lib" --min-api 33 --output stress.jar test.jar
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          script: |
+            adb push stress.jar /data/local/tmp/stress.jar
+            adb shell chmod 444 /data/local/tmp/stress.jar
+            adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.MainKt

@@ -204,12 +204,16 @@ internal object TranslationQueue {
             if (results.size != group.size) throw IOException("Incomplete translation batch")
             group.forEachIndexed { index, job ->
                 val input = inputs[index]
+                if (results[index].isBlank()) {
+                    retryOrFinish(job, IOException("Empty translation"), 0)
+                    return@forEachIndexed
+                }
                 if (!EntityKeeper.validMarkers(input.first, results[index])) {
                     finish(job, null, org.telegram.messenger.LocaleController.getString(org.telegram.messenger.R.string.TranslationFailedAlert1))
                     return@forEachIndexed
                 }
                 val value = EntityKeeper.restore(results[index], input.second)
-                if (value.isBlank()) retryOrFinish(job, IOException("Empty translation"), 0)
+                if (value.isBlank()) finish(job, null, "Empty translation")
                 else finish(job, value, null)
             }
         } catch (error: Exception) {
