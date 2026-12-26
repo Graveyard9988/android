@@ -77,6 +77,26 @@ object EntityKeeper {
         return text to vault
     }
 
+    internal fun translateSegments(source: String, translate: (String) -> String): String? {
+        val parts = MARKER_PATTERN.split(source)
+        val terms = parts.map { it.trim() }.filter { part -> part.any { it.isLetter() } }.distinct()
+        if (terms.isEmpty() || terms.size > 16) return null
+        val translations = terms.associateWith { term ->
+            val result = translate(term).trim()
+            if (result.isEmpty() || MARKER_PATTERN.containsMatchIn(result)) return null
+            result
+        }
+        val markers = MARKER_PATTERN.findAll(source).iterator()
+        return buildString {
+            for (part in parts) {
+                val term = part.trim()
+                val replacement = translations[term]
+                append(if (replacement == null) part else part.replaceFirst(term, replacement))
+                if (markers.hasNext()) append(markers.next().value)
+            }
+        }
+    }
+
     fun validMarkers(source: String, translated: String): Boolean {
         if ('<' !in source && '<' !in translated) return true
         fun markers(text: String) = MARKER_PATTERN.findAll(text).map { it.value }.groupingBy { it }.eachCount()

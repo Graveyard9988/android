@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [c402281edf7d5c59329e2190fee13c56d9e9ee97, 9e99476d56879856e3f2d533339d40888ec1083c, 400189e10be7989274c5b5f2c18fbfc017465c93]
+        revision: [c402281edf7d5c59329e2190fee13c56d9e9ee97, 9e99476d56879856e3f2d533339d40888ec1083c, 6526b3e85bd8b0618da63f667424835e7beb8515]
     runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
@@ -89,3 +89,5 @@ jobs:
             adb push stress.jar /data/local/tmp/stress.jar
             adb shell chmod 444 /data/local/tmp/stress.jar
             adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.MainKt
+            adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.CaptionKt forced | grep -q PASS
+            adb shell CLASSPATH=/data/local/tmp/stress.jar app_process /system/bin desu.inugram.helpers.translate.engine.CaptionKt partial | grep -q PASS

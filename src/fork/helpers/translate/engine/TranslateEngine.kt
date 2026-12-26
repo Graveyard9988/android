@@ -29,7 +29,8 @@ internal object TranslateEngine {
         lastError.put(scope, now)
         NotificationCenter.getGlobalInstance().postNotificationName(
             NotificationCenter.showBulletin, Bulletin.TYPE_ERROR,
-            LocaleController.formatString(R.string.InuTranslateProviderFailed, reason),
+            if (reason == LocaleController.getString(R.string.TranslationFailedAlert1)) reason
+            else LocaleController.formatString(R.string.InuTranslateProviderFailed, reason),
         )
     }
 
