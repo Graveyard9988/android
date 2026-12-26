@@ -1,16 +1,22 @@
 name: Translation verification
 on:
+  workflow_dispatch:
   push:
     branches: [ci/translate-b309966]
 permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [c402281edf7d5c59329e2190fee13c56d9e9ee97, 9e99476d56879856e3f2d533339d40888ec1083c, 400189e10be7989274c5b5f2c18fbfc017465c93]
     runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -41,11 +47,16 @@ jobs:
           done
           (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add x86_64-linux-android)
           cd worktree
-          ABI_FILTERS=x86_64 INU_BUILD=2026122600 INU_BUILD_TYPE=beta COMMIT_ID=$GITHUB_SHA ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="$GITHUB_SHA" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          ABI_FILTERS=x86_64 INU_BUILD=2026122600 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
           apk=TMessagesProj_App/build/outputs/apk/release/app.apk
           keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
           sudo chmod 666 /dev/kvm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk-${{ matrix.revision }}
+          path: verify.apk
+          retention-days: 3
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
