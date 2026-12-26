@@ -137,8 +137,8 @@ class AdditionalSettingsActivity : SettingsPageActivity(), NotificationCenter.No
         UpdateHelper.check(manual = true) { result ->
             AndroidUtilities.runOnUIThread {
                 checkingUpdates = false
-                listView?.adapter?.update(true)
                 if (parentActivity == null) return@runOnUIThread
+                listView?.adapter?.update(true)
                 when (result) {
                     is UpdateHelper.CheckResult.Updated -> UpdateHelper.revealPendingUpdate()
                     UpdateHelper.CheckResult.UpToDate -> BulletinFactory.of(this).createSimpleBulletin(
