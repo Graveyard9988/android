@@ -238,7 +238,6 @@ object InuHooks {
         InuConfig.load(context)
         AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)
         SafeModeHelper.init(context)
-        CrashReporter.collectNativeExit(context)
     }
 
     /**
@@ -247,6 +246,8 @@ object InuHooks {
      */
     @JvmStatic
     fun init(context: Context) {
+        // entiny: the report reads LocaleController, which needs the native libraries preInit runs before
+        CrashReporter.collectNativeExit(context)
         FontHelper.init(context)
         if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         syncDoubleTapDelay()
