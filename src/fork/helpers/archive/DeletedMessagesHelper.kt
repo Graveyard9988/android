@@ -129,9 +129,11 @@ object DeletedMessagesHelper {
         return isKept(msg.currentAccount, msg.getDialogId(), msg.id)
     }
 
+    private fun isReplyBlockEnabled() = InuConfig.DISABLE_DELETED_REPLIES.value && isSaveDeletedEnabled()
+
     @JvmStatic
     fun isReplyDisabled(msg: MessageObject?): Boolean {
-        if (!InuConfig.DISABLE_DELETED_REPLIES.value || msg == null) return false
+        if (!isReplyBlockEnabled() || msg == null) return false
         return isKept(msg)
     }
 
@@ -141,7 +143,7 @@ object DeletedMessagesHelper {
         replyQuote: org.telegram.ui.ChatActivity.ReplyQuote?,
         replyToTopMsg: MessageObject?,
     ): Boolean {
-        if (!InuConfig.DISABLE_DELETED_REPLIES.value) return false
+        if (!isReplyBlockEnabled()) return false
         val quoteMsg = replyQuote?.message
         if (quoteMsg != null && quoteMsg !== replyToTopMsg && isKept(quoteMsg)) return true
         return replyToMsg != null && replyToMsg !== replyToTopMsg && isKept(replyToMsg)

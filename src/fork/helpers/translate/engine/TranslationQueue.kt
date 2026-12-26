@@ -15,7 +15,7 @@ internal object TranslationQueue {
     private data class Key(val route: Route, val marked: String, val context: List<String>, val literal: List<Int>)
     private class Request(val slot: Slot, val key: Key, val priority: Int, val version: Long) {
         val listeners = mutableListOf<(String?, String?) -> Unit>()
-        var segments: MutableMap<String, String>? = null
+        var plain = false
         var retries = 0
         var ready = 0L
         @Volatile var cancelled = false
@@ -177,12 +177,12 @@ internal object TranslationQueue {
             val p = route.provider
             pending.remove(first)
             val group = mutableListOf(first)
-            if (p.supportsBatch && first.priority < 2 && first.retries == 0 && first.segments == null) {
+            if (p.supportsBatch && first.priority < 2 && first.retries == 0 && !first.plain) {
                 var size = first.key.marked.length
                 val iterator = pending.iterator()
                 while (iterator.hasNext() && group.size < 16) {
                     val other = iterator.next()
-                    if (other.key.route != route || other.priority != first.priority || other.retries != 0 || other.segments != null) continue
+                    if (other.key.route != route || other.priority != first.priority || other.retries != 0 || other.plain) continue
                     if (size + other.key.marked.length > 12000) continue
                     size += other.key.marked.length
                     iterator.remove()
@@ -200,32 +200,11 @@ internal object TranslationQueue {
         val provider = route.provider
         running.set(group)
         try {
-            val inputs = group.map { EntityKeeper.protect(it.key.marked, it.key.literal) }
-            val texts = inputs.map { it.first }
-            val first = group.first()
-            val segments = first.segments
-            if (segments != null) {
-                var partial = false
-                val value = EntityKeeper.translateSegments(texts.first()) { part ->
-                    if (first.cancelled) throw IOException("Cancelled")
-                    segments[part] ?: try {
-                        val translated = provider.translate(part, route.language, emptyList()).trim()
-                        if (translated.isBlank() || EntityKeeper.MARKER_PATTERN.containsMatchIn(translated)) {
-                            throw IOException("Invalid translation segment")
-                        }
-                        segments[part] = translated
-                        translated
-                    } catch (error: IOException) {
-                        if (error is ProviderConfigException || error is ProviderRateLimitException ||
-                            first.retries < 2 || first.slot.kind == TranslateEngine.DRAFT) throw error
-                        partial = true
-                        part
-                    }
-                }
-                if (value == null || segments.isEmpty()) finish(first, null, markerError())
-                else finish(first, EntityKeeper.restore(value, inputs.first().second), null, cacheable = !partial)
-                return
+            val inputs = group.map { job ->
+                val (text, vault) = EntityKeeper.protect(job.key.marked, job.key.literal)
+                (if (job.plain) EntityKeeper.stripFormatting(text) else text) to vault
             }
+            val texts = inputs.map { it.first }
             val results = if (group.size == 1) listOf(provider.translate(texts.first(), route.language, group.first().key.context))
                 else provider.batch(texts, route.language)
             if (results.size != group.size) throw IOException("Incomplete translation batch")
@@ -237,8 +216,10 @@ internal object TranslationQueue {
                 }
                 if (!EntityKeeper.validMarkers(input.first, results[index])) {
                     synchronized(this) {
-                        if (!job.cancelled && pending.size < 200 && EntityKeeper.MARKER_PATTERN.containsMatchIn(input.first)) {
-                            job.segments = mutableMapOf()
+                        // entiny: providers drop whole phrases around mangled tags, so ask again without formatting
+                        if (!job.cancelled && !job.plain && job.slot.kind != TranslateEngine.DRAFT && pending.size < 200 &&
+                            EntityKeeper.hasFormatting(input.first)) {
+                            job.plain = true
                             pending.add(job)
                         } else finish(job, null, markerError())
                     }
@@ -274,9 +255,9 @@ internal object TranslationQueue {
         } else finish(job, null, error.message ?: error.javaClass.simpleName)
     }
 
-    @Synchronized private fun finish(job: Request, value: String?, error: String?, cacheable: Boolean = true) {
+    @Synchronized private fun finish(job: Request, value: String?, error: String?) {
         if (job.cancelled) return
-        if (cacheable && job.version == version && job.priority < 2) {
+        if (job.version == version && job.priority < 2) {
             if (value != null) cache.put(job.key, value)
             else if (error != null) failures.put(job.slot, job.key to SystemClock.elapsedRealtime())
         }

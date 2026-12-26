@@ -106,7 +106,7 @@ internal object ChatMessageMenuHelper {
                 icons.removeAt(idx)
             }
         }
-        if (!disableDeletedReply && (allowSendActions && !noforwards && activity.currentChat != null && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat)
+        if (!isReplyInDisabled(activity, selectedObject) && (allowSendActions && !noforwards && activity.currentChat != null && !ChatObject.isChannelAndNotMegaGroup(activity.currentChat)
             // #if PLUGINS
             || PluginChatHistory.showsInChat(activity, selectedObject)
             // #endif
@@ -858,14 +858,20 @@ internal object ChatMessageMenuHelper {
         return activity.getGroup(selected.groupId)?.captionMessage ?: selected
     }
 
+    private fun realReplyTarget(activity: ChatActivity, target: MessageObject): MessageObject {
+        // #if PLUGINS
+        if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) return PluginChatHistory.realMessage(target)
+        // #endif
+        return target
+    }
+
+    private fun isReplyInDisabled(activity: ChatActivity, selected: MessageObject): Boolean =
+        DeletedMessagesHelper.isReplyDisabled(realReplyTarget(activity, resolveReplyTarget(activity, selected)))
+
     private fun handleReplyIn(activity: ChatActivity, selectedObject: MessageObject) {
         var replyMsg = resolveReplyTarget(activity, selectedObject)
+        replyMsg = realReplyTarget(activity, replyMsg)
         if (DeletedMessagesHelper.isReplyDisabled(replyMsg)) return
-        // #if PLUGINS
-        if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
-            replyMsg = PluginChatHistory.realMessage(replyMsg)
-        }
-        // #endif
         val args = Bundle().apply {
             putBoolean("onlySelect", true)
             putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD)
@@ -1072,7 +1078,7 @@ internal object ChatMessageMenuHelper {
         if (authorId == selfId) return false
 
         val replyTarget = resolveReplyTarget(activity, selected)
-        if (DeletedMessagesHelper.isReplyDisabled(replyTarget)) return true
+        if (DeletedMessagesHelper.isReplyDisabled(realReplyTarget(activity, replyTarget))) return true
         val args = Bundle().apply { putLong("user_id", authorId) }
         val chat = ChatActivity(args)
         if (!activity.presentFragment(chat, false)) return false
