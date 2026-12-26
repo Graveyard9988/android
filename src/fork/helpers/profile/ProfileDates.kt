@@ -62,17 +62,17 @@ internal object ProfileDates {
         }
     }
 
-    private fun join(p: TLRPC.ChannelParticipant?): Int? = when (p) {
+    private fun join(p: TLRPC.ChannelParticipant?, id: Long): Int? = when (p) {
         null, is TLRPC.TL_channelParticipantCreator, is TLRPC.TL_channelParticipantLeft,
         is TLRPC.TL_channelParticipantBanned -> null
-        else -> p.date.takeIf { valid(it) }
+        else -> p.date.takeIf { p.user_id == id && !p.left && valid(it) }
     }
 
     private fun member(full: TLRPC.ChatFull?, id: Long): Int? {
         val p = full?.participants?.participants?.firstOrNull { it.user_id == id } ?: return null
         return when (p) {
             is TLRPC.TL_chatParticipantCreator -> null
-            is TLRPC.TL_chatChannelParticipant -> join(p.channelParticipant)
+            is TLRPC.TL_chatChannelParticipant -> join(p.channelParticipant, id)
             else -> p.date.takeIf { valid(it) }
         }
     }
@@ -105,6 +105,7 @@ internal object ProfileDates {
         val requests = mutableListOf<Int>()
         fragment.showDialog(dialog) { requests.forEach { network.cancelRequest(it, true) } }
         if (!dialog.isShowing) return
+        var failed = false
         var created = if (userId != 0L) null else if (channel) origins[key]
             else chat.date.takeIf { valid(it) }?.let { Event(R.string.InuCreatedDate, it) }
         var joined = when {
@@ -120,17 +121,23 @@ internal object ProfileDates {
             created?.let { lines.add(LocaleController.formatString(it.label, format(it.seconds))) }
             joined?.let { lines.add(LocaleController.formatString(R.string.InuJoinDate, format(it))) }
             if (requests.isNotEmpty()) lines.add(LocaleController.getString(R.string.Loading))
+            else if (failed) lines.add(LocaleController.getString(R.string.UnknownError))
             else if (created == null && joined == null) lines.add(LocaleController.getString(R.string.NoResult))
             dialog.setMessage(lines.joinToString("\n\n"))
         }
-        fun request(query: TLObject, receive: (TLObject?) -> Unit) {
+        fun request(query: TLObject, receive: (TLObject) -> Unit) {
             var token = 0
-            token = network.sendRequest(query) { response, _ ->
+            token = network.sendRequest(query) { response, error ->
                 AndroidUtilities.runOnUIThread {
                     requests.remove(token)
                     if (dialog.isShowing && !fragment.isFinished && fragment.currentAccount == key.account &&
                         fragment.userConfig.clientUserId == self) {
-                        receive(response)
+                        when {
+                            query is TLRPC.TL_channels_getMessages && error?.text == "MSG_ID_INVALID" ->
+                                receive(TLRPC.TL_messages_messages())
+                            error != null || response == null -> failed = true
+                            else -> receive(response)
+                        }
                         render()
                     }
                 }
@@ -149,7 +156,8 @@ internal object ProfileDates {
                         origins[key] = event
                     }
                 }
-                val event = origin(result as? TLRPC.messages_Messages)
+                if (result !is TLRPC.messages_Messages) return@request
+                val event = origin(result)
                 if (event != null) accept(event)
                 else request(TLRPC.TL_messages_getHistory().apply {
                     peer = controller.getInputPeer(-chat.id)
@@ -164,7 +172,7 @@ internal object ProfileDates {
                 request(TLRPC.TL_channels_getParticipant().apply {
                     this.channel = MessagesController.getInputChannel(chat)
                     participant = controller.getInputPeer(target)
-                }) { joined = join((it as? TLRPC.TL_channels_channelParticipant)?.participant) }
+                }) { joined = join((it as? TLRPC.TL_channels_channelParticipant)?.participant, target) }
             } else {
                 request(TLRPC.TL_messages_getFullChat().apply { chat_id = chat.id }) {
                     joined = member((it as? TLRPC.TL_messages_chatFull)?.full_chat, target)
