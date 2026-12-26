@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [d2b55fb65994a8dcafbd66948fa04fe07c7b7e7d]
+        revision: [cbf8dce8554b283ceb9b63f9e6e9ee5fdb0fa77b]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -45,6 +45,7 @@ jobs:
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           cargo entiny prepare-host --apply --fetch
           file=src/fork/helpers/profile/ProfileDates.kt
+          sed -i '/var token = 0/i\            if (scenario >= 0) { AndroidUtilities.runOnUIThread({ receive(sample(query)); render() }, 50L); return }' "$file"
           sed -i '$d' "$file"
           cat >> "$file" <<'ENDPROBE'
               private var started = false
@@ -71,7 +72,9 @@ jobs:
                       val d=f.visibleDialog as? AlertDialog
                       note("DIALOG "+(d?.messageTextView?.text?.toString()?.contains(format(stamp)) == true))
                       f.dismissCurrentDialog()
-                      val part=TLRPC.TL_channelParticipant().apply {user_id=91L;date=stamp}
+                      val part=TLRPC.TL_channelParticipant().apply {peer=TLRPC.TL_peerUser().apply{user_id=91L};date=stamp}
+                      check(join(TLRPC.TL_channelParticipantSelf().apply{user_id=91L;date=stamp},91L)==stamp)
+                      check(join(TLRPC.TL_channelParticipantAdmin().apply{peer=part.peer;date=stamp},91L)==stamp)
                       check(join(part,91L)==stamp && join(part,92L)==null)
                       part.left=true
                       check(join(part,91L)==null && !valid(0) && !valid(Int.MAX_VALUE))
@@ -90,14 +93,42 @@ jobs:
                       val net=f.connectionsManager
                       check(!f.userConfig.isClientActivated)
                       if(!net.isTestBackend) net.switchBackend(false)
-                      later { login(f) }
+                      later { exercise(f,0) }
+                  }
+              }
+              private var scenario = -1
+              private fun exercise(f:BaseFragment, n:Int) {
+                  if(n==5){scenario=-1;login(f);return}
+                  scenario=n
+                  val g:TLRPC.Chat=if(n==1) TLRPC.TL_chat() else TLRPC.TL_channel()
+                  g.id=912000L+n
+                  g.title="Profile dialog"
+                  g.date=1600000000
+                  g.megagroup=n!=1
+                  g.creator=n>=2
+                  val expected=listOf(R.string.InuJoinDate,R.string.InuJoinDate,R.string.InuProfileUpgraded,R.string.InuProfileEarliest,R.string.InuCreatedDate)[n]
+                  show(f,g,if(n==0) 91L else 0L,"")
+                  later {
+                      val msg=(f.visibleDialog as? AlertDialog)?.messageTextView?.text?.toString().orEmpty()
+                      note("UI_CASE "+n+" "+msg.contains(LocaleController.formatString(expected,format(1710892800))))
+                      f.dismissCurrentDialog()
+                      later { exercise(f,n+1) }
+                  }
+              }
+              private fun sample(q:TLObject):TLObject {
+                  val stamp=1710892800
+                  return when(q) {
+                      is TLRPC.TL_channels_getParticipant -> TLRPC.TL_channels_channelParticipant().apply {participant=TLRPC.TL_channelParticipant().apply {peer=TLRPC.TL_peerUser().apply{user_id=91L};date=stamp}}
+                      is TLRPC.TL_messages_getFullChat -> TLRPC.TL_messages_chatFull().apply {full_chat=TLRPC.TL_chatFull().apply {participants=TLRPC.TL_chatParticipants().also{it.participants.add(TLRPC.TL_chatParticipant().apply{user_id=0L;date=stamp})}}}
+                      is TLRPC.TL_messages_getHistory -> TLRPC.TL_messages_messages().apply {messages.add(TLRPC.TL_message().apply{id=12;date=stamp})}
+                      else -> TLRPC.TL_messages_messages().apply {if(scenario!=3)messages.add(TLRPC.TL_messageService().apply{id=1;date=stamp;action=if(scenario==2) TLRPC.TL_messageActionChannelMigrateFrom() else TLRPC.TL_messageActionChannelCreate()})}
                   }
               }
               private fun login(f:BaseFragment) {
                   val net=f.connectionsManager
                   check(net.isTestBackend)
                   note("TEST_DC")
-                  val number="999662"+(1000..9999).random()
+                  val number="999661"+(1000..9999).random()
                   val flags=org.telegram.tgnet.ConnectionsManager.RequestFlagWithoutLogin or org.telegram.tgnet.ConnectionsManager.RequestFlagFailOnServerErrors
                   fun send(stage:String,q:TLObject,next:(TLObject)->Unit) {
                       check(net.isTestBackend)
@@ -129,8 +160,9 @@ jobs:
                       }
                   }
                   send("SEND",TLRPC.TL_auth_sendCode().apply{api_id=org.telegram.messenger.BuildVars.APP_ID;api_hash=org.telegram.messenger.BuildVars.APP_HASH;phone_number=number;settings=TLRPC.TL_codeSettings()}){ sent ->
+                      note("AUTH_RESPONSE dc="+net.currentDatacenterId+" length="+(sent as? TLRPC.TL_auth_sentCode)?.type?.length)
                       val hash=(sent as? TLRPC.TL_auth_sentCode)?.phone_code_hash ?: return@send note("END NO_HASH")
-                      send("SIGNIN",TLRPC.TL_auth_signIn().apply {phone_number=number;phone_code_hash=hash;phone_code=number.substring(5,6).repeat(5);this.flags=1}) { r ->
+                      send("SIGNIN",TLRPC.TL_auth_signIn().apply {phone_number=number;phone_code_hash=hash;phone_code=number.substring(5,6).repeat((sent as TLRPC.TL_auth_sentCode).type.length.takeIf{it in 4..6} ?: 5);this.flags=1}) { r ->
                           if(r is TLRPC.TL_auth_authorizationSignUpRequired) send("SIGNUP",TLRPC.TL_auth_signUp().apply {phone_number=number;phone_code_hash=hash;first_name="Dates";last_name="Test";no_joined_notifications=true}) { authorized(it,true) }
                           else authorized(r,false)
                       }
@@ -171,7 +203,7 @@ jobs:
           sudo chmod 666 /dev/kvm
           cat > run-check.sh <<'ENDTEST'
           set -eu
-          adb install verify.apk
+          adb install --no-streaming verify.apk
           adb logcat -c
           adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
           for i in $(seq 1 50); do
@@ -184,12 +216,15 @@ jobs:
           adb shell pm clear ua.entaytion.entinygram
           grep -q FIXTURES_PASS result.log
           grep -q 'DIALOG true' result.log
-          grep -q 'END LIVE' result.log
-          grep -q 'LIVE_CREATION true' result.log
-          ENDTEST
+          test "$(grep -c 'UI_CASE .* true' result.log)" = 5
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
           arch: x86_64
           disable-animations: true
           script: bash run-check.sh
+      - name: Verify live Telegram test DC
+        run: |
+          grep -q 'END LIVE' result.log
+          grep -q 'LIVE_CREATION true' result.log
+          grep -q 'LIVE_CREATOR_FILTER true' result.log
