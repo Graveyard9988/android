@@ -46,7 +46,6 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
-import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
@@ -72,7 +71,6 @@ import org.telegram.ui.Stars.StarsController
 import org.telegram.ui.Stories.StoriesController
 import org.telegram.ui.LaunchActivity
 import java.util.Date
-import java.util.concurrent.ConcurrentHashMap
 
 object ProfileHelper {
     const val ACTION_TOGGLE_HIDE_WALLPAPER = 505
@@ -656,16 +654,13 @@ object ProfileHelper {
                 }
                 WebAppHelper.openTlViewer(fragment, items)
             }.let { opts ->
-                if (userId == 0L && chat != null && chat.date != 0) {
-                    val created = creationDate(chat)
-                    opts.addGap()
-                    if (created != null) {
-                        opts.addText(LocaleController.formatString(R.string.InuCreatedDate, formatDateTime(created * 1000L)), 13)
-                    }
-                    if (isJoinDate(chat)) {
-                        opts.addText(LocaleController.formatString(R.string.InuJoinDate, formatDateTime(chat.date * 1000L)), 13)
+                if (userId == 0L && chat != null) {
+                    ProfileDates.summary(fragment, chat)?.let {
+                        opts.addGap()
+                        opts.addText(it, 13)
                     }
                 }
+                addDates(fragment, opts, userId, chatId)
                 opts
             }.show()
     }
@@ -715,16 +710,13 @@ object ProfileHelper {
     }
 
     private fun formatShortDate(dateMs: Long): String {
+        desu.inugram.helpers.chat.ChatCalendar.format(dateMs / 1000L)?.let { return it }
         val date = Date(dateMs)
         return runCatching {
             FastDateFormat.getDateInstance(FastDateFormat.MEDIUM, LocaleController.getInstance().currentLocale).format(date)
         }.getOrElse {
             LocaleController.getInstance().formatterYear.format(date)
         }
-    }
-
-    private fun formatDateTime(dateMs: Long): String {
-        return LocaleController.getInstance().formatterStats.format(Date(dateMs))
     }
 
     private fun getRegDate(userId: Long): String? {
@@ -744,7 +736,7 @@ object ProfileHelper {
     }
 
     private fun hasRegDate(userId: Long, chat: TLRPC.Chat?): Boolean =
-        InuConfig.SHOW_PROFILE_REG_DATE.value && (userId != 0L || chat != null && chat.date != 0)
+        InuConfig.SHOW_PROFILE_REG_DATE.value && (userId != 0L || chat != null && (ProfileDates.valid(chat.date) || ChatObject.isChannel(chat)))
 
     // entiny: the date lives behind an icon in the ID row, the row of its own stays only when that row is off
     @JvmStatic
@@ -757,14 +749,26 @@ object ProfileHelper {
         if (!hasRegDate(userId, chat) || getRegDateValue(userId, chat).isEmpty()) return null
         val icon = ContextCompat.getDrawable(cell.context, R.drawable.msg_calendar2)?.mutate() ?: return null
         icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.MULTIPLY)
-        cell.setImage(icon, LocaleController.getString(R.string.InuProfileRegDate))
+        val label = if (userId == 0L) R.string.InuProfileDates else R.string.InuProfileRegDate
+        cell.setImage(icon, LocaleController.getString(label))
         cell.setImageClickListener { showRegDate(fragment, userId, chatId) }
         return icon
+    }
+
+    private fun addDates(fragment: BaseFragment, opts: ItemOptions, userId: Long, chatId: Long) {
+        val chat = ProfileDates.context(fragment, userId, chatId) ?: return
+        opts.add(R.drawable.msg_calendar2, LocaleController.getString(R.string.InuProfileDates)) {
+            ProfileDates.show(fragment, chat, userId, if (userId == 0L) "" else getRegDate(userId).orEmpty())
+        }
     }
 
     private fun showRegDate(fragment: BaseFragment, userId: Long, chatId: Long) {
         val chat = if (chatId != 0L) fragment.messagesController.getChat(chatId) else null
         val value = getRegDateValue(userId, chat)
+        ProfileDates.context(fragment, userId, chatId)?.let {
+            ProfileDates.show(fragment, it, userId, value)
+            return
+        }
         if (value.isEmpty()) return
         val title = if (userId != 0L) LocaleController.getString(R.string.InuProfileRegDateApprox)
         else getRegDateSubtitle(userId, chat, null)
@@ -821,54 +825,25 @@ object ProfileHelper {
         }
     }
 
-    private val chatCreated = ConcurrentHashMap<Long, Int>()
-    private val chatCreatedPending = ConcurrentHashMap.newKeySet<Long>()
-
-    private fun isJoinDate(chat: TLRPC.Chat): Boolean = ChatObject.isChannel(chat) && !ChatObject.isNotInChat(chat)
-
-    private fun creationDate(chat: TLRPC.Chat): Int? {
-        if (!isJoinDate(chat)) return chat.date.takeIf { it != 0 }
-        chatCreated[chat.id]?.let { return it.takeIf { d -> d != 0 } }
-        fetchCreationDate(chat)
-        return null
-    }
-
-    private fun fetchCreationDate(chat: TLRPC.Chat) {
-        if (!chatCreatedPending.add(chat.id)) return
-        val account = UserConfig.selectedAccount
-        val req = TLRPC.TL_channels_getMessages().apply {
-            channel = MessagesController.getInputChannel(chat)
-            id.add(1)
-        }
-        ConnectionsManager.getInstance(account).sendRequest(req) { response, _ ->
-            val date = (response as? TLRPC.messages_Messages)?.messages
-                ?.firstOrNull { it is TLRPC.TL_messageService && it.action is TLRPC.TL_messageActionChannelCreate }?.date
-            AndroidUtilities.runOnUIThread {
-                chatCreatedPending.remove(chat.id)
-                chatCreated[chat.id] = date ?: 0
-                if (date != null) {
-                    NotificationCenter.getInstance(account)
-                        .postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_CHAT)
-                }
-            }
-        }
-    }
+    private fun isJoinDate(chat: TLRPC.Chat): Boolean =
+        ChatObject.isChannel(chat) && !ChatObject.isNotInChat(chat) && !chat.creator && ProfileDates.valid(chat.date)
 
     @JvmStatic
     fun getRegDateValue(userId: Long, chat: TLRPC.Chat?): String {
         if (userId != 0L) {
             return getRegDate(userId) ?: ""
         }
-        if (chat != null && chat.date != 0) {
-            val date = creationDate(chat) ?: chat.date
-            return formatDateTime(date * 1000L)
+        if (chat != null) {
+            if (ChatObject.isChannel(chat) && !isJoinDate(chat)) return LocaleController.getString(R.string.InuProfileDates)
+            if (ProfileDates.valid(chat.date)) return ProfileDates.format(chat.date)
         }
         return ""
     }
 
     @JvmStatic
     fun getRegDateSubtitle(userId: Long, chat: TLRPC.Chat?, user: TLRPC.User?): String {
-        val joinOnly = userId == 0L && chat != null && isJoinDate(chat) && creationDate(chat) == null
+        if (userId == 0L && chat != null && ChatObject.isChannel(chat) && !isJoinDate(chat)) return LocaleController.getString(R.string.Calendar)
+        val joinOnly = userId == 0L && chat != null && isJoinDate(chat)
         return LocaleController.getString(if (joinOnly) R.string.InuProfileJoinDate else R.string.InuProfileRegDate)
     }
 
@@ -888,7 +863,13 @@ object ProfileHelper {
 
         ItemOptions.makeOptions(fragment, view)
             .setScrimViewBackground(clipBackground)
-            .add(R.drawable.msg_copy, LocaleController.getString(R.string.Copy)) { copyRegDate(fragment, textToCopy) }
+            .let { opts ->
+                if (userId != 0L || chat == null || !ChatObject.isChannel(chat) || isJoinDate(chat)) {
+                    opts.add(R.drawable.msg_copy, LocaleController.getString(R.string.Copy)) { copyRegDate(fragment, textToCopy) }
+                }
+                addDates(fragment, opts, userId, chatId)
+                opts
+            }
             .show()
     }
 

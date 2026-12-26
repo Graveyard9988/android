@@ -170,7 +170,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | --- | --- | --- | --- |
 | FE089 | **developer badges** in chat headers and profiles | active | server-managed developer badges refresh when the app starts and stay available offline after the first successful sync |
 | FE090 | **mutual contact icon** left of the avatar | active | **mutual contact icon** left of the avatar |
-| FE091 | **estimated registration date & dc** in profiles | active | estimated registration date behind a calendar icon in the id row, or as its own row when the id is hidden; datacenter shown under the id row |
+| FE091 | **estimated registration date & dc** in profiles | active | estimated registration date behind a calendar icon in the id row, or as its own row when the id is hidden; datacenter shown under the id row. Open the calendar for group membership dates, creation, upgrade or earliest visible history |
 | FE092 | cleanup | active | delete profile photos (all or selected), delete your own messages in any chat, remove all your reactions in a chat or channel, its comments included |
 | FE093 | identity tools | active | open a chat by numeric id |
 | FE094 | bot accounts stay in sync | active | bot tokens keep receiving new messages after long offline gaps |
