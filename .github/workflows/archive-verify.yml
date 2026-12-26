@@ -29,8 +29,12 @@ jobs:
           path: engine
           persist-credentials: false
       - run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
           cargo entiny setup --ci
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           cargo entiny prepare-host --apply --fetch
           for dir in TMessagesProj TMessagesProj_App; do
             echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
