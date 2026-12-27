@@ -25,6 +25,19 @@ index 196afb8d20..c1822cda92 100644
              if (onCancelled != null) {
                  listenCancel(token, () -> {
                      Utilities.stageQueue.postRunnable(onCancelled);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
+index 93c3f59f20..0203d650aa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
+@@ -1872,6 +1872,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
+             req.proofread = true;
+         }
+ 
++        desu.inugram.helpers.ai.AiComposeHelper.rememberRichSource(req, textRich);
++
+         final TLRPC.TL_messages_composeRichMessageWithAI lastRequest = this.lastRequestRich[tab];
+         if (lastRequest != null && (
+             lastRequest.proofread == req.proofread &&
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index b3a807ce82..6e64a8941a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java

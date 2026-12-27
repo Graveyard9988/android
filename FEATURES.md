@@ -100,7 +100,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE042 | **llm translation with conversation context** | active | **llm translation with conversation context**, auto-detected endpoints, models picked from the provider list |
 | FE043 | ai providers as cards | active | any number of gemini, openai, groq, openrouter, cloudflare or custom openai-compatible endpoints. choose which one serves chat and voice. the model picker groups efficient and higher-quality options, filters incompatible models and keeps manual entry |
 | FE044 | ai by task | active | voice-to-text, AI editor and summaries each get their own provider and model. Editor and summary temperatures apply where supported |
-| FE045 | ai compose & tools | active | the stock ai editor (styles, translate, fix, emojis) on your own endpoint |
+| FE045 | ai compose & tools | active | the stock ai editor (styles, translate, fix, emojis) on your own endpoint, in the rich editor too |
 | FE223 | offline translation | active | download and remove Google ML Kit language packs for on-device translation over Wi-Fi |
 | FE224 | chat translation controls | active | hold the translation bar to set incoming and outgoing languages, provider and translation on send for a chat |
 | FE225 | alternate translation | active | try another provider for a message or retry a failed send without changing the default |

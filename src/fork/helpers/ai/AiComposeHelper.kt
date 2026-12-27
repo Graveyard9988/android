@@ -15,12 +15,16 @@ import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_aicompose
+import org.telegram.tgnet.tl.TL_iv
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AiAlways
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.iv.RichMessageConvert
 import java.io.IOException
 import java.net.URL
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 object AiComposeHelper {
@@ -188,6 +192,8 @@ object AiComposeHelper {
         }
     }
 
+    private const val SEGMENTS_SUFFIX = " The text comes as numbered <s id=N> segments of one message. Return every segment with the same id, keeping the <gN> and <xN/> tags around the matching words. Return only the segments."
+    private const val WRITE_PROMPT = "Write a chat post following the user's instructions. Return only the post as plain text."
     private const val TRANSLATE_PROMPT = "Translate the following text into %s, preserving meaning and tone. Return only the translated text."
     private const val FIX_PROMPT = "Fix grammar, spelling and punctuation in the following text. Do not change the meaning. Return only the corrected text."
     private const val EMOJIFY_PROMPT = "Weave relevant emojis into the following text where appropriate. Return only the rewritten text."
@@ -221,16 +227,24 @@ object AiComposeHelper {
 
     private val composeRequests = ConcurrentHashMap<Long, Http.Cancellation>()
 
+    // entiny: the request carries media as bare ids, the answer needs the originals
+    private val richSources = Collections.synchronizedMap(WeakHashMap<TLObject, TL_iv.RichMessage>())
+
+    @JvmStatic
+    fun rememberRichSource(request: TLObject, source: TL_iv.RichMessage?) {
+        if (source != null) richSources[request] = source
+    }
+
     /** answers the stock AI editor request with the user's own endpoint, false lets Telegram handle it */
     @JvmStatic
     fun maybeCompose(account: Int, token: Int, tlRequest: TLObject, onComplete: RequestDelegate?, onCompleteTimestamp: RequestDelegateTimestamp?): Boolean {
-        if (tlRequest !is TLRPC.TL_messages_composeMessageWithAI) return false
+        if (tlRequest !is TLRPC.TL_messages_composeMessageWithAI && tlRequest !is TLRPC.TL_messages_composeRichMessageWithAI) return false
         val endpoint = activeEndpoint() ?: return false
         val entry = Http.Cancellation()
         val key = (account.toLong() shl 32) or (token.toLong() and 0xffffffffL)
         composeRequests[key] = entry
 
-        fun respond(response: TLRPC.TL_composedMessageWithAI?, error: TLRPC.TL_error?) {
+        fun respond(response: TLObject?, error: TLRPC.TL_error?) {
             Utilities.stageQueue.postRunnable {
                 if (!composeRequests.remove(key, entry) || entry.cancelled) return@postRunnable
                 onComplete?.run(response, error)
@@ -238,42 +252,73 @@ object AiComposeHelper {
             }
         }
 
-        fun complete(result: String?, error: String?) {
-            if (entry.cancelled || composeRequests[key] !== entry) return
-            if (result.isNullOrBlank()) {
-                val err = error.orEmpty()
-                val status = HTTP_STATUS.find(err)?.groupValues?.get(1)
-                val e = TLRPC.TL_error()
-                e.code = status?.toIntOrNull() ?: 400
-                e.text = LocaleController.getString(R.string.InuAiEditorTitle) + ": " + when {
-                    status == "429" || err.contains("quota", ignoreCase = true) -> LocaleController.formatString(R.string.InuAiEditorQuota, status ?: "429")
-                    status == "401" || status == "403" -> LocaleController.formatString(R.string.InuAiEditorDenied, status)
-                    status != null -> LocaleController.formatString(R.string.InuAiEditorEndpoint, status)
-                    else -> err.take(80).ifBlank { LocaleController.getString(R.string.UnknownError) }
-                }
-                respond(null, e)
-            } else {
-                val res = TLRPC.TL_composedMessageWithAI()
-                res.result_text = TLRPC.TL_textWithEntities().apply { text = result }
-                respond(res, null)
+        fun fail(message: String) = respond(null, TLRPC.TL_error().apply {
+            code = 400
+            text = message
+        })
+
+        fun failRequest(error: String?) {
+            val err = error.orEmpty()
+            val status = HTTP_STATUS.find(err)?.groupValues?.get(1)
+            val e = TLRPC.TL_error()
+            e.code = status?.toIntOrNull() ?: 400
+            e.text = LocaleController.getString(R.string.InuAiEditorTitle) + ": " + when {
+                status == "429" || err.contains("quota", ignoreCase = true) -> LocaleController.formatString(R.string.InuAiEditorQuota, status ?: "429")
+                status == "401" || status == "403" -> LocaleController.formatString(R.string.InuAiEditorDenied, status)
+                status != null -> LocaleController.formatString(R.string.InuAiEditorEndpoint, status)
+                else -> err.take(80).ifBlank { LocaleController.getString(R.string.UnknownError) }
+            }
+            respond(null, e)
+        }
+
+        fun send(prompt: String, text: String, answer: (String) -> TLObject?) {
+            requestInternal(
+                endpoint, prompt, text, InuConfig.AI_ONLY_ANSWER.value, InuConfig.AI_TEMPERATURE.value, entry,
+            ) { result, error ->
+                if (entry.cancelled || composeRequests[key] !== entry) return@requestInternal
+                val response = result?.takeIf { it.isNotBlank() }?.let(answer)
+                if (response != null) respond(response, null) else failRequest(error)
             }
         }
+
         AndroidUtilities.runOnUIThread {
             if (entry.cancelled || composeRequests[key] !== entry) return@runOnUIThread
-            val prompt = composePrompt(account, tlRequest)
-            if (prompt.isBlank()) {
-                respond(null, TLRPC.TL_error().apply {
-                    code = 400
-                    text = LocaleController.getString(R.string.AIEditorStyleNotFound)
-                })
-            } else {
-                requestInternal(
-                    endpoint, prompt, tlRequest.text?.text.orEmpty(),
-                    InuConfig.AI_ONLY_ANSWER.value, InuConfig.AI_TEMPERATURE.value, entry, ::complete,
-                )
+            val styleMissing = { fail(LocaleController.getString(R.string.AIEditorStyleNotFound)) }
+            if (tlRequest is TLRPC.TL_messages_composeMessageWithAI) {
+                val prompt = composePrompt(account, tlRequest.tone, tlRequest.translate_to_lang, tlRequest.proofread, tlRequest.emojify)
+                if (prompt.isBlank()) return@runOnUIThread styleMissing()
+                send(prompt, tlRequest.text?.text.orEmpty()) { result ->
+                    TLRPC.TL_composedMessageWithAI().apply { result_text = TLRPC.TL_textWithEntities().apply { text = result } }
+                }
+            } else if (tlRequest is TLRPC.TL_messages_composeRichMessageWithAI) {
+                composeRich(account, tlRequest, ::send, styleMissing, ::fail)
             }
         }
         return true
+    }
+
+    private fun composeRich(
+        account: Int,
+        req: TLRPC.TL_messages_composeRichMessageWithAI,
+        send: (String, String, (String) -> TLObject?) -> Unit,
+        styleMissing: () -> Unit,
+        fail: (String) -> Unit,
+    ) {
+        fun respond(message: TL_iv.RichMessage) = TLRPC.TL_composedRichMessageWithAI().apply { result = message }
+
+        // entiny: no text means "write it from this prompt"
+        if (req.text == null) {
+            val prompt = req.tone?.let { tonePrompt(account, it) }.orEmpty()
+            val custom = (req.tone as? TL_aicompose.inputAiComposeToneSingleUse)?.custom_prompt.orEmpty()
+            if (custom.isBlank() && prompt.isBlank()) return styleMissing()
+            send(WRITE_PROMPT, custom.ifBlank { prompt }) { respond(RichMessageConvert.fromCharSequence(it.trim())) }
+            return
+        }
+        val segments = richSources[req]?.let { RichComposeSegments.of(it) }
+        if (segments == null || segments.isEmpty) return fail(LocaleController.getString(R.string.UnknownError))
+        val prompt = composePrompt(account, req.tone, req.translate_to_lang, req.proofread, req.emojify)
+        if (prompt.isBlank()) return styleMissing()
+        send(prompt + SEGMENTS_SUFFIX, segments.prompt) { if (segments.fill(it)) respond(segments.message) else null }
     }
 
     /** stageQueue, from `ConnectionsManager.cancelRequest`. False for a token this did not answer */
@@ -287,20 +332,26 @@ object AiComposeHelper {
         return true
     }
 
-    private fun composePrompt(account: Int, req: TLRPC.TL_messages_composeMessageWithAI): String {
-        val tone = req.tone?.let { tonePrompt(account, it) }.orEmpty()
-        if (req.tone is TL_aicompose.inputAiComposeToneID && tone.isEmpty()) return ""
+    private fun composePrompt(
+        account: Int,
+        inputTone: TL_aicompose.InputAiComposeTone?,
+        translateTo: String?,
+        proofread: Boolean,
+        emojify: Boolean,
+    ): String {
+        val tone = inputTone?.let { tonePrompt(account, it) }.orEmpty()
+        if (inputTone is TL_aicompose.inputAiComposeToneID && tone.isEmpty()) return ""
         val base = when {
-            !req.translate_to_lang.isNullOrEmpty() -> {
-                val translate = TRANSLATE_PROMPT.format(translateLangName(req.translate_to_lang))
+            !translateTo.isNullOrEmpty() -> {
+                val translate = TRANSLATE_PROMPT.format(translateLangName(translateTo))
                 if (tone.isEmpty()) translate else "$tone $translate"
             }
-            req.proofread -> FIX_PROMPT
+            proofread -> FIX_PROMPT
             else -> tone
         }
         return when {
-            req.emojify && base.isEmpty() -> EMOJIFY_PROMPT
-            req.emojify -> base + EMOJIFY_SUFFIX
+            emojify && base.isEmpty() -> EMOJIFY_PROMPT
+            emojify -> base + EMOJIFY_SUFFIX
             else -> base
         }
     }
