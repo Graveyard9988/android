@@ -14,7 +14,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -88,7 +87,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
     private fun addStickerControls(context: Context, items: ArrayList<UItem>) {
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuStickers)))
-        items.add(UItem.asButton(
+        items.add(ButtonCellFactory.setting(
             BUTTON_STICKER_SHAPE, LocaleController.getString(R.string.InuStickerShape),
             LocaleController.getString(STICKER_SHAPES[InuConfig.STICKER_SHAPE.value.coerceIn(STICKER_SHAPES.indices)]),
         ))
@@ -108,7 +107,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         )
         stickerSizeSlider?.updateColors()
         items.add(UItem.asCustom(SLIDER_STICKER_SIZE, stickerSizeSlider))
-        items.add(UItem.asButton(
+        items.add(ButtonCellFactory.setting(
             BUTTON_STICKER_TIME, LocaleController.getString(R.string.InuStickerTimeMode),
             LocaleController.getString(STICKER_TIMES[(InuConfig.STICKER_TIME_MODE.value - 1).coerceIn(STICKER_TIMES.indices)]),
         ))
@@ -116,60 +115,23 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
     }
 
     private fun addBubbleControls(items: ArrayList<UItem>) {
-        items.add(UItem.asCheck(
-            TOGGLE_HIDE_ONLINE_DOT,
-            LocaleController.getString(R.string.InuHideOnlineDot),
-        ).setChecked(!InuConfig.SHOW_ONLINE_INDICATOR.value))
-        items.add(
-            UItem.asCheck(
-                TOGGLE_BUBBLE_TAILS,
-                LocaleController.getString(R.string.InuBubbleTails),
-            ).setChecked(InuConfig.BUBBLE_TAILS.value)
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_COMPACT_EDITED,
-                LocaleController.getString(R.string.InuCompactEdited),
-            ).setChecked(InuConfig.COMPACT_EDITED.value)
-        )
-        items.add(
-            UItem.asButton(
-                BUTTON_EDITED_MESSAGE_DATE_MODE,
-                LocaleController.getString(R.string.InuEditedMessageDateMode),
-                editedMessageDateModeLabel(InuConfig.EDITED_MESSAGE_DATE_MODE.value),
-            )
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_SHOW_FORWARD_TIME,
-                LocaleController.getString(R.string.InuShowForwardTime),
-            ).setChecked(InuConfig.SHOW_FORWARD_TIME.value)
-        )
-        items.add(
-            UItem.asButton(
-                BUTTON_FORWARD_HEADER_MODE,
-                LocaleController.getString(R.string.InuForwardHeaderMode),
-                forwardHeaderModeLabel(InuConfig.FORWARD_HEADER_MODE.value),
-            )
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_SHOW_FORWARDS_COUNT,
-                LocaleController.getString(R.string.InuShowForwardsCount),
-            ).setChecked(InuConfig.SHOW_FORWARDS_COUNT.value)
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_SHOW_MEDIA_SIZE,
-                LocaleController.getString(R.string.InuShowMediaSize),
-            ).setChecked(InuConfig.SHOW_MEDIA_SIZE.value)
-        )
-        items.add(
-            UItem.asCheck(
-                TOGGLE_SMALL_GIFS,
-                LocaleController.getString(R.string.InuSmallGifs),
-            ).setChecked(InuConfig.SMALL_GIFS.value)
-        )
+        items.add(mkTwoLineCheckItem(TOGGLE_HIDE_ONLINE_DOT, R.string.InuHideOnlineDot, 0, !InuConfig.SHOW_ONLINE_INDICATOR.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_BUBBLE_TAILS, R.string.InuBubbleTails, 0, InuConfig.BUBBLE_TAILS.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_COMPACT_EDITED, R.string.InuCompactEdited, 0, InuConfig.COMPACT_EDITED.value))
+        items.add(ButtonCellFactory.setting(
+            BUTTON_EDITED_MESSAGE_DATE_MODE,
+            LocaleController.getString(R.string.InuEditedMessageDateMode),
+            editedMessageDateModeLabel(InuConfig.EDITED_MESSAGE_DATE_MODE.value),
+        ))
+        items.add(mkTwoLineCheckItem(TOGGLE_SHOW_FORWARD_TIME, R.string.InuShowForwardTime, 0, InuConfig.SHOW_FORWARD_TIME.value))
+        items.add(ButtonCellFactory.setting(
+            BUTTON_FORWARD_HEADER_MODE,
+            LocaleController.getString(R.string.InuForwardHeaderMode),
+            forwardHeaderModeLabel(InuConfig.FORWARD_HEADER_MODE.value),
+        ))
+        items.add(mkTwoLineCheckItem(TOGGLE_SHOW_FORWARDS_COUNT, R.string.InuShowForwardsCount, 0, InuConfig.SHOW_FORWARDS_COUNT.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_SHOW_MEDIA_SIZE, R.string.InuShowMediaSize, 0, InuConfig.SHOW_MEDIA_SIZE.value))
+        items.add(mkTwoLineCheckItem(TOGGLE_SMALL_GIFS, R.string.InuSmallGifs, 0, InuConfig.SMALL_GIFS.value))
         items.add(mkTwoLineCheckItem(TOGGLE_COLLAPSE_LONG_MESSAGES, R.string.InuCollapseLongMessages, R.string.InuCollapseLongMessagesInfo, InuConfig.COLLAPSE_LONG_MESSAGES.value))
         items.add(UItem.asShadow(null))
     }
@@ -197,12 +159,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         }
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuWideChannelPosts)))
         items.add(UItem.asCustom(widePostsPreview))
-        items.add(
-            UItem.asCheck(
-                TOGGLE_WIDE_CHANNEL_POSTS,
-                LocaleController.getString(R.string.InuWideChannelPosts),
-            ).setChecked(InuConfig.WIDE_CHANNEL_POSTS.value)
-        )
+        items.add(mkTwoLineCheckItem(TOGGLE_WIDE_CHANNEL_POSTS, R.string.InuWideChannelPosts, 0, InuConfig.WIDE_CHANNEL_POSTS.value))
         if (InuConfig.WIDE_CHANNEL_POSTS.value) items.add(UItem.asCustom(widePostsInsetSlider))
         items.add(
             mkTwoLineCheckItem(
@@ -227,21 +184,17 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuSpoilers)))
         items.add(mkTwoLineCheckItem(TOGGLE_SHOW_SPOILERS_DIRECTLY, R.string.InuShowSpoilersDirectly, R.string.InuShowSpoilersDirectlyInfo, InuConfig.SHOW_SPOILERS_DIRECTLY.value))
         if (!InuConfig.SHOW_SPOILERS_DIRECTLY.value) {
-            items.add(
-                UItem.asButton(
-                    BUTTON_TEXT_SPOILER_MODE,
-                    LocaleController.getString(R.string.InuTextSpoilerMode),
-                    LocaleController.getString(TEXT_SPOILER_MODES[InuConfig.TEXT_SPOILER_MODE.value.coerceIn(TEXT_SPOILER_MODES.indices)]),
-                )
-            )
+            items.add(ButtonCellFactory.setting(
+                BUTTON_TEXT_SPOILER_MODE,
+                LocaleController.getString(R.string.InuTextSpoilerMode),
+                LocaleController.getString(TEXT_SPOILER_MODES[InuConfig.TEXT_SPOILER_MODE.value.coerceIn(TEXT_SPOILER_MODES.indices)]),
+            ))
             items.add(mkTwoLineCheckItem(TOGGLE_SPOILER_EXTEND_TO_LINE_END, R.string.InuSpoilerExtendToLineEnd, R.string.InuSpoilerExtendToLineEndInfo, InuConfig.SPOILER_EXTEND_TO_LINE_END.value))
-            items.add(
-                UItem.asButton(
-                    BUTTON_MEDIA_SPOILER_MODE,
-                    LocaleController.getString(R.string.InuMediaSpoilerMode),
-                    LocaleController.getString(MEDIA_SPOILER_MODES[InuConfig.MEDIA_SPOILER_MODE.value.coerceIn(MEDIA_SPOILER_MODES.indices)]),
-                )
-            )
+            items.add(ButtonCellFactory.setting(
+                BUTTON_MEDIA_SPOILER_MODE,
+                LocaleController.getString(R.string.InuMediaSpoilerMode),
+                LocaleController.getString(MEDIA_SPOILER_MODES[InuConfig.MEDIA_SPOILER_MODE.value.coerceIn(MEDIA_SPOILER_MODES.indices)]),
+            ))
             items.add(mkTwoLineCheckItem(TOGGLE_LINK_PREVIEW_SPOILER, R.string.InuLinkPreviewSpoiler, R.string.InuLinkPreviewSpoilerInfo, InuConfig.LINK_PREVIEW_SPOILER.value))
         }
         items.add(UItem.asShadow(null))
@@ -253,24 +206,20 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuFormatting)))
-        items.add(
-            UItem.asButton(
-                BUTTON_CLOCK_FORMAT,
-                LocaleController.getString(R.string.InuClockFormat),
-                LocaleController.getString(CLOCK_FORMATS[InuConfig.CLOCK_FORMAT.value.coerceIn(CLOCK_FORMATS.indices)]),
-            )
-        )
+        items.add(ButtonCellFactory.setting(
+            BUTTON_CLOCK_FORMAT,
+            LocaleController.getString(R.string.InuClockFormat),
+            LocaleController.getString(CLOCK_FORMATS[InuConfig.CLOCK_FORMAT.value.coerceIn(CLOCK_FORMATS.indices)]),
+        ))
         items.add(mkTwoLineCheckItem(TOGGLE_SHOW_SECONDS, R.string.InuShowSeconds, 0, InuConfig.SHOW_SECONDS.value))
         items.add(mkTwoLineCheckItem(TOGGLE_DISABLE_ROUNDING, R.string.InuDisableRounding, R.string.InuDisableRoundingInfo, InuConfig.DISABLE_ROUNDING.value))
         items.add(mkTwoLineCheckItem(TOGGLE_CURRENCY_LENS, R.string.InuCurrencyLens, R.string.InuCurrencyLensInfo, InuConfig.CURRENCY_LENS.value, experimental = true))
         if (InuConfig.CURRENCY_LENS.value) {
-            items.add(
-                UItem.asButton(
-                    BUTTON_CURRENCY_LENS_TARGET,
-                    LocaleController.getString(R.string.InuCurrencyLensTarget),
-                    PillCurrencies.getTargetCurrencyLabel(InuConfig.CURRENCY_LENS_TARGET.value),
-                )
-            )
+            items.add(ButtonCellFactory.setting(
+                BUTTON_CURRENCY_LENS_TARGET,
+                LocaleController.getString(R.string.InuCurrencyLensTarget),
+                PillCurrencies.getTargetCurrencyLabel(InuConfig.CURRENCY_LENS_TARGET.value),
+            ))
         }
         items.add(UItem.asShadow(null))
     }
@@ -345,7 +294,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_SHOW_FORWARD_TIME -> {
                 val new = InuConfig.SHOW_FORWARD_TIME.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 messagePreview?.invalidate()
             }
 
@@ -366,18 +315,18 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_SHOW_FORWARDS_COUNT -> {
                 val new = InuConfig.SHOW_FORWARDS_COUNT.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 messagePreview?.invalidate()
             }
 
             TOGGLE_SHOW_MEDIA_SIZE -> {
                 val new = InuConfig.SHOW_MEDIA_SIZE.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
             }
 
             TOGGLE_COMPACT_EDITED -> {
                 val new = InuConfig.COMPACT_EDITED.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 messagePreview?.invalidate()
             }
 
@@ -398,20 +347,20 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_HIDE_ONLINE_DOT -> {
                 val show = InuConfig.SHOW_ONLINE_INDICATOR.toggle()
-                (view as? TextCheckCell)?.isChecked = !show
+                view.updateSettingsCheck(!show)
                 messagePreview?.invalidate()
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, 0)
             }
 
             TOGGLE_BUBBLE_TAILS -> {
                 val new = InuConfig.BUBBLE_TAILS.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 messagePreview?.invalidate()
             }
 
             TOGGLE_SMALL_GIFS -> {
                 val new = InuConfig.SMALL_GIFS.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
             }
 
@@ -422,7 +371,7 @@ class MessageDesignSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_WIDE_CHANNEL_POSTS -> {
                 val new = InuConfig.WIDE_CHANNEL_POSTS.toggle()
-                (view as? TextCheckCell)?.isChecked = new
+                view.updateSettingsCheck(new)
                 widePostsPreview?.setWide(new)
                 reloadChats()
                 listView.adapter.update(true)
