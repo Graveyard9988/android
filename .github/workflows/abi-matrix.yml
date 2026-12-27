@@ -1,0 +1,23 @@
+name: Check emulator ABI
+on:
+  push:
+    branches: [ci/arm-compat-274]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30,31,34,35]
+    steps:
+      - run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          target: google_apis
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          script: |
+            adb shell getprop ro.product.cpu.abilist
+            adb shell getprop ro.dalvik.vm.native.bridge
+            adb shell getprop ro.product.cpu.abilist | grep arm64
