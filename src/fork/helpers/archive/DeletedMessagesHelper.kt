@@ -46,6 +46,15 @@ object DeletedMessagesHelper {
         return true
     }
 
+    @JvmStatic
+    fun shouldKeepNotification(account: Int, item: MessageObject): Boolean {
+        if (!InuConfig.KEEP_DELETED_NOTIFICATIONS.value || !isSaveDeletedEnabled()) return false
+        if (item.isReactionPush || item.isStoryReactionPush || item.messageOwner.out) return false
+        val dialogId = item.dialogId
+        if (DialogObject.isEncryptedDialog(dialogId) || item.messageOwner.ttl > 0) return false
+        return keepInChat(account, dialogId, item.messageOwner, userInitiated = false)
+    }
+
     private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean = false): Boolean {
         if (message == null || !hasValidId(dialogId, message.id) || userInitiated) return false
         if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) return false
