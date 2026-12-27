@@ -379,10 +379,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             }
             PYTHON_TOGGLE -> onEngineClick(PluginEngine.EXTERA)
             BUTTON_LOAD -> launchLoad()
-            BUTTON_MORE_PLUGINS -> {
-                visiblePluginLimit += PLUGIN_PAGE_SIZE
-                listView.adapter.update(true)
-            }
+            BUTTON_MORE_PLUGINS -> visiblePluginLimit += PLUGIN_PAGE_SIZE
             BUTTON_REPOS -> presentFragment(MarketActivity())
             BUTTON_ONLINE_DOTS -> SlopFeatures.openPlugin(this, R.string.InuSlopOnlineDots, "presence-dots")
             BUTTON_BLOCKED_AVATARS -> SlopFeatures.openPlugin(this, R.string.InuSlopBlockedAvatars, "blocked-avatars")
