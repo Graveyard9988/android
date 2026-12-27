@@ -249,23 +249,26 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         // style needs the gap spelled out, or the engine toggle and the list read as one block
         val classic = !M3SectionsHelper.isEnabled()
         reorderSectionId = -1
-        if (plugins.isEmpty()) {
-            if (PluginManager.isSupported) items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsEmpty)))
-        } else {
+        val visible = minOf(plugins.size, visiblePluginLimit)
+        if (plugins.isNotEmpty()) {
             if (classic) items.add(UItem.asShadow(null))
             items.add(UItem.asHeader(LocaleController.getString(R.string.InuPluginsInstalled)))
             reorderSectionId = adapter.reorderSectionStart()
-            val visible = minOf(plugins.size, visiblePluginLimit)
             for (i in 0 until visible) {
                 items.add(buildRow(plugins[i], divider = classic && i < visible - 1))
             }
+        }
+        // entiny: keep the final section boundary intact for the external Python engine overlay.
+        if (plugins.isEmpty()) {
+            if (PluginManager.isSupported) items.add(UItem.asShadow(LocaleController.getString(R.string.InuPluginsEmpty)))
+        } else if (visible < plugins.size) {
             adapter.reorderSectionEnd()
             val remaining = plugins.size - visible
-            if (remaining > 0) {
-                val label = LocaleController.getString(R.string.ShowMore)
-                val next = minOf(remaining, PLUGIN_PAGE_SIZE)
-                items.add(UItem.asButton(BUTTON_MORE_PLUGINS, R.drawable.arrow_more, "$label ($next / $remaining)"))
-            }
+            val label = LocaleController.getString(R.string.ShowMore)
+            val next = minOf(remaining, PLUGIN_PAGE_SIZE)
+            items.add(UItem.asButton(BUTTON_MORE_PLUGINS, R.drawable.arrow_more, "$label ($next / $remaining)"))
+        } else {
+            adapter.reorderSectionEnd()
         }
 
         items.add(UItem.asShadow(null))
