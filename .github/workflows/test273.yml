@@ -106,7 +106,7 @@ jobs:
           for dir in TMessagesProj TMessagesProj_App; do
             echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
           done
-          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add aarch64-linux-android)
+          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add x86_64-linux-android)
           cd worktree
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
@@ -119,13 +119,13 @@ jobs:
           sed -i -E "/include\\(AndroidNdkModules\\)/d; /android_ndk_import_module_cpufeatures\\(/c\\add_library(cpufeatures STATIC $cpu/cpu-features.c)\ntarget_include_directories(cpufeatures PUBLIC $cpu)\ntarget_link_libraries(cpufeatures PUBLIC dl)" "$file"
           grep -in cpufeatures "$file"
           df -h .
-      - name: Assemble and sign arm64-v8a APK
+      - name: Assemble and sign x86_64 APK
         run: |
           cd worktree
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
           export CPATH="$ANDROID_NDK_HOME/sources/android/cpufeatures"
-          ABI_FILTERS=arm64-v8a INU_BUILD=2026122700 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          ABI_FILTERS=x86_64 INU_BUILD=2026122700 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
           apk=TMessagesProj_App/build/outputs/apk/release/app.apk
           keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
           "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
@@ -136,13 +136,14 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
-          target: google_apis
           arch: x86_64
           script: |
-            adb install verify.apk
+            adb install --no-streaming verify.apk
             adb shell pm grant ua.entaytion.entinygram android.permission.POST_NOTIFICATIONS
             adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
-            sleep 35
+            sleep 45
             adb logcat -b crash -d
             adb logcat -d -s PR273
+            adb logcat -d -s PR273 | grep MIXED_OK
             adb logcat -d -s PR273 | grep READ_OK
+            adb shell pidof ua.entaytion.entinygram
