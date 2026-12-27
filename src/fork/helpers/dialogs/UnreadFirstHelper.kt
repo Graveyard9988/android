@@ -12,11 +12,11 @@ import java.text.Collator
 object UnreadFirstHelper {
     @JvmStatic
     fun compare(controller: MessagesController, a: TLRPC.Dialog, b: TLRPC.Dialog): Int {
-        if (!InuConfig.UNREAD_CHATS_FIRST.value) return 0
+        if (!enabled()) return 0
         val unreadA = isUnread(controller, a)
         val unreadB = isUnread(controller, b)
         if (unreadA != unreadB) return if (unreadA) -1 else 1
-        if (!unreadA || !InuConfig.UNREAD_CHATS_ALPHABETICAL.value) return 0
+        if (!unreadA || InuConfig.UNREAD_CHATS_MODE.value != InuConfig.UnreadChatsModeItem.ALPHABETICAL) return 0
         return collator.compare(title(controller, a.id), title(controller, b.id))
     }
 
@@ -27,7 +27,10 @@ object UnreadFirstHelper {
         else controller.getChat(-dialogId)?.title ?: ""
 
     @JvmStatic
-    fun resortOnRead(): Boolean = InuConfig.UNREAD_CHATS_FIRST.value
+    fun enabled(): Boolean = InuConfig.UNREAD_CHATS_MODE.value != InuConfig.UnreadChatsModeItem.OFF
+
+    @JvmStatic
+    fun resortOnRead(): Boolean = enabled()
 
     @JvmStatic
     fun isUnread(controller: MessagesController, d: TLRPC.Dialog): Boolean =

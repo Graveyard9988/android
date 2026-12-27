@@ -153,9 +153,23 @@ internal object InterfaceSchemas {
                 toggle(InuConfig.DISABLE_SWIPE_TO_UNARCHIVE, R.string.InuDisableSwipeToUnarchive)
             }
             section(R.string.InuUnreadSection) {
-                toggle(InuConfig.UNREAD_CHATS_FIRST, R.string.InuUnreadChatsFirst, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-                toggle(InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned, onChange = { _, _ -> UnreadFirstHelper.refresh() })
-                toggle(InuConfig.UNREAD_CHATS_ALPHABETICAL, R.string.InuUnreadChatsAlphabetical, R.string.InuUnreadChatsAlphabeticalInfo, onChange = { _, _ -> UnreadFirstHelper.refresh() })
+                choice(
+                    InuConfig.UNREAD_CHATS_MODE, R.string.InuUnreadSection,
+                    listOf(
+                        R.string.InuBlockedMessagesModeOff,
+                        R.string.InuUnreadChatsModeFirst,
+                        R.string.InuUnreadChatsModeAlphabetical,
+                    ),
+                    onChange = { page ->
+                        UnreadFirstHelper.refresh()
+                        page.refresh()
+                    },
+                )
+                toggle(
+                    InuConfig.UNREAD_CHATS_FIRST_PINNED, R.string.InuUnreadChatsFirstPinned,
+                    visible = { UnreadFirstHelper.enabled() },
+                    onChange = { _, _ -> UnreadFirstHelper.refresh() },
+                )
             }
             section(R.string.CommunityChatVisibilitySection) {
                 toggle(InuConfig.HIDE_BOT_WEBVIEW_DIALOGS, R.string.InuHideBotWebViewDialogs, onChange = { page, _ -> page.rebuildAll() })

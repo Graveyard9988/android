@@ -24,6 +24,7 @@ internal object ChatSchemas {
             link(R.string.InuForwardAndReplies, R.drawable.entiny_forward, slug = "chat-forwarding-open") { SchemaPageActivity(CHAT_FORWARDING) }
             link(R.string.InuChatReactionsStickers, R.drawable.entiny_smile, slug = "chat-reactions-stickers-open") { SchemaPageActivity(CHAT_REACTIONS_STICKERS) }
             link(R.string.InuChatLinksSearch, R.drawable.entiny_link, slug = "chat-links-search-open") { SchemaPageActivity(CHAT_LINKS_SEARCH) }
+            link(R.string.InuConfirmationsSection, R.drawable.entiny_circle_check, slug = "confirmations-open") { SchemaPageActivity(CHAT_CONFIRMATIONS) }
             link(R.string.InuChatFilters, R.drawable.entiny_regex_filter, slug = "chat-filters-open") { SchemaPageActivity(CHAT_FILTERS) }
         }
     }
@@ -74,7 +75,7 @@ internal object ChatSchemas {
                 )
             }
         }
-        tab(R.string.InuSettingsSectionSending) {
+        tab(R.string.InuSettingsTabBehavior) {
             section(R.string.InuTranslateSectionSending) {
                 splitCheck("formatting-popup", R.string.InuFormattingPopup, R.string.InuFormattingPopupInfo, InuConfig.FORMATTING_POPUP) {
                     FormattingPopupActivity()
@@ -117,14 +118,12 @@ internal object ChatSchemas {
                     R.string.InuHideBotSlashBots to InuConfig.HIDE_BOT_SLASH_BOTS,
                 )
                 toggle(InuConfig.HIDE_BOT_WEBVIEW_INPUT, R.string.InuHideBotWebViewInput)
-                toggle(InuConfig.CONFIRM_BOT_COMMANDS, R.string.InuConfirmBotCommands)
             }
         }
     }
 
     val CHAT_GESTURES = schema("chat-gestures", R.string.InuChatGestures, R.drawable.entiny_chat_gestures, R.string.InuRootChats) {
         section(R.string.InuMenus) {
-            toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
             toggle(InuConfig.IOS_MESSAGE_MENU, R.string.InuIosMessageMenu, onChange = { page, _ -> page.refresh() })
             choice(
                 InuConfig.IOS_MESSAGE_MENU_TRIGGER, R.string.InuMessageMenuTrigger,
@@ -169,7 +168,6 @@ internal object ChatSchemas {
             toggle(InuConfig.CHAT_TWO_FINGER_SELECT, R.string.InuChatTwoFingerSelect, R.string.InuChatTwoFingerSelectInfo)
             toggle(InuConfig.SHORTER_SWIPE_GESTURES, R.string.InuShorterSwipeGestures, R.string.InuShorterSwipeGesturesInfo)
             toggle(InuConfig.KEEP_CHATS_IN_STACK, R.string.InuKeepChatsInStack, R.string.InuKeepChatsInStackInfo)
-            toggle(InuConfig.DISABLE_INTRO_STICKER, R.string.InuDisableIntroSticker, R.string.InuDisableIntroStickerInfo)
         }
         section(R.string.InuChatActions) {
             boolGroup(
@@ -178,6 +176,7 @@ internal object ChatSchemas {
                 R.string.InuDeleteForBothDms to InuConfig.DELETE_FOR_BOTH_DMS,
                 R.string.InuDeleteForBothGroups to InuConfig.DELETE_FOR_BOTH_GROUPS,
             )
+            toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
             toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
             toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
             toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
@@ -185,7 +184,7 @@ internal object ChatSchemas {
     }
 
     val CHAT_FORWARDING = schema("chat-forwarding", R.string.InuForwardAndReplies, R.drawable.entiny_forward, R.string.InuRootChats) {
-        section(R.string.InuForwardAndReplies) {
+        section(R.string.Forward) {
             link(R.string.InuForwardPro, R.drawable.entiny_forward_pro, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
             toggle(InuConfig.FORWARD_COMMENT_AFTER, R.string.InuForwardCommentAfter, R.string.InuForwardCommentAfterInfo)
             toggle(
@@ -196,6 +195,8 @@ internal object ChatSchemas {
                 InuConfig.SELECTION_BOTTOM_NO_QUOTE.setting, R.string.InuSelectionBottomNoQuote, R.string.InuSelectionBottomNoQuoteInfo,
                 visible = { InuConfig.SELECTION_BOTTOM_NO_QUOTE.available },
             )
+        }
+        section(R.string.Reply) {
             toggle(InuConfig.CHAT_REMEMBER_ALL_REPLIES, R.string.InuChatRememberAllReplies)
             toggle(InuConfig.REPLY_SWIPE_BOTH_WAYS, R.string.InuReplySwipeBothWays, R.string.InuReplySwipeBothWaysInfo)
         }
@@ -213,6 +214,7 @@ internal object ChatSchemas {
             toggle(InuConfig.SHOW_ALL_RECENT_STICKERS, R.string.InuShowAllRecentStickers)
             toggle(InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER, R.string.InuSuggestCustomEmojiAfter, R.string.InuSuggestCustomEmojiAfterInfo)
             toggle(InuConfig.SORT_ALBUMS_BY_SIZE, R.string.InuSortAlbumsBySize, R.string.InuSortAlbumsBySizeInfo)
+            toggle(InuConfig.DISABLE_INTRO_STICKER, R.string.InuDisableIntroSticker, R.string.InuDisableIntroStickerInfo)
             toggle(
                 InuConfig.USE_SYSTEM_EMOJI, R.string.InuUseSystemEmoji, R.string.InuUseSystemEmojiInfo,
                 onChange = { _, value ->
@@ -221,37 +223,25 @@ internal object ChatSchemas {
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)
                 },
             )
-            toggle(InuConfig.HIDE_TRENDING_STICKERS, R.string.InuHideTrendingStickers)
-            toggle(InuConfig.HIDE_GROUP_STICKER_PACK, R.string.InuHideGroupStickerPack)
         }
         section(R.string.InuReactions) {
             link(R.string.InuPinnedReactions, R.drawable.entiny_pinned_reaction, slug = "pinned-reactions") { PinnedReactionsActivity() }
             slider(InuConfig.REACTIONS_IN_ROW, R.string.InuReactionsInRow, 6f, InuConfig.REACTIONS_IN_ROW.maxFit().toFloat(), step = 1f)
             toggle(InuConfig.REACTION_BAR_BELOW, R.string.InuReactionBarBelow, R.string.InuReactionBarBelowInfo, experimental = true)
             toggle(InuConfig.INSTANT_MARK_REACTIONS_READ, R.string.InuInstantMarkReactionsRead)
+        }
+        section(R.string.InuSettingsTabHide) {
+            toggle(InuConfig.HIDE_TRENDING_STICKERS, R.string.InuHideTrendingStickers)
+            toggle(InuConfig.HIDE_GROUP_STICKER_PACK, R.string.InuHideGroupStickerPack)
             toggle(InuConfig.HIDE_REACTIONS_DISPLAY, R.string.InuHideReactionsDisplay, R.string.InuHideReactionsDisplayInfo)
             toggle(InuConfig.HIDE_REACTIONS_SET, R.string.InuHideReactionsSet, R.string.InuHideReactionsSetInfo)
             toggle(InuConfig.HIDE_REACTIONS_BADGES, R.string.InuHideReactionsBadges, R.string.InuHideReactionsBadgesInfo)
             toggle(InuConfig.HIDE_REACTIONS_ENTRY, R.string.InuHideReactionEntry, R.string.InuHideReactionEntryInfo)
-            toggle(InuConfig.CONFIRM_REACTION_NON_MEMBER, R.string.InuConfirmReactionNonMember, R.string.InuConfirmReactionNonMemberInfo)
-        }
-        section(R.string.InuConfirmationsSection) {
-            boolGroup(
-                "confirm-before-sending", R.string.InuConfirmBeforeSending,
-                R.string.InuConfirmSendVoice to InuConfig.CONFIRM_SEND_VOICE,
-                R.string.InuConfirmSendSticker to InuConfig.CONFIRM_SEND_STICKER,
-                R.string.InuConfirmSendGif to InuConfig.CONFIRM_SEND_GIF,
-                infoRes = R.string.InuConfirmSendVoiceInfo,
-                expanded = true,
-            )
         }
     }
 
     val CHAT_LINKS_SEARCH = schema("chat-links-search", R.string.InuChatLinksSearch, R.drawable.entiny_link, R.string.InuRootChats) {
         section(R.string.InuLinksAndBrowser) {
-            toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
-            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
-            toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
             toggle(InuConfig.AUTO_INSTANT_VIEW, R.string.InuAutoInstantView)
             toggle(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE, R.string.InuDisableBrowserSwipeCollapse)
             link(
@@ -308,6 +298,10 @@ internal object ChatSchemas {
     val CHAT_FILTERS = schema("chat-filters", R.string.InuChatFilters, R.drawable.entiny_regex_filter, R.string.InuRootChats) {
         section {
             link(R.string.InuRegexFilter, R.drawable.entiny_regex_filter, slug = "regex-filter-open") { RegexFilterSettingsActivity() }
+            toggle(
+                InuConfig.ZALGO_FILTER, R.string.InuZalgoFilter, R.string.InuZalgoFilterInfo,
+                onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
+            )
         }
         section(R.string.InuShadowBanSection) {
             toggle(
@@ -338,11 +332,31 @@ internal object ChatSchemas {
                 onChange = { page, _ -> BlockedMessagesHelper.notifyChanged(page.currentAccount) },
             )
         }
-        section {
-            toggle(
-                InuConfig.ZALGO_FILTER, R.string.InuZalgoFilter, R.string.InuZalgoFilterInfo,
-                onChange = { _, _ -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface) },
+    }
+
+    val CHAT_CONFIRMATIONS = schema("confirmations", R.string.InuConfirmationsSection, R.drawable.entiny_circle_check, R.string.InuRootChats) {
+        section(R.string.InuSettingsSectionSending) {
+            toggle(InuConfig.CONFIRM_BOT_COMMANDS, R.string.InuConfirmBotCommands)
+            boolGroup(
+                "confirm-before-sending", R.string.InuConfirmBeforeSending,
+                R.string.InuConfirmSendVoice to InuConfig.CONFIRM_SEND_VOICE,
+                R.string.InuConfirmSendSticker to InuConfig.CONFIRM_SEND_STICKER,
+                R.string.InuConfirmSendGif to InuConfig.CONFIRM_SEND_GIF,
+                infoRes = R.string.InuConfirmSendVoiceInfo,
+                expanded = true,
             )
+        }
+        section(R.string.InuReactions) {
+            toggle(InuConfig.CONFIRM_REACTION_NON_MEMBER, R.string.InuConfirmReactionNonMember, R.string.InuConfirmReactionNonMemberInfo)
+        }
+        section(R.string.InuLinksAndBrowser) {
+            toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
+            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
+            toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
+        }
+        section(R.string.InuCallsSection) {
+            toggle(InuConfig.CALL_CONFIRMATION, R.string.InuCallConfirmation)
+            toggle(InuConfig.ASK_VOICE_CHAT_IDENTITY, R.string.InuAskVoiceChatIdentity)
         }
     }
 

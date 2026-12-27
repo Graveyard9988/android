@@ -111,6 +111,9 @@ class GhostModeSettingsActivity : SettingsPageActivity() {
         )
         items.add(mkTwoLineCheckItem(TOGGLE_MARK_READ_LOCALLY, R.string.InuGhostMarkReadLocally, R.string.InuGhostMarkReadLocallyInfo, InuConfig.GHOST_MARK_READ_LOCALLY.value))
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_SEEN_MENTIONS, R.string.InuGhostHideSeenMentions, R.string.InuGhostHideSeenMentionsInfo, InuConfig.GHOST_HIDE_SEEN_MENTIONS.value))
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.InuConfirmationsSection)))
         items.add(mkTwoLineCheckItem(TOGGLE_STORY_ALERT, R.string.InuGhostStoryAlert, R.string.InuGhostStoryAlertInfo, InuConfig.GHOST_STORY_ALERT.value))
         items.add(UItem.asShadow(null))
 

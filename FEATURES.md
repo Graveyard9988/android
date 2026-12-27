@@ -272,7 +272,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE137 | **local folders** once the server limit is reached | active | **local folders** once the server limit is reached, folder icon picker, the list opens on the folder you used last |
 | FE138 | add to folder from any folder | active | the chat selection menu offers "add to folder" inside folders too, so a chat moves between folders without the All chats tab; off by default |
 | FE139 | add to folder from the chat menu | active | the three-dot menu inside a chat offers "add to folder", so a freshly opened chat goes straight into a folder; off by default |
-| FE140 | unread chats first | active | unread chats, muted ones too, go above read ones in every folder; pinned chats stay on top; an optional toggle sorts the unread ones by name |
+| FE140 | unread chats first | active | unread chats, muted ones too, go above read ones in every folder; pinned chats stay on top unless unread-first among pinned is on; a mode sorts the unread ones by name |
 | FE141 | **tap avatar** to open the profile from the chat list | active | **tap avatar** to open the profile from the chat list |
 | FE142 | hide the three-dot menu | active | hide the main chat list menu independently of the drawer, bots and plugins. existing drawer users keep their previous button visibility |
 | FE143 | extra pinned chats slider | removed | local pins are unlimited now (2026-11-29) |

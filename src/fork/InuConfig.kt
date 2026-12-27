@@ -661,9 +661,22 @@ object InuConfig {
     @JvmField val FOLDER_GROUPS = flag("folder_groups")
     @JvmField val TAB_INDICATOR_STROKE = flag("tab_indicator_stroke")
     @JvmField val HIDE_ARCHIVE_FROM_CHAT_LIST = flag("hide_archive_from_chat_list")
-    @JvmField val UNREAD_CHATS_FIRST = flag("unread_chats_first")
+    class UnreadChatsModeItem : IntItem("unread_chats_mode", OFF) {
+        companion object {
+            const val OFF = 0
+            const val FIRST = 1
+            const val ALPHABETICAL = 2
+        }
+
+        override var value: Int
+            get() = super.value.let { if (it in OFF..ALPHABETICAL) it else OFF }
+            set(v) {
+                super.value = if (v in OFF..ALPHABETICAL) v else OFF
+            }
+    }
+
+    @JvmField val UNREAD_CHATS_MODE = UnreadChatsModeItem()
     @JvmField val UNREAD_CHATS_FIRST_PINNED = flag("unread_chats_first_pinned")
-    @JvmField val UNREAD_CHATS_ALPHABETICAL = flag("unread_chats_alphabetical")
     @JvmField val SHOW_ONLINE_INDICATOR = flag("show_online_indicator")
     @JvmField val FOLDER_TABS_AT_BOTTOM = flag("folder_tabs_at_bottom")
     @JvmField val SUGGEST_FOLDER_AFTER_JOIN = flag("suggest_folder_after_join")

@@ -24,7 +24,6 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(UItem.asCheck(TOGGLE_SHUTTER, LocaleController.getString(R.string.InuMuteCameraShutter)).setChecked(InuConfig.MUTE_CAMERA_SHUTTER.value))
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuRoundVideos)))
         items.add(
             UItem.asButton(
@@ -101,6 +100,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuAttachCamera)))
+        items.add(UItem.asCheck(TOGGLE_SHUTTER, LocaleController.getString(R.string.InuMuteCameraShutter)).setChecked(InuConfig.MUTE_CAMERA_SHUTTER.value))
         items.add(
             UItem.asButton(
                 BUTTON_ATTACH_CAMERA_MODE,

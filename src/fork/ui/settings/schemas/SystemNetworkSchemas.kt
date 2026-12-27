@@ -20,8 +20,12 @@ internal object SystemNetworkSchemas {
             link(R.string.InuCacheManagement, R.drawable.entiny_trash, slug = "additional-cache-management") { CacheManagementSettingsActivity() }
             link(R.string.InuPerformanceAndAnimations, R.drawable.entiny_activity, slug = "performance-animations-open") { SchemaPageActivity(PERFORMANCE) }
             link(R.string.InuLogsAndDebug, R.drawable.entiny_terminal, slug = "debug-open") { DebugSettingsActivity() }
+            link(R.string.ProxySettings, R.drawable.proxy_on_solar, slug = "proxy-open") { SchemaPageActivity(PROXY) }
         }
-        section(R.string.ProxySettings, R.string.InuProxyListMenuInfo) {
+    }
+
+    val PROXY = schema("proxy", R.string.ProxySettings, R.drawable.proxy_on_solar, R.string.InuRootSystem) {
+        section(0, R.string.InuProxyListMenuInfo) {
             toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu)
             toggle(
                 InuConfig.AUTO_DISABLE_PROXY_ON_VPN, R.string.InuAutoDisableProxyOnVpn,
@@ -102,6 +106,8 @@ internal object SystemNetworkSchemas {
                 ),
                 onChange = { page -> page.showRestart() },
             )
+        }
+        section(R.string.InuSettingsTabOther) {
             toggle(InuConfig.DISABLE_CHAT_BUBBLES, R.string.InuDisableChatBubbles)
         }
         section(R.string.InuPushHeader) {

@@ -115,6 +115,7 @@ object SearchRegistry {
             add(Schemas.CHAT_REACTIONS_STICKERS.page)
             add(Schemas.CHAT_LINKS_SEARCH.page)
             add(Schemas.CHAT_FILTERS.page)
+            add(Schemas.CHAT_CONFIRMATIONS.page)
             add(Schemas.MEDIA.page)
             add(Schemas.MEDIA_PHOTOS_VIDEO.page)
             add(CameraSoundSettingsActivity.PAGE)
@@ -135,6 +136,7 @@ object SearchRegistry {
             add(Schemas.NOTIFICATIONS.page)
             add(Schemas.DOWNLOADS.page)
             add(Schemas.SYSTEM.page)
+            add(Schemas.PROXY.page)
             add(BackupSettingsActivity.PAGE)
             add(Schemas.PERFORMANCE.page)
             // #if PLUGINS

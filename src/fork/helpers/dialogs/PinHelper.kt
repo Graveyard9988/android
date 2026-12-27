@@ -195,7 +195,7 @@ object PinHelper {
     @JvmStatic
     fun reorderLocalPins(controller: MessagesController, account: Int) {
         val unlimited = InuConfig.UNLIMITED_PINNED_CHATS.value
-        val unreadPinned = InuConfig.UNREAD_CHATS_FIRST.value && InuConfig.UNREAD_CHATS_FIRST_PINNED.value
+        val unreadPinned = UnreadFirstHelper.enabled() && InuConfig.UNREAD_CHATS_FIRST_PINNED.value
         if (!unlimited && !unreadPinned) return
         for (i in 0 until controller.dialogsByFolder.size()) {
             val folderId = controller.dialogsByFolder.keyAt(i)
@@ -213,7 +213,7 @@ object PinHelper {
     }
 
     private fun unreadFirstInPinned(controller: MessagesController, list: ArrayList<TLRPC.Dialog>, isPinned: (TLRPC.Dialog) -> Boolean) {
-        if (!InuConfig.UNREAD_CHATS_FIRST.value || !InuConfig.UNREAD_CHATS_FIRST_PINNED.value) return
+        if (!UnreadFirstHelper.enabled() || !InuConfig.UNREAD_CHATS_FIRST_PINNED.value) return
         var start = 0
         while (start < list.size && list[start] is TLRPC.TL_dialogFolder) start++
         var end = start

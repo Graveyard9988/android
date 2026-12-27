@@ -27,6 +27,7 @@ object Schemas {
         "save-read-time" to listOf("save-last-seen"),
         "strip-tracking-params-on-paste" to listOf("strip-tracking-params-paste"),
         "hide-archive-from-chat-list" to listOf("hide-archive"),
+        "unread-chats-mode" to listOf("unread-chats-first", "unread-chats-alphabetical"),
         "dialogs-title-text" to listOf("title-text"),
         "dialogs-title-text-override-archive" to listOf("title-text-override-archive"),
         "force-no-vibration" to listOf("mask-server-app-name"),
@@ -92,6 +93,7 @@ object Schemas {
     val CHAT_REACTIONS_STICKERS: Schema = ChatSchemas.CHAT_REACTIONS_STICKERS
     val CHAT_LINKS_SEARCH: Schema = ChatSchemas.CHAT_LINKS_SEARCH
     val CHAT_FILTERS: Schema = ChatSchemas.CHAT_FILTERS
+    val CHAT_CONFIRMATIONS: Schema = ChatSchemas.CHAT_CONFIRMATIONS
     val FORWARD_PRO: Schema = ChatSchemas.FORWARD_PRO
 
     val MEDIA: Schema = MediaSchemas.MEDIA
@@ -106,6 +108,7 @@ object Schemas {
     val AI_TRANSLATOR: Schema = PrivacySchemas.AI_TRANSLATOR
 
     val SYSTEM: Schema = SystemNetworkSchemas.SYSTEM
+    val PROXY: Schema = SystemNetworkSchemas.PROXY
     val PERFORMANCE: Schema = SystemNetworkSchemas.PERFORMANCE
     val NOTIFICATIONS: Schema = SystemNetworkSchemas.NOTIFICATIONS
     val DOWNLOADS: Schema = SystemNetworkSchemas.DOWNLOADS

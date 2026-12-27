@@ -37,8 +37,6 @@ internal object AppearanceSchemas {
             toggle(InuConfig.REDUCE_PROFILE_MOTION, R.string.InuReduceProfileMotion)
             toggle(InuConfig.DISABLE_PROFILE_SCROLL_SNAP, R.string.InuDisableProfileScrollSnap)
             toggle(InuConfig.PROFILE_PREFER_MEDIA_TAB, R.string.InuProfilePreferMediaTab)
-            toggle(InuConfig.SHOW_PROFILE_GIFT_BUTTON, R.string.InuShowProfileGiftButton)
-            toggle(InuConfig.HIDE_PROFILE_BALANCE, R.string.InuHideProfileBalance)
         }
         section(R.string.InuUserProfile) {
             choice(
@@ -69,17 +67,6 @@ internal object AppearanceSchemas {
                 InuConfig.ACCOUNT_SWITCH_SHORTCUT, R.string.InuAccountSwitchShortcut, R.string.InuAccountSwitchShortcutInfo,
                 visible = { UserConfig.getActivatedAccountsCount() > 1 },
                 onChange = { page, _ -> page.parentActivity?.let { ShortcutHelper.sync(it) } },
-            )
-        }
-        section {
-            boolGroup(
-                "hide-profile", R.string.InuAnnoyancesProfile,
-                R.string.InuHideStarsRating to InuConfig.HIDE_STARS_RATING,
-                R.string.InuHideVerificationBadge to InuConfig.HIDE_VERIFICATION_BADGE,
-                R.string.InuHideProfileColorfulBackground to InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND,
-                R.string.InuHideGiftsAroundAvatar to InuConfig.HIDE_GIFTS_AROUND_AVATAR,
-                R.string.InuHideProfileIcons to InuConfig.HIDE_PROFILE_ICONS,
-                R.string.InuHideProfileLiveActionsButton to InuConfig.HIDE_PROFILE_LIVE_ACTIONS_BUTTON,
             )
         }
     }
@@ -201,6 +188,16 @@ internal object AppearanceSchemas {
         }
         section {
             boolGroup(
+                "hide-profile", R.string.InuAnnoyancesProfile,
+                R.string.InuHideStarsRating to InuConfig.HIDE_STARS_RATING,
+                R.string.InuHideVerificationBadge to InuConfig.HIDE_VERIFICATION_BADGE,
+                R.string.InuHideProfileColorfulBackground to InuConfig.HIDE_PROFILE_COLORFUL_BACKGROUND,
+                R.string.InuHideGiftsAroundAvatar to InuConfig.HIDE_GIFTS_AROUND_AVATAR,
+                R.string.InuHideProfileIcons to InuConfig.HIDE_PROFILE_ICONS,
+                R.string.InuHideProfileLiveActionsButton to InuConfig.HIDE_PROFILE_LIVE_ACTIONS_BUTTON,
+                R.string.InuHideProfileBalance to InuConfig.HIDE_PROFILE_BALANCE,
+            )
+            boolGroup(
                 "hide-stories", R.string.InuAnnoyancesStories,
                 R.string.InuHideStories to InuConfig.HIDE_STORIES,
                 R.string.InuHideStoryAvatars to InuConfig.HIDE_STORY_AVATARS,
@@ -222,6 +219,7 @@ internal object AppearanceSchemas {
                     if (InuConfig.HIDE_GIFT_CARDS_IN_CHAT in changed || InuConfig.HIDE_GIVEAWAYS in changed) page.showRestart()
                 },
             )
+            toggle(InuConfig.SHOW_PROFILE_GIFT_BUTTON, R.string.InuShowProfileGiftButton)
             boolGroup(
                 "hide-premium", R.string.InuAnnoyancesPremium,
                 R.string.InuHidePremiumBadge to InuConfig.HIDE_PREMIUM_BADGE,

@@ -22,10 +22,10 @@
     <string name="InuAddToStickersGifs">ステッカー/GIFに追加</string>
     <string name="InuAiAddProviderFirst">利用可能なプロバイダーがありません。先に「プロバイダー」で追加してください。</string>
     <string name="InuAiAllowInsecure">安全でないAIエンドポイントを許可</string>
-    <string name="InuAiAllowInsecureInfo">プロバイダーがTLSに対応していない場合、平文のHTTPでAIリクエストを送信します。信頼できるローカルネットワーク専用です。APIキーとプロンプトは暗号化されずに送信されます。</string>
+    <string name="InuAiAllowInsecureInfo">TLSなしプロバイダーへの平文HTTPを許可。信頼できるローカルネットワーク専用（暗号化なし）。</string>
     <string name="InuAiAndTranslator">翻訳とAI</string>
     <string name="InuAiApiKeyHint">API キー</string>
-    <string name="InuAiChatCustomInfo">OpenAI互換のAPIならどれでも使えます（例: https://host/v1。/chat/completions の完全なURLも可）。ローカルルーターではAPIキーは不要です。</string>
+    <string name="InuAiChatCustomInfo">OpenAI互換API（例: https://host/v1 や /chat/completions）。ローカル環境ではAPIキー省略可。</string>
     <string name="InuAiChatTitle">AI</string>
     <string name="InuAiEditorButtonInfo">メッセージ入力欄の横に、文章の書き直し・続きの作成・要約・校正を行う AI アクションを表示します。</string>
     <string name="InuAiEditorButtonSetupInfo">まずAIサービスでAPIキーを追加してください。このボタンはメッセージ作成時に機能します。</string>
@@ -38,12 +38,12 @@
     <string name="InuAiFeatureProvider">プロバイダー</string>
     <string name="InuAiFeatures">機能</string>
     <string name="InuAiInsertQuote">回答を引用として挿入</string>
-    <string name="InuAiInsertQuoteInfo">AIエディターで「使用」を押すと、結果が引用ブロックとして下書きを置き換えます。オフの場合は通常のテキストで置き換えます。</string>
+    <string name="InuAiInsertQuoteInfo">AIエディターの結果を通常テキストではなく引用ブロックとして下書きに挿入します。</string>
     <string name="InuAiModelEnterManually">モデルを手動で入力</string>
     <string name="InuAiModelPickerTitle">モデルを選択</string>
     <string name="InuAiModelsLoading">モデルを読み込み中…</string>
     <string name="InuAiOnlyAnswer">回答のみを表示</string>
-    <string name="InuAiOnlyAnswerInfo">推論モデル向け: 思考過程を隠し、最終的な回答だけを残します。オフの場合、思考は吹き出しの後に回答の上に表示されます。</string>
+    <string name="InuAiOnlyAnswerInfo">推論モデルの思考過程を隠し、最終回答のみを表示します。</string>
     <string name="InuAiOpenSettings">設定を開く</string>
     <string name="InuAiProviderAdd">プロバイダーを追加</string>
     <string name="InuAiProviderChatModel">チャット用モデル</string>
@@ -66,7 +66,7 @@
     <string name="InuAiProviderVoiceModel">音声用モデル</string>
     <string name="InuAiReasoning">推論の強さ</string>
     <string name="InuAiReasoningHigh">高</string>
-    <string name="InuAiReasoningInfo">推論モデル（OpenAI oシリーズ、Gemini thinking、DeepSeek R1）向け: 回答前にどれだけ考えるか。オフの場合はプロバイダーが決めます。</string>
+    <string name="InuAiReasoningInfo">推論モデルの思考量を調整します。オフでプロバイダー任せになります。</string>
     <string name="InuAiReasoningLow">低</string>
     <string name="InuAiReasoningMedium">中</string>
     <string name="InuAiRoleAdd">役割を追加</string>
@@ -91,7 +91,7 @@
     <string name="InuAiSummaryFailed">要約に失敗しました: %1$s</string>
     <string name="InuAiSummaryInfo">100文字を超える受信メッセージのメニューに「AIで要約」を追加します。</string>
     <string name="InuAiSummaryTemperatureInfo">値が低いほど要約が原文に近くなります。変更するまではエディターの温度が使われます。</string>
-    <string name="InuAiTemperatureInfo">低い値ほど正確で予測しやすく、高い値ほど創造的な回答になります。1.0 が既定値で、プロバイダーには送信されません。</string>
+    <string name="InuAiTemperatureInfo">低いほど正確で安定した回答、高いほど創造的になります。既定値は1.0です。</string>
     <string name="InuAiTranscribe">音声文字起こし</string>
     <string name="InuAiTranscribeAccountId">アカウント ID</string>
     <string name="InuAiTranscribeApiToken">API トークン</string>
@@ -113,7 +113,7 @@
     <string name="InuAiTranscribePrompt">認識のヒント</string>
     <string name="InuAiTranscribePromptInfo">名前や用語の認識に役立つ任意のテキスト（単語リストなど）。すべてのボイスメッセージと一緒に送信されます。</string>
     <string name="InuAllowForwardRestrictedInfo">禁止されている非公開チャンネルやチャットから、メッセージやメディアを転送・コピー・保存できます。</string>
-    <string name="InuAllowForwardRestrictedWarning">この設定をオンにしても、Telegram が一部の転送をブロックする場合があります。「Plain forwarding is not allowed.」と表示された場合は、代わりにテキストをコピーするかメディアを保存してください。</string>
+    <string name="InuAllowForwardRestrictedWarning">一部の転送はTelegram側でブロックされる場合があります。「Plain forwarding is not allowed.」と出たらテキストをコピーするかメディアを保存してください。</string>
     <string name="InuAlreadyInTargetLanguage">このメッセージはすでに %1$s です。</string>
     <string name="InuAlternativeGifBehavior">GIFの別の動作</string>
     <string name="InuAlternativeGifBehaviorInfo">GIFの自動再生がオフの場合、最初のタップで全画面表示し、閉じると停止します</string>
@@ -197,7 +197,7 @@
     <string name="InuArchiveAttachmentsSave">添付ファイルを保存</string>
     <string name="InuArchiveDeleteEntry">アーカイブから削除</string>
     <string name="InuArchiveLimitDefault">デフォルト</string>
-    <string name="InuArchiveLimitInfo">上限を超えるファイルは保存されません。削除されたメッセージのメディアが端末にない場合は、公開グループと公開チャンネルでは下の設定がオンの場合のみダウンロードされます。デフォルト: ダウンロードはWi-Fiで64 MB、モバイルデータで16 MBまで、端末にあるファイルは50 MBまで。</string>
+    <string name="InuArchiveLimitInfo">上限超えのファイルは除外。既定ではWi-Fiで64MB・モバイルで16MBまで取得、端末内ファイルは50MBまで保存。</string>
     <string name="InuArchiveLimitMobile">モバイルデータのサイズ上限</string>
     <string name="InuArchiveLimitWifi">Wi-Fiのサイズ上限</string>
     <string name="InuArchiveTrim">%1$sまで削減</string>
@@ -209,7 +209,7 @@
     <string name="InuArchiveQuotaPause">一時停止</string>
     <string name="InuArchiveQuotaPauseInfo">上限は %1$s です。アーカイブが上限を超えている間、新しい添付ファイルは保存されません。上限を選ぶと、古いものから削除されます。</string>
     <string name="InuArchiveMediaRefused">アーカイブの空きがないか、フォルダーを読み取れません。新しい添付ファイルは保存されません。</string>
-    <string name="InuArchiveQuotaInfo">すべてのアカウントで共通の上限です。上限に達すると、空きを作るために古い添付ファイルから順に完全に削除されます。メッセージと編集履歴はアーカイブに残ります。</string>
+    <string name="InuArchiveQuotaInfo">全アカウント共通の上限。満杯になると古い添付ファイルから削除され、メッセージ履歴は残ります。</string>
     <string name="InuArchiveMediaDeleteSelected">選択したファイルを削除しますか？アーカイブからも削除されます。</string>
     <string name="InuArchiveMediaPublic">公開グループとチャンネルでもダウンロード</string>
     <string name="InuArchiveMediaPublicInfo">デフォルトはオフ: 公開チャットは最も通信量を使います。端末にあるファイルはどちらでも保存されます</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">保存しないチャット</string>
     <string name="InuArchiveScopeOnly">%1$d 件のみ</string>
     <string name="InuArchiveScopeSecret">秘密のチャット</string>
-    <string name="InuArchiveScopeUserNote">ユーザーまたはボットに「保存しない」を設定すると、個人チャットとグループの両方で除外されます。チャットやプロフィールの三点メニューからも個別に設定できます。</string>
+    <string name="InuArchiveScopeUserNote">「保存しない」はDMとグループ両方で対象を除外します。チャットの⋮メニューからも設定可能。</string>
     <string name="InuArchiveTitle">削除・編集済み</string>
     <string name="InuAttachCamera">カメラ</string>
     <string name="InuAttachHideMenu">添付メニューで非表示</string>
@@ -263,7 +263,7 @@
     <string name="InuAvatarCornersLeft">直線</string>
     <string name="InuAvatarCornersRight">丸</string>
     <string name="InuBackgroundService">バックグラウンドサービス</string>
-    <string name="InuBackgroundServiceAlert">常時通知と常時接続を維持します。バッテリーとデータの使用量が増えます。一部の端末（Xiaomi、Huawei、Oppoなど）では、アプリのバッテリー最適化をオフにしないと停止されることがあります。</string>
+    <string name="InuBackgroundServiceAlert">常駐通知と常時接続を維持するため電池と通信量が増えます。電池の最適化を外さないと一部端末では停止される場合があります。</string>
     <string name="InuBackgroundServiceEnable">有効にする</string>
     <string name="InuBackgroundServiceHideNotification">サービス通知を非表示</string>
     <string name="InuBackgroundServiceHideNotificationInfo">この通知のシステム設定を開きます。オフにすると通知は非表示になりますが、サービスは動作し続けます。</string>
@@ -275,7 +275,7 @@
     <string name="InuBackupExport">設定をエクスポート</string>
     <string name="InuBackupExportPlugins">プラグインをエクスポート</string>
     <string name="InuBackupImportPlugins">プラグインをインポート</string>
-    <string name="InuBackupPluginWarning">インストール済みのプラグインとその設定を含めますか？アーカイブは暗号化されず、API キーやトークンが含まれる場合があります。信頼できる相手とのみ共有してください。</string>
+    <string name="InuBackupPluginWarning">プラグインと設定も含めますか？アーカイブは未暗号化でAPIキーを含む場合があります。信頼できる相手のみに共有してください。</string>
     <string name="InuBackupWithPlugins">プラグインを含める</string>
     <string name="InuBackupSettingsOnly">設定のみ</string>
     <string name="InuBackupPythonSkipped">Python プラグインをスキップしました。exteraGram エンジンを有効にするか更新してください。</string>
@@ -307,7 +307,7 @@
     <string name="InuBackupImportSheetTitle">これらの設定を適用しますか？</string>
     <string name="InuBackupImportSuccess">%1$d 件の設定をインポートしました</string>
     <string name="InuBackupReset">設定をリセット</string>
-    <string name="InuBackupResetConfirm">すべての entinyGram 設定（使用中の翻訳サービスを含む）が初期値にリセットされます。チャット、アカウント、保存済みの API キー、AI プロバイダーとロールの割り当て、UnifiedPush ゲートウェイ、パスコード、プロキシ、クラウド同期の設定はそのまま残ります。\n\nこの操作は取り消せません。</string>
+    <string name="InuBackupResetConfirm">entinyGramの全設定（翻訳を含む）を初期化します。チャット、アカウント、APIキー、AIプロバイダー、UnifiedPush、パスコード、プロキシ、クラウド同期は維持されます。\n\n元に戻せません。</string>
     <string name="InuBackupResetFailed">設定のリセットに失敗しました</string>
     <string name="InuBackupResetNoChanges">設定はすでに初期値です</string>
     <string name="InuBackupResetSuccess">%1$d 件の設定をリセットしました</string>
@@ -426,7 +426,7 @@
     <string name="InuCallConfirmationText">**%1$s** に発信しますか？</string>
     <string name="InuCallConfirmationTitle">通話の確認</string>
     <string name="InuCallRotation">通話画面の回転</string>
-    <string name="InuCallRotationInfo">通話画面を縦向きに固定せず、端末の回転に追従させます。レイアウトは縦向き用のため、横向きでは窮屈に見える場合があります</string>
+    <string name="InuCallRotationInfo">通話画面を端末に合わせて回転させます。横向きでは表示が窮屈になる場合があります。</string>
     <string name="InuCallsSection">通話</string>
     <string name="InuMuteCameraShutter">可能な場合にシャッター音を消す</string>
     <string name="InuCameraSound">カメラとビデオメッセージ</string>
@@ -510,7 +510,7 @@
     <string name="InuChatVoiceInAttachInfo">音声/動画録音ボタンを入力バーから添付シートに移動します</string>
     <string name="InuClearCache">キャッシュを消去</string>
     <string name="InuFullWipe">すべて消去（ログインは維持）</string>
-    <string name="InuFullWipeConfirm">アプリを再起動し、内部ファイルを**すべて**削除します：メディアとキャッシュ、チャットのデータベース、ダウンロード、読み込んだフォントとアイコンパック、プラグインとそのエンジン、保存済みの削除メッセージ。**シークレットチャットは失われます。**\n\nアカウントのログイン状態と設定は維持されます。</string>
+    <string name="InuFullWipeConfirm">再起動してローカルデータを**すべて**削除します（キャッシュ、チャットDB、ダウンロード、フォント、アイコン、プラグイン、削除アーカイブ）。**シークレットチャットは消えます。**\n\nアカウントと設定は残ります。</string>
     <string name="InuFullWipeAction">消去して再起動</string>
     <string name="InuClearDeletedCache">削除済みメッセージのキャッシュを消去</string>
     <string name="InuClearDeletedCacheAlert">保存された削除済みメッセージとそのメディアのローカルアーカイブが完全に削除されます。元に戻すことはできません。</string>
@@ -554,7 +554,7 @@
     <string name="InuCommunityDisplayModeInvisible">非表示</string>
     <string name="InuCommunityDisplayModeInvisibleInfo">コミュニティのチャットを、矢印バッジやアバターのタップ動作のない通常のチャットとして表示します</string>
     <string name="InuCommunityDisplayModeLongTap">長押しで開く</string>
-    <string name="InuCommunityDisplayModeLongTapInfo">アバターのタップは通常のチャットと同様に動作し、長押しでコミュニティを開きます(注: 対象のチャットではチャットプレビューが置き換えられます)</string>
+    <string name="InuCommunityDisplayModeLongTapInfo">タップで通常どおりチャットを開き、長押しでコミュニティを開きます（プレビューの代わり）。</string>
     <string name="InuCommunityDisplayModeRegular">通常</string>
     <string name="InuCompactEdited">コンパクトな編集インジケーター</string>
     <string name="InuCompactInputSize">コンパクトモード</string>
@@ -591,7 +591,7 @@
     <string name="InuCopyPhoto">写真をコピー</string>
     <string name="InuCrashChannel">クラッシュリカバリー</string>
     <string name="InuCrashDesc">ご迷惑をおかけしました。修正に役立てるため、クラッシュログを開発者と共有できます。</string>
-    <string name="InuCrashDescHeapDump">ヒープダンプも保存されました。共有しないでください！プライベートな情報が含まれています！自分で確認して、気づいたことを教えていただけると、大変助かります。</string>
+    <string name="InuCrashDescHeapDump">ヒープダンプも保存されました。個人情報を含むため**共有厳禁**です。ローカルで確認し、分かった点のみ共有してください。</string>
     <string name="InuCrashDescOom">ご迷惑をおかけしました。メモリ不足の問題にはクラッシュログはあまり役立ちません — ヒープダンプの方が有用です。</string>
     <string name="InuCrashDiscard">破棄</string>
     <string name="InuCrashNotifText">タップで再起動</string>
@@ -608,7 +608,7 @@
     <string name="InuCut">切り取り</string>
     <string name="InuDelay">遅延</string>
     <string name="InuDeleteAllProfilePhotos">すべての写真を削除</string>
-    <string name="InuDeleteAllProfilePhotosConfirm">すべてのプロフィール写真を削除してもよろしいですか？この操作は取り消せません。</string>
+    <string name="InuDeleteAllProfilePhotosConfirm">すべてのプロフィール写真を削除しますか？この操作は取り消せません。</string>
     <string name="InuDeleteExclusion">削除保存の除外</string>
     <string name="InuDeletedArchive">削除済みアーカイブ</string>
     <string name="InuDeletedAt">削除日時: %1$s</string>
@@ -631,7 +631,7 @@
     <string name="InuDeleteForBothMessages">メッセージ</string>
     <string name="InuDeleteMyMessages">自分のメッセージを削除</string>
     <string name="InuDeleteMyMessagesConfirm">このチャットで送信したすべてのメッセージが全員に対して削除されます。元に戻せません。</string>
-    <string name="InuDeleteMyChannelPostsConfirm">Telegram があなたの投稿と判別できるチャンネルの投稿のみ、全員に対して削除されます。この操作は元に戻せません。</string>
+    <string name="InuDeleteMyChannelPostsConfirm">Telegram が自分の投稿と判別できるチャンネルの投稿のみ、全員に対して削除されます。この操作は元に戻せません。</string>
     <plurals name="InuDeleteOwnMessagesDone">
         <item quantity="one">%d 件のメッセージを削除しました</item>
         <item quantity="other">%d 件のメッセージを削除しました</item>
@@ -640,14 +640,14 @@
     <string name="InuDeleteMyMessagesTitle">自分のメッセージを削除しますか？</string>
     <string name="InuDeleteMyReactions">自分のリアクションを削除</string>
     <string name="InuDeleteMyReactionsTitle">自分のリアクションを削除しますか？</string>
-    <string name="InuDeleteMyReactionsConfirm">このチャットでのあなたのリアクションがすべて取り消されます。チャンネルではコメントのリアクションも取り消されます。有料リアクションは残ります。</string>
+    <string name="InuDeleteMyReactionsConfirm">このチャットでの自分のリアクションがすべて取り消されます。チャンネルではコメントのリアクションも対象です。有料リアクションは残ります。</string>
     <string name="InuDeleteMyReactionsStarted">リアクションを取り消しています…</string>
     <string name="InuDeleteMyReactionsDone">%1$d 件のリアクションを取り消しました</string>
-    <string name="InuDeleteMyReactionsNone">あなたのリアクションは見つかりませんでした</string>
+    <string name="InuDeleteMyReactionsNone">自分のリアクションは見つかりませんでした</string>
     <string name="InuDeleteProfilePhotos">プロフィール写真を削除</string>
     <string name="InuDeleteProfilePhotosInfo">すべてのプロフィール写真、または選択した写真をワンタップで削除します</string>
     <string name="InuDeleteSelectedProfilePhotos">選択した写真を削除 (%1$d)</string>
-    <string name="InuDeleteSelectedProfilePhotosConfirm">選択した %1$d 枚のプロフィール写真を削除してもよろしいですか？</string>
+    <string name="InuDeleteSelectedProfilePhotosConfirm">選択した %1$d 枚のプロフィール写真を削除しますか？</string>
     <string name="InuDeselectAll">選択をすべて解除</string>
     <string name="InuDesignStyle">デザインスタイル</string>
     <string name="InuDevBadge">entinyGramチーム</string>
@@ -676,7 +676,7 @@
     <string name="InuDeviceSpoofVerifyMatch">設定と一致しています。</string>
     <string name="InuDeviceSpoofVerifyMismatch">まだ一致していません。まずアプリを再起動してください。サーバーがこのセッション作成時の名前を保持している可能性があります。</string>
     <string name="InuDeviceSpoofVerifyResult">このセッションでTelegramに見えている内容:\nデバイス: %1$s\nシステム: %2$s\nアプリ: %3$s %4$s\n\n期待値:\nデバイス: %5$s\nシステム: %6$s\n\n%7$s</string>
-    <string name="InuDeviceSpoofWarning">変更されるのは、アプリ自身が申告するデバイス情報だけです。IPアドレス、アカウントの動き、アプリの識別情報（パッケージと署名）、認証は実際のままなので、Telegramは非公式クライアントだと判別できます。Telegramの利用規約に違反する可能性があります。変更は再起動後に反映されます。</string>
+    <string name="InuDeviceSpoofWarning">自己申告の端末情報のみ変更されます。IP・アクティビティ・アプリ署名・証明は本物のため、Telegramは非公式クライアントと判別できます。規約違反の恐れあり。再起動後に反映。</string>
     <string name="InuDialogAvatarOpensProfile">アバターをタップでプロフィールを開く</string>
     <string name="InuDialogAvatarOpensProfileInfo">チャット一覧でアバターをタップすると、チャットではなくプロフィールを直接開きます。</string>
     <string name="InuDialogsFab">FAB</string>
@@ -710,9 +710,9 @@
     <string name="InuDisableCallRating">通話の評価を無効化</string>
     <string name="InuDisableCallRatingInfo">音声通話やビデオ通話の終了後に「この通話を評価」ダイアログを表示しないようにします</string>
     <string name="InuDisableCallDebugUpload">通話のデバッグ情報の送信</string>
-    <string name="InuDisableCallDebugUploadInfo">通話後にサーバーから求められたとき、通話の問題レポートと通話ログファイルを Telegram に送信しないようにします</string>
+    <string name="InuDisableCallDebugUploadInfo">通話終了後に診断レポートや通話ログをTelegramへ送信しないようにします。</string>
     <string name="InuCallInfo">通話の詳細</string>
-    <string name="InuCallInfoSettingInfo">グループ通話のメニューに「通話の詳細」を追加し、個人通話では暗号鍵の絵文字を長押しして開きます。通話画面には表示されないID、リレーサーバー、参加者、通話設定を表示します。相手のアドレスは常にマスクされます</string>
+    <string name="InuCallInfoSettingInfo">グループ通話メニューか鍵絵文字の長押しで開きます。ID・リレー・隠し設定を表示し、相手のIPは常にマスクされます。</string>
     <string name="InuCallInfoNone">通話中ではありません</string>
     <string name="InuCallInfoState">状態</string>
     <string name="InuCallInfoDuration">通話時間</string>
@@ -744,7 +744,7 @@
     <string name="InuDisableDraftUpload">下書きのアップロードを無効化</string>
     <string name="InuDisableDraftUploadInfo">下書きはローカルのみに保存され、デバイス間で同期されません</string>
     <string name="InuDisableFlagSecure">FLAG_SECUREを無効化</string>
-    <string name="InuDisableFlagSecureInfo">スクリーンショット禁止を解除し、秘密チャット、消えるメディア、保護されたチャンネルでのスクショや画面録画を許可します。</string>
+    <string name="InuDisableFlagSecureInfo">シークレットチャット、1回表示メディア、保護チャンネルでのスクショと画面録画を許可します。</string>
     <string name="InuDisableIntroSticker">紹介スタンプを送らない</string>
     <string name="InuDisableIntroStickerInfo">…また挨拶スタンプの提案も非表示にします</string>
     <string name="InuDisableLinkPreview">リンクプレビューを無効化</string>
@@ -756,9 +756,9 @@
     <string name="InuDisableMotionPhotosInfo">ピッカーとメッセージでモーションフォトを検出・表示しない</string>
     <string name="InuDisableNextAudioPreload">次のオーディオを先読みしない</string>
     <string name="InuDisableNextAudioPreloadInfo">再生中に次のトラックやボイスメッセージを事前にダウンロードしません</string>
-    <string name="InuDisableNextMusicAutoplay">次の音楽を自動再生しない</string>
+    <string name="InuDisableNextMusicAutoplay">次の曲の自動再生を無効化</string>
     <string name="InuDisableNextMusicAutoplayInfo">トラックの終了後に次を再生せず停止します</string>
-    <string name="InuDisableNextVoiceAutoplay">次のボイスメッセージを自動再生しない</string>
+    <string name="InuDisableNextVoiceAutoplay">次の音声の自動再生を無効化</string>
     <string name="InuDisableNextVoiceAutoplayInfo">ボイスメッセージの終了後にチャット内の次を再生せず停止します</string>
     <string name="InuDisableOverscrollStory">下に引いてストーリーを開く操作を無効化</string>
     <string name="InuDisableProfileMusicAutoplay">プロフィール音楽の自動再生を無効化</string>
@@ -773,7 +773,7 @@
     <string name="InuDisableScrimBlur">スクリムのぼかしを無効化</string>
     <string name="InuDisableScrimBlurInfo">コンテキストメニューやプレビューの背景のぼかしを単純な暗転に置き換えます。ラグが減ることがあります。</string>
     <string name="InuDisableSensitive">センシティブフィルターを無効化</string>
-    <string name="InuDisableSensitiveInfo">センシティブなコンテンツのぼかしや警告画面、クライアント側の制限を解除します。Telegram自体にBANされたチャンネルはサーバーが送信しないため、開けません。</string>
+    <string name="InuDisableSensitiveInfo">センシティブコンテンツのぼかしと警告を解除します。Telegramサーバー側のチャンネル規制は回避できません。</string>
     <string name="InuDisableSwipeToHideGeneralTopic">スワイプで General トピックを非表示にするのを無効化</string>
     <string name="InuDisableSwipeToUnarchive">スワイプでアーカイブ解除を無効化</string>
     <string name="InuDisableTelemetry">ニュースのテレメトリーを無効化</string>
@@ -788,7 +788,7 @@
     <string name="InuDonateRowInfo">支援方法とマイバッジ</string>
     <string name="InuSupporterProfile">このユーザーは entinyGram を支援しました。</string>
     <string name="InuSupporterInfo">entinyGram は誰でも無料で使えます。支援は任意で、追加機能の解放はありません。</string>
-    <string name="InuSupporterThanks">金額にかかわらず、支援すると名前の横にバッジを表示できます。確認済みの支援額が合計1米ドルに達すると、50年間バッジをカスタマイズできます。</string>
+    <string name="InuSupporterThanks">寄付すると名前の横にバッジを表示できます。累計1 USD以上で50年間カスタマイズ可能です。</string>
     <string name="InuSupporterMine">マイバッジ</string>
     <string name="InuDonateSectionCards">カード</string>
     <string name="InuDonateSectionCoins">コイン</string>
@@ -823,7 +823,7 @@
     <string name="InuDrawerMenuOrderInfo">タップで項目の表示/非表示、長押しで並べ替えができます。区切りを使うとメニューをグループに分けられます。</string>
     <string name="InuDrawerMenuReset">デフォルトに戻す</string>
     <string name="InuDrawerShowBadge">サイドメニューにバッジを表示</string>
-    <string name="InuDrawerShowBadgeInfo">サイドメニューのヘッダーで名前の横にあなたのバッジを表示します</string>
+    <string name="InuDrawerShowBadgeInfo">サイドメニューのヘッダーで名前の横にバッジを表示します</string>
     <string name="InuEditedArchive">編集済みメッセージのアーカイブ</string>
     <string name="InuEditedMessageDateMode">編集済みメッセージのタイムスタンプ</string>
     <string name="InuEditedMessageDateModeEdit">編集日時</string>
@@ -966,13 +966,13 @@
     <string name="InuGhostLiveAlertLink">**%1$s** としてこのビデオチャットに参加しますか？</string>
     <string name="InuGhostLiveAlertRejected">Telegramはこのビデオチャットまたはライブ配信へのチャンネルとしての参加を許可しませんでした。それでも自分のアカウントで参加しますか？</string>
     <string name="InuGhostLiveAlertStory">ライブストーリーの配信者はすべての視聴者を確認でき、Telegramはチャンネルとしての視聴を許可していません。それでも視聴しますか？</string>
-    <string name="InuGhostLiveAlertTitle">あなたは表示されます</string>
+    <string name="InuGhostLiveAlertTitle">入室が表示されます</string>
     <string name="InuGhostLiveAnonymous">ライブを匿名で視聴</string>
     <string name="InuGhostLiveFallback">非表示にできない場合</string>
     <string name="InuGhostLiveFallbackAsk">毎回確認</string>
     <string name="InuGhostLiveFallbackJoin">自分のアカウントで参加</string>
     <string name="InuGhostLiveFallbackSkip">参加しない</string>
-    <string name="InuGhostLiveInfo">ビデオチャットとライブ配信には、あなたが発言できるチャンネルとして参加し、「話し中」ステータスは送信されません。Telegramはすべての視聴者をサーバーに記録するため、ライブストーリーや自分のアカウントでしか参加できないチャットでは上の設定に従います。</string>
+    <string name="InuGhostLiveInfo">発言中ステータスを送らずチャンネルとしてビデオチャットや配信に参加。アカウント限定配信は上の設定に従います。</string>
     <string name="InuGhostLiveJoinAnyway">それでも参加</string>
     <string name="InuGhostLiveJoinedAs">%1$s として参加しました</string>
     <string name="InuGhostLiveListenersHidden">このビデオチャットはリスナー一覧を非表示にしています。自分のアカウントでミュートのまま参加しました</string>
@@ -987,7 +987,7 @@
     <string name="InuGhostOverrideAlways">常に隠す</string>
     <string name="InuGhostOverrideDefault">デフォルト</string>
     <string name="InuGhostOverrideLive">ライブ: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">このチャットのビデオチャット、ライブ配信、ライブストーリーに適用されます。「常に隠す」はゴーストモードがオフでも有効で、デフォルトは全体の設定に従います。</string>
+    <string name="InuGhostOverrideLiveInfo">このチャットのビデオチャットや配信に適用。「常に隠す」はゴーストモードオフでも有効です。</string>
     <string name="InuGhostOverrideNever">隠さない</string>
     <string name="InuGhostOverrideRead">既読: %1$s</string>
     <string name="InuGhostOverrideReadInfo">ボイス・ビデオメッセージの再生にも適用されます。</string>
@@ -1004,13 +1004,13 @@
     <string name="InuGhostPresenceMode">オンライン状態</string>
     <string name="InuGhostPresenceModeDelayed">オンライン直後にオフライン化</string>
     <string name="InuGhostPresenceModeHidden">常に非表示</string>
-    <string name="InuGhostPresenceModeInfo">「常に非表示」では、発信者には「呼び出し中」ではなく「待機中」と表示され、端末がオンラインだと分かりません。非表示または遅延の場合、通話の発信・応答・参加の直後に再びオフラインになります。</string>
+    <string name="InuGhostPresenceModeInfo">「常に非表示」では発信者に「着信中」でなく「待機中」と表示。非表示・遅延モードは通話後にオフラインへ戻ります。</string>
     <string name="InuGhostPresenceModeNormal">通常</string>
     <string name="InuGhostReadOnSend">送信時に既読にする</string>
     <string name="InuGhostScheduleSend">予約送信にする</string>
     <string name="InuOfflineAfterBackgroundSend">バックグラウンド送信後にオフラインにする</string>
     <string name="InuOfflineAfterBackgroundSendInfo">通知やバックグラウンドのアップロードから送信した後、オンラインのままにせず約1秒後に再びオフラインにします</string>
-    <string name="InuGhostScheduleSendInfo">メッセージを約12秒後の予約送信として送るので、送信時にオンラインと見られません。チャットには遅れて表示されます。保存済みメッセージ、ボット、シークレットチャット、有料・クイック返信は対象外です。</string>
+    <string name="InuGhostScheduleSendInfo">約12秒後に予約送信して送信時のオンライン表示を防ぎます。保存済み、ボット、シークレット、有料チャットは対象外。</string>
     <string name="InuGhostScope">適用対象</string>
     <string name="InuGhostScopeChannels">チャンネル</string>
     <string name="InuGhostScopeGroups">グループ</string>
@@ -1100,7 +1100,7 @@
     <string name="InuHideProfileLiveActionsButton">ライブ配信・ボイスチャットボタンを非表示</string>
     <string name="InuHideProfileStoryButton">ストーリーボタンを非表示</string>
     <string name="InuHideProxySponsorChat">プロキシのスポンサーチャットを非表示</string>
-    <string name="InuHideProxySponsorChatInfo">一部のMTProtoプロキシがチャット一覧の一番上に固定するプロモーションチャット/チャンネルをブロックし、参加していないチャンネルのストーリーを非表示にします</string>
+    <string name="InuHideProxySponsorChatInfo">上部に固定されるプロキシの広告チャットと未参加チャンネルのストーリーを非表示にします。</string>
     <string name="InuHidePsaPromoChat">PSAプロモーションチャットを非表示</string>
     <string name="InuHideReactionEntry">リアクション登場アニメーションを非表示</string>
     <string name="InuHideReactionEntryInfo">…メッセージにリアクションが追加されるとき</string>
@@ -1178,7 +1178,7 @@
     <string name="InuIosInputAppearance">外観（iOS）</string>
     <string name="InuIosMessageMenu">iOSスタイルのメッセージメニュー</string>
     <string name="InuIosUI">iOS デザイン</string>
-    <string name="InuIosUIHint">チャット一覧、チャットヘッダー、入力欄、メッセージメニュー、下部バーを iOS 風に切り替えます。各設定は元の画面にも残ります。</string>
+    <string name="InuIosUIHint">チャット一覧・ヘッダー・入力欄・メッセージメニュー・下部バーをiOS風に切り替えます。個別設定も可能です。</string>
     <string name="InuMessageMenuTrigger">メッセージメニューの開き方</string>
     <string name="InuMessageMenuTriggerTap">タップ</string>
     <string name="InuMessageMenuTriggerLongPress">長押し</string>
@@ -1228,7 +1228,7 @@
     <string name="InuLocalFolders">ローカルフォルダー</string>
     <string name="InuLocalFoldersInfo">Telegramの上限を超えてフォルダを作成できます。超過分はこの端末にのみ保存されます。</string>
     <string name="InuLocalMessageEdit">メッセージをローカルで編集</string>
-    <string name="InuLocalMessageEditInfo">メッセージメニューに「テキストをローカルで編集」を追加します（メニューの並び順でオンにしてください）。編集内容はこの端末でのみ表示され、元のテキストは保持されます</string>
+    <string name="InuLocalMessageEditInfo">メッセージメニューに「ローカルで編集」を追加。変更はこの端末にのみ残り、元に戻せます。</string>
     <string name="InuLocalName">ローカル名</string>
     <string name="InuLocalNameAbout">自己紹介</string>
     <string name="InuLocalNameChangePhoto">写真を変更</string>
@@ -1249,7 +1249,7 @@
     <string name="InuLocalNamesImport">クリップボードからインポート</string>
     <string name="InuLocalNamesImported">インポート済み: %1$d</string>
     <string name="InuLocalNamesImportFailed">クリップボードに有効なデータがありません</string>
-    <string name="InuLocalNamesInfo">ユーザー、ボット、グループ、チャンネルの名前・写真・自己紹介をこの端末だけで変更します。元の情報は保持され、リセットまたはオフにすると元に戻ります</string>
+    <string name="InuLocalNamesInfo">名前・写真・自己紹介をこの端末だけで変更。リセットやオフで元に戻ります。</string>
     <string name="InuLocalNamesList">変更済み</string>
     <string name="InuLocalNameTitle">タイトル</string>
     <string name="InuLocalNameUsername">@なしのユーザー名</string>
@@ -1272,7 +1272,7 @@
     <string name="InuLogsHeapUsage">ヒープ: %1$s / %2$s</string>
     <string name="InuLogsMakeHeapDump">ヒープダンプを作成</string>
     <string name="InuLogsMakingHeapDump">ヒープダンプを作成中…</string>
-    <string name="InuLogsPrivacyText">アプリは技術ログを端末に書き込みます。アカウントやチャットの識別子が含まれる場合があるため、信頼できる相手にのみ共有してください。ログは最大 25 MB まで保持され、いつでも消去できます。</string>
+    <string name="InuLogsPrivacyText">技術ログを保存します（最大25MB、いつでも消去可）。アカウントやチャットのIDを含むため信頼できる相手のみに共有してください。</string>
     <string name="InuLogsPrivacyTitle">デバッグモードを有効にしますか？</string>
     <string name="InuLogsRedact">機密データを隠す</string>
     <string name="InuLogsRedactInfo">電話番号、ID、トークン、IP、ユーザー名を、ログへの書き込み時に固定のプレースホルダーへ置き換えます</string>
@@ -1442,8 +1442,8 @@
     <string name="InuMessageMenuItems">項目</string>
     <string name="InuMessageMenuOrder">メッセージメニュー</string>
     <string name="InuBurnMessage">メッセージを焼却</string>
-    <string name="InuBurnMessageInfo">自分のメッセージのメニューに「焼却」を追加します。相手側のメッセージを削除し、削除防止の設定に関係なく自分のコピーをチャットに残します</string>
-    <string name="InuBurnConfirm">チャットの全員に対してメッセージを削除します。コピーが残るのはあなただけです。</string>
+    <string name="InuBurnMessageInfo">自分のメッセージに「焼き捨て」を追加：相手側から削除しつつ、自分のコピーをチャットに残します。</string>
+    <string name="InuBurnConfirm">チャットの全員に対してメッセージを削除します。コピーはローカルにのみ残ります。</string>
     <string name="InuBurnDo">焼却</string>
     <string name="InuBurnDone">メッセージを焼却しました</string>
     <string name="InuInsQualities">他の動画画質</string>
@@ -1584,7 +1584,7 @@
     <string name="InuNonIslandFoldersBar">フォルダーバー</string>
     <string name="InuNonIslandGlobalSearch">グローバル検索</string>
     <string name="InuNonIslandHeaders">ヘッダー</string>
-    <string name="InuNonIslandHint">クラシック UI は、新しい (>12.6) 「Liquid Glass」UI の変更の一部を、可能な範囲で以前のフラットなデザインに戻します。\n視覚的なバグがいくつか残っている可能性があるのでご注意ください。</string>
+    <string name="InuNonIslandHint">Liquid Glass UIの一部を旧フラットデザインへ戻します。ベストエフォートのため表示崩れが起きる場合があります。</string>
     <string name="InuNonIslandSharedMediaTabs">共有メディアのタブ</string>
     <string name="InuNonIslandUI">クラシック UI</string>
     <string name="InuNoProfilePhotos">プロフィール写真が見つかりません</string>
@@ -1612,7 +1612,7 @@
     <string name="InuParanoiaDisguise">Telegram に偽装</string>
     <string name="InuParanoiaDisguiseInfo">ランチャーのアイコンと名前のみが変わり、通知には引き続き「entinyGram」と表示されます。</string>
     <string name="InuParanoiaEnable">パラノイアモードに入る</string>
-    <string name="InuParanoiaEnableConfirm">パラノイアモードに入って再起動しますか？この項目は消えます — 戻るにはチャット検索で解除コードを入力するか、アプリを再インストールするしかありません！</string>
+    <string name="InuParanoiaEnableConfirm">パラノイアモードを有効にして再起動しますか？この項目は消えます。戻すにはチャット検索に解除コードを入力するか再インストールが必要です。</string>
     <string name="InuParanoiaExit">パラノイアモードを解除</string>
     <string name="InuParanoiaExitCode">解除コード</string>
     <string name="InuParanoiaExitCodeChange">解除コードを変更</string>
@@ -1634,7 +1634,7 @@
     <string name="InuParanoiaEnterAccount">有効化時のアカウント</string>
     <string name="InuParanoiaEnterAccountCurrent">現在</string>
     <string name="InuParanoiaMode">パラノイアモード</string>
-    <string name="InuParanoiaModeInfo">パラノイアモードでは、「危険な」チャットを隠し、必要に応じて標準アプリに偽装することで、誰かに端末を見られる事態に「備える」ことができます。</string>
+    <string name="InuParanoiaModeInfo">「危険な」チャットを隠し、必要に応じてアプリを偽装して覗き見に備えます。</string>
     <string name="InuParanoiaNeedSetup">先に解除コードを設定し、チャットを少なくとも1つ選んでください。</string>
     <string name="InuParanoiaSelect">隠すチャット</string>
     <string name="InuParanoiaSelectInfo">シークレットチャットは常に隠されます。サービス通知は表示されたままです。</string>
@@ -1667,7 +1667,7 @@
     <string name="InuPerformanceClass">パフォーマンスクラス</string>
     <string name="InuPerformanceClassAverage">中</string>
     <string name="InuPerformanceClassHigh">高</string>
-    <string name="InuPerformanceClassInfo">この設定の変更はおすすめしません。低性能な端末ではパフォーマンスが大きく低下する可能性があります</string>
+    <string name="InuPerformanceClassInfo">この設定の変更は非推奨です。低スペック端末では動作が重くなる場合があります。</string>
     <string name="InuPerformanceClassLow">低</string>
     <string name="InuPerformanceClassMeasured">実測値</string>
     <string name="InuPersonalPhotoMark">個人用写真</string>
@@ -1750,7 +1750,7 @@
     <string name="InuPillVariableHelp">言語は {lang}、通貨は {currency}、別に保存するキーは {secret.token} で指定します。</string>
     <string name="InuPillStackProxy">プロキシ</string>
     <string name="InuPillStackProxyCountry">プロキシの国を表示</string>
-    <string name="InuPillStackProxyCountryInfo">プロキシが有効な間、ピンのピルにプロキシの国旗を追加します。プロキシのアドレスは無料のGeoIPサービスで一度だけ照会されます。</string>
+    <string name="InuPillStackProxyCountryInfo">1回限りのGeoIP照会でPingピルにプロキシの国旗を表示します。</string>
     <string name="InuPillStackProxyPing">%1$d ms</string>
     <string name="InuPillStackRam">RAM</string>
     <string name="InuPillStackRateBase">ベース</string>
@@ -1877,7 +1877,7 @@
     <string name="InuScannerOff">プラグインの検査はオフです</string>
     <string name="InuScannerError">スキャナーを読み込めません。プラグイン画面から再試行してください。</string>
     <string name="InuScannerRemoveInfo">スキャンをオフにすると、端末からスキャナーが削除されます。オンに戻すと再ダウンロードされます。インストール済みのプラグインは残ります。</string>
-    <string name="InuScannerWarning">スキャナーはオンのままにすることをおすすめします。オフにするとコードを検査せずにプラグインをインストールできます。インストールは自己責任で行ってください。開発者は生じた損害について責任を負いません。</string>
+    <string name="InuScannerWarning">オンのままを推奨します。オフにするとコード検査なしでプラグインが導入され、損害の責任は利用者が負います。</string>
     <string name="InuPluginScanPending">スキャン中…</string>
     <string name="InuPluginScanFailed">スキャンに失敗しました</string>
     <string name="InuPluginScanBlocked">インストールをブロックしました</string>
@@ -1891,15 +1891,15 @@
     <string name="InuPluginInstalled">%1$s をインストールしました</string>
     <string name="InuPluginInstallEnable">インストール後に有効化</string>
     <string name="InuPluginInstallTitle">プラグインをインストール</string>
-    <string name="InuPluginMinifiedInfo">このプラグインのコードは圧縮されているため、簡単に確認できません。提供元を信頼できる場合のみ、このプラグインを残してください。</string>
+    <string name="InuPluginMinifiedInfo">このプラグインのコードは圧縮されており確認が困難です。信頼できる配布元のみ残してください。</string>
     <string name="InuSafeMode">セーフモード</string>
     <string name="InuSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
     <string name="InuSafeModeActive">このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
     <string name="InuSafeModeActivePlugins">このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
-    <string name="InuSafeModeFroze">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
-    <string name="InuSafeModeFrozePlugins">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFroze">前回の起動でクラッシュしたため、フォント・アイコンを無効化しました。再起動で元に戻ります。</string>
+    <string name="InuSafeModeFrozePlugins">前回の起動でクラッシュしたため、プラグイン・フォント・アイコンを無効化しました。再起動で元に戻ります。</string>
     <string name="InuPluginMinifiedTitle">圧縮されたコード</string>
-    <string name="InuPluginObfuscatedInfo">このプラグインのコードは意図的に難読化されているようです。難読化は悪意のある動作を隠すためによく使われます。提供元を完全に信頼できる場合のみ、このプラグインを残してください。</string>
+    <string name="InuPluginObfuscatedInfo">このプラグインのコードは難読化されており、悪意ある動作を隠している恐れがあります。完全に信頼できる配布元のみ残してください。</string>
     <string name="InuPluginObfuscatedTitle">難読化されたコード</string>
     <string name="InuPluginRepoAbout">プラグインについて</string>
     <string name="InuPluginRepoAuthor">作者</string>
@@ -1955,7 +1955,7 @@
     <string name="InuPluginScopeReadHistory">メッセージ履歴</string>
     <string name="InuPluginScopeReadMessages">メッセージ</string>
     <string name="InuPluginScopeReadPeers">ユーザーとチャット</string>
-    <string name="InuPluginScopeReadSelf">あなたのプロフィール</string>
+    <string name="InuPluginScopeReadSelf">自分のプロフィール</string>
     <plurals name="InuPluginScopesMore">
         <item quantity="other">ほか%1$d件</item>
     </plurals>
@@ -1978,7 +1978,7 @@
     <string name="InuPluginsDevMode2Title">権限の確認なし</string>
     <string name="InuPluginsDevMode3Text">再起動後もオンのままです。オンの間はプラグインページに警告が表示されます。</string>
     <string name="InuPluginsDevMode3Title">オフにするまで継続</string>
-    <string name="InuPluginsDevModeBanner">このデバイスに adb でアクセスできるものは、確認なしでプラグインをインストールし、任意の権限を付与できます。作業が終わったらオフにしてください。</string>
+    <string name="InuPluginsDevModeBanner">adb接続できる機器から確認なしで任意の権限付きプラグインを導入できます。作業後はオフにしてください。</string>
     <string name="InuPluginsDevModeInfo">コンピューターから adb 経由でプラグインをプッシュし、確認なしでインストールと再読み込みを行います</string>
     <string name="InuPluginsDevModeSheetAccept">理解してオンにする</string>
     <string name="InuPluginsDevModeSheetInfo">プラグイン開発用の機能です。コンピューターから adb 経由でファイルをプッシュすると、アプリがすぐにインストールします。\nオンの間:</string>
@@ -2032,8 +2032,8 @@
     <string name="InuPluginsSafeModeCrashLoop">プラグイン起動直後にアプリが 2 回連続でクラッシュしたため、このセッションではプラグインが実行されていません。</string>
     <string name="InuPluginsSafeModeHostError">内部エラーにより、このセッションのすべてのプラグインが停止しました。再度実行するにはアプリを再起動してください。</string>
     <string name="InuPluginsViewSource">ソースコードを表示</string>
-    <string name="InuPluginTrust1Text">アカウント権限を使って、あなたの名前でメッセージを読み取り、送信、削除できます。</string>
-    <string name="InuPluginTrust1Title">あなたとして操作</string>
+    <string name="InuPluginTrust1Text">アカウント権限により、アカウント名義でメッセージの読み取り・送信・削除ができます。</string>
+    <string name="InuPluginTrust1Title">アカウントとして操作</string>
     <string name="InuPluginTrust2Text">ファイルとネットワークの権限を使ってチャット、メディア、設定を読み取り、任意の場所に送信できます。</string>
     <string name="InuPluginTrust2Title">データにアクセス</string>
     <string name="InuPluginTrust3Text">危険な権限はサンドボックスを解除し、アプリ自体がアクセスできるすべてのものを使ってコードを実行します。</string>
@@ -2117,12 +2117,12 @@
     <string name="InuProxyImportFromClipboard">クリップボードからインポート</string>
     <string name="InuProxyImportNothing">クリップボードに新しいプロキシリンクがありません</string>
     <string name="InuProxyListMenu">プロキシ一覧のメニュー</string>
-    <string name="InuProxyListMenuInfo">プロキシ一覧に⋮メニューを追加します：並べ替え、すべて確認、クリップボードからのインポート、コピー、共有、利用できないプロキシの削除。</string>
+    <string name="InuProxyListMenuInfo">プロキシ一覧に⋮メニューを追加し、並べ替え・一括確認・クリップボード取込・共有・整理ができます。</string>
     <string name="InuProxySortPing">Pingが低い順</string>
     <string name="InuProxySortAdded">追加日順</string>
     <string name="InuPingAllProxies">すべてのプロキシに Ping</string>
     <string name="InuDeleteFailedProxies">接続できないプロキシを削除</string>
-    <string name="InuDeleteFailedProxiesConfirm">利用できないすべてのプロキシを削除してもよろしいですか？</string>
+    <string name="InuDeleteFailedProxiesConfirm">利用できないプロキシをすべて削除しますか？</string>
     <string name="InuCopyAllProxies">すべてコピー</string>
     <string name="InuShareAllProxies">すべて共有</string>
     <string name="InuPublicPhotoMark">公開写真</string>
@@ -2135,7 +2135,7 @@
     <string name="InuQrLoginMessage">1. スマホで Telegram を開きます。\n2. 設定 → デバイス → デスクトップをリンクへ進みます。\n3. 下の QR コードにスマホを向けます。</string>
     <string name="InuQuickReaction">クイックリアクション</string>
     <string name="InuQuietVoiceWhenLocked">ロック中は音声メッセージを静かに</string>
-    <string name="InuQuietVoiceWhenLockedInfo">電話がロックされている間は、ヘッドセット、車、ロック画面のボタンから音声メッセージや丸ビデオを開始、再開、進めることはできません。再生中のメッセージは最後まで再生されます。</string>
+    <string name="InuQuietVoiceWhenLockedInfo">ロック中はヘッドセット・車載・ロック画面から音声や丸動画の再生・スキップをブロックします。</string>
     <string name="InuReactionBarBelow">手の届くリアクションバー</string>
     <string name="InuReactionBarBelowInfo">リアクションバーをメニューの下に移動</string>
     <string name="InuReactions">リアクション</string>
@@ -2232,7 +2232,7 @@
     <string name="InuReplyIn">…で返信</string>
     <string name="InuReplyInDms">DMで返信</string>
     <string name="InuResetStorage">ストレージをリセット</string>
-    <string name="InuResetStorageConfirm">保留中の認証をリセットするため、ローカル認証キーとキャッシュを消去します。よろしいですか？</string>
+    <string name="InuResetStorageConfirm">保留中の認証をリセットするため、ローカル認証キーとキャッシュを消去しますか？</string>
     <string name="InuResolveTrackableRedirects">追跡可能なリダイレクトを展開</string>
     <string name="InuResolveTrackableRedirectsInfo">一部の共有リンク（vt.tiktok.com/… など）を貼り付け時や開く時に展開します。\nリンク先のサーバーに接続します</string>
     <string name="InuRestartApp">アプリを再起動</string>
@@ -2607,11 +2607,10 @@
     <string name="InuUnreadBadgeOnBackButton">未読チャットの件数を表示</string>
     <string name="InuUnreadBadgeOnBackButtonInfo">チャット内の戻るボタンに未読チャットの件数を表示します</string>
     <string name="InuUnreadBadgeOnBackButtonIos">iOS 風のカウンター</string>
-    <string name="InuUnreadChatsFirst">未読チャットを先頭に表示</string>
     <string name="InuUnreadChatsFirstPinned">ピン留めの中でも未読を先頭に</string>
     <string name="InuUnreadSection">未読チャット</string>
-    <string name="InuUnreadChatsAlphabetical">未読チャットを名前順に</string>
-    <string name="InuUnreadChatsAlphabeticalInfo">未読チャットを名前順に並べ、既読は通常の順序のままにします</string>
+    <string name="InuUnreadChatsModeFirst">先頭</string>
+    <string name="InuUnreadChatsModeAlphabetical">名前順</string>
     <string name="InuUpdateFailedToInstall">インストール失敗 (%1$d)</string>
     <string name="InuUpdateInstalledNotification">アップデートをインストールしました。タップして再起動。</string>
     <string name="InuUpdateInstalling">アップデートをインストール中</string>
@@ -2635,7 +2634,7 @@
     <string name="InuWalletKeyReplaced">鍵を置き換えました</string>
     <string name="InuWalletKeyReplacedInfo">今後はアドレスと新しい12単語でこのウォレットを復元できます。</string>
     <string name="InuWalletPrivateKey">秘密鍵</string>
-    <string name="InuWalletPrivateKeyBackupUnavailable">秘密鍵からインポートしたウォレットは、他のアプリで復元できないため Telegram にバックアップできません。鍵はご自身で安全に保管してください。</string>
+    <string name="InuWalletPrivateKeyBackupUnavailable">秘密鍵から取り込んだウォレットは他アプリで復元できないためTelegramにバックアップできません。鍵は自身で保管してください。</string>
     <string name="InuWalletPrivateKeyHint">秘密鍵、またはアドレスと12単語</string>
     <string name="InuWalletPrivateKeyInfo">秘密鍵、またはウォレットのアドレスと12単語を入力してください。</string>
     <string name="InuWalletPrivateKeyInvalid">有効な秘密鍵ではありません</string>
@@ -2646,7 +2645,7 @@
     <string name="InuWalletRecoverSearching">ウォレットの履歴を検索中…</string>
     <string name="InuWalletReplaceKey">鍵を12単語に置き換える</string>
     <string name="InuWalletReplaceKeyButton">置き換え</string>
-    <string name="InuWalletReplaceKeyInfo">ジェネレーターで作られた鍵は他人に見られている可能性があります。置き換え後は秘密鍵が使えなくなり、アドレスと新しい12単語でウォレットを復元できます。</string>
+    <string name="InuWalletReplaceKeyInfo">生成ツールの鍵は漏洩している恐れがあります。交換すると秘密鍵は無効になり、アドレスと新しい12語で復元できます。</string>
     <string name="InuWalletReplaceKeyTitle">鍵を12単語に置き換えますか？</string>
     <string name="InuWeatherLocation">天気の位置</string>
     <string name="InuWeatherLocationInfo">選択した地点の天気を表示します。更新は15分に1回までです。</string>
@@ -2685,7 +2684,7 @@
     <string name="InuPinLimitText">Premiumなしでピン留めできるチャットは5件までです。無制限ピン留めを有効にするとさらにピン留めできます。追加分はこの端末にのみ保存されます。</string>
     <string name="InuPinLimitEnable">有効にする</string>
     <string name="InuLocalReactions">ローカルリアクション</string>
-    <string name="InuLocalReactionsInfo">Premiumなしでも1つのメッセージに最大3つのリアクションを付けられます。Telegramが受け付けるのは1つだけなので、残りはこの端末にのみ保存され、他の人には見えません。</string>
+    <string name="InuLocalReactionsInfo">Premiumなしで最大3つまでリアクション可能。追加分は端末内のみに保存され他者には見えません。</string>
     <string name="InuSlopOnlineDots">色付きオンラインマーク</string>
     <string name="InuSlopMovedToPlugin">この機能は entinyGram の公式プラグインとして利用できます。</string>
     <string name="InuSlopPluginless">entinyGram の公式プラグインをインストールするには、プラグイン対応版に切り替えてください。</string>
@@ -2694,8 +2693,8 @@
     <string name="InuUpdateLastChecked">最終確認：%1$s</string>
     <string name="InuUpdateCurrent">利用可能な更新はありません</string>
     <string name="InuUpdateCheckFailed">更新を確認できませんでした</string>
-    <string name="InuBuildPluginless">プラグイン非対応版を使用しています。**完全版に切り替える >**</string>
-    <string name="InuBuildFull">完全版を使用しています。**プラグイン非対応版に切り替える >**</string>
+    <string name="InuBuildPluginless">プラグイン非対応版を使用中。**完全版に切り替える >**</string>
+    <string name="InuBuildFull">完全版を使用中。**プラグイン非対応版に切り替える >**</string>
     <string name="InuSwitchToFull">プラグイン対応版に切り替える</string>
     <string name="InuSwitchToPluginless">プラグイン非対応版に切り替える</string>
     <string name="InuSwitchPreparing">別のビルドを検索中…</string>
@@ -2718,7 +2717,7 @@
     <string name="InuCalculator">メッセージ内の電卓</string>
     <string name="InuCalculatorInfo">=2+2*3 のようなメッセージは 2+2*3 = 8 として送信されます。計算は端末内で行います</string>
     <string name="InuStreamerMode">「配信者モード」</string>
-    <string name="InuStreamerModeInfo">画面や配信中に電話番号や通知内容を隠すオプションをまとめたものです。スクリーンショットや画面録画はブロックしません。</string>
+    <string name="InuStreamerModeInfo">画面や配信中の電話番号と通知内容を隠します。スクリーンショット自体は防ぎません。</string>
     <string name="InuHideOtherPhoneNumbers">他のユーザーの電話番号を非表示</string>
     <string name="InuHideNotificationContent">通知の内容を非表示</string>
     <string name="InuMergeMessages">自分のメッセージをまとめる</string>
@@ -2879,14 +2878,14 @@
     <string name="InuFeedMode">フィードの種類</string>
     <string name="InuFeedModeTelegramNews">Telegramニュース</string>
     <string name="InuFeedModeCustom">カスタムチャンネルフィード</string>
-    <string name="InuFeedModeInfo">公式のTelegramニュースと、カテゴリ・フォルダ・チャンネルフィルターを備えたクラシックなentinyGramチャンネルフィードを切り替えられます。</string>
+    <string name="InuFeedModeInfo">公式のTelegramニュースと、フォルダやフィルター対応のentinyGramチャンネルフィードを切り替えます。</string>
     <string name="InuWarnLinkMismatch">紛らわしいリンクを警告</string>
     <string name="InuLinkMismatch">リンク先を確認してください</string>
     <string name="InuConfirmBotCommands">ボットコマンドの送信前に確認</string>
     <string name="InuSkipDeletedBot">削除されたボットのメッセージをチャットに残さない</string>
     <string name="InuSkipDeletedBotInfo">削除メッセージのアーカイブには引き続き保存されます</string>
     <string name="InuDisableDeletedReplies">削除済みメッセージへのローカル返信を無効にする</string>
-    <string name="InuDisableDeletedRepliesInfo">ローカルに保持された削除済みメッセージへの返信や引用を防ぎ、入力中にメッセージが削除された場合は返信バーを閉じます</string>
+    <string name="InuDisableDeletedRepliesInfo">保持された削除済みメッセージへの返信・引用を防ぎ、削除時は返信欄をクリアします。</string>
     <string name="InuMemberMessages">メッセージを表示</string>
     <string name="InuMemberMessagesMenu">メンバーメニューにメッセージ表示を追加</string>
     <string name="InuChannelBottomDiscuss">ミュートの代わりにグループを表示</string>

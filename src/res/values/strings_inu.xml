@@ -22,10 +22,10 @@
     <string name="InuAddToStickersGifs">Add to Stickers/GIFs</string>
     <string name="InuAiAddProviderFirst">No provider is ready yet. Add one in Providers first.</string>
     <string name="InuAiAllowInsecure">Allow insecure AI endpoints</string>
-    <string name="InuAiAllowInsecureInfo">Send AI requests over plain HTTP when the provider has no TLS. Only for trusted local networks — the API key and prompts travel unencrypted.</string>
+    <string name="InuAiAllowInsecureInfo">Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).</string>
     <string name="InuAiAndTranslator">Translation and AI</string>
     <string name="InuAiApiKeyHint">API Key</string>
-    <string name="InuAiChatCustomInfo">Any OpenAI-compatible API, e.g. https://host/v1 (a full /chat/completions URL works too). The API key is optional for local routers.</string>
+    <string name="InuAiChatCustomInfo">Any OpenAI-compatible API (e.g. https://host/v1 or full /chat/completions). API key is optional locally.</string>
     <string name="InuAiChatTitle">AI</string>
     <string name="InuAiEditorButtonInfo">Shows AI actions next to the message field for rewriting, continuing, summarizing, and fixing text.</string>
     <string name="InuAiEditorButtonSetupInfo">Add an API key in AI Services first; this button works while composing.</string>
@@ -38,12 +38,12 @@
     <string name="InuAiFeatureProvider">Provider</string>
     <string name="InuAiFeatures">Features</string>
     <string name="InuAiInsertQuote">Insert response as quote</string>
-    <string name="InuAiInsertQuoteInfo">When you tap Use in the AI editor, the result replaces your draft as a quote block. When off, it replaces the draft as plain text.</string>
+    <string name="InuAiInsertQuoteInfo">Inserts the AI editor result into your draft as a quote block instead of plain text.</string>
     <string name="InuAiModelEnterManually">Enter model manually</string>
     <string name="InuAiModelPickerTitle">Select model</string>
     <string name="InuAiModelsLoading">Loading models…</string>
     <string name="InuAiOnlyAnswer">Show only answer</string>
-    <string name="InuAiOnlyAnswerInfo">For reasoning models: hide the thinking and keep just the final answer. When off, the thinking is shown above the answer after the thought bubble.</string>
+    <string name="InuAiOnlyAnswerInfo">Hides the reasoning trace and keeps only the final answer for reasoning models.</string>
     <string name="InuAiOpenSettings">Open settings</string>
     <string name="InuAiProviderAdd">Add provider</string>
     <string name="InuAiProviderChatModel">Chat model</string>
@@ -66,7 +66,7 @@
     <string name="InuAiProviderVoiceModel">Voice model</string>
     <string name="InuAiReasoning">Reasoning effort</string>
     <string name="InuAiReasoningHigh">High</string>
-    <string name="InuAiReasoningInfo">For reasoning models (OpenAI o-series, Gemini thinking, DeepSeek R1): how long the model thinks before answering. Off lets the provider decide.</string>
+    <string name="InuAiReasoningInfo">Controls thinking effort for reasoning models. Off lets the provider decide.</string>
     <string name="InuAiReasoningLow">Low</string>
     <string name="InuAiReasoningMedium">Medium</string>
     <string name="InuAiRoleAdd">Add role</string>
@@ -91,7 +91,7 @@
     <string name="InuAiSummaryFailed">Summary failed: %1$s</string>
     <string name="InuAiSummaryInfo">Adds Summarize with AI to the menu of incoming messages longer than 100 characters.</string>
     <string name="InuAiSummaryTemperatureInfo">Lower values keep summaries closer to the original. Until you change it, the editor temperature is used.</string>
-    <string name="InuAiTemperatureInfo">Lower values give more precise and predictable answers, higher values more creative ones. 1.0 is the default and is not sent to the provider.</string>
+    <string name="InuAiTemperatureInfo">Lower values give more predictable answers, higher values more creative ones. 1.0 is default.</string>
     <!-- AI Voice-to-Text Transcription -->
     <string name="InuAiTranscribe">Voice-to-Text (Transcription)</string>
     <string name="InuAiTranscribeAccountId">Account ID</string>
@@ -114,7 +114,7 @@
     <string name="InuAiTranscribePrompt">Hint for recognition</string>
     <string name="InuAiTranscribePromptInfo">Optional text that helps recognize names and terms, for example a list of words. It is sent with every voice message.</string>
     <string name="InuAllowForwardRestrictedInfo">Forward, copy and save messages and media from private channels and chats where this is not allowed.</string>
-    <string name="InuAllowForwardRestrictedWarning">Telegram can still block some forwards even with this on. If you see "Plain forwarding is not allowed.", copy the text or save the media instead.</string>
+    <string name="InuAllowForwardRestrictedWarning">Telegram may still block some forwards. If you see \"Plain forwarding is not allowed.\", copy text or save media.</string>
     <string name="InuAlreadyInTargetLanguage">This message is already in %1$s.</string>
     <string name="InuAlternativeGifBehavior">Alternative GIF behavior</string>
     <string name="InuAlternativeGifBehaviorInfo">When GIF autoplay is off, open GIFs fullscreen on first tap and stop them after closing fullscreen</string>
@@ -198,7 +198,7 @@
     <string name="InuArchiveAttachmentsSave">Save attachments</string>
     <string name="InuArchiveDeleteEntry">Delete from archive</string>
     <string name="InuArchiveLimitDefault">Default</string>
-    <string name="InuArchiveLimitInfo">Larger files are not saved. If the media of a deleted message is not on the device, it is downloaded, in public groups and channels only if enabled below. Default: downloads up to 64 MB on Wi-Fi and 16 MB on mobile data, files already on the device up to 50 MB.</string>
+    <string name="InuArchiveLimitInfo">Larger files are skipped. Missing media downloads up to 64 MB on Wi-Fi or 16 MB on mobile; local files save up to 50 MB by default.</string>
     <string name="InuArchiveLimitMobile">Size limit on mobile data</string>
     <string name="InuArchiveLimitWifi">Size limit on Wi-Fi</string>
     <string name="InuArchiveTrim">Trim to %1$s</string>
@@ -210,7 +210,7 @@
     <string name="InuArchiveQuotaPause">Pause</string>
     <string name="InuArchiveQuotaPauseInfo">The limit is %1$s. While the archive is over it, new attachments are not saved. Choose a limit to delete the oldest ones.</string>
     <string name="InuArchiveMediaRefused">The archive has no room left or its folder cannot be read. New attachments are not saved.</string>
-    <string name="InuArchiveQuotaInfo">One limit for all accounts. When it is reached, the oldest attachments are permanently deleted to make room. Messages and edit history stay in the archive.</string>
+    <string name="InuArchiveQuotaInfo">Shared across all accounts. When full, the oldest attachments are deleted while message history stays.</string>
     <string name="InuArchiveMediaDeleteSelected">Delete the selected files? They will be removed from the archive too.</string>
     <string name="InuArchiveMediaPublic">Download in public groups and channels</string>
     <string name="InuArchiveMediaPublicInfo">Off by default: public chats use the most traffic. Files already on the device are saved anyway</string>
@@ -234,7 +234,7 @@
     <string name="InuArchiveScopeNever">Never save in</string>
     <string name="InuArchiveScopeOnly">Only %1$d</string>
     <string name="InuArchiveScopeSecret">Secret chats</string>
-    <string name="InuArchiveScopeUserNote">Setting Never save for a user or bot excludes them in both DMs and group chats. You can also set this per chat or profile from the three-dot menu.</string>
+    <string name="InuArchiveScopeUserNote">\"Never save\" excludes a user or bot in both DMs and groups. Also configurable per chat via the ⋮ menu.</string>
     <string name="InuArchiveTitle">Deleted and edited</string>
     <string name="InuAttachCamera">Camera</string>
     <string name="InuAttachHideMenu">Hide in attach menu</string>
@@ -264,7 +264,7 @@
     <string name="InuAvatarCornersLeft">Sharp</string>
     <string name="InuAvatarCornersRight">Round</string>
     <string name="InuBackgroundService">Background service</string>
-    <string name="InuBackgroundServiceAlert">This keeps a permanent notification and an always-on connection. It increases battery and data usage. Some phones (Xiaomi, Huawei, Oppo and others) may still stop it unless you disable battery optimization for the app.</string>
+    <string name="InuBackgroundServiceAlert">Keeps a persistent notification and live connection, increasing battery and data use. Some phones may still kill it unless battery optimization is off.</string>
     <string name="InuBackgroundServiceEnable">Enable</string>
     <string name="InuBackgroundServiceHideNotification">Hide service notification</string>
     <string name="InuBackgroundServiceHideNotificationInfo">Opens the system settings for this notification. Turning it off hides it while the service keeps running.</string>
@@ -276,7 +276,7 @@
     <string name="InuBackupExport">Export settings</string>
     <string name="InuBackupExportPlugins">Export plugins</string>
     <string name="InuBackupImportPlugins">Import plugins</string>
-    <string name="InuBackupPluginWarning">Include installed plugins and their settings? The archive is unencrypted and may contain API keys or tokens. Share it only with people you trust.</string>
+    <string name="InuBackupPluginWarning">Include plugins and their settings? The archive is unencrypted and may contain API keys — share only with trusted people.</string>
     <string name="InuBackupWithPlugins">Include plugins</string>
     <string name="InuBackupSettingsOnly">Settings only</string>
     <string name="InuBackupPythonSkipped">Python plugins skipped. Enable or update the exteraGram engine.</string>
@@ -308,7 +308,7 @@
     <string name="InuBackupImportSheetTitle">Are you sure you want to apply these settings?</string>
     <string name="InuBackupImportSuccess">Imported %1$d settings</string>
     <string name="InuBackupReset">Reset settings</string>
-    <string name="InuBackupResetConfirm">All entinyGram settings (including the active translator) will be reset to their default values. Your chats, accounts, saved API keys, AI providers and role bindings, UnifiedPush gateway, passcodes, proxies, and cloud sync settings stay the same.\n\nThis cannot be undone.</string>
+    <string name="InuBackupResetConfirm">Resets all entinyGram settings (including translator) to defaults. Chats, accounts, API keys, AI providers, UnifiedPush, passcodes, proxies and cloud sync stay.\n\nThis cannot be undone.</string>
     <string name="InuBackupResetFailed">Failed to reset settings</string>
     <string name="InuBackupResetNoChanges">Settings are already at their defaults</string>
     <string name="InuBackupResetSuccess">Reset %1$d settings</string>
@@ -428,7 +428,7 @@
     <string name="InuCallConfirmationText">Call **%1$s**?</string>
     <string name="InuCallConfirmationTitle">Confirm calling</string>
     <string name="InuCallRotation">Rotate the call screen</string>
-    <string name="InuCallRotationInfo">Lets the call screen follow the device rotation instead of staying in portrait. The layout is designed for portrait and may look cramped in landscape</string>
+    <string name="InuCallRotationInfo">Allows the call screen to rotate with the device. The layout may look cramped in landscape.</string>
     <string name="InuCallsSection">Calls</string>
     <string name="InuMuteCameraShutter">Mute camera shutter when allowed</string>
     <string name="InuCameraSound">Camera and rounds</string>
@@ -513,7 +513,7 @@
     <string name="InuChatVoiceInAttachInfo">Moves the voice/video record button from the input bar into the attachment sheet</string>
     <string name="InuClearCache">Clear cache</string>
     <string name="InuFullWipe">Clear everything (keep login)</string>
-    <string name="InuFullWipeConfirm">The app will restart and delete **all** of its internal files: media and cache, the chat database, downloads, imported fonts and icon packs, plugins and their engines, and saved deleted messages. **Secret chats will be lost.**\n\nYour accounts stay signed in and your settings are kept.</string>
+    <string name="InuFullWipeConfirm">The app will restart and delete **all** local data: cache, chats DB, downloads, fonts, icon packs, plugins and archived deletions. **Secret chats will be lost.**\n\nAccounts and settings stay.</string>
     <string name="InuFullWipeAction">Clear and restart</string>
     <string name="InuClearDeletedCache">Clear deleted messages cache</string>
     <string name="InuClearDeletedCacheAlert">This will permanently delete your local archive of saved deleted messages and their media. This cannot be undone.</string>
@@ -557,7 +557,7 @@
     <string name="InuCommunityDisplayModeInvisible">Invisible</string>
     <string name="InuCommunityDisplayModeInvisibleInfo">Community chats look like normal chats, without the arrow badge or avatar tap action</string>
     <string name="InuCommunityDisplayModeLongTap">Open on long tap</string>
-    <string name="InuCommunityDisplayModeLongTapInfo">Tapping the avatar behaves like for normal chats, long tap opens the community (note: this replaces chat preview for such chats)</string>
+    <string name="InuCommunityDisplayModeLongTapInfo">Tap opens the chat normally; long tap opens the community (replaces chat preview).</string>
     <string name="InuCommunityDisplayModeRegular">Regular</string>
     <string name="InuCompactEdited">Compact edit indicator</string>
     <string name="InuCompactInputSize">Compact mode</string>
@@ -594,7 +594,7 @@
     <string name="InuCopyPhoto">Copy Photo</string>
     <string name="InuCrashChannel">Crash recovery</string>
     <string name="InuCrashDesc">Sorry about that. You can share the crash log with the developer to help fix it.</string>
-    <string name="InuCrashDescHeapDump">A heap dump was also saved. DO NOT SHARE IT! It contains private data! Take a look at it yourself, if you want, and share your findings — that would help a lot.</string>
+    <string name="InuCrashDescHeapDump">A heap dump was saved too. DO NOT SHARE IT — it contains private data. Inspect it yourself and report findings.</string>
     <string name="InuCrashDescOom">Sorry about that. Crash logs aren\'t very useful for out-of-memory issues — a heap dump is what helps.</string>
     <string name="InuCrashDiscard">Discard</string>
     <string name="InuCrashNotifText">Tap to restart</string>
@@ -679,7 +679,7 @@
     <string name="InuDeviceSpoofVerifyMatch">Matches your settings.</string>
     <string name="InuDeviceSpoofVerifyMismatch">Does not match yet. Restart the app first; the server may keep the name from when this session was created.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram sees for this session:\nDevice: %1$s\nSystem: %2$s\nApp: %3$s %4$s\n\nExpected:\nDevice: %5$s\nSystem: %6$s\n\n%7$s</string>
-    <string name="InuDeviceSpoofWarning">Only the self-reported device details change. Your IP address, account activity, the app\'s identity (package and signature) and attestation stay real, so Telegram can still tell this is an unofficial client. This may violate Telegram\'s Terms of Service. Changes apply after a restart.</string>
+    <string name="InuDeviceSpoofWarning">Changes only self-reported device details. Your IP, activity, app signature and attestation stay real, so Telegram can still detect an unofficial client. May violate ToS. Applies after restart.</string>
     <string name="InuDialogAvatarOpensProfile">Tap avatar to open profile</string>
     <string name="InuDialogAvatarOpensProfileInfo">Tapping a chat\'s avatar in the chat list opens their profile directly instead of the chat.</string>
     <string name="InuDialogsFab">FAB</string>
@@ -713,9 +713,9 @@
     <string name="InuDisableCallRating">Call rating prompt</string>
     <string name="InuDisableCallRatingInfo">Skips the \"rate this call\" prompt after a voice or video call ends</string>
     <string name="InuDisableCallDebugUpload">Call debug upload</string>
-    <string name="InuDisableCallDebugUploadInfo">Stops your phone from sending call problem reports and call log files to Telegram when its server asks for them after a call</string>
+    <string name="InuDisableCallDebugUploadInfo">Stops sending call diagnostic reports and logs to Telegram after a call.</string>
     <string name="InuCallInfo">Call details</string>
-    <string name="InuCallInfoSettingInfo">Adds a \"Call details\" item to the group call menu and opens it with a long press on the encryption key emojis in a private call. Shows ids, relay servers, participants and call settings that the call screen hides. The other person\'s address is always masked</string>
+    <string name="InuCallInfoSettingInfo">Open from the group call menu or by holding the call key emojis. Shows IDs, relays and hidden settings; peer IPs stay masked.</string>
     <string name="InuCallInfoNone">No active call</string>
     <string name="InuCallInfoState">State</string>
     <string name="InuCallInfoDuration">Duration</string>
@@ -747,7 +747,7 @@
     <string name="InuDisableDraftUpload">Disable uploading drafts</string>
     <string name="InuDisableDraftUploadInfo">Drafts will only be saved locally and not synced across devices</string>
     <string name="InuDisableFlagSecure">Disable FLAG_SECURE</string>
-    <string name="InuDisableFlagSecureInfo">Turns off the screenshot block: allows screenshots and screen recording in secret chats, view-once media, and protected channels.</string>
+    <string name="InuDisableFlagSecureInfo">Allows screenshots and screen recording in secret chats, view-once media and protected channels.</string>
     <string name="InuDisableIntroSticker">Don\'t send intro sticker</string>
     <string name="InuDisableIntroStickerInfo">…and hide greeting sticker suggestions</string>
     <string name="InuDisableLinkPreview">Disable Link Preview</string>
@@ -759,12 +759,12 @@
     <string name="InuDisableMotionPhotosInfo">Don\'t detect or render motion photos, in picker and in messages</string>
     <string name="InuDisableNextAudioPreload">Don\'t preload next audio</string>
     <string name="InuDisableNextAudioPreloadInfo">Don\'t download the next track or voice message in advance while one is playing</string>
-    <string name="InuDisableNextMusicAutoplay">Don\'t auto-play next music</string>
+    <string name="InuDisableNextMusicAutoplay">Disable next track autoplay</string>
     <string name="InuDisableNextMusicAutoplayInfo">Stop when a track ends instead of starting the next one</string>
-    <string name="InuDisableNextVoiceAutoplay">Don\'t auto-play next voice message</string>
+    <string name="InuDisableNextVoiceAutoplay">Disable next voice autoplay</string>
     <string name="InuDisableNextVoiceAutoplayInfo">Stop after a voice message instead of playing the next one in the chat</string>
     <string name="InuDisableOverscrollStory">Pull down to open stories</string>
-    <string name="InuDisableProfileMusicAutoplay">Disable profile music auto-play</string>
+    <string name="InuDisableProfileMusicAutoplay">Disable profile music autoplay</string>
     <string name="InuDisableProfileMusicAutoplayInfo">Don\'t start playback automatically when opening the pinned music player on a profile</string>
     <string name="InuDisableProfileScrollSnap">Disable profile scroll snap</string>
     <string name="InuDisablePullToNext">Disable pull to next channel</string>
@@ -776,7 +776,7 @@
     <string name="InuDisableScrimBlur">Disable scrim blur</string>
     <string name="InuDisableScrimBlurInfo">Flat dim instead of blurred backdrop behind menus and previews. May reduce lag.</string>
     <string name="InuDisableSensitive">Disable sensitive filter</string>
-    <string name="InuDisableSensitiveInfo">Removes the blur and warning screens on sensitive content and client-side restrictions. Channels banned by Telegram itself stay closed, because the server does not send them.</string>
+    <string name="InuDisableSensitiveInfo">Removes blur and warnings on sensitive content. Server-side channel bans by Telegram cannot be bypassed.</string>
     <string name="InuDisableSwipeToHideGeneralTopic">Disable swipe to hide General topic</string>
     <string name="InuDisableSwipeToUnarchive">Disable swipe to unarchive</string>
     <string name="InuDisableTelemetry">Disable News telemetry</string>
@@ -792,7 +792,7 @@
     <string name="InuDonateRowInfo">Ways to donate and your badge</string>
     <string name="InuSupporterProfile">This user supported entinyGram.</string>
     <string name="InuSupporterInfo">entinyGram is free for everyone. Support is voluntary and unlocks no extra features.</string>
-    <string name="InuSupporterThanks">Any donation lets you display a badge next to your name. Once confirmed donations total 1 USD, you can personalize it for 50 years.</string>
+    <string name="InuSupporterThanks">Any donation unlocks a name badge. Reaching 1 USD total lets you customize it for 50 years.</string>
     <string name="InuSupporterMine">My badge</string>
     <string name="InuDonateSectionCards">Cards</string>
     <string name="InuDonateSectionCoins">Coins</string>
@@ -861,7 +861,7 @@
     <string name="InuFolderGroupDelete">Delete folder group</string>
     <string name="InuFolderGroupDeleteInfo">Remove this group? Its folders and chats will stay intact.</string>
     <string name="InuFolderGroupChanged">Your folders changed. Reopen the group to update your selection.</string>
-    <string name="InuFoldersInfiniteSwipe">Infinite Folder Swipe</string>
+    <string name="InuFoldersInfiniteSwipe">Infinite folder swipe</string>
     <string name="InuFoldersInfiniteSwipeInfo">Wrap around when swiping between folder tabs.</string>
     <string name="InuFoldersUnreadCounter">Unread counter</string>
     <string name="InuFoldersUnreadCounterExcludeMuted">Exclude muted</string>
@@ -921,7 +921,7 @@
     <string name="InuFontVariableSlant">Variable font (%1$s)</string>
     <string name="InuForceNoVibration">Disable all vibration</string>
     <string name="InuForceNoVibrationInfo">Turn off haptics, in-app and notification vibration, even if enabled in Telegram settings.</string>
-    <string name="InuForceRelayCalls">Force Relay Calls</string>
+    <string name="InuForceRelayCalls">Force relay calls</string>
     <string name="InuForceRelayCallsInfo">Route calls via Telegram relay servers, never peer-to-peer, hiding your real IP.</string>
     <string name="InuForceTranslate">Force translation</string>
     <string name="InuForceTranslateInfo">Translate even when Telegram thinks the text is in your language or on the \"Do not translate\" list.</string>
@@ -979,7 +979,7 @@
     <string name="InuGhostLiveFallbackAsk">Ask every time</string>
     <string name="InuGhostLiveFallbackJoin">Join as me</string>
     <string name="InuGhostLiveFallbackSkip">Don\'t join</string>
-    <string name="InuGhostLiveInfo">Video chats and livestreams are joined as a channel you can speak for, and the \"speaking\" status is never sent. Telegram lists every viewer on its servers, so live stories and chats only your own account can join follow the rule above.</string>
+    <string name="InuGhostLiveInfo">Joins video chats and livestreams as your channel without sending speaking status. Account-only streams follow the toggle above.</string>
     <string name="InuGhostLiveJoinAnyway">Join anyway</string>
     <string name="InuGhostLiveJoinedAs">Joined as %1$s</string>
     <string name="InuGhostLiveListenersHidden">This video chat hides its listener list. Joined muted as yourself</string>
@@ -994,7 +994,7 @@
     <string name="InuGhostOverrideAlways">Always hide</string>
     <string name="InuGhostOverrideDefault">Default</string>
     <string name="InuGhostOverrideLive">Live: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">Covers video chats, livestreams and live stories here. Always hide works even with Ghost Mode off, Default follows the global setting.</string>
+    <string name="InuGhostOverrideLiveInfo">Applies to video chats, livestreams and live stories here. \"Always hide\" works even with Ghost Mode off.</string>
     <string name="InuGhostOverrideNever">Never hide</string>
     <string name="InuGhostOverrideRead">Read: %1$s</string>
     <string name="InuGhostOverrideReadInfo">Also covers voice and video message listens.</string>
@@ -1011,13 +1011,13 @@
     <string name="InuGhostPresenceMode">Online status</string>
     <string name="InuGhostPresenceModeDelayed">Go offline shortly after coming online</string>
     <string name="InuGhostPresenceModeHidden">Always hidden</string>
-    <string name="InuGhostPresenceModeInfo">With \"Always hidden\", people who call you see \"Waiting\" instead of \"Ringing\", so they can\'t tell your phone is online. With hidden or delayed status, you go offline again right after placing, answering or joining a call.</string>
+    <string name="InuGhostPresenceModeInfo">\"Always hidden\" shows \"Waiting\" instead of \"Ringing\" to callers. Hidden and delayed modes return you offline after calls.</string>
     <string name="InuGhostPresenceModeNormal">Normal</string>
     <string name="InuGhostReadOnSend">Read on send</string>
     <string name="InuGhostScheduleSend">Send as scheduled</string>
     <string name="InuOfflineAfterBackgroundSend">Go offline after background sends</string>
     <string name="InuOfflineAfterBackgroundSendInfo">After sending from a notification or a background upload, go offline again about a second later instead of staying online</string>
-    <string name="InuGhostScheduleSendInfo">Sends messages as scheduled ones about 12 seconds ahead, so you are not seen online for sending. They show up in the chat after the delay. Not for Saved Messages, bots, secret chats, paid or quick replies.</string>
+    <string name="InuGhostScheduleSendInfo">Schedules messages ~12s ahead so sending doesn\'t show you online. Skips Saved Messages, bots, secret and paid chats.</string>
     <string name="InuGhostScope">Apply to</string>
     <string name="InuGhostScopeChannels">Channels</string>
     <string name="InuGhostScopeGroups">Groups</string>
@@ -1040,10 +1040,10 @@
     <string name="InuHiddenCaptionDescription">Captions removed</string>
     <string name="InuHiddenSendersAndCaptionDescription">Sender names and captions removed</string>
     <string name="InuHideAiFeatures">AI features</string>
-    <string name="InuHideAllChatsTab">Hide \"All Chats\" Tab</string>
+    <string name="InuHideAllChatsTab">Hide \"All Chats\" tab</string>
     <string name="InuHideAllChatsTabInfo">Long press the title in the chat list to show All Chats.</string>
     <string name="InuHideAllChatsTabKept">All Chats stays visible until you add another folder.</string>
-    <string name="InuHideArchive">Remove \"Archived Chats\" from Chat List</string>
+    <string name="InuHideArchive">Hide Archived Chats from chat list</string>
     <string name="InuHideAttachPremiumBadges">Premium badges in attach menu</string>
     <string name="InuHideBotSlash">Bot command menu button</string>
     <string name="InuHideBotSlashBots">In chats with bots</string>
@@ -1107,7 +1107,7 @@
     <string name="InuHideProfileLiveActionsButton">Live stream &amp; voice chat buttons</string>
     <string name="InuHideProfileStoryButton">Story button</string>
     <string name="InuHideProxySponsorChat">Hide proxy sponsor chat</string>
-    <string name="InuHideProxySponsorChatInfo">Blocks the promoted chat/channel some MTProto proxies pin to the top of your chat list, and hides stories of channels you have not joined</string>
+    <string name="InuHideProxySponsorChatInfo">Hides the proxy sponsor chat pinned at the top and stories from unjoined channels.</string>
     <string name="InuHidePsaPromoChat">PSA promo chat</string>
     <string name="InuHideReactionEntry">Reaction appear animation</string>
     <string name="InuHideReactionEntryInfo">…when a reaction is added to a message</string>
@@ -1186,7 +1186,7 @@
     <string name="InuIosInputAppearance">Appearance (iOS)</string>
     <string name="InuIosMessageMenu">iOS-style message menu</string>
     <string name="InuIosUI">iOS design</string>
-    <string name="InuIosUIHint">Switches the chat list, chat header, input bar, message menu and bottom bar to the iOS look. Each one also stays on its own screen.</string>
+    <string name="InuIosUIHint">Switches chat list, header, input bar, message menu and bottom bar to iOS style. Each stays toggleable separately.</string>
     <string name="InuMessageMenuTrigger">Open message menu</string>
     <string name="InuMessageMenuTriggerTap">Tap</string>
     <string name="InuMessageMenuTriggerLongPress">Long press</string>
@@ -1225,7 +1225,7 @@
     <string name="InuLiquidGlassIntensity">Liquid Glass intensity</string>
     <string name="InuLiquidGlassReset">Reset glass settings</string>
     <string name="InuLiquidGlassTint">Liquid Glass tint</string>
-    <string name="InuLocalCustomEmoji">Local Custom Emoji</string>
+    <string name="InuLocalCustomEmoji">Local custom emoji</string>
     <string name="InuLocalCustomEmojiInfo">Sends Premium emoji as hidden links so other clients can still show them. Pair with Local Telegram Premium.</string>
     <string name="InuLocalEditMessage">Edit locally</string>
     <string name="InuLocalEditReset">Reset local edit</string>
@@ -1236,7 +1236,7 @@
     <string name="InuLocalFolders">Local folders</string>
     <string name="InuLocalFoldersInfo">Create folders beyond Telegram\'s limit. Extra folders stay on this device.</string>
     <string name="InuLocalMessageEdit">Edit messages locally</string>
-    <string name="InuLocalMessageEditInfo">Adds “Edit text locally” to the message menu (turn it on in the menu order). Edits are visible only on this device and the original text is kept</string>
+    <string name="InuLocalMessageEditInfo">Adds \"Edit text locally\" to the message menu. Edits stay on this device and can be reset.</string>
     <string name="InuLocalName">Local name</string>
     <string name="InuLocalNameAbout">About</string>
     <string name="InuLocalNameChangePhoto">Change photo</string>
@@ -1257,7 +1257,7 @@
     <string name="InuLocalNamesImport">Import from clipboard</string>
     <string name="InuLocalNamesImported">Imported: %1$d</string>
     <string name="InuLocalNamesImportFailed">Clipboard has no valid data</string>
-    <string name="InuLocalNamesInfo">Rename people, bots, groups and channels and change their photo and bio only on this device. Originals are kept and restored when you reset or turn this off</string>
+    <string name="InuLocalNamesInfo">Locally change names, photos and bios on this device. Originals return when reset or turned off.</string>
     <string name="InuLocalNamesList">Renamed</string>
     <string name="InuLocalNameTitle">Title</string>
     <string name="InuLocalNameUsername">Username without @</string>
@@ -1280,7 +1280,7 @@
     <string name="InuLogsHeapUsage">Heap: %1$s / %2$s</string>
     <string name="InuLogsMakeHeapDump">Make heap dump</string>
     <string name="InuLogsMakingHeapDump">Making a heap dump…</string>
-    <string name="InuLogsPrivacyText">The app will write technical logs to the device. They may contain account and chat identifiers, so share them only with people you trust. Logs are kept up to 25 MB and can be cleared at any time.</string>
+    <string name="InuLogsPrivacyText">Writes technical logs (up to 25 MB, clearable anytime). They may include account and chat IDs — share only with people you trust.</string>
     <string name="InuLogsPrivacyTitle">Enable debug mode?</string>
     <string name="InuLogsRedact">Redact sensitive data</string>
     <string name="InuLogsRedactInfo">Replace phone numbers, IDs, tokens, IPs and usernames in logs with stable placeholders as they are written</string>
@@ -1450,7 +1450,7 @@
     <string name="InuMessageMenuItems">Items</string>
     <string name="InuMessageMenuOrder">Message menu</string>
     <string name="InuBurnMessage">Burn message</string>
-    <string name="InuBurnMessageInfo">Adds Burn to the menu of your own messages. It deletes the message for the other side and keeps your copy in the chat, whatever the anti-deletion settings say</string>
+    <string name="InuBurnMessageInfo">Adds Burn to your messages: deletes them for the other side while keeping your copy in the chat.</string>
     <string name="InuBurnConfirm">This deletes the message for everyone in the chat. Only you keep a copy.</string>
     <string name="InuBurnDo">Burn</string>
     <string name="InuBurnDone">Message burned</string>
@@ -1590,7 +1590,7 @@
     <string name="InuNonIslandFoldersBar">Folders bar</string>
     <string name="InuNonIslandGlobalSearch">Global search</string>
     <string name="InuNonIslandHeaders">Headers</string>
-    <string name="InuNonIslandHint">Classic UI reverts some of the new (>12.6) \"Liquid Glass\" UI changes back towards the older flat design (best-effort).\nThere are probably a bunch of visual bugs, so be advised.</string>
+    <string name="InuNonIslandHint">Reverts parts of the Liquid Glass UI back to the older flat look. Best-effort; visual glitches may occur.</string>
     <string name="InuNonIslandSharedMediaTabs">Shared media tabs</string>
     <string name="InuNonIslandUI">Classic UI</string>
     <string name="InuNoProfilePhotos">No profile photos found</string>
@@ -1618,7 +1618,7 @@
     <string name="InuParanoiaDisguise">Disguise as Telegram</string>
     <string name="InuParanoiaDisguiseInfo">Only the launcher icon and name change; notifications still say \"entinyGram\".</string>
     <string name="InuParanoiaEnable">Enter paranoia mode</string>
-    <string name="InuParanoiaEnableConfirm">Enter paranoia mode and restart? This entry will disappear — the only way back is typing the exit code in chat search, or reinstalling the app!</string>
+    <string name="InuParanoiaEnableConfirm">Enable paranoia mode and restart? This item will vanish — return by typing the exit code in chat search or reinstalling.</string>
     <string name="InuParanoiaExit">Exit paranoia mode</string>
     <string name="InuParanoiaExitCode">Exit code</string>
     <string name="InuParanoiaExitCodeChange">Change exit code</string>
@@ -1673,7 +1673,7 @@
     <string name="InuPerformanceClass">Performance class</string>
     <string name="InuPerformanceClassAverage">Average</string>
     <string name="InuPerformanceClassHigh">High</string>
-    <string name="InuPerformanceClassInfo">It is not recommended to change this settings, as this might tank performance on low-performance budget devices</string>
+    <string name="InuPerformanceClassInfo">Changing this is not recommended and may slow down low-end devices.</string>
     <string name="InuPerformanceClassLow">Low</string>
     <string name="InuPerformanceClassMeasured">Measured</string>
     <string name="InuPersonalPhotoMark">personal photo</string>
@@ -1756,7 +1756,7 @@
     <string name="InuPillVariableHelp">Use {lang} for language, {currency} for currency or {secret.token} for a key stored separately.</string>
     <string name="InuPillStackProxy">Proxy</string>
     <string name="InuPillStackProxyCountry">Show proxy country</string>
-    <string name="InuPillStackProxyCountryInfo">Adds the proxy country flag to the ping pill while a proxy is on. The proxy address is looked up once through a free GeoIP service.</string>
+    <string name="InuPillStackProxyCountryInfo">Shows the proxy\'s country flag in the ping pill via a one-time GeoIP lookup.</string>
     <string name="InuPillStackProxyPing">%1$d ms</string>
     <string name="InuPillStackRam">RAM</string>
     <string name="InuPillStackRateBase">Base</string>
@@ -1884,7 +1884,7 @@
     <string name="InuScannerOff">Plugin scanning is off</string>
     <string name="InuScannerError">Could not load the scanner. Retry in Plugins.</string>
     <string name="InuScannerRemoveInfo">Turning off scanning removes the scanner from this device. Turning it back on downloads it again. Your plugins stay installed.</string>
-    <string name="InuScannerWarning">We recommend keeping the scanner on. Without it, plugins can be installed without a code check. You are responsible for the plugins you install. The developers accept no responsibility for resulting damage.</string>
+    <string name="InuScannerWarning">Recommended to keep on. Without it, plugins install without code checks — you take full responsibility for any damage.</string>
     <string name="InuPluginScanPending">Scanning…</string>
     <string name="InuPluginScanFailed">Scan failed</string>
     <string name="InuPluginScanBlocked">Installation blocked</string>
@@ -1903,10 +1903,10 @@
     <string name="InuSafeModeShortcut">Close app, next start is safe mode</string>
     <string name="InuSafeModeActive">Custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
     <string name="InuSafeModeActivePlugins">Plugins, custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
-    <string name="InuSafeModeFroze">The app froze or crashed on the last start, so custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
-    <string name="InuSafeModeFrozePlugins">The app froze or crashed on the last start, so plugins, custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeFroze">The app crashed on last start, so custom fonts and icon packs are off. Restart to re-enable.</string>
+    <string name="InuSafeModeFrozePlugins">The app crashed on last start, so plugins, custom fonts and icon packs are off. Restart to re-enable.</string>
     <string name="InuPluginMinifiedTitle">Minified code</string>
-    <string name="InuPluginObfuscatedInfo">This plugin\'s code appears to be deliberately obfuscated. Obfuscation is often used to hide malicious behavior — only keep this plugin if you fully trust where it came from.</string>
+    <string name="InuPluginObfuscatedInfo">This plugin\'s code is obfuscated, which can hide malicious behavior. Keep it only if you fully trust the source.</string>
     <string name="InuPluginObfuscatedTitle">Obfuscated code</string>
     <string name="InuPluginRepoAbout">About the plugin</string>
     <string name="InuPluginRepoAuthor">Author</string>
@@ -1986,7 +1986,7 @@
     <string name="InuPluginsDevMode2Title">No permission review</string>
     <string name="InuPluginsDevMode3Text">It stays on across restarts. The plugins page warns you while it is.</string>
     <string name="InuPluginsDevMode3Title">Until you turn it off</string>
-    <string name="InuPluginsDevModeBanner">Anything with adb access to this device can install a plugin and grant it any permission, without asking you. Turn this off when you\'re done.</string>
+    <string name="InuPluginsDevModeBanner">Anything with adb access can silently install plugins with any permission. Turn off when done.</string>
     <string name="InuPluginsDevModeInfo">Push plugins from your computer over adb, installing and reloading them without asking</string>
     <string name="InuPluginsDevModeSheetAccept">I understand, turn it on</string>
     <string name="InuPluginsDevModeSheetInfo">It exists to develop plugins: your computer pushes a file over adb and the app installs it right away.\nWhile it is on:</string>
@@ -2078,7 +2078,7 @@
     <string name="InuPresenceLogEntries">%1$d records</string>
     <string name="InuPresenceNowOnline">%1$s is online [%2$s]</string>
     <string name="InuPresenceNowOffline">%1$s is offline [%2$s]</string>
-    <string name="InuPresenceLoggerNotify">Presence Notifications</string>
+    <string name="InuPresenceLoggerNotify">Presence notifications</string>
     <string name="InuPresenceLoggerNotifyInfo">Popup when a watched contact goes online or offline, only while the app is open; changes are always logged locally.</string>
     <string name="InuPresenceLogsTtl">Auto-clear presence logs</string>
     <string name="InuPresenceLogsTtlInfo">Automatically delete presence logs older than the selected period.</string>
@@ -2129,7 +2129,7 @@
     <string name="InuProxyImportFromClipboard">Import from clipboard</string>
     <string name="InuProxyImportNothing">No new proxy links found in clipboard</string>
     <string name="InuProxyListMenu">Proxy list menu</string>
-    <string name="InuProxyListMenuInfo">Adds a three-dot menu to the proxy list: sorting, checking all, importing from the clipboard, copying, sharing and deleting unavailable proxies.</string>
+    <string name="InuProxyListMenuInfo">Adds a ⋮ menu to the proxy list to sort, check all, import from clipboard, share and clean up.</string>
     <string name="InuProxySortPing">Lowest ping</string>
     <string name="InuProxySortAdded">Date added</string>
     <string name="InuPingAllProxies">Ping All Proxies</string>
@@ -2147,7 +2147,7 @@
     <string name="InuQrLoginMessage">1. Open Telegram on your phone.\n2. Go to Settings → Devices → Link Desktop Device.\n3. Point your phone at the QR code below.</string>
     <string name="InuQuickReaction">Quick Reaction</string>
     <string name="InuQuietVoiceWhenLocked">Quiet voice messages when locked</string>
-    <string name="InuQuietVoiceWhenLockedInfo">While the phone is locked, a headset button, car or lock screen control cannot start, resume or advance a voice or round video message. A message already playing finishes.</string>
+    <string name="InuQuietVoiceWhenLockedInfo">Blocks headset, car and lock-screen controls from starting or advancing voice/round messages while locked.</string>
     <string name="InuReactionBarBelow">Reachable reactions bar</string>
     <string name="InuReactionBarBelowInfo">Move reactions bar below the menu</string>
     <string name="InuReactions">Reactions</string>
@@ -2227,7 +2227,7 @@
     <string name="InuRegexTestResult">Result</string>
     <string name="InuReleaseForSavedMessages">Release for Saved Messages</string>
     <string name="InuReleaseForSearch">Release for search</string>
-    <string name="InuRememberSelectedFolder">Remember Selected Folder</string>
+    <string name="InuRememberSelectedFolder">Remember selected folder</string>
     <string name="InuRememberSelectedFolderInfo">Reopen the last active folder when returning to the chat list.</string>
     <string name="InuRememberShortPosition">Remember position in short media</string>
     <string name="InuRememberShortPositionInfo">Save where playback stopped for videos and audio longer than ten seconds, not only the long ones</string>
@@ -2352,7 +2352,7 @@
     <string name="InuSendMp4DocumentAsVideoInfo">MP4 files attached through Files are sent as playable videos without conversion</string>
     <string name="InuSendServerError">Telegram is having trouble delivering your message. Still retrying…</string>
     <string name="InuSendStickers">Send stickers</string>
-    <string name="InuSendToDiscussWithoutJoin">Write to discuss groups without joining</string>
+    <string name="InuSendToDiscussWithoutJoin">Write in discussion groups without joining</string>
     <string name="InuSendToDiscussWithoutJoinInfo">Skip the client-only membership check for discussion groups</string>
     <string name="InuSendWithoutPack">Send without pack</string>
     <string name="InuSendWithoutVia">Send without via</string>
@@ -2466,10 +2466,10 @@
     <string name="InuStripTrackingParamsUpdate">Update rules from AdGuard</string>
     <string name="InuStripTrackingParamsUpdated">Rules updated</string>
     <string name="InuStripTrackingParamsUpdateFailed">Failed to update rules</string>
-    <string name="InuSuggestCustomEmojiAfter">Suggest custom emoji after regular</string>
+    <string name="InuSuggestCustomEmojiAfter">Suggest custom emoji last</string>
     <string name="InuSuggestCustomEmojiAfterInfo">In the \":shortcode\" suggestion popup, show animated/custom emoji after the regular ones instead of before</string>
     <string name="InuSummarize">Summarize</string>
-    <string name="InuSuppressScreenshotNotification">Hide Screenshot Notifications</string>
+    <string name="InuSuppressScreenshotNotification">Hide screenshot notifications</string>
     <string name="InuSuppressScreenshotNotificationInfo">Don\'t let the other side know when you screenshot a secret chat.</string>
     <string name="InuSwipeForSavedMessages">Swipe down for Saved Messages</string>
     <string name="InuSwipeForSearch">Swipe down for search</string>
@@ -2480,7 +2480,7 @@
     <string name="InuSystemFolderUnread">Unread</string>
     <string name="InuSystemMessageFontScale">Follow system font size</string>
     <string name="InuSystemMessageFontScaleInfo">Applies Android font scaling to message text. Reopen the app after changing this setting.</string>
-    <string name="InuTabIndicatorStroke">Tab Indicator Stroke</string>
+    <string name="InuTabIndicatorStroke">Tab indicator stroke</string>
     <string name="InuTabletMode">Tablet mode</string>
     <string name="InuTabletModeAuto">Auto</string>
     <string name="InuTabletModeInfo">Auto follows the screen size. On always uses the tablet layout, Off always the phone one.</string>
@@ -2608,22 +2608,21 @@
     <string name="InuUnifiedPushInfo">Get notifications through a UnifiedPush distributor like ntfy instead of Google services. Works without Google Play.</string>
     <string name="InuUnifiedPushNoDistributor">Not set</string>
     <string name="InuUnifiedPushNoDistributorInfo">Install a UnifiedPush distributor first, for example ntfy.</string>
-    <string name="InuUnlimitedFavoriteStickers">Unlimited Favorite Stickers &amp; GIFs</string>
+    <string name="InuUnlimitedFavoriteStickers">Unlimited favorite stickers and GIFs</string>
     <string name="InuUnlimitedFavoriteStickersInfo">Removes the local cap on favorite stickers and GIFs; the server keeps them all anyway.</string>
     <string name="InuUnlimitedFolderChats">Unlimited chats per folder</string>
     <string name="InuUnlimitedFolderChatsInfo">Add more chats to a folder than Telegram allows. Extras stay on this device.</string>
-    <string name="InuUnlimitedLimits">Unlimited Limits</string>
-    <string name="InuUnlimitedPinnedChats">Unlimited Pinned Chats</string>
+    <string name="InuUnlimitedLimits">Lift limits</string>
+    <string name="InuUnlimitedPinnedChats">Unlimited pinned chats</string>
     <string name="InuUnlimitedPinnedChatsInfo">Pin more chats than Telegram allows. Extra pins stay on this device.</string>
     <string name="InuUnpinAction">Unpin action</string>
     <string name="InuUnreadBadgeOnBackButton">Show unread chats counter</string>
     <string name="InuUnreadBadgeOnBackButtonInfo">Show the number of unread chats on the back button in a chat.</string>
     <string name="InuUnreadBadgeOnBackButtonIos">iOS-styled counter</string>
-    <string name="InuUnreadChatsFirst">Unread chats first</string>
     <string name="InuUnreadChatsFirstPinned">Unread first among pinned</string>
     <string name="InuUnreadSection">Unread chats</string>
-    <string name="InuUnreadChatsAlphabetical">Unread chats A–Z</string>
-    <string name="InuUnreadChatsAlphabeticalInfo">Sort unread chats by name, read ones keep the usual order</string>
+    <string name="InuUnreadChatsModeFirst">First</string>
+    <string name="InuUnreadChatsModeAlphabetical">A–Z</string>
     <string name="InuUpdateFailedToInstall">Install failed (%1$d)</string>
     <string name="InuUpdateInstalledNotification">Update installed, tap to relaunch</string>
     <string name="InuUpdateInstalling">Installing update</string>
@@ -2647,7 +2646,7 @@
     <string name="InuWalletKeyReplaced">Key replaced</string>
     <string name="InuWalletKeyReplacedInfo">Your address and the 12 new words now restore this wallet.</string>
     <string name="InuWalletPrivateKey">Private key</string>
-    <string name="InuWalletPrivateKeyBackupUnavailable">Wallets imported from a private key can\'t be backed up to Telegram, since other apps can\'t restore them. Keep the key safe yourself.</string>
+    <string name="InuWalletPrivateKeyBackupUnavailable">Private-key wallets can\'t back up to Telegram since other apps can\'t restore them. Keep the key safe.</string>
     <string name="InuWalletPrivateKeyHint">Private key, or address and 12 words</string>
     <string name="InuWalletPrivateKeyInfo">Enter a private key, or a wallet address and its 12 words.</string>
     <string name="InuWalletPrivateKeyInvalid">Not a valid private key</string>
@@ -2658,7 +2657,7 @@
     <string name="InuWalletRecoverSearching">Searching the wallet\'s history…</string>
     <string name="InuWalletReplaceKey">Replace Key with 12 Words</string>
     <string name="InuWalletReplaceKeyButton">Replace</string>
-    <string name="InuWalletReplaceKeyInfo">Keys from generators may have been seen by others. After this, the private key stops working, and your address with 12 new words restores the wallet.</string>
+    <string name="InuWalletReplaceKeyInfo">Generated keys may have been exposed. Replacing invalidates the private key; your address + 12 new words restore it.</string>
     <string name="InuWalletReplaceKeyTitle">Replace the key with 12 words?</string>
     <string name="InuWeatherLocation">Weather Location</string>
     <string name="InuWeatherLocationInfo">Shows the weather at the selected point. Updated at most every 15 minutes.</string>
@@ -2697,7 +2696,7 @@
     <string name="InuPinLimitText">Telegram allows 5 pinned chats without Premium. Enable Unlimited Pinned Chats to pin more, extra pins stay on this device.</string>
     <string name="InuPinLimitEnable">Enable</string>
     <string name="InuLocalReactions">Local reactions</string>
-    <string name="InuLocalReactionsInfo">Lets you put up to 3 reactions on a message without Premium. Telegram only accepts one, so the extra ones are kept on this device and nobody else sees them.</string>
+    <string name="InuLocalReactionsInfo">Allows up to 3 reactions without Premium. Extra reactions are stored locally and visible only to you.</string>
     <string name="InuSlopOnlineDots">Colored online dots</string>
     <string name="InuSlopMovedToPlugin">This feature is available as an official entinyGram plugin.</string>
     <string name="InuSlopPluginless">Switch to the build with plugins to install the official entinyGram plugin.</string>
@@ -2730,7 +2729,7 @@
     <string name="InuCalculator">Calculator in messages</string>
     <string name="InuCalculatorInfo">A message like =2+2*3 is sent as 2+2*3 = 8. Counted on this device</string>
     <string name="InuStreamerMode">\"Streamer mode\"</string>
-    <string name="InuStreamerModeInfo">Bundles options for hiding phone numbers and notification content on screen or streams. Does not block screenshots or screen capture.</string>
+    <string name="InuStreamerModeInfo">Hides phone numbers and notification content on screen or streams. Doesn\'t block screenshots.</string>
     <string name="InuHideOtherPhoneNumbers">Hide other users\' phone numbers</string>
     <string name="InuHideNotificationContent">Hide notification content</string>
     <string name="InuMergeMessages">Merge my messages</string>
@@ -2891,14 +2890,14 @@
     <string name="InuFeedMode">Feed style</string>
     <string name="InuFeedModeTelegramNews">Telegram News</string>
     <string name="InuFeedModeCustom">Custom channel feed</string>
-    <string name="InuFeedModeInfo">Choose between official Telegram News and the classic entinyGram channel feed with categories, folders, and local channel filters.</string>
+    <string name="InuFeedModeInfo">Switch between official Telegram News and entinyGram\'s channel feed with folders and filters.</string>
     <string name="InuWarnLinkMismatch">Warn about misleading links</string>
     <string name="InuLinkMismatch">Check the link destination</string>
     <string name="InuConfirmBotCommands">Confirm before sending bot commands</string>
     <string name="InuSkipDeletedBot">Don\'t keep deleted bot messages in chats</string>
     <string name="InuSkipDeletedBotInfo">They are still saved to the deleted messages archive</string>
     <string name="InuDisableDeletedReplies">Disable local reply to deleted messages</string>
-    <string name="InuDisableDeletedRepliesInfo">Prevents replying to or quoting locally kept deleted messages, and clears the reply bar if a message is deleted while you type</string>
+    <string name="InuDisableDeletedRepliesInfo">Blocks replying to or quoting kept deleted messages and clears the reply if deleted.</string>
     <string name="InuMemberMessages">View messages</string>
     <string name="InuMemberMessagesMenu">View messages in the member menu</string>
     <string name="InuChannelBottomDiscuss">Show group instead of Mute</string>
