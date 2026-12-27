@@ -1,0 +1,22 @@
+name: ARM translation check
+on:
+  push:
+    branches: [ci/python-live-274]
+    paths: [.github/workflows/arm-check.yml]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo chmod 666 /dev/kvm
+          curl -fLsS https://github.com/entinyGram/engine/releases/latest/download/catalog.json | head -c 800
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          target: google_apis
+          api-level: 33
+          arch: x86_64
+          script: |
+            adb shell getprop ro.product.cpu.abilist
+            adb shell getprop ro.dalvik.vm.native.bridge
+            adb shell getprop ro.product.cpu.abilist | grep arm64
