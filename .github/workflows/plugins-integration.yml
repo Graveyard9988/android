@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [a43e5162bb5fd4cda965df77c902d91ac0be4d3a]
+        revision: [ebcf27f6ee7ed6a923778dc8bf62204d552a0789]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -40,6 +40,8 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
           mkdir -p ~/.gradle
           echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
+          mkdir -p .cache
+          curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/lezneve/entiny-icons/v1.4.0/icons.json -o .cache/entiny-icons-1.4.0.json
           cargo entiny setup --ci
           cargo entiny checker
           cargo entiny check-translations
