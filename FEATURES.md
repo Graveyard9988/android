@@ -44,6 +44,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE201 | burn message | active | a menu item on your own messages deletes the message for the other side and keeps your copy in the chat whatever the anti-deletion switches say; off by default (2026-12-13) |
 | FE256 | archive quick exclusions | active | per-chat and per-user/bot Delete exclusion and Edit exclusion quick toggles in the chat entinyGram menu and profile overflow menu (Default, Never save, Always save), backed by Where to save; setting Never save for a user or bot excludes them in both DMs and group chats |
 | FE257 | disable local reply to deleted messages | active | optional toggle under Save deleted messages that disables replying and quoting on locally kept deleted messages, clears the reply bar if a target message is deleted while composing, and strips the reply before sending; off by default |
+| FE260 | archive import | active | export the archive as a zip with formatting and media, and restore it, or import the database of AyuGram and related clients, with attachments from their folder |
 | FE205 | hidden message details | removed | separate switch retired when the extra rows were merged into FE104 (2026-12-20) |
 | FE203 | profile insights | removed | the profile menu dump duplicated the profile and the photo viewer (2026-12-20) |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
