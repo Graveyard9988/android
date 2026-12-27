@@ -24,6 +24,7 @@ object MediaSizeHelper {
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private var cachedDensity = 0f
     private val rect = RectF()
+    private val fontMetrics = Paint.FontMetrics()
     private val uploadSizes = WeakHashMap<MessageObject, Long>()
 
     private class Label(
@@ -132,8 +133,8 @@ object MediaSizeHelper {
         bgPaint.alpha = (0x66 * fade).toInt()
         textPaint.alpha = (0xFF * fade).toInt()
         canvas.drawRoundRect(rect, radius, radius, bgPaint)
-        val fm = textPaint.fontMetrics
-        val baseline = y + (pillH - fm.ascent - fm.descent) * 0.5f
+        textPaint.getFontMetrics(fontMetrics)
+        val baseline = y + (pillH - fontMetrics.ascent - fontMetrics.descent) * 0.5f
         canvas.drawText(text, x + padH, baseline, textPaint)
     }
 

@@ -11,7 +11,7 @@ struct Entry<'a> {
 }
 
 struct Rules {
-    string: Regex,
+    entry: Regex,
     comment: Regex,
 }
 
@@ -27,21 +27,30 @@ fn sort(rules: &Rules, path: &Path, raw: &str) -> Result<String> {
 
     let mut entries: Vec<Entry> = Vec::new();
     let mut pending = Vec::new();
-    let mut inside = false;
+    let mut closing_tag: Option<&'static str> = None;
     for &line in lines.get(open + 1..close).unwrap_or_default() {
-        if inside {
+        if let Some(tag) = closing_tag {
             if let Some(entry) = entries.last_mut() {
                 entry.lines.push(line);
             }
-            inside = !line.contains("</string>");
-        } else if let Some(found) = rules.string.captures(line) {
+            if line.contains(tag) {
+                closing_tag = None;
+            }
+        } else if let Some(found) = rules.entry.captures(line) {
+            let tag = if &found[1] == "plurals" {
+                "</plurals>"
+            } else {
+                "</string>"
+            };
             let mut block = std::mem::take(&mut pending);
             block.push(line);
             entries.push(Entry {
-                key: found[1].to_string(),
+                key: found[2].to_string(),
                 lines: block,
             });
-            inside = !line.contains("</string>");
+            if !line.contains(tag) {
+                closing_tag = Some(tag);
+            }
         } else if line.trim().is_empty() {
             continue;
         } else if rules.comment.is_match(line) {
@@ -54,6 +63,9 @@ fn sort(rules: &Rules, path: &Path, raw: &str) -> Result<String> {
             )
             .into());
         }
+    }
+    if closing_tag.is_some() {
+        return Err(format!("{}: unclosed resource entry", path.display()).into());
     }
     if !pending.is_empty() {
         return Err(format!("{}: trailing comment without a string", path.display()).into());
@@ -76,7 +88,7 @@ fn sort(rules: &Rules, path: &Path, raw: &str) -> Result<String> {
 
 pub fn run(root: &Path, check: bool) -> Result<bool> {
     let rules = Rules {
-        string: Regex::new(r#"^\s*<string name="([^"]+)""#)?,
+        entry: Regex::new(r#"^\s*<(string|plurals) name="([^"]+)""#)?,
         comment: Regex::new(r"^\s*<!--.*-->\s*$")?,
     };
     let res = root.join("src/res");

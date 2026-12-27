@@ -693,6 +693,15 @@ object TranslateHelper {
         originals.remove(dialogId)
     }
 
+    fun resetSlot(account: Int) {
+        manual.keys.removeIf { it.account == account }
+        bodies.keys.removeIf { it.account == account }
+        webPages.keys.removeIf { it.account == account }
+        webPagesLoading.keys.removeIf { it.account == account }
+        webPagesLangs.keys.removeIf { it.account == account }
+        originals.keys.removeIf { it.account == account }
+    }
+
     @JvmStatic
     fun viewTranslatedText(
         msg: MessageObject?,

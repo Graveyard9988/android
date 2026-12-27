@@ -64,7 +64,7 @@ object ArchiveFiles {
 
     // entiny: every file operation runs on this one thread, database locks stay short
     private val queue by lazy { DispatchQueue("inuArchiveMedia") }
-    private val places = ConcurrentHashMap<String, Place>()
+    private val places = android.util.LruCache<String, Place>(2048)
     private var used = -1L
     private val reserved = HashMap<String, Long>()
 
@@ -210,17 +210,17 @@ object ArchiveFiles {
 
     // entiny: called while the row is read under the database lock; a place already known is never older than the row
     internal fun remember(key: String, path: String, source: String?) {
-        places.putIfAbsent(key, Place(path, source))
+        if (places.get(key) == null) places.put(key, Place(path, source))
     }
 
-    internal fun find(key: String): File? = places[key]?.let { existing(it.path, it.source) }
+    internal fun find(key: String): File? = places.get(key)?.let { existing(it.path, it.source) }
 
     private fun insert(db: SQLiteDatabase, key: String, path: String, source: File?, state: Int, attempts: Int, usedAt: Long) {
         db.exec(
             "INSERT OR REPLACE INTO entiny_files(key, path, source, size, state, attempts, used_at) VALUES(?, ?, ?, ?, ?, ?, ?)",
             key, path, source?.absolutePath, source?.length() ?: 0L, state, attempts, usedAt,
         )
-        places[key] = Place(path, source?.absolutePath)
+        places.put(key, Place(path, source?.absolutePath))
         guard(source ?: File(path))
     }
 
@@ -231,7 +231,7 @@ object ArchiveFiles {
 
     private fun markReady(db: SQLiteDatabase, key: String, target: File, size: Long) {
         db.exec("UPDATE entiny_files SET path = ?, source = NULL, size = ?, state = $READY WHERE key = ?", target.absolutePath, size, key)
-        places[key] = Place(target.absolutePath, null)
+        places.put(key, Place(target.absolutePath, null))
     }
 
     // entiny: the file goes first, a row left without its file is dropped by the next sweep or eviction
@@ -603,7 +603,7 @@ object ArchiveFiles {
             if (target.length() > 0) finish(row, target, target.length()) else if (isGone(source)) finish(row, source, 0L)
             return
         }
-        places[row.key] = Place(target.absolutePath, source.absolutePath)
+        places.put(row.key, Place(target.absolutePath, source.absolutePath))
         transfer(row, source, target, isMovable(source))
     }
 
@@ -937,7 +937,7 @@ object ArchiveFiles {
             if (row == null || row.state != PENDING) return@use false
             guard(file)
             db.exec("UPDATE entiny_files SET source = ?, size = ? WHERE key = ?", file.absolutePath, file.length(), key)
-            places[key] = Place(row.path, file.absolutePath)
+            places.put(key, Place(row.path, file.absolutePath))
             true
         }
 

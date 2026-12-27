@@ -173,6 +173,9 @@ object InuHooks {
         RestrictedReferenceSender.resetSlot(account)
         RestrictedFeaturesHelper.resetSlot(account)
         CloudSettingsHelper.resetSlot(account)
+        desu.inugram.helpers.translate.TranslateHelper.resetSlot(account)
+        desu.inugram.helpers.security.ParanoiaHelper.resetSlot(account)
+        desu.inugram.helpers.dialogs.FolderGroups.resetSlot(account)
         // #if PLUGINS
         PluginCompose.resetSlot(account)
         PluginSentFiles.resetSlot(account)
@@ -184,6 +187,8 @@ object InuHooks {
             NotificationCenter.appDidLogout -> {
                 invalidateSlot(account)
                 BurnHelper.clearAccount(account)
+                desu.inugram.helpers.chat.LocalEditHelper.clearAccount(account)
+                desu.inugram.helpers.chat.LocalReactionsHelper.clearAccount(account)
             }
             NotificationCenter.onDatabaseReset -> {
                 invalidateSlot(account)
@@ -265,6 +270,8 @@ object InuHooks {
         }
         Utilities.globalQueue.postRunnable {
             CloudSettingsHelper.syncAutoSyncListener()
+            desu.inugram.helpers.chat.LocalEditHelper.preload()
+            desu.inugram.helpers.chat.LocalReactionsHelper.preload()
             if (InuConfig.STRIP_TRACKING_PARAMS_ON_OPEN.value || InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE.value) {
                 UrlCleanerHelper.preload()
             }
@@ -293,11 +300,11 @@ object InuHooks {
         org.telegram.messenger.LocaleController.getInstance().recreateFormatters()
     }
 
-    private val newMessagesObserver = NotificationCenter.NotificationCenterDelegate { id, _, args ->
+    private val newMessagesObserver = NotificationCenter.NotificationCenterDelegate { id, account, args ->
         if (id != NotificationCenter.didReceiveNewMessages) return@NotificationCenterDelegate
         @Suppress("UNCHECKED_CAST")
         val messages = args[1] as? ArrayList<MessageObject> ?: return@NotificationCenterDelegate
-        for (msg in messages) msg.messageOwner?.let { UpdateHelper.onNewMessage(it) }
+        for (msg in messages) msg.messageOwner?.let { UpdateHelper.onNewMessage(it, account) }
     }
 
     // entiny: re-assert presence on reconnect because stock resets connection-level online state

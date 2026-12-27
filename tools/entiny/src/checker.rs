@@ -41,7 +41,7 @@ fn check_slugs(root: &Path) -> Result<bool> {
             Regex::new(r#"SearchRegistry\.Page\(\s*[\s\S]*?slug\s*=\s*"([^"]+)""#)?,
         ),
     ];
-    let files = sources(root, &["src/fork", "src/fork-app", "src/kotlin"], &[".kt"])?;
+    let files = sources(root, &["src/fork", "src/fork-app"], &[".kt"])?;
     let mut by_slug: IndexMap<String, Vec<SlugHit>> = IndexMap::new();
     let mut total = 0;
     for path in &files {
@@ -234,11 +234,7 @@ fn dead_strings(root: &Path, stock: &Path) -> Result<(Vec<String>, usize)> {
         .map(|c| c[1].to_string())
         .collect::<IndexSet<_>>();
 
-    let mut code = sources(
-        root,
-        &["src/fork", "src/fork-app", "src/kotlin", "src/kotlin-app"],
-        &[".kt"],
-    )?;
+    let mut code = sources(root, &["src/fork", "src/fork-app"], &[".kt"])?;
     repo::walk(stock, &[".java"], &mut code)?;
     let mut xml = Vec::new();
     repo::walk(stock, &[".xml"], &mut xml)?;

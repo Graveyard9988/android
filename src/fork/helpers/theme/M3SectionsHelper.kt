@@ -37,6 +37,9 @@ object M3SectionsHelper {
     private val rect = RectF()
     private val radii = FloatArray(8)
     private val splitDividerPaint = Paint()
+    private val hslScratch = FloatArray(3)
+    private var scratchTopR = 0f
+    private var scratchBottomR = 0f
 
     @JvmStatic
     fun isEnabled(): Boolean = InuConfig.M3_SECTIONS_STYLE.value
@@ -114,7 +117,9 @@ object M3SectionsHelper {
             val child = listView.getChildAt(i) ?: continue
             if (child.visibility != View.VISIBLE || child.alpha <= 0f) continue
             if (!listView.isVisualSectionItem(child)) continue
-            val (tR, bR) = computeRadii(listView, child, i)
+            computeRadii(listView, child, i)
+            val tR = scratchTopR
+            val bR = scratchBottomR
             rect.set(
                 child.left.toFloat(),
                 RecyclerListView.top(child),
@@ -137,7 +142,9 @@ object M3SectionsHelper {
     fun clipChild(canvas: Canvas, child: View?, listView: RecyclerListView) {
         if (child == null || !listView.hasSections() || !listView.isVisualSectionItem(child)) return
         val index = listView.indexOfChild(child)
-        val (tR, bR) = computeRadii(listView, child, index)
+        computeRadii(listView, child, index)
+        val tR = scratchTopR
+        val bR = scratchBottomR
         rect.set(
             child.x,
             RecyclerListView.top(child),
@@ -154,10 +161,10 @@ object M3SectionsHelper {
         listView: RecyclerListView,
         child: View,
         childIndex: Int,
-    ): Pair<Float, Float> {
+    ) {
         val prev = if (childIndex >= 0) visualSibling(listView, childIndex, forward = false) else null
         val next = if (childIndex >= 0) visualSibling(listView, childIndex, forward = true) else null
-        return m3Radii(
+        m3Radii(
             child,
             prev?.takeIf { listView.isVisualSectionItem(it) },
             next?.takeIf { listView.isVisualSectionItem(it) },
@@ -175,26 +182,26 @@ object M3SectionsHelper {
         return null
     }
 
-    private fun sectionRadiiFor(listView: RecyclerListView, child: View): Pair<Float, Float>? {
-        if (!listView.hasSections() || !listView.isVisualSectionItem(child)) return null
+    private fun sectionRadiiFor(listView: RecyclerListView, child: View): Boolean {
+        if (!listView.hasSections() || !listView.isVisualSectionItem(child)) return false
         val index = listView.indexOfChild(child)
-        if (index < 0) return null
-        return computeRadii(listView, child, index)
+        if (index < 0) return false
+        computeRadii(listView, child, index)
+        return true
     }
 
-    private fun m3Radii(child: View, prev: View?, next: View?): Pair<Float, Float> {
+    private fun m3Radii(child: View, prev: View?, next: View?) {
         val outer = outerRForChild(child)
-        val tR = when {
+        scratchTopR = when {
             isMergedWithPrev(child) || isMergedWithNext(prev) -> 0f
             prev != null -> innerR
             else -> outer
         }
-        val bR = when {
+        scratchBottomR = when {
             isMergedWithNext(child) || isMergedWithPrev(next) -> 0f
             next != null -> innerR
             else -> outer
         }
-        return tR to bR
     }
 
     @JvmStatic
@@ -316,7 +323,9 @@ object M3SectionsHelper {
         }
         val prev = getNeighbour(index - 1)
         val next = getNeighbour(index + 1)
-        val (tR, bR) = m3Radii(row, prev, next)
+        m3Radii(row, prev, next)
+        val tR = scratchTopR
+        val bR = scratchBottomR
         if (prev != null && tR > 0f) rect.top += gap / 2f
         if (next != null && bR > 0f) rect.bottom -= gap / 2f
         setRadii(tR, bR)
@@ -344,7 +353,9 @@ object M3SectionsHelper {
 
     @JvmStatic
     fun makeClipBackground(listView: RecyclerListView, child: View): Drawable? {
-        val (tR, bR) = sectionRadiiFor(listView, child) ?: return null
+        if (!sectionRadiiFor(listView, child)) return null
+        val tR = scratchTopR
+        val bR = scratchBottomR
         val bgColor = Theme.getColor(Theme.key_windowBackgroundWhite, listView.resourcesProvider)
         val cw = child.width
         val ch = child.height
@@ -388,8 +399,8 @@ object M3SectionsHelper {
         rect.set(0f, 0f, child.width.toFloat(), child.height.toFloat())
         path.rewind()
         if (isEnabled()) {
-            val (tR, bR) = sectionRadiiFor(listView, child) ?: return
-            setRadii(tR, bR)
+            if (!sectionRadiiFor(listView, child)) return
+            setRadii(scratchTopR, scratchBottomR)
             path.addRoundRect(rect, radii, Path.Direction.CW)
         } else {
             val position = listView.getChildAdapterPosition(child)
@@ -473,11 +484,10 @@ object M3SectionsHelper {
     fun circleColor(topColor: Int, bottomColor: Int): Int {
         if (isAccentIcons()) return accentPlate()
         val flat = ColorUtils.blendARGB(topColor, bottomColor, 0.5f)
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(flat, hsl)
-        hsl[1] = hsl[1].coerceIn(0.55f, 1f)
-        hsl[2] = 0.82f
-        return ColorUtils.HSLToColor(hsl)
+        ColorUtils.colorToHSL(flat, hslScratch)
+        hslScratch[1] = hslScratch[1].coerceIn(0.55f, 1f)
+        hslScratch[2] = 0.82f
+        return ColorUtils.HSLToColor(hslScratch)
     }
 
     @JvmStatic
@@ -489,13 +499,19 @@ object M3SectionsHelper {
     ) {
         if (!isEnabled()) return
         iconView.translationX = 0f
-        val (bg, fg) = computeIconColors(topColor, bottomColor)
-        iconView.setColorFilter(fg)
-        cellBackground.inu_monetColor = bg
-    }
-
-    private fun computeIconColors(topColor: Int, bottomColor: Int): Pair<Int, Int> {
-        return circleColor(topColor, bottomColor) to iconColor(topColor, bottomColor)
+        if (isAccentIcons()) {
+            iconView.setColorFilter(accentGlyph())
+            cellBackground.inu_monetColor = accentPlate()
+            return
+        }
+        val flat = ColorUtils.blendARGB(topColor, bottomColor, 0.5f)
+        ColorUtils.colorToHSL(flat, hslScratch)
+        val origSat = hslScratch[1]
+        hslScratch[2] = 0.32f
+        iconView.setColorFilter(ColorUtils.HSLToColor(hslScratch))
+        hslScratch[1] = origSat.coerceIn(0.55f, 1f)
+        hslScratch[2] = 0.82f
+        cellBackground.inu_monetColor = ColorUtils.HSLToColor(hslScratch)
     }
 
     // entiny: "accent icons" option paints every row icon with the theme accent instead of its own color
@@ -515,10 +531,9 @@ object M3SectionsHelper {
     fun iconColor(topColor: Int, bottomColor: Int): Int {
         if (isAccentIcons()) return accentGlyph()
         val flat = ColorUtils.blendARGB(topColor, bottomColor, 0.5f)
-        val hsl = FloatArray(3)
-        ColorUtils.colorToHSL(flat, hsl)
-        hsl[2] = 0.32f
-        return ColorUtils.HSLToColor(hsl)
+        ColorUtils.colorToHSL(flat, hslScratch)
+        hslScratch[2] = 0.32f
+        return ColorUtils.HSLToColor(hslScratch)
     }
 
     @JvmStatic

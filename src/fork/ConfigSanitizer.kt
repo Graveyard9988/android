@@ -27,7 +27,7 @@ object ConfigSanitizer {
             item.reset()
         }
 
-        val activeKeys = items.mapTo(HashSet()) { it.key }
+        val activeKeys = items.mapTo(HashSet(items.size * 2)) { it.key }
         if (BuildConfig.INU_PLUGINLESS) {
             activeKeys.add("chat_plugin_actions")
             activeKeys.add("message_plugin_actions")

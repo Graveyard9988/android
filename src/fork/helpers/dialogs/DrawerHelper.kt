@@ -89,6 +89,8 @@ object DrawerHelper {
     private var proxyObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var updateLayout: IUpdateLayout? = null
     private var updateObserver: NotificationCenter.NotificationCenterDelegate? = null
+    private var destroyCallbacks: android.app.Application.ActivityLifecycleCallbacks? = null
+    private var observedApp: android.app.Application? = null
     private val menuDrawables = Collections.newSetFromMap(WeakHashMap<MenuDrawable, Boolean>())
 
     @JvmStatic
@@ -117,10 +119,38 @@ object DrawerHelper {
 
     @JvmStatic
     fun teardown(layout: INavigationLayout?) {
-        val dlc = layout?.drawerLayoutContainer ?: return
-        val controller = dlc.inu_drawer ?: return
-        controller.detach()
-        dlc.inu_drawer = null
+        val dlc = layout?.drawerLayoutContainer
+        val controller = dlc?.inu_drawer
+        if (controller != null) {
+            controller.detach()
+            dlc.inu_drawer = null
+        }
+        destroyCallbacks?.let { cb ->
+            observedApp?.unregisterActivityLifecycleCallbacks(cb)
+        }
+        destroyCallbacks = null
+        observedApp = null
+        themeObserver?.let { obs ->
+            NotificationCenter.getGlobalInstance().removeObserver(obs, NotificationCenter.didSetNewTheme)
+            NotificationCenter.getGlobalInstance().removeObserver(obs, NotificationCenter.reloadInterface)
+        }
+        themeObserver = null
+        proxyObserver?.let { obs ->
+            NotificationCenter.getGlobalInstance().removeObserver(obs, NotificationCenter.proxySettingsChanged)
+        }
+        proxyObserver = null
+        updateObserver?.let { obs ->
+            val global = NotificationCenter.getGlobalInstance()
+            global.removeObserver(obs, NotificationCenter.appUpdateAvailable)
+            global.removeObserver(obs, NotificationCenter.appUpdateLoading)
+            for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+                val nc = NotificationCenter.getInstance(account)
+                nc.removeObserver(obs, NotificationCenter.fileLoadProgressChanged)
+                nc.removeObserver(obs, NotificationCenter.fileLoaded)
+                nc.removeObserver(obs, NotificationCenter.fileLoadFailed)
+            }
+        }
+        updateObserver = null
         adapter = null
         sideMenu = null
         sideMenuContainer = null
@@ -201,9 +231,12 @@ object DrawerHelper {
                 val width = resolveSize(sm.measuredWidth, widthMeasureSpec)
                 val height = resolveSize(sm.measuredHeight, heightMeasureSpec)
                 setMeasuredDimension(width, height)
+                val exactW = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
+                val exactH = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
                 for (i in 0 until childCount) {
                     val child = getChildAt(i)
-                    child.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+                    if (child === sm && sm.measuredWidth == width && sm.measuredHeight == height) continue
+                    child.measure(exactW, exactH)
                 }
             }
         }
@@ -277,7 +310,32 @@ object DrawerHelper {
 
         installThemeObserver()
         installProxyObserver()
-        installUpdateLayout(context as? Activity, card ?: container)
+        val activity = context as? Activity
+        installUpdateLayout(activity, card ?: container)
+        installDestroyHook(activity, actionBarLayout)
+    }
+
+    private fun installDestroyHook(activity: Activity?, actionBarLayout: INavigationLayout) {
+        destroyCallbacks?.let { cb -> observedApp?.unregisterActivityLifecycleCallbacks(cb) }
+        destroyCallbacks = null
+        observedApp = null
+        val app = activity?.application ?: return
+        val activityRef = java.lang.ref.WeakReference(activity)
+        val layoutRef = java.lang.ref.WeakReference(actionBarLayout)
+        val cb = object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityDestroyed(destroyed: Activity) {
+                if (destroyed === activityRef.get()) teardown(layoutRef.get())
+            }
+            override fun onActivityCreated(a: Activity, s: android.os.Bundle?) {}
+            override fun onActivityStarted(a: Activity) {}
+            override fun onActivityResumed(a: Activity) {}
+            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityStopped(a: Activity) {}
+            override fun onActivitySaveInstanceState(a: Activity, s: android.os.Bundle) {}
+        }
+        destroyCallbacks = cb
+        observedApp = app
+        app.registerActivityLifecycleCallbacks(cb)
     }
 
     private val isFloating: Boolean
@@ -311,8 +369,11 @@ object DrawerHelper {
         if (drawerCard == null) {
             // entiny: UpdateLayoutWrapper only propagates padding to existing children, so re-apply on every inset dispatch
             wrapper.setOnApplyWindowInsetsListener { v, insets ->
-                v.setPadding(0, 0, 0, insets.systemWindowInsetBottom)
-                v.requestLayout()
+                val bottom = insets.systemWindowInsetBottom
+                if (v.paddingBottom != bottom) {
+                    v.setPadding(0, 0, 0, bottom)
+                    v.requestLayout()
+                }
                 insets
             }
             wrapper.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight)

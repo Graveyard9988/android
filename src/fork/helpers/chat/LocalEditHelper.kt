@@ -64,18 +64,26 @@ object LocalEditHelper {
     private fun serialize(list: List<TLRPC.MessageEntity>?): String? {
         if (list.isNullOrEmpty()) return null
         val data = SerializedData()
-        data.writeInt32(list.size)
-        for (entity in list) entity.serializeToStream(data)
-        return Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP)
+        return try {
+            data.writeInt32(list.size)
+            for (entity in list) entity.serializeToStream(data)
+            Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP)
+        } finally {
+            data.cleanup()
+        }
     }
 
     private fun deserialize(value: String?): ArrayList<TLRPC.MessageEntity> {
         val out = ArrayList<TLRPC.MessageEntity>()
         if (value.isNullOrEmpty()) return out
         val data = SerializedData(Base64.decode(value, Base64.NO_WRAP))
-        val count = data.readInt32(true)
-        for (i in 0 until count) {
-            TLRPC.MessageEntity.TLdeserialize(data, data.readInt32(true), true)?.let { out.add(it) }
+        try {
+            val count = data.readInt32(true)
+            for (i in 0 until count) {
+                TLRPC.MessageEntity.TLdeserialize(data, data.readInt32(true), true)?.let { out.add(it) }
+            }
+        } finally {
+            data.cleanup()
         }
         return out
     }
@@ -83,15 +91,35 @@ object LocalEditHelper {
     @JvmStatic
     fun apply(message: MessageObject) {
         if (!InuConfig.LOCAL_MESSAGE_EDIT.value) return
+        val map = entries
+        if (map.isEmpty()) return
         val owner = message.messageOwner ?: return
         if (owner.action != null) return
-        val entry = entries[key(message)] ?: return
+        val entry = map[key(message)] ?: return
         if (owner.message == entry.text) return
         owner.message = entry.text
         owner.entities = deserialize(entry.edited)
     }
 
-    fun has(message: MessageObject): Boolean = entries.containsKey(key(message))
+    fun has(message: MessageObject): Boolean = entries.isNotEmpty() && entries.containsKey(key(message))
+
+    fun preload() {
+        if (InuConfig.LOCAL_MESSAGE_EDIT.value) entries
+    }
+
+    fun clearAccount(account: Int) {
+        val prefix = "$account:"
+        val editor = prefs.edit()
+        var changed = false
+        for (k in entries.keys.toList()) {
+            if (k.startsWith(prefix)) {
+                entries.remove(k)
+                editor.remove(k)
+                changed = true
+            }
+        }
+        if (changed) editor.apply()
+    }
 
     fun canEdit(message: MessageObject): Boolean {
         if (!InuConfig.LOCAL_MESSAGE_EDIT.value) return false

@@ -54,13 +54,15 @@ object LocaleCacheHelper {
         if (!file.exists() || map.isEmpty()) return
         val cacheFile = File(file.absolutePath + ".bin")
         val originalLastModified = file.lastModified()
+        val snapshot = ArrayList<Pair<String, String>>(map.size)
+        for ((k, v) in map) snapshot.add(k to v)
         Utilities.globalQueue.postRunnable {
             val tempFile = File(cacheFile.absolutePath + ".tmp")
             try {
                 DataOutputStream(BufferedOutputStream(FileOutputStream(tempFile), 32768)).use { output ->
                     output.writeInt(CACHE_VERSION)
-                    output.writeInt(map.size)
-                    for ((k, v) in map) {
+                    output.writeInt(snapshot.size)
+                    for ((k, v) in snapshot) {
                         writeString(output, k)
                         writeString(output, v)
                     }
@@ -87,6 +89,7 @@ object LocaleCacheHelper {
 
     private fun readString(input: DataInputStream): String {
         val len = input.readInt()
+        if (len < 0 || len > 1_048_576) throw java.io.IOException("invalid string length: $len")
         val bytes = ByteArray(len)
         input.readFully(bytes)
         return String(bytes, StandardCharsets.UTF_8)

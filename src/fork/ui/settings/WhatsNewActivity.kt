@@ -7,7 +7,7 @@ import desu.inugram.ui.ChangelogView
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBar
-import org.telegram.ui.ActionBar.ActionBarMenuSubItem
+import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -15,9 +15,9 @@ import org.telegram.ui.Components.UniversalAdapter
 class WhatsNewActivity : SettingsPageActivity() {
     private var loaded = false
     private var failed = false
-    private var releases: List<Pair<String, ChangelogView>> = emptyList()
+    private var releases: List<Triple<String, String, ChangelogView>> = emptyList()
     private var showTranslation = false
-    private var translateItem: ActionBarMenuSubItem? = null
+    private var translateButton: ActionBarMenuItem? = null
 
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuWhatsNew)
 
@@ -26,24 +26,29 @@ class WhatsNewActivity : SettingsPageActivity() {
         failed = false
         releases = emptyList()
         ReleaseNotes.load { list ->
+            if (isFinished) return@load
             loaded = true
             failed = list.isNullOrEmpty()
             releases = list.orEmpty().map { release ->
-                release.date to ChangelogView(context, currentAccount, release.lines, release.lang, ::onTranslationFailed)
-                    .also { it.showTranslation = showTranslation }
+                Triple(
+                    release.date,
+                    release.lang,
+                    ChangelogView(context, currentAccount, release.lines, release.lang, ::onTranslationFailed)
+                        .also { it.showTranslation = showTranslation },
+                )
             }
+            updateTranslateVisibility()
             listView?.adapter?.update(true)
         }
         return super.createView(context).also {
-            if (ChangelogView.canTranslate(ReleaseNotes.currentLang())) addTranslateMenu()
+            addTranslateButton()
         }
     }
 
-    private fun addTranslateMenu() {
-        val otherItem = simpleActionBar.createMenu().addItem(0, R.drawable.ic_ab_other)
-        otherItem.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
-        translateItem = otherItem.addSubItem(MENU_TRANSLATE, 0, null)
-        setShowTranslation(showTranslation)
+    private fun addTranslateButton() {
+        translateButton = simpleActionBar.createMenu().addItem(MENU_TRANSLATE, R.drawable.msg_translate)
+        updateTranslateButton()
+        updateTranslateVisibility()
         simpleActionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
             override fun onItemClick(id: Int) {
                 when (id) {
@@ -54,13 +59,28 @@ class WhatsNewActivity : SettingsPageActivity() {
         })
     }
 
+    private fun updateTranslateVisibility() {
+        val visible = if (loaded) {
+            releases.any { ChangelogView.canTranslate(it.second) }
+        } else {
+            ChangelogView.canTranslate(ReleaseNotes.currentLang())
+        }
+        translateButton?.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    private fun updateTranslateButton() {
+        translateButton?.apply {
+            setIcon(if (showTranslation) R.drawable.msg_reset else R.drawable.msg_translate)
+            contentDescription = LocaleController.getString(
+                if (showTranslation) R.string.InuInstantViewShowOriginal else R.string.TranslateMessage,
+            )
+        }
+    }
+
     private fun setShowTranslation(show: Boolean) {
         showTranslation = show
-        translateItem?.setTextAndIcon(
-            LocaleController.getString(if (show) R.string.InuInstantViewShowOriginal else R.string.TranslateMessage),
-            if (show) R.drawable.msg_reset else R.drawable.msg_translate,
-        )
-        releases.forEach { it.second.showTranslation = show }
+        updateTranslateButton()
+        releases.forEach { it.third.showTranslation = show }
     }
 
     private fun onTranslationFailed() {
@@ -80,7 +100,7 @@ class WhatsNewActivity : SettingsPageActivity() {
             items.add(UItem.asShadow(LocaleController.getString(R.string.ErrorOccurred)))
             return
         }
-        for ((date, view) in releases) {
+        for ((date, _, view) in releases) {
             items.add(UItem.asHeader(date))
             items.add(UItem.asCustom(view))
         }

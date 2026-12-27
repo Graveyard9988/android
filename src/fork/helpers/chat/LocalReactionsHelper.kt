@@ -67,10 +67,30 @@ object LocalReactionsHelper {
         return if (premium) controller.config.reactionsUserMaxPremium.get() else controller.config.reactionsUserMaxDefault.get()
     }
 
+    fun preload() {
+        if (InuConfig.LOCAL_REACTIONS.value) entries
+    }
+
+    fun clearAccount(account: Int) {
+        val prefix = "$account:"
+        val editor = prefs.edit()
+        var changed = false
+        for (k in entries.keys.toList()) {
+            if (k.startsWith(prefix)) {
+                entries.remove(k)
+                editor.remove(k)
+                changed = true
+            }
+        }
+        if (changed) editor.apply()
+    }
+
     @JvmStatic
     fun apply(account: Int, owner: TLRPC.Message?) {
         if (owner == null || !InuConfig.LOCAL_REACTIONS.value) return
-        val locals = entries[key(account, owner)] ?: return
+        val map = entries
+        if (map.isEmpty()) return
+        val locals = map[key(account, owner)] ?: return
         var reactions = owner.reactions
         if (reactions == null) {
             reactions = TLRPC.TL_messageReactions()

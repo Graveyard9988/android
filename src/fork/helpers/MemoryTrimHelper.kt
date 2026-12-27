@@ -46,7 +46,9 @@ object MemoryTrimHelper {
             }
 
             override fun onConfigurationChanged(newConfig: Configuration) {}
-            override fun onLowMemory() {}
+            override fun onLowMemory() {
+                purge()
+            }
         })
     }
 

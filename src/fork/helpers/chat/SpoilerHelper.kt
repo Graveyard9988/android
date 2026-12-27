@@ -54,6 +54,10 @@ object SpoilerHelper {
     private val cachedFm = Paint.FontMetrics()
     private var cachedLabel: String? = null
     private var cachedLabelSource: String? = null
+    private var cachedLabelWidth = 0f
+    private var cachedLabelTextSize = 0f
+    private var cachedEyeColor = 0
+    private var cachedEyeFilter: PorterDuffColorFilter? = null
 
     @JvmStatic
     fun drawSolidIfOverridden(canvas: Canvas, effect: SpoilerEffect, parent: View?, lastColor: Int, mAlpha: Int): Boolean {
@@ -153,7 +157,14 @@ object SpoilerHelper {
                 eyeDrawable.let { eye ->
                     val s = dp(24f)
                     eye.setBounds((cx - s / 2f).toInt(), (cy - s / 2f).toInt(), (cx + s / 2f).toInt(), (cy + s / 2f).toInt())
-                    eye.colorFilter = PorterDuffColorFilter(iconColor or 0xFF000000.toInt(), PorterDuff.Mode.SRC_IN)
+                    val filterColor = iconColor or 0xFF000000.toInt()
+                    var filter = cachedEyeFilter
+                    if (filter == null || cachedEyeColor != filterColor) {
+                        filter = PorterDuffColorFilter(filterColor, PorterDuff.Mode.SRC_IN)
+                        cachedEyeColor = filterColor
+                        cachedEyeFilter = filter
+                    }
+                    eye.colorFilter = filter
                     eye.alpha = (255 * clampedAlpha).toInt().coerceIn(0, 255)
                     eye.draw(canvas)
                 }
@@ -162,15 +173,19 @@ object SpoilerHelper {
         }
 
         val raw = LocaleController.getString(R.string.InuMediaSpoilerLabel)
-        if (cachedLabelSource != raw) {
+        val textSize = labelPaint.textSize
+        if (cachedLabelSource != raw || cachedLabelTextSize != textSize) {
             cachedLabelSource = raw
-            cachedLabel = raw.uppercase()
+            cachedLabelTextSize = textSize
+            val upper = raw.uppercase()
+            cachedLabel = upper
+            cachedLabelWidth = labelPaint.measureText(upper)
         }
         val label = cachedLabel!!
         val padH = dp(16f).toFloat()
         val padV = dp(7f).toFloat()
         val fm = cachedFm.also { labelPaint.getFontMetrics(it) }
-        val textW = labelPaint.measureText(label)
+        val textW = cachedLabelWidth
         val textH = fm.descent - fm.ascent
         val pillW = textW + padH * 2
         val pillH = textH + padV * 2

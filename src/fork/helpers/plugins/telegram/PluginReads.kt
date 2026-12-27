@@ -121,7 +121,7 @@ object PluginReads {
                 OP_CHATS -> mintEach(handles, PeerSpecs.splitList(arg).map { findChat(controller, accountId, it) })
                 OP_MESSAGES -> {
                     val (spec, rest) = PeerSpecs.splitOnce(arg)
-                    mintEach(handles, PeerSpecs.splitList(rest).map { findMessage(controller, accountId, spec, it.toIntOrNull()) })
+                    mintEach(handles, findMessages(controller, accountId, spec, PeerSpecs.splitList(rest).map { it.toIntOrNull() }))
                 }
                 OP_INPUT_PEER -> {
                     val (spec, rest) = PeerSpecs.splitOnce(arg)
@@ -318,8 +318,11 @@ object PluginReads {
             try {
                 if (!cursor.next()) return null
                 val data = cursor.byteBufferValue(0) ?: return null
-                val info = TLRPC.ChatFull.TLdeserialize(data, data.readInt32(false), false)
-                data.reuse()
+                val info = try {
+                    TLRPC.ChatFull.TLdeserialize(data, data.readInt32(false), false)
+                } finally {
+                    data.reuse()
+                }
                 return info?.apply {
                     pinned_msg_id = cursor.intValue(1)
                     online_count = cursor.intValue(2)
@@ -360,6 +363,28 @@ object PluginReads {
         val dialogId = named.takeIf { it != COMMON_BOX }
         cachedMessage(controller, dialogId, messageId)?.let { return it }
         return onStorageQueue(accountId) { readStoredMessages(accountId, dialogId, listOf(messageId)) }[messageId]
+    }
+
+    private fun findMessages(
+        controller: MessagesController,
+        accountId: Int,
+        spec: String,
+        messageIds: List<Int?>,
+    ): List<TLRPC.Message?> {
+        if (messageIds.isEmpty()) return emptyList()
+        val named = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return List(messageIds.size) { null }
+        val dialogId = named.takeIf { it != COMMON_BOX }
+        val cached = HashMap<Int, TLRPC.Message>()
+        val missing = ArrayList<Int>()
+        for (id in messageIds) {
+            if (id == null) continue
+            if (cached.containsKey(id)) continue
+            val hit = cachedMessage(controller, dialogId, id)
+            if (hit != null) cached[id] = hit else missing.add(id)
+        }
+        val stored = if (missing.isEmpty()) emptyMap()
+        else onStorageQueue(accountId) { readStoredMessages(accountId, dialogId, missing.distinct()) }
+        return messageIds.map { id -> if (id == null) null else cached[id] ?: stored[id] }
     }
 
     /** an xposed or jvm hook can read from `storageQueue` itself, or from a thread `storageQueue` waits on */
@@ -718,27 +743,33 @@ object PluginReads {
         val selfId = UserConfig.getInstance(accountId).getClientUserId()
         val scope = if (dialogId != null) "uid = $dialogId" else "is_channel = 0"
         val found = HashMap<Int, TLRPC.Message>()
-        try {
-            val cursor = database.queryFinalized(
-                "SELECT data, mid, date, uid FROM messages_v2 WHERE mid IN (${ids.joinToString(",")}) AND $scope",
-            )
+        for (batch in ids.chunked(500)) {
             try {
-                while (cursor.next()) {
-                    val data = cursor.byteBufferValue(0) ?: continue
-                    val message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false)
-                    message?.readAttachPath(data, selfId)
-                    data.reuse()
-                    if (message == null) continue
-                    message.id = cursor.intValue(1)
-                    message.date = cursor.intValue(2)
-                    message.dialog_id = cursor.longValue(3)
-                    found[message.id] = message
+                val cursor = database.queryFinalized(
+                    "SELECT data, mid, date, uid FROM messages_v2 WHERE mid IN (${batch.joinToString(",")}) AND $scope",
+                )
+                try {
+                    while (cursor.next()) {
+                        val data = cursor.byteBufferValue(0) ?: continue
+                        val message = try {
+                            TLRPC.Message.TLdeserialize(data, data.readInt32(false), false)?.also {
+                                it.readAttachPath(data, selfId)
+                            }
+                        } finally {
+                            data.reuse()
+                        }
+                        if (message == null) continue
+                        message.id = cursor.intValue(1)
+                        message.date = cursor.intValue(2)
+                        message.dialog_id = cursor.longValue(3)
+                        found[message.id] = message
+                    }
+                } finally {
+                    cursor.dispose()
                 }
-            } finally {
-                cursor.dispose()
+            } catch (e: Exception) {
+                return found
             }
-        } catch (e: Exception) {
-            return found
         }
         return found
     }

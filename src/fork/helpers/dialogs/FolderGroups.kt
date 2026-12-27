@@ -15,12 +15,20 @@ object FolderGroups {
 
     data class Group(val id: Int, val name: String, val children: List<Int>)
 
+    private val cache = arrayOfNulls<List<Group>>(UserConfig.MAX_ACCOUNT_COUNT)
+
+    fun resetSlot(account: Int) {
+        if (account in cache.indices) cache[account] = null
+    }
+
     fun read(account: Int): List<Group> {
-        val raw = UserConfig.getInstance(account).preferences.getString(KEY, null) ?: return emptyList()
+        if (account in cache.indices) cache[account]?.let { return it }
+        val raw = UserConfig.getInstance(account).preferences.getString(KEY, null)
+            ?: return emptyList<Group>().also { if (account in cache.indices) cache[account] = it }
         val data = try {
             JSONArray(raw)
         } catch (_: JSONException) {
-            return emptyList()
+            return emptyList<Group>().also { if (account in cache.indices) cache[account] = it }
         }
         val result = ArrayList<Group>()
         val assigned = HashSet<Int>()
@@ -39,10 +47,12 @@ object FolderGroups {
             }
             result.add(Group(id, name, children))
         }
+        if (account in cache.indices) cache[account] = result
         return result
     }
 
     private fun write(account: Int, groups: List<Group>, nextId: Int? = null) {
+        if (account in cache.indices) cache[account] = groups.toList()
         val data = JSONArray()
         for (group in groups) {
             data.put(JSONObject().put("id", group.id).put("name", group.name).put("children", JSONArray(group.children)))

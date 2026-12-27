@@ -143,7 +143,6 @@ object PluginRpc : SessionResource {
         PluginRpcMedia.resolveAlbumMedia(account, request, done)
 
     fun listenerFor(session: PluginSession): RpcListener {
-        val invokeAccount = UserConfig.selectedAccount
         val onHost = EngineDispatch.createHostDispatcher { session.isCurrent() }
         return object : RpcListener {
             override fun onRpcRegister(methods: Array<String>, callbackId: Int, strict: Boolean): String? =
@@ -153,7 +152,7 @@ object PluginRpc : SessionResource {
                 onHost { unregisterIntercept(session, callbackId) }
 
             override fun onInvokeRpc(invokeId: Long, slot: Int, requestWire: String, processUpdates: Boolean): String? =
-                PluginRpcInvoke.invokeRpc(session, slot, invokeAccount, invokeId, requestWire, processUpdates)
+                PluginRpcInvoke.invokeRpc(session, slot, UserConfig.selectedAccount, invokeId, requestWire, processUpdates)
 
             override fun onRpcNext(dispatchId: Long, requestWire: String): String? =
                 onNext(dispatchId, requestWire)
@@ -162,10 +161,10 @@ object PluginRpc : SessionResource {
                 onHost { onComplete(dispatchId, resultWire) }
 
             override fun onInvokeRaw(invokeId: Long, slot: Int, method: ByteArray): String? =
-                PluginRpcInvoke.invokeRaw(session, slot, invokeAccount, invokeId, method)
+                PluginRpcInvoke.invokeRaw(session, slot, UserConfig.selectedAccount, invokeId, method)
 
             override fun onTakeout(invokeId: Long, slot: Int, op: Int, takeoutId: String, arg: String): String? =
-                PluginRpcInvoke.takeout(session, slot, invokeAccount, invokeId, op, takeoutId, arg)
+                PluginRpcInvoke.takeout(session, slot, UserConfig.selectedAccount, invokeId, op, takeoutId, arg)
         }
     }
 

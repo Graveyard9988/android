@@ -114,6 +114,14 @@ internal fun httpJson(
     TranslationQueue.connect(conn)
     try {
         conn.apply {
+            if (headers.keys.any {
+                    it.equals("Authorization", true) ||
+                        it.equals("x-goog-api-key", true) ||
+                        it.equals("Ocp-Apim-Subscription-Key", true)
+                }
+            ) {
+                instanceFollowRedirects = false
+            }
             requestMethod = method
             this.connectTimeout = connectTimeout
             this.readTimeout = readTimeout
@@ -630,12 +638,16 @@ object BingProvider : TranslationProvider {
 
     private const val MAX_CHUNK_CHARS = 2500
 
-    @Volatile private var ig: String? = null
-    @Volatile private var iid: String? = null
-    @Volatile private var key: String? = null
-    @Volatile private var token: String? = null
-    @Volatile private var tokenTs: Long = 0L
-    @Volatile private var tokenExpiry: Long = 3_600_000L
+    private class BingConfig(
+        val ig: String,
+        val iid: String,
+        val key: String,
+        val token: String,
+        val ts: Long,
+        val expiry: Long,
+    )
+
+    @Volatile private var config: BingConfig? = null
 
     override fun translate(text: String, toLang: String): String {
         if (text.length <= MAX_CHUNK_CHARS) return translateChunk(text, toLang)
@@ -650,16 +662,16 @@ object BingProvider : TranslationProvider {
         if (text.isBlank()) return text
         var attempt = 0
         while (true) {
-            ensureConfig()
+            val cfg = ensureConfig()
             val body = "fromLang=auto-detect" +
                 "&to=" + encodeURIComponent(normalizeToLang(toLang)) +
                 "&text=" + encodeURIComponent(text) +
-                "&token=" + encodeURIComponent(token!!) +
-                "&key=" + encodeURIComponent(key!!) +
+                "&token=" + encodeURIComponent(cfg.token) +
+                "&key=" + encodeURIComponent(cfg.key) +
                 "&tryFetchingGenderDebiasedTranslations=true"
             val resp = httpJson(
-                "https://www.bing.com/ttranslatev3?isVertical=1&IG=" + encodeURIComponent(ig!!) +
-                    "&IID=" + encodeURIComponent(iid!!) + ".1&ref=TThis&edgepdftranslator=1",
+                "https://www.bing.com/ttranslatev3?isVertical=1&IG=" + encodeURIComponent(cfg.ig) +
+                    "&IID=" + encodeURIComponent(cfg.iid) + ".1&ref=TThis&edgepdftranslator=1",
                 method = "POST",
                 body = body,
                 contentType = "application/x-www-form-urlencoded",
@@ -682,38 +694,46 @@ object BingProvider : TranslationProvider {
             if (code == 429) throw ProviderRateLimitException("Bing: too many requests")
             // entiny: an error object usually means a stale token, so refresh the config once before giving up
             if (++attempt > 1) throw IOException("Bing error $code")
-            invalidateConfig()
+            invalidateConfig(cfg)
         }
     }
 
-    private fun invalidateConfig() {
-        synchronized(this) { tokenTs = 0L }
+    @Synchronized
+    private fun invalidateConfig(stale: BingConfig) {
+        if (config === stale) config = null
     }
 
     private val IG_RE = Regex("IG:\"([^\"]*)\"")
     private val IID_RE = Regex("data-iid=\"([^\"]*)\"")
     private val PARAMS_RE = Regex("params_AbusePreventionHelper = \\[([^\\]]+)\\]")
 
-    @Synchronized
-    private fun ensureConfig() {
-        val cached = token
-        if (cached != null && System.currentTimeMillis() - tokenTs < tokenExpiry) return
-        val html = httpJson(
-            "https://www.bing.com/translator",
-            headers = mapOf("User-Agent" to USER_AGENT),
-        )
-        ig = IG_RE.find(html)?.groupValues?.get(1)
-        iid = IID_RE.find(html)?.groupValues?.get(1)
-        val params = PARAMS_RE
-            .find(html)?.groupValues?.getOrNull(1)
-            ?.split(",")?.map { it.trim().trim('"') } ?: emptyList()
-        if (ig == null || iid == null || params.size < 3) {
-            throw IOException("Bing config parse failed (page layout changed?)")
+    private fun ensureConfig(): BingConfig {
+        val existing = config
+        if (existing != null && System.currentTimeMillis() - existing.ts < existing.expiry) return existing
+        return synchronized(this) {
+            val cached = config
+            if (cached != null && System.currentTimeMillis() - cached.ts < cached.expiry) return cached
+            val html = httpJson(
+                "https://www.bing.com/translator",
+                headers = mapOf("User-Agent" to USER_AGENT),
+            )
+            val parsedIg = IG_RE.find(html)?.groupValues?.get(1)
+            val parsedIid = IID_RE.find(html)?.groupValues?.get(1)
+            val params = PARAMS_RE
+                .find(html)?.groupValues?.getOrNull(1)
+                ?.split(",")?.map { it.trim().trim('"') } ?: emptyList()
+            if (parsedIg == null || parsedIid == null || params.size < 3) {
+                throw IOException("Bing config parse failed (page layout changed?)")
+            }
+            BingConfig(
+                ig = parsedIg,
+                iid = parsedIid,
+                key = params[0],
+                token = params[1],
+                ts = System.currentTimeMillis(),
+                expiry = params[2].toLongOrNull() ?: 3_600_000L,
+            ).also { config = it }
         }
-        key = params[0]
-        token = params[1]
-        tokenExpiry = params[2].toLongOrNull() ?: 3_600_000L
-        tokenTs = System.currentTimeMillis()
     }
 
     private fun normalizeToLang(code: String): String = when (code.lowercase()) {

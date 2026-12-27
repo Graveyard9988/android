@@ -58,7 +58,10 @@ object DialogsM3SectionsHelper {
     }
 
     @JvmStatic
-    fun cardBackground(first: Boolean, last: Boolean): InsetDrawable {
+    fun cardBackground(first: Boolean, last: Boolean): InsetDrawable =
+        cardBackground(first, last, Theme.getColor(Theme.key_windowBackgroundWhite), Theme.getColor(Theme.key_listSelector))
+
+    private fun cardBackground(first: Boolean, last: Boolean, bgColor: Int, selectorColor: Int): InsetDrawable {
         val gap = AndroidUtilities.dp(GAP_DP)
         val top = AndroidUtilities.dp(if (first) OUTER_DP else INNER_DP).toFloat()
         val bottom = AndroidUtilities.dp(if (last) OUTER_DP else INNER_DP).toFloat()
@@ -67,14 +70,17 @@ object DialogsM3SectionsHelper {
             setColor(color)
             cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
         }
-        val card = layer(Theme.getColor(Theme.key_windowBackgroundWhite))
-        val ripple = RippleDrawable(ColorStateList.valueOf(Theme.getColor(Theme.key_listSelector)), card, layer(-1))
+        val card = layer(bgColor)
+        val ripple = RippleDrawable(ColorStateList.valueOf(selectorColor), card, layer(-1))
         return InsetDrawable(ripple, 0, if (first) gap * 3 else gap, 0, if (last) gap * 3 else 0)
     }
 
-    internal fun appearanceKey(first: Boolean, last: Boolean): Int {
+    internal fun appearanceKey(first: Boolean, last: Boolean): Int =
+        appearanceKey(first, last, Theme.getColor(Theme.key_windowBackgroundWhite), Theme.getColor(Theme.key_listSelector))
+
+    private fun appearanceKey(first: Boolean, last: Boolean, bgColor: Int, selectorColor: Int): Int {
         val shape = (if (first) 1 else 0) or (if (last) 2 else 0)
-        return 31 * (31 * shape + Theme.getColor(Theme.key_windowBackgroundWhite)) + Theme.getColor(Theme.key_listSelector)
+        return 31 * (31 * shape + bgColor) + selectorColor
     }
 
     @JvmStatic
@@ -87,20 +93,37 @@ object DialogsM3SectionsHelper {
         val sec = sectionOf(adapter, position)
         val first = sectionOf(adapter, position - 1) != sec
         val last = sectionOf(adapter, position + 1) != sec
-        applyStyle(view, first, last, appearanceKey(first, last))
+        val bgColor = Theme.getColor(Theme.key_windowBackgroundWhite)
+        val selectorColor = Theme.getColor(Theme.key_listSelector)
+        applyStyle(view, first, last, appearanceKey(first, last, bgColor, selectorColor), bgColor, selectorColor, deferLayout = false)
     }
 
-    private fun applyStyle(view: DialogCell, first: Boolean, last: Boolean, code: Int) {
+    private fun applyStyle(
+        view: DialogCell,
+        first: Boolean,
+        last: Boolean,
+        code: Int,
+        bgColor: Int,
+        selectorColor: Int,
+        deferLayout: Boolean,
+    ) {
         if (applied[view] != code || view.background !is InsetDrawable) {
             applied[view] = code
-            view.background = cardBackground(first, last)
+            view.background = cardBackground(first, last, bgColor, selectorColor)
         }
         view.useSeparator = false
         view.fullSeparator = false
         val start = if (sideMarginDp(view.collapsed) == 0f) 11 else 8
         if (DialogCellIosHelper.apply(view, start)) {
-            view.buildLayout()
-            view.requestLayout()
+            if (deferLayout) {
+                view.post {
+                    view.buildLayout()
+                    view.requestLayout()
+                }
+            } else {
+                view.buildLayout()
+                view.requestLayout()
+            }
         }
     }
 
@@ -129,6 +152,8 @@ object DialogsM3SectionsHelper {
                 if (!isEnabled()) return
                 c.drawColor(Theme.getColor(Theme.key_windowBackgroundGray))
                 val adapter = parent.adapter as? DialogsAdapter ?: return
+                val bgColor = Theme.getColor(Theme.key_windowBackgroundWhite)
+                val selectorColor = Theme.getColor(Theme.key_listSelector)
                 var nextPosition = -1
                 var nextSection = -1
                 var previousWasLast = false
@@ -143,8 +168,8 @@ object DialogsM3SectionsHelper {
                     nextSection = sectionOf(adapter, nextPosition)
                     val last = nextSection != section
                     previousWasLast = last
-                    val code = appearanceKey(first, last)
-                    if (applied[child] != code) applyStyle(child, first, last, code)
+                    val code = appearanceKey(first, last, bgColor, selectorColor)
+                    if (applied[child] != code) applyStyle(child, first, last, code, bgColor, selectorColor, deferLayout = true)
                 }
             }
         })

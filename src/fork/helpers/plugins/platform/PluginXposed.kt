@@ -247,8 +247,8 @@ object PluginXposed : SessionResource {
         @Volatile var filter: PluginJvmRoutine? = null
         @Volatile var live = true
         // ponytail: last dispatch only, unsynchronized; a per-thread ring if a hook shared between threads hides the culprit
-        var lastDispatchAt = 0L
-        var lastDispatchThread: Thread? = null
+        @Volatile var lastDispatchAt = 0L
+        @Volatile var lastDispatchThread: Thread? = null
 
         val label: String
             get() {
@@ -617,7 +617,7 @@ object PluginXposed : SessionResource {
         ): Array<Any?> = buildInvocation(entry, receiver, args, tail = 1).also { it[it.size - 1] = thrown ?: value }
 
         private fun release(id: Long) {
-            EngineDispatch.scheduler.postRunnable { session.engine.xposedRelease(id) }
+            EngineDispatch.onEngine(session) { session.engine.xposedRelease(id) }
         }
 
         /** a thrown answer is the plugin's decision; an undecodable wire is ours and must not surface in app code */

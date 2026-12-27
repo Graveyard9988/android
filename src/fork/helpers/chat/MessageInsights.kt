@@ -15,8 +15,9 @@ import java.util.Date
 import java.util.Locale
 
 internal object MessageInsights {
+    private val stampFormat = ThreadLocal.withInitial { SimpleDateFormat("yyyy-MM-dd  HH:mm", Locale.US) }
     private fun s(res: Int) = LocaleController.getString(res)
-    private fun stamp(sec: Int): String = SimpleDateFormat("yyyy-MM-dd  HH:mm", Locale.US).format(Date(sec * 1000L))
+    private fun stamp(sec: Int): String = stampFormat.get()!!.format(Date(sec * 1000L))
 
     private class Builder(val out: MutableList<DetailItem>) {
         fun add(title: CharSequence, value: Any?, icon: Int = R.drawable.msg_info, full: String? = null) {

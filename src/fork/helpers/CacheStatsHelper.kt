@@ -16,6 +16,7 @@ import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserConfig
+import org.telegram.messenger.Utilities
 import java.io.File
 
 object CacheStatsHelper {
@@ -31,11 +32,17 @@ object CacheStatsHelper {
         fun scan(rows: List<Stat>) {
             ArchiveFiles.post {
                 val media = ArchiveFiles.measure()
-                val aggregate = Stat(Kind.MEDIA, media.count, media.bytes)
+                val temp = tempDirs().flatMap(::filesIn)
+                val logs = logFiles()
+                val fileStats = listOf(
+                    Stat(Kind.TEMP, temp.size, temp.sumOf { it.length() }),
+                    Stat(Kind.LOGS, logs.size, logs.sumOf { it.length() }),
+                    Stat(Kind.MEDIA, media.count, media.bytes),
+                )
                 AndroidUtilities.runOnUIThread {
                     val current = InuHooks.isCurrentSlot(account, generation) &&
                         UserConfig.getInstance(account).clientUserId == userId
-                    onResult(if (current) Snapshot(rows + aggregate, media) else null)
+                    onResult(if (current) Snapshot(rows + fileStats, media) else null)
                 }
             }
         }
@@ -55,8 +62,6 @@ object CacheStatsHelper {
                 val edits = ArchiveDatabase.read(account) { ArchiveStore.rowStat(it, edits = true) }
                 val recent = InuDatabaseHelper.getTableStat(db, "inu_recent_dialogs", null, 16L)
                 val presence = InuDatabaseHelper.getTableStat(db, "inu_presence_logs", "status_type", 24L)
-                val temp = tempDirs().flatMap(::filesIn)
-                val logs = logFiles()
                 val pills = listOf(InuConfig.PILL_STACK_RATE_CACHE.value, InuConfig.PILL_STACK_GOLD_CACHE.value).filter { it.isNotEmpty() }
                 listOf(
                     Stat(Kind.DELETED, deleted?.count ?: 0, deleted?.estimatedSize ?: 0L),
@@ -64,8 +69,6 @@ object CacheStatsHelper {
                     Stat(Kind.PRESENCE, presence.count, presence.estimatedSize),
                     Stat(Kind.RECENT, recent.count, recent.estimatedSize),
                     Stat(Kind.PILLS, pills.size, pills.sumOf { it.length.toLong() }),
-                    Stat(Kind.TEMP, temp.size, temp.sumOf { it.length() }),
-                    Stat(Kind.LOGS, logs.size, logs.sumOf { it.length() }),
                 )
             }.onFailure { FileLog.e(it) }.getOrDefault(emptyList())
             scan(rows)
@@ -91,16 +94,16 @@ object CacheStatsHelper {
             Kind.TEMP -> onFiles(onDone) { tempDirs().flatMap(::filesIn).forEach { runCatching { it.delete() } } }
             Kind.LOGS -> onFiles(onDone) {
                 FileLog.cleanupLogs()
-                for (f in listOf(CrashReporter.getLogFile(), CrashReporter.getHeapDumpFile())) runCatching { f.delete() }
+                CrashReporter.deleteCrashLog()
             }
         }
     }
 
     private fun onFiles(onDone: (Boolean) -> Unit, block: () -> Unit) {
-        Thread {
+        Utilities.globalQueue.postRunnable {
             val result = runCatching(block).onFailure { FileLog.e(it) }
             AndroidUtilities.runOnUIThread { onDone(result.isSuccess) }
-        }.start()
+        }
     }
 
     private fun filesIn(dir: File): List<File> =

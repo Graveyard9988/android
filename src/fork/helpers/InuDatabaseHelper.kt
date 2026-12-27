@@ -26,8 +26,22 @@ object InuDatabaseHelper {
         }
 
     fun addBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
+        if (msgIds.isEmpty()) return
         val now = (System.currentTimeMillis() / 1000).toInt()
-        for (id in msgIds) db.exec("INSERT OR IGNORE INTO inu_bookmarks(dialog_id, msg_id, added_at) VALUES(?, ?, ?)", dialogId, id, now)
+        db.savepoint {
+            val state = db.executeFast("INSERT OR IGNORE INTO inu_bookmarks(dialog_id, msg_id, added_at) VALUES(?, ?, ?)")
+            try {
+                for (id in msgIds) {
+                    state.requery()
+                    state.bindLong(1, dialogId)
+                    state.bindInteger(2, id)
+                    state.bindInteger(3, now)
+                    state.step()
+                }
+            } finally {
+                state.dispose()
+            }
+        }
     }
 
     fun removeBookmarks(db: SQLiteDatabase, dialogId: Long, msgIds: List<Int>) {
@@ -46,16 +60,10 @@ object InuDatabaseHelper {
         db.exec("INSERT OR REPLACE INTO inu_read_times(dialog_id, max_id, read_at) VALUES(?, ?, ?)", dialogId, maxId, readAt)
     }
 
-    fun loadReadTimesForDialog(db: SQLiteDatabase, dialogId: Long): List<Pair<Int, Int>> {
-        val list = ArrayList<Pair<Int, Int>>()
-        val cursor = db.queryFinalized("SELECT max_id, read_at FROM inu_read_times WHERE dialog_id = ? ORDER BY max_id", dialogId)
-        try {
-            while (cursor.next()) list.add(cursor.intValue(0) to cursor.intValue(1))
-        } finally {
-            cursor.dispose()
+    fun loadReadTimesForDialog(db: SQLiteDatabase, dialogId: Long): List<Pair<Int, Int>> =
+        db.readList("SELECT max_id, read_at FROM inu_read_times WHERE dialog_id = ? ORDER BY max_id", dialogId) { cursor ->
+            cursor.intValue(0) to cursor.intValue(1)
         }
-        return list
-    }
 
     fun saveContactChange(db: SQLiteDatabase, userId: Long, field: String, oldValue: String?, newValue: String?, date: Int) {
         db.exec("INSERT INTO inu_contact_changes(user_id, field, old_value, new_value, date) VALUES(?, ?, ?, ?, ?)", userId, field, oldValue, newValue, date)
@@ -71,21 +79,13 @@ object InuDatabaseHelper {
         )
     }
 
-    fun loadContactChanges(db: SQLiteDatabase, userId: Long, limit: Int = 200): List<ContactChangeRow> {
-        val list = ArrayList<ContactChangeRow>()
-        val cursor = db.queryFinalized(
+    fun loadContactChanges(db: SQLiteDatabase, userId: Long, limit: Int = 200): List<ContactChangeRow> =
+        db.readList(
             "SELECT field, old_value, new_value, date FROM inu_contact_changes WHERE user_id = ? ORDER BY date DESC, rowid DESC LIMIT ?",
             userId, limit,
-        )
-        try {
-            while (cursor.next()) {
-                list.add(ContactChangeRow(cursor.stringValue(0), cursor.stringValue(1), cursor.stringValue(2), cursor.intValue(3)))
-            }
-        } finally {
-            cursor.dispose()
+        ) { cursor ->
+            ContactChangeRow(cursor.stringValue(0), cursor.stringValue(1), cursor.stringValue(2), cursor.intValue(3))
         }
-        return list
-    }
 
     data class ContactChangeRow(val field: String, val oldValue: String?, val newValue: String?, val date: Int)
 
@@ -99,13 +99,10 @@ object InuDatabaseHelper {
 
     fun loadLocalFolderChats(db: SQLiteDatabase): Map<Int, Set<Long>> {
         val map = HashMap<Int, HashSet<Long>>()
-        val cursor = db.queryFinalized("SELECT filter_id, dialog_id FROM inu_local_folder_chats")
-        try {
+        db.queryFinalized("SELECT filter_id, dialog_id FROM inu_local_folder_chats").useCursor { cursor ->
             while (cursor.next()) {
                 map.getOrPut(cursor.intValue(0)) { HashSet() }.add(cursor.longValue(1))
             }
-        } finally {
-            cursor.dispose()
         }
         return map
     }
@@ -120,11 +117,8 @@ object InuDatabaseHelper {
 
     fun loadWatchedUsers(db: SQLiteDatabase): Set<Long> {
         val set = HashSet<Long>()
-        val cursor = db.queryFinalized("SELECT user_id FROM inu_presence_watch")
-        try {
+        db.queryFinalized("SELECT user_id FROM inu_presence_watch").useCursor { cursor ->
             while (cursor.next()) set.add(cursor.longValue(0))
-        } finally {
-            cursor.dispose()
         }
         return set
     }
@@ -133,34 +127,18 @@ object InuDatabaseHelper {
         db.exec("INSERT INTO inu_presence_logs(user_id, status_type, timestamp) VALUES(?, ?, ?)", userId, statusType, timestamp)
     }
 
-    fun loadPresenceLogs(db: SQLiteDatabase, userId: Long, limit: Int = 200): List<Triple<Long, String, Int>> {
-        val list = ArrayList<Triple<Long, String, Int>>()
-        val cursor = db.queryFinalized("SELECT user_id, status_type, timestamp FROM inu_presence_logs WHERE user_id = ? ORDER BY timestamp DESC LIMIT ?", userId, limit)
-        try {
-            while (cursor.next()) {
-                list.add(Triple(cursor.longValue(0), cursor.stringValue(1), cursor.intValue(2)))
-            }
-        } finally {
-            cursor.dispose()
+    fun loadPresenceLogs(db: SQLiteDatabase, userId: Long, limit: Int = 200): List<Triple<Long, String, Int>> =
+        db.readList("SELECT user_id, status_type, timestamp FROM inu_presence_logs WHERE user_id = ? ORDER BY timestamp DESC LIMIT ?", userId, limit) { cursor ->
+            Triple(cursor.longValue(0), cursor.stringValue(1), cursor.intValue(2))
         }
-        return list
-    }
 
-    fun getPresenceLogsStatsByUser(db: SQLiteDatabase): List<DialogCacheStat> {
-        val list = ArrayList<DialogCacheStat>()
-        val cursor = db.queryFinalized("SELECT user_id, COUNT(*), SUM(LENGTH(status_type)) FROM inu_presence_logs GROUP BY user_id")
-        try {
-            while (cursor.next()) {
-                val userId = cursor.longValue(0)
-                val count = cursor.intValue(1)
-                val textLen = cursor.longValue(2)
-                list.add(DialogCacheStat(userId, count, count * 24L + textLen))
-            }
-        } finally {
-            cursor.dispose()
-        }
-        return list.sortedByDescending { it.estimatedSize }
-    }
+    fun getPresenceLogsStatsByUser(db: SQLiteDatabase): List<DialogCacheStat> =
+        db.readList("SELECT user_id, COUNT(*), SUM(LENGTH(status_type)) FROM inu_presence_logs GROUP BY user_id") { cursor ->
+            val userId = cursor.longValue(0)
+            val count = cursor.intValue(1)
+            val textLen = cursor.longValue(2)
+            DialogCacheStat(userId, count, count * 24L + textLen)
+        }.sortedByDescending { it.estimatedSize }
 
     fun clearPresenceLogs(db: SQLiteDatabase, userIds: Collection<Long>? = null) {
         if (userIds == null) {
@@ -181,16 +159,14 @@ object InuDatabaseHelper {
         require(table.matches(Regex("^[a-zA-Z0-9_]+$"))) { "Invalid input" }
         require(textColumn == null || textColumn.matches(Regex("^[a-zA-Z0-9_]+$"))) { "Invalid input" }
         val sum = if (textColumn != null) "SUM(LENGTH($textColumn))" else "0"
-        val cursor = db.queryFinalized("SELECT COUNT(*), $sum FROM $table")
-        try {
+        return db.queryFinalized("SELECT COUNT(*), $sum FROM $table").useCursor { cursor ->
             if (cursor.next()) {
                 val count = cursor.intValue(0)
-                return DialogCacheStat(0L, count, count * rowBytes + cursor.longValue(1))
+                DialogCacheStat(0L, count, count * rowBytes + cursor.longValue(1))
+            } else {
+                DialogCacheStat(0L, 0, 0L)
             }
-        } finally {
-            cursor.dispose()
         }
-        return DialogCacheStat(0L, 0, 0L)
     }
 
     fun saveLocalPin(db: SQLiteDatabase, scope: Int, dialogId: Long, order: Int) {
@@ -211,24 +187,18 @@ object InuDatabaseHelper {
 
     fun loadHiddenDialogs(db: SQLiteDatabase): Set<Long> {
         val set = HashSet<Long>()
-        val cursor = db.queryFinalized("SELECT dialog_id FROM inu_hidden_dialogs")
-        try {
+        db.queryFinalized("SELECT dialog_id FROM inu_hidden_dialogs").useCursor { cursor ->
             while (cursor.next()) set.add(cursor.longValue(0))
-        } finally {
-            cursor.dispose()
         }
         return set
     }
 
     fun loadLocalPins(db: SQLiteDatabase): Map<Int, LinkedHashMap<Long, Int>> {
         val map = HashMap<Int, LinkedHashMap<Long, Int>>()
-        val cursor = db.queryFinalized("SELECT scope, dialog_id, pin_order FROM inu_local_pins ORDER BY pin_order ASC")
-        try {
+        db.queryFinalized("SELECT scope, dialog_id, pin_order FROM inu_local_pins ORDER BY pin_order ASC").useCursor { cursor ->
             while (cursor.next()) {
                 map.getOrPut(cursor.intValue(0)) { LinkedHashMap() }[cursor.longValue(1)] = cursor.intValue(2)
             }
-        } finally {
-            cursor.dispose()
         }
         return map
     }
@@ -260,27 +230,17 @@ object InuDatabaseHelper {
 
     data class DialogCacheStat(val dialogId: Long, val count: Int, val estimatedSize: Long)
 
-    fun readKv(db: SQLiteDatabase, key: String): String? {
-        val cursor = db.queryFinalized("select value from inu_kv where key = ?", key);
-        try {
-            if (!cursor.next()) {
-                return null;
-            }
-            return cursor.stringValue(0);
-        } finally {
-            cursor.dispose();
+    fun readKv(db: SQLiteDatabase, key: String): String? =
+        db.queryFinalized("select value from inu_kv where key = ?", key).useCursor { cursor ->
+            if (cursor.next()) cursor.stringValue(0) else null
         }
-    }
 
     fun readKvByPrefix(db: SQLiteDatabase, prefix: String): Map<String, String> {
         val map = HashMap<String, String>()
-        val cursor = db.queryFinalized("select key, value from inu_kv where key like ?", "$prefix%")
-        try {
+        db.queryFinalized("select key, value from inu_kv where key like ?", "$prefix%").useCursor { cursor ->
             while (cursor.next()) {
                 map[cursor.stringValue(0)] = cursor.stringValue(1)
             }
-        } finally {
-            cursor.dispose()
         }
         return map
     }

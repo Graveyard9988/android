@@ -25,6 +25,7 @@ import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.Utilities
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.LaunchActivity
 import android.os.Debug
@@ -91,6 +92,7 @@ object CrashReporter {
                 append(", pss ").append(exit.pss).append("K, rss ").append(exit.rss).append("K")
                 append("\n\n").append(details)
             })
+            crashState = 1
         } catch (e: Throwable) {
             FileLog.e(e)
         }
@@ -250,6 +252,7 @@ object CrashReporter {
     fun deleteCrashLog() {
         getLogFile().delete()
         getHeapDumpFile().delete()
+        crashState = 0
     }
 
     fun maybeShowReportSheet(activity: LaunchActivity) {
@@ -265,9 +268,22 @@ object CrashReporter {
     fun shareCrashLog(activity: LaunchActivity) {
         val src = getLogFile()
         if (!src.exists()) return
-        val shareable = LogsHelper.stagedFile("crash", "log", src.lastModified())
-        src.copyTo(shareable, overwrite = true)
-        SharePicker.shareFile(activity, shareable, "text/plain", onSent = ::deleteCrashLog)
+        val activityRef = java.lang.ref.WeakReference(activity)
+        Utilities.globalQueue.postRunnable {
+            val shareable = try {
+                LogsHelper.stagedFile("crash", "log", src.lastModified()).also {
+                    src.copyTo(it, overwrite = true)
+                }
+            } catch (e: Throwable) {
+                FileLog.e(e)
+                return@postRunnable
+            }
+            AndroidUtilities.runOnUIThread {
+                val act = activityRef.get() ?: return@runOnUIThread
+                if (act.isFinishing || act.isDestroyed) return@runOnUIThread
+                SharePicker.shareFile(act, shareable, "text/plain", onSent = ::deleteCrashLog)
+            }
+        }
     }
 
     fun saveHeapDump(activity: LaunchActivity) {
@@ -277,50 +293,96 @@ object CrashReporter {
     }
 
     fun dumpAndSaveHeap(activity: LaunchActivity) {
-        val dir = AndroidUtilities.getCacheDir().apply { mkdirs() }
-        dir.listFiles { f -> f.name.startsWith(TMP_HEAP_DUMP_PREFIX) }?.forEach { it.delete() }
-        val tmp = File.createTempFile(TMP_HEAP_DUMP_PREFIX, ".hprof", dir)
-        Debug.dumpHprofData(tmp.absolutePath)
-        saveHprofFile(activity, tmp) { tmp.delete() }
+        val activityRef = java.lang.ref.WeakReference(activity)
+        Utilities.globalQueue.postRunnable {
+            val tmp = try {
+                val dir = AndroidUtilities.getCacheDir().apply { mkdirs() }
+                dir.listFiles { f -> f.name.startsWith(TMP_HEAP_DUMP_PREFIX) }?.forEach { it.delete() }
+                File.createTempFile(TMP_HEAP_DUMP_PREFIX, ".hprof", dir).also {
+                    Debug.dumpHprofData(it.absolutePath)
+                }
+            } catch (e: Throwable) {
+                FileLog.e(e)
+                AndroidUtilities.runOnUIThread {
+                    BulletinFactory.global().createErrorBulletin(LocaleController.getString(R.string.InuLogsHeapDumpSaveError)).show()
+                }
+                return@postRunnable
+            }
+            AndroidUtilities.runOnUIThread {
+                val act = activityRef.get()
+                if (act == null || act.isFinishing || act.isDestroyed) {
+                    tmp.delete()
+                    return@runOnUIThread
+                }
+                saveHprofFile(act, tmp) { tmp.delete() }
+            }
+        }
     }
 
     private fun saveHprofFile(activity: LaunchActivity, src: File, onDone: (saved: Boolean) -> Unit) {
-        val observer = object : NotificationCenter.NotificationCenterDelegate {
-            override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
-                val reqCode = args[0] as Int
-                if (reqCode != SAVE_HEAP_DUMP_REQUEST) return
-                NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onActivityResultReceived)
-                val resultCode = args[1] as Int
-                val uri = (args[2] as? Intent)?.data
-                if (resultCode != Activity.RESULT_OK || uri == null) {
-                    onDone(false)
-                    return
-                }
-                Thread {
-                    var ok = false
+        val activityRef = java.lang.ref.WeakReference(activity)
+        val app = activity.application
+        val finished = AtomicBoolean(false)
+        lateinit var observer: NotificationCenter.NotificationCenterDelegate
+        var destroyCb: Application.ActivityLifecycleCallbacks? = null
+        fun cleanup() {
+            NotificationCenter.getGlobalInstance().removeObserver(observer, NotificationCenter.onActivityResultReceived)
+            destroyCb?.let { app.unregisterActivityLifecycleCallbacks(it) }
+            destroyCb = null
+        }
+        observer = NotificationCenter.NotificationCenterDelegate { _, _, args ->
+            val reqCode = args[0] as Int
+            if (reqCode != SAVE_HEAP_DUMP_REQUEST) return@NotificationCenterDelegate
+            if (!finished.compareAndSet(false, true)) return@NotificationCenterDelegate
+            cleanup()
+            val resultCode = args[1] as Int
+            val uri = (args[2] as? Intent)?.data
+            val act = activityRef.get()
+            if (resultCode != Activity.RESULT_OK || uri == null || act == null) {
+                onDone(false)
+                return@NotificationCenterDelegate
+            }
+            val resolver = act.contentResolver
+            Utilities.globalQueue.postRunnable {
+                var ok = false
+                try {
+                    val out = resolver.openOutputStream(uri)
+                        ?: throw IOException("failed to open $uri")
+                    out.use { src.inputStream().use { inp -> inp.copyTo(it) } }
+                    ok = true
+                } catch (e: Throwable) {
+                    FileLog.e(e)
                     try {
-                        val out = activity.contentResolver.openOutputStream(uri)
-                            ?: throw IOException("failed to open $uri")
-                        out.use { src.inputStream().use { inp -> inp.copyTo(it) } }
-                        ok = true
-                    } catch (e: Throwable) {
-                        FileLog.e(e)
-                        try {
-                            DocumentsContract.deleteDocument(activity.contentResolver, uri)
-                        } catch (_: Throwable) {}
+                        DocumentsContract.deleteDocument(resolver, uri)
+                    } catch (_: Throwable) {}
+                }
+                AndroidUtilities.runOnUIThread {
+                    val bulletins = BulletinFactory.global()
+                    if (ok) {
+                        bulletins.createSimpleBulletin(R.raw.done, LocaleController.getString(R.string.InuLogsHeapDumpSaved)).show()
+                    } else {
+                        bulletins.createErrorBulletin(LocaleController.getString(R.string.InuLogsHeapDumpSaveError)).show()
                     }
-                    AndroidUtilities.runOnUIThread {
-                        val bulletins = BulletinFactory.global()
-                        if (ok) {
-                            bulletins.createSimpleBulletin(R.raw.done, LocaleController.getString(R.string.InuLogsHeapDumpSaved)).show()
-                        } else {
-                            bulletins.createErrorBulletin(LocaleController.getString(R.string.InuLogsHeapDumpSaveError)).show()
-                        }
-                        onDone(ok)
-                    }
-                }.start()
+                    onDone(ok)
+                }
             }
         }
+        val cb = object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityDestroyed(destroyed: Activity) {
+                if (destroyed === activityRef.get() && finished.compareAndSet(false, true)) {
+                    cleanup()
+                    onDone(false)
+                }
+            }
+            override fun onActivityCreated(a: Activity, s: android.os.Bundle?) {}
+            override fun onActivityStarted(a: Activity) {}
+            override fun onActivityResumed(a: Activity) {}
+            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityStopped(a: Activity) {}
+            override fun onActivitySaveInstanceState(a: Activity, s: android.os.Bundle) {}
+        }
+        destroyCb = cb
+        app.registerActivityLifecycleCallbacks(cb)
         NotificationCenter.getGlobalInstance().addObserver(observer, NotificationCenter.onActivityResultReceived)
 
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -328,8 +390,16 @@ object CrashReporter {
             type = "application/octet-stream"
             putExtra(Intent.EXTRA_TITLE, "entinygram-heap-dump.hprof")
         }
-        @Suppress("DEPRECATION")
-        activity.startActivityForResult(intent, SAVE_HEAP_DUMP_REQUEST)
+        try {
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(intent, SAVE_HEAP_DUMP_REQUEST)
+        } catch (e: Throwable) {
+            FileLog.e(e)
+            if (finished.compareAndSet(false, true)) {
+                cleanup()
+                onDone(false)
+            }
+        }
     }
 
     private class Handler(

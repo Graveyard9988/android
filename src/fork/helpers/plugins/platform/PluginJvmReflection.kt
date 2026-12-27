@@ -65,6 +65,15 @@ internal object PluginJvmReflection {
 
     fun getMemberTable(cls: Class<*>): MemberTable = tableCache[cls] ?: MemberTable(cls).also { tableCache.put(cls, it) }
 
+    fun evictClassLoaders(loaders: Collection<ClassLoader>) {
+        if (loaders.isEmpty()) return
+        val loaderSet = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<ClassLoader, Boolean>())
+        loaderSet.addAll(loaders)
+        for (cls in tableCache.snapshot().keys) {
+            if (cls.classLoader in loaderSet) tableCache.remove(cls)
+        }
+    }
+
     private fun getLineage(cls: Class<*>): Lineage {
         val table = getMemberTable(cls)
         table.lineage?.let { return it }

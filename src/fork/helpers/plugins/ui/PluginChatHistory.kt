@@ -523,9 +523,18 @@ object PluginChatHistory : SessionResource {
         val owner = message.messageOwner
         if (owner.realId == 0) return message
         val data = SerializedData()
-        owner.serializeToStream(data)
-        val stream = SerializedData(data.toByteArray())
-        val copy = TLRPC.Message.TLdeserialize(stream, stream.readInt32(false), false)
+        val bytes = try {
+            owner.serializeToStream(data)
+            data.toByteArray()
+        } finally {
+            data.cleanup()
+        }
+        val stream = SerializedData(bytes)
+        val copy = try {
+            TLRPC.Message.TLdeserialize(stream, stream.readInt32(false), false)
+        } finally {
+            stream.cleanup()
+        }
         copy.id = owner.realId
         copy.dialog_id = owner.dialog_id
         return MessageObject(message.currentAccount, copy, true, true)

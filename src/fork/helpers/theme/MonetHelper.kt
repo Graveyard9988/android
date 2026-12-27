@@ -239,6 +239,17 @@ object MonetHelper {
     private const val AVATAR_TEXT_MIN_CHROMA = 40.0
     private const val FILE_ICON_DARK_TONE = 30.0
     private val fileThumbColorCache = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+    private val fileIconColorCache = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+    private val signatureColorIds: IntArray by lazy {
+        val list = ArrayList<Int>(ids.size + semantic.size)
+        for (resId in ids.values) {
+            if (resId != null) list.add(resId)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            for (token in semantic.values) list.add(token.resourceId)
+        }
+        list.distinct().sorted().toIntArray()
+    }
     private var overlayReceiverRegistered = false
     private var themeReloadReceiverRegistered = false
 
@@ -442,13 +453,6 @@ object MonetHelper {
 
     private val TONE_TO_SHADE = mapOf(100 to 0, 99 to 10, 95 to 50, 90 to 100, 80 to 200, 70 to 300)
 
-    private val MATERIAL_COLORS = mapOf(
-        "mRed200" to 0xFFEF9A9A.toInt(),
-        "mRed800" to 0xFFC62828.toInt(),
-        "mGreen200" to 0xFFA5D6A7.toInt(),
-        "mGreen800" to 0xFF2E7D32.toInt(),
-    )
-
     private fun resolveMaterialToken(token: String): Int? {
         if (semantic.containsKey("monet_$token")) return resolveColor("monet_$token")
         when (token) {
@@ -456,7 +460,6 @@ object MonetHelper {
             "black" -> return Color.BLACK
             "transparent" -> return Color.TRANSPARENT
         }
-        MATERIAL_COLORS[token]?.let { return harmonize(it) }
 
         val cut = token.lastIndexOf('_')
         if (cut <= 0 || cut == token.length - 1) return null
@@ -534,8 +537,10 @@ object MonetHelper {
     @JvmStatic
     fun getFileIconColor(fallback: Int, background: Int): Int {
         if (!(Theme.getActiveTheme()?.inu_isMonetNight() ?: false)) return fallback
-        val hct = Hct.fromInt(background)
-        return Hct.from(hct.hue, hct.chroma, FILE_ICON_DARK_TONE).toInt()
+        return fileIconColorCache.getOrPut(background) {
+            val hct = Hct.fromInt(background)
+            Hct.from(hct.hue, hct.chroma, FILE_ICON_DARK_TONE).toInt()
+        }
     }
 
     @JvmStatic
@@ -554,15 +559,19 @@ object MonetHelper {
     }
 
     private fun getMonetSignature(): Long {
-        val keys = ids.keys.filterNotNull() + semantic.keys
-        return keys.distinct().sorted().fold(1125899906842597L) { signature, key ->
-            (signature xor (getColor(key).toLong() and 0xFFFFFFFFL)) * 1099511628211L
+        val context = ApplicationLoader.applicationContext
+        var signature = 1125899906842597L
+        for (resId in signatureColorIds) {
+            signature = (signature xor (context.getColor(resId).toLong() and 0xFFFFFFFFL)) * 1099511628211L
         }
+        return signature
     }
 
     private fun clearThemeColorCaches() {
         peerColorCache.clear()
         avatarTextColorCache.clear()
+        fileThumbColorCache.clear()
+        fileIconColorCache.clear()
     }
 
     fun refreshMonetThemeIfChanged() {

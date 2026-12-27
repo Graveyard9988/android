@@ -165,10 +165,18 @@ internal object PluginRpcInvoke {
 
     private fun copyUpdates(response: TLRPC.Updates): TLRPC.Updates {
         val data = InuUtils.CleanSerializedData(response.objectSize)
-        response.serializeToStream(data)
-        val stream = SerializedData(data.toByteArray())
-        data.cleanup()
-        return TLRPC.Updates.TLdeserialize(stream, stream.readInt32(false), false)
+        val bytes = try {
+            response.serializeToStream(data)
+            data.toByteArray()
+        } finally {
+            data.cleanup()
+        }
+        val stream = SerializedData(bytes)
+        return try {
+            TLRPC.Updates.TLdeserialize(stream, stream.readInt32(false), false)
+        } finally {
+            stream.cleanup()
+        }
     }
 
     private fun createAffectedUpdates(request: TLObject, response: TLObject): TLRPC.Updates? {

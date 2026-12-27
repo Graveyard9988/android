@@ -7,16 +7,50 @@ package desu.inugram.core.urlcleaner
  * filter (list 17). Use [clean] on a URL before opening it.
  */
 class UrlCleaner internal constructor(private val rules: List<AdGuardRule>) {
+    private val hostRules: Map<String, List<AdGuardRule>>
+    private val globalRules: List<AdGuardRule>
+
+    init {
+        val byHost = HashMap<String, MutableList<AdGuardRule>>()
+        val global = ArrayList<AdGuardRule>()
+        for (rule in rules) {
+            val m = rule.urlMatcher
+            if (m is UrlMatcher.Host && m.hostRegex == null) {
+                byHost.getOrPut(m.host) { ArrayList(2) }.add(rule)
+            } else if (m is UrlMatcher.Any && rule.domainInclude.isNotEmpty()) {
+                for (d in rule.domainInclude) byHost.getOrPut(d) { ArrayList(2) }.add(rule)
+            } else {
+                global.add(rule)
+            }
+        }
+        hostRules = byHost
+        globalRules = global
+    }
 
     /** Returns a cleaned URL, or the original if nothing changes / URL can't be parsed. */
     fun clean(url: String): String = clean(url, false)
 
     fun clean(url: String, instagramShares: Boolean): String {
         val parsed = ParsedUrl.parse(url) ?: return url
+        if (!parsed.hadQuery) return url
 
         val host = parsed.host.lowercase()
         val pathAndQuery = parsed.pathAndQuery
-        val applicable = rules.filter { it.matchesUrl(host, pathAndQuery, url) }
+        val applicable = ArrayList<AdGuardRule>()
+        for (rule in globalRules) {
+            if (rule.matchesUrl(host, pathAndQuery, url)) applicable.add(rule)
+        }
+        var dot = -1
+        while (true) {
+            val suffix = if (dot < 0) host else host.substring(dot + 1)
+            hostRules[suffix]?.let { bucket ->
+                for (rule in bucket) {
+                    if (rule.matchesUrl(host, pathAndQuery, url)) applicable.add(rule)
+                }
+            }
+            dot = host.indexOf('.', dot + 1)
+            if (dot < 0) break
+        }
         val instagram = instagramShares && hostMatches(host, "instagram.com") &&
             sharePath.containsMatchIn(pathAndQuery)
         if (applicable.isEmpty() && !instagram) return url
@@ -89,14 +123,12 @@ internal class ParsedUrl private constructor(
     val host: String,
     val params: List<Pair<String, String?>>,
     val hadQuery: Boolean,
+    val pathAndQuery: String,
     private val scheme: String,
     private val authority: String,
     private val path: String,
     private val fragment: String?,
 ) {
-    val pathAndQuery: String
-        get() = if (!hadQuery) path else "$path?${rebuildQuery(params)}"
-
     fun rebuild(keptParams: List<Pair<String, String?>>): String = buildString {
         append(scheme).append("://").append(authority).append(path)
         if (keptParams.isNotEmpty()) append('?').append(rebuildQuery(keptParams))
@@ -126,10 +158,15 @@ internal class ParsedUrl private constructor(
             val host = hostPort.substringBefore(':')
             if (host.isEmpty()) return null
 
+            val pathAndQuery = if (qIdx < 0) path
+            else if (pathStart >= 0) beforeFrag.substring(pathStart)
+            else "?$query"
+
             return ParsedUrl(
                 host = host,
                 params = if (query.isEmpty()) emptyList() else parseQuery(query),
                 hadQuery = qIdx >= 0,
+                pathAndQuery = pathAndQuery,
                 scheme = scheme,
                 authority = authority,
                 path = path,

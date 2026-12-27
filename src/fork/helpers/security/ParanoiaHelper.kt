@@ -261,31 +261,44 @@ object ParanoiaHelper {
 
     private val skippedBlocked = Array(UserConfig.MAX_ACCOUNT_COUNT) { HashSet<Long>() }
 
+    fun resetSlot(account: Int) {
+        if (account in skippedBlocked.indices) {
+            synchronized(skippedBlocked[account]) { skippedBlocked[account].clear() }
+        }
+        synchronized(strippedExceptions) {
+            val it = strippedExceptions.keys.iterator()
+            while (it.hasNext()) {
+                if ((it.next() ushr 32).toInt() == account) it.remove()
+            }
+        }
+    }
+
     @JvmStatic
     fun skipBlockedPeer(account: Int, peerId: Long): Boolean {
         if (!isHidden(account, peerId)) return false
-        skippedBlocked[account].add(peerId)
+        synchronized(skippedBlocked[account]) { skippedBlocked[account].add(peerId) }
         return true
     }
 
     @JvmStatic
-    fun getSkippedBlocked(account: Int): Int = skippedBlocked[account].size
+    fun getSkippedBlocked(account: Int): Int =
+        synchronized(skippedBlocked[account]) { skippedBlocked[account].size }
 
     @JvmStatic
     fun unskipBlockedPeer(account: Int, peerId: Long): Boolean {
         if (!isHidden(account, peerId)) return false
-        skippedBlocked[account].remove(peerId)
+        synchronized(skippedBlocked[account]) { skippedBlocked[account].remove(peerId) }
         return true
     }
 
     @JvmStatic
     fun resetSkippedBlocked(account: Int) {
-        skippedBlocked[account].clear()
+        synchronized(skippedBlocked[account]) { skippedBlocked[account].clear() }
     }
 
     @JvmStatic
     fun adjustBlockedTotal(account: Int, total: Int): Int =
-        if (total <= 0) total else (total - skippedBlocked[account].size).coerceAtLeast(0)
+        if (total <= 0) total else (total - getSkippedBlocked(account)).coerceAtLeast(0)
 
     private class StrippedExceptions {
         val allowed = ArrayList<Long>()
@@ -294,13 +307,13 @@ object ParanoiaHelper {
 
     private val strippedExceptions = HashMap<Long, StrippedExceptions>()
 
-    private fun getExceptionsKey(account: Int, type: Int): Long = account.toLong() shl 32 or type.toLong()
+    private fun getExceptionsKey(account: Int, type: Int): Long = account.toLong() shl 32 or (type.toLong() and 0xffffffffL)
 
     @JvmStatic
     fun filterPrivacyRules(account: Int, type: Int, rules: MutableList<TLRPC.PrivacyRule>?) {
         val key = getExceptionsKey(account, type)
         if (!isParanoia()) {
-            strippedExceptions.remove(key)
+            synchronized(strippedExceptions) { strippedExceptions.remove(key) }
             return
         }
         // entiny: preserve previously stashed exceptions when empty rules arrive to avoid dropping ids on next upload
@@ -314,10 +327,12 @@ object ParanoiaHelper {
                 is TLRPC.TL_privacyValueDisallowChatParticipants -> stripChats(account, rule.chats, stripped.disallowed)
             }
         }
-        if (stripped.allowed.isEmpty() && stripped.disallowed.isEmpty()) {
-            strippedExceptions.remove(key)
-        } else {
-            strippedExceptions[key] = stripped
+        synchronized(strippedExceptions) {
+            if (stripped.allowed.isEmpty() && stripped.disallowed.isEmpty()) {
+                strippedExceptions.remove(key)
+            } else {
+                strippedExceptions[key] = stripped
+            }
         }
     }
 
@@ -332,7 +347,7 @@ object ParanoiaHelper {
     // entiny: re-inject hidden peer ids before upload so server does not drop them
     @JvmStatic
     fun restorePrivacyExceptions(account: Int, type: Int, allowed: MutableList<Long>, disallowed: MutableList<Long>) {
-        val stripped = strippedExceptions[getExceptionsKey(account, type)] ?: return
+        val stripped = synchronized(strippedExceptions) { strippedExceptions[getExceptionsKey(account, type)] } ?: return
         stripped.allowed.forEach { if (!allowed.contains(it) && !disallowed.contains(it)) allowed.add(it) }
         stripped.disallowed.forEach { if (!allowed.contains(it) && !disallowed.contains(it)) disallowed.add(it) }
     }

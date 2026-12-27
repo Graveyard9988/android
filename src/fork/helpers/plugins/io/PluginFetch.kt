@@ -341,6 +341,10 @@ object PluginFetch : SessionResource {
             flight.connection = null
             connection.disconnect()
         }
+        if (flight.cancelled) {
+            release()
+            throw InterruptedException("aborted")
+        }
         try {
             prepareConnection(connection, method, headers)
             if (body != null) {

@@ -518,7 +518,7 @@ class Md3LyricsView(context: Context) : FrameLayout(context) {
                 paint.color = -0x1
                 val g = glow(progress)
                 if (g > 0.01f) {
-                    paint.setShadowLayer(dp(4f + 2f * g).toFloat(), 0f, 0f, ColorUtils.setAlphaComponent(colorActive, (g * 0.35f * baseAlpha).toInt()))
+                    paint.setShadowLayer(dp(5f).toFloat(), 0f, 0f, ColorUtils.setAlphaComponent(colorActive, (g * 0.35f * baseAlpha).toInt()))
                 } else {
                     paint.clearShadowLayer()
                 }
@@ -552,7 +552,7 @@ class Md3LyricsView(context: Context) : FrameLayout(context) {
                 val dotAlpha = alpha * (0.35f + 0.65f * lit)
                 dotPaint.color = ColorUtils.setAlphaComponent(colorActive, (dotAlpha * baseAlpha).toInt())
                 if (lit > 0f) {
-                    dotPaint.setShadowLayer(dp(4f + 2f * lit).toFloat(), 0f, 0f, ColorUtils.setAlphaComponent(colorActive, (lit * 0.35f * baseAlpha).toInt()))
+                    dotPaint.setShadowLayer(dp(5f).toFloat(), 0f, 0f, ColorUtils.setAlphaComponent(colorActive, (lit * 0.35f * baseAlpha).toInt()))
                 } else {
                     dotPaint.clearShadowLayer()
                 }

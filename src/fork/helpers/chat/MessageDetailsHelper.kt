@@ -26,6 +26,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
+import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
@@ -54,6 +55,62 @@ object MessageDetailsHelper {
         val inputStickerSet: TLRPC.InputStickerSet? = null,
     )
 
+    private class FileProbe(
+        val file: File,
+        val insights: MediaInsights?,
+        val audioSampleRate: Int = 0,
+        val audioChannels: Int = 0,
+        val audioBitDepth: Int = 0,
+        val audioBitrate: Long = 0L,
+        val videoFrameRate: Float = 0f,
+        val videoBitrate: Long = 0L,
+        val videoCodec: String? = null,
+    )
+
+    private fun resolveLocalFile(account: Int, owner: TLRPC.Message): File? =
+        FileLoader.getInstance(account).getPathToMessage(owner)?.takeIf { it.isFile }
+            ?: owner.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.isFile }
+
+    private fun probeFile(file: File, mime: String, audio: Boolean, video: Boolean): FileProbe {
+        val insights = MediaInsights(file, mime, audio, video)
+        var sampleRate = insights.sampleRate
+        var audioChannels = 0
+        var bitDepth = insights.bitDepth
+        var audioBitrate = insights.audioBitrate
+        var frameRate = 0f
+        var videoBitrate = 0L
+        var videoCodec: String? = null
+        if (audio || video) {
+            try {
+                withExtractor(file.absolutePath) { extractor ->
+                    for (i in 0 until extractor.trackCount) {
+                        val format = extractor.getTrackFormat(i)
+                        val trkMime = format.getString(MediaFormat.KEY_MIME).orEmpty()
+                        if (audio && trkMime.startsWith("audio/")) {
+                            if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                            if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) audioChannels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                            if (format.containsKey(MediaFormat.KEY_BIT_RATE)) audioBitrate = format.getInteger(MediaFormat.KEY_BIT_RATE).toLong()
+                            if (format.containsKey("bits-per-sample")) bitDepth = format.getInteger("bits-per-sample")
+                            break
+                        } else if (video) {
+                            if (trkMime.startsWith("video/")) {
+                                if (format.containsKey(MediaFormat.KEY_FRAME_RATE)) {
+                                    frameRate = try { format.getFloat(MediaFormat.KEY_FRAME_RATE) } catch (_: Exception) { format.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() }
+                                }
+                                if (format.containsKey(MediaFormat.KEY_BIT_RATE)) videoBitrate = format.getInteger(MediaFormat.KEY_BIT_RATE).toLong()
+                                if (videoCodec.isNullOrEmpty()) videoCodec = trkMime.removePrefix("video/")
+                            } else if (trkMime.startsWith("audio/")) {
+                                if (format.containsKey(MediaFormat.KEY_BIT_RATE)) audioBitrate = format.getInteger(MediaFormat.KEY_BIT_RATE).toLong()
+                                if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) audioChannels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+        return FileProbe(file, insights, sampleRate, audioChannels, bitDepth, audioBitrate, frameRate, videoBitrate, videoCodec)
+    }
+
     fun openDetailsSubmenu(
         activity: ChatActivity,
         popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
@@ -71,10 +128,33 @@ object MessageDetailsHelper {
         val swb = ItemOptions.swipeback(popupLayout, rp)
         swb.setMinWidth(minWidthDp)
 
-        val sections = buildOrderedDetailItems(activity, message)
-        sections.forEachIndexed { idx, items ->
-            for (item in items) addItemView(context, activity, swb.linearLayout, swipeBack, item, rp, minWidthDp)
-            if (idx < sections.lastIndex) addGap(context, swb.linearLayout)
+        fun populate(sections: List<List<DetailItem>>) {
+            swb.linearLayout.removeAllViews()
+            sections.forEachIndexed { idx, items ->
+                for (item in items) addItemView(context, activity, swb.linearLayout, swipeBack, item, rp, minWidthDp)
+                if (idx < sections.lastIndex) addGap(context, swb.linearLayout)
+            }
+        }
+
+        val owner = message.messageOwner
+        val media = owner?.let { MessageObject.getMedia(it) }
+        val doc = message.document ?: media?.document
+        val mime = (message.mimeType?.takeIf { it.isNotBlank() } ?: doc?.mime_type).orEmpty().lowercase(Locale.US)
+        val audio = message.isVoice || message.isMusic
+        val video = message.isVideo || message.isRoundVideo || message.isGif
+        val attachment = media?.document != null || media?.photo != null
+        val localFile = owner?.let { resolveLocalFile(activity.currentAccount, it) }
+
+        populate(buildOrderedDetailItems(activity, message, localFile, null))
+
+        if (localFile != null && (attachment || audio || video)) {
+            Utilities.globalQueue.postRunnable {
+                val probe = probeFile(localFile, mime, audio, video)
+                AndroidUtilities.runOnUIThread {
+                    if (!popupLayout.isAttachedToWindow) return@runOnUIThread
+                    populate(buildOrderedDetailItems(activity, message, localFile, probe))
+                }
+            }
         }
 
         val rootLayout = object : LinearLayout(context) {
@@ -316,6 +396,8 @@ object MessageDetailsHelper {
     private fun buildOrderedDetailItems(
         activity: ChatActivity,
         messageObject: MessageObject,
+        preResolvedFile: File? = null,
+        probe: FileProbe? = null,
     ): List<List<DetailItem>> {
         val owner = messageObject.messageOwner ?: return emptyList()
         val headerItems = mutableListOf<DetailItem>()
@@ -408,8 +490,7 @@ object MessageDetailsHelper {
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailAutoDelete), formatDate(autoDeleteAt), R.drawable.msg_autodelete))
         }
 
-        val localFile = FileLoader.getInstance(activity.currentAccount).getPathToMessage(owner)?.takeIf { it.isFile }
-            ?: owner.attachPath?.takeIf { it.isNotEmpty() }?.let { File(it) }?.takeIf { it.isFile }
+        val localFile = preResolvedFile ?: resolveLocalFile(activity.currentAccount, owner)
         val filePath = localFile?.absolutePath
         val streamSize = localFile?.length() ?: 0L
         val docSize = (doc?.size ?: messageObject.size).takeIf { it > 0 } ?: streamSize
@@ -424,14 +505,14 @@ object MessageDetailsHelper {
         val audio = messageObject.isVoice || messageObject.isMusic
         val video = messageObject.isVideo || messageObject.isRoundVideo || messageObject.isGif
         val attachment = media?.document != null || media?.photo != null
-        val tags = if (localFile != null && (attachment || audio || video)) MediaInsights(localFile, mime, audio, video) else null
+        val tags = probe?.insights
 
         when {
             audio -> {
-                extractAudioMiddleItems(middleItems, messageObject, doc, filePath, streamSize, docSize, mime, tags)
+                extractAudioMiddleItems(middleItems, messageObject, doc, filePath, streamSize, docSize, mime, probe)
             }
             video -> {
-                extractVideoMiddleItems(middleItems, messageObject, doc, filePath, mime, tags)
+                extractVideoMiddleItems(middleItems, messageObject, doc, filePath, mime, probe)
             }
             messageObject.isSticker || hasSticker -> {
                 extractStickerMiddleItems(middleItems, messageObject, doc, isCustomEmoji, associatedEmoji, isAdaptiveTextColor, filePath, mime)
@@ -514,8 +595,9 @@ object MessageDetailsHelper {
         streamSize: Long,
         totalSize: Long,
         mime: String,
-        tags: MediaInsights?,
+        probe: FileProbe?,
     ) {
+        val tags = probe?.insights
         val typeStr = LocaleController.getString(if (msgObj.isVoice) R.string.InuMsgDetailVoiceNote else R.string.InuMsgDetailMusicTrack)
         items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailAudioType), typeStr, R.drawable.msg_tone_on))
         addMimeAndPath(items, mime, filePath)
@@ -535,27 +617,10 @@ object MessageDetailsHelper {
             }
         }
 
-        var sampleRate = tags?.sampleRate ?: 0
-        var audioChannels = 0
-        var bitDepth = tags?.bitDepth ?: 0
-        var audioBitrate = tags?.audioBitrate ?: 0L
-
-        if (!filePath.isNullOrEmpty()) {
-            try {
-                withExtractor(filePath) { extractor ->
-                    for (i in 0 until extractor.trackCount) {
-                        val format = extractor.getTrackFormat(i)
-                        if (format.getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")) {
-                            if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                            if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) audioChannels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                            if (format.containsKey(MediaFormat.KEY_BIT_RATE)) audioBitrate = format.getInteger(MediaFormat.KEY_BIT_RATE).toLong()
-                            if (format.containsKey("bits-per-sample")) bitDepth = format.getInteger("bits-per-sample")
-                            break
-                        }
-                    }
-                }
-            } catch (_: Exception) {}
-        }
+        val sampleRate = probe?.audioSampleRate ?: 0
+        val audioChannels = probe?.audioChannels ?: 0
+        val bitDepth = probe?.audioBitDepth ?: 0
+        var audioBitrate = probe?.audioBitrate ?: 0L
 
         fun trackField(label: Int, fileLabel: Int, icon: Int, attribute: String?, tag: String?) {
             val value = attribute?.trim()?.takeIf { it.isNotEmpty() } ?: tag ?: return
@@ -604,8 +669,9 @@ object MessageDetailsHelper {
         doc: TLRPC.Document?,
         filePath: String?,
         mime: String,
-        tags: MediaInsights?,
+        probe: FileProbe?,
     ) {
+        val tags = probe?.insights
         val vtype = LocaleController.getString(
             when {
                 msgObj.isRoundVideo -> R.string.InuMsgDetailVideoRound
@@ -633,31 +699,11 @@ object MessageDetailsHelper {
             }
         }
 
-        var frameRate = 0f
-        var videoBitrate = 0L
-        var audioBitrate = 0L
-        var audioChannels = 0
-
-        if (!filePath.isNullOrEmpty()) {
-            try {
-                withExtractor(filePath) { extractor ->
-                    for (i in 0 until extractor.trackCount) {
-                        val format = extractor.getTrackFormat(i)
-                        val trkMime = format.getString(MediaFormat.KEY_MIME).orEmpty()
-                        if (trkMime.startsWith("video/")) {
-                            if (format.containsKey(MediaFormat.KEY_FRAME_RATE)) {
-                                frameRate = try { format.getFloat(MediaFormat.KEY_FRAME_RATE) } catch (_: Exception) { format.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() }
-                            }
-                            if (format.containsKey(MediaFormat.KEY_BIT_RATE)) videoBitrate = format.getInteger(MediaFormat.KEY_BIT_RATE).toLong()
-                            if (videoCodec.isNullOrEmpty()) videoCodec = trkMime.removePrefix("video/")
-                        } else if (trkMime.startsWith("audio/")) {
-                            if (format.containsKey(MediaFormat.KEY_BIT_RATE)) audioBitrate = format.getInteger(MediaFormat.KEY_BIT_RATE).toLong()
-                            if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) audioChannels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                        }
-                    }
-                }
-            } catch (_: Exception) {}
-        }
+        val frameRate = probe?.videoFrameRate ?: 0f
+        var videoBitrate = probe?.videoBitrate ?: 0L
+        val audioBitrate = probe?.audioBitrate ?: 0L
+        val audioChannels = probe?.audioChannels ?: 0
+        if (videoCodec.isNullOrEmpty()) videoCodec = probe?.videoCodec
 
         addResolution(items, width, height)
 

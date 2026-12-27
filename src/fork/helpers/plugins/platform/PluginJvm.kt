@@ -142,6 +142,7 @@ object PluginJvm : SessionResource {
 
     internal class Session(val session: PluginSession, private val screen: AppScreen) :
         JvmListener, ValueBridge {
+        private val stateLock = Any()
         private val nextTicket = AtomicLong(1)
         private val loaders = ArrayList<ClassLoader>()
         private var dexCount = 0
@@ -178,7 +179,7 @@ object PluginJvm : SessionResource {
             OP_PREPARE_CLASS -> prepareClass(name, args)
             OP_LOAD_CLASS -> loadPreparedClass(target, args)
             OP_CANCEL_CLASS -> {
-                pendingClasses.remove(target)?.close()
+                synchronized(stateLock) { pendingClasses.remove(target) }?.close()
                 PluginWire.encodeNull()
             }
             OP_ROUTINE -> createRoutine(name, args)
@@ -200,8 +201,10 @@ object PluginJvm : SessionResource {
         }
 
         private fun prepareClass(name: String, args: Array<String>): String {
-            if (definedClasses.size + pendingClasses.size >= 128) refuse("quota-exceeded", "defineClass: at most 128 classes per engine")
-            val previousLoaders = loaders.toList()
+            val previousLoaders = synchronized(stateLock) {
+                if (definedClasses.size + pendingClasses.size >= 128) refuse("quota-exceeded", "defineClass: at most 128 classes per engine")
+                loaders.toList()
+            }
             val parent = object : ClassLoader(PluginJvm::class.java.classLoader) {
                 override fun loadClass(name: String, resolve: Boolean): Class<*> =
                     ownXposedClass(previousLoaders, name) ?: super.loadClass(name, resolve)
@@ -236,18 +239,33 @@ object PluginJvm : SessionResource {
                 prepared.close()
                 refuse("quota-exceeded", "defineClass: normalized metadata exceeds 1 MB")
             }
-            pendingClasses[ticket] = prepared
+            synchronized(stateLock) {
+                if (!live) {
+                    prepared.close()
+                    expired()
+                }
+                pendingClasses[ticket] = prepared
+            }
             return PluginWire.encodeString(metadata)
         }
 
         private fun loadPreparedClass(target: Long, args: Array<String>): String {
-            val prepared = pendingClasses.remove(target) ?: expired()
+            val prepared = synchronized(stateLock) { pendingClasses.remove(target) } ?: expired()
             try {
                 require(args.size == 1) { "expected class DEX bytes" }
                 val bytes = decodeArg(args[0]) as? ByteArray ?: throw IllegalArgumentException("expected class DEX bytes")
                 val defined = prepared.load(bytes)
-                definedClasses.add(defined)
-                loaders.add(defined.type.classLoader!!)
+                val accepted = synchronized(stateLock) {
+                    if (!live) false else {
+                        definedClasses.add(defined)
+                        defined.type.classLoader?.let { loaders.add(it) }
+                        true
+                    }
+                }
+                if (!accepted) {
+                    defined.close()
+                    expired()
+                }
                 return encodeValue(defined.type)
             } catch (error: Throwable) {
                 prepared.close()
@@ -259,14 +277,25 @@ object PluginJvm : SessionResource {
 
         fun close() {
             live = false
-            definedClasses.forEach { it.close() }
-            definedClasses.clear()
-            pendingClasses.values.forEach { it.close() }
-            pendingClasses.clear()
-            for (routine in routinees) routine.get()?.close()
-            routinees.clear()
+            val closedDefined: List<PluginJvmClass.Definition>
+            val closedPending: List<PluginJvmClass.Prepared>
+            val closedRoutinees: List<java.lang.ref.WeakReference<PluginJvmRoutine>>
+            val closedLoaders: List<ClassLoader>
+            synchronized(stateLock) {
+                closedDefined = ArrayList(definedClasses)
+                definedClasses.clear()
+                closedPending = ArrayList(pendingClasses.values)
+                pendingClasses.clear()
+                closedRoutinees = ArrayList(routinees)
+                routinees.clear()
+                closedLoaders = ArrayList(loaders)
+                loaders.clear()
+            }
+            closedDefined.forEach { it.close() }
+            closedPending.forEach { it.close() }
+            for (routine in closedRoutinees) routine.get()?.close()
+            PluginJvmReflection.evictClassLoaders(closedLoaders)
             session.engine.jvmCloseHandles()
-            loaders.clear()
         }
 
         override fun jvmResolve(target: Any, name: String, mode: Int): Array<Any?> = try {
@@ -446,8 +475,9 @@ object PluginJvm : SessionResource {
         }
 
         private fun classFor(name: String): Class<*> {
-            ownXposedClass(loaders, name)?.let { return it }
-            for (loader in loaders) {
+            val currentLoaders = synchronized(stateLock) { loaders.toList() }
+            ownXposedClass(currentLoaders, name)?.let { return it }
+            for (loader in currentLoaders) {
                 runCatching { return Class.forName(name, false, loader) }
             }
             return try {
@@ -657,8 +687,10 @@ object PluginJvm : SessionResource {
         }
 
         private fun createRoutine(definition: String, args: Array<String>, hookMode: Boolean = false): String {
-            routinees.removeAll { it.get() == null }
-            if (routinees.size >= 512) refuse("quota-exceeded", "routine: at most 512 live routinees")
+            synchronized(stateLock) {
+                routinees.removeAll { it.get() == null }
+                if (routinees.size >= 512) refuse("quota-exceeded", "routine: at most 512 live routinees")
+            }
             val values = args.map {
                 val v = decodeArg(it)
                 if (v is ByteArray) v.copyOf() else v
@@ -668,7 +700,16 @@ object PluginJvm : SessionResource {
             } catch (e: Exception) {
                 refuse("invalid-argument", "routine: ${e.message}")
             }
-            routinees.add(java.lang.ref.WeakReference(routine))
+            val accepted = synchronized(stateLock) {
+                if (!live) false else {
+                    routinees.add(java.lang.ref.WeakReference(routine))
+                    true
+                }
+            }
+            if (!accepted) {
+                routine.close()
+                expired()
+            }
             return mint(if (hookMode) PluginXposedRoutine(routine) else routine, KIND_OBJECT)
         }
 
@@ -696,7 +737,11 @@ object PluginJvm : SessionResource {
                     )
                 )
             }
-            loaders.add(PluginDexLoader(file.absolutePath, PluginJvm::class.java.classLoader))
+            val dexLoader = PluginDexLoader(file.absolutePath, PluginJvm::class.java.classLoader)
+            synchronized(stateLock) {
+                if (!live) expired()
+                loaders.add(dexLoader)
+            }
             return PluginWire.encodeNull()
         }
 

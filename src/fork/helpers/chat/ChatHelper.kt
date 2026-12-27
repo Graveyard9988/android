@@ -640,6 +640,9 @@ object ChatHelper {
         desu.inugram.helpers.translate.engine.TranslationQueue.cancel(activity.currentAccount, activity.dialogId, includeDrafts = true)
         desu.inugram.helpers.translate.engine.EntinyTranslate.resetDialog(activity.currentAccount, activity.dialogId)
         ChatActionsHelper.onFragmentDestroy(activity)
+        // #if PLUGINS
+        ChatMessageMenuHelper.onFragmentDestroy(activity)
+        // #endif
         TranslateHelper.resetForDialog(activity.currentAccount, activity.dialogId)
         TypingSpoofHelper.stop(activity.currentAccount, activity.dialogId)
         activity.chatAdapter?.let(BlockedMessagesHelper::releaseVisibleState)

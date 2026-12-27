@@ -481,12 +481,20 @@ object BlockedMessagesHelper {
 
                 val hiddenGroups = HashSet<Long>()
                 if (top.groupId != 0L) hiddenGroups.add(top.groupId)
-                val visible = candidates.mapNotNull { candidate ->
+                var visible: MessageObject? = null
+                for (candidate in candidates) {
+                    val groupId = candidate.grouped_id
+                    if (visible != null && (visible.groupId == 0L || visible.groupId != groupId)) break
+                    if (groupId != 0L && groupId in hiddenGroups) continue
                     val message = MessageObject(account, candidate, false, true)
-                    if (!shouldHide(message)) return@mapNotNull message
-                    if (message.groupId != 0L) hiddenGroups.add(message.groupId)
-                    null
-                }.firstOrNull { it.groupId !in hiddenGroups }
+                    if (!shouldHide(message)) {
+                        if (visible == null) visible = message
+                        if (message.groupId == 0L) break
+                    } else if (message.groupId != 0L) {
+                        hiddenGroups.add(message.groupId)
+                        if (visible?.groupId == message.groupId) visible = null
+                    }
+                }
                 val cached = synchronized(lastVisible) { lastVisible[key] }
                 val validCache = cached?.takeIf { it.id < top.id && it.groupId !in hiddenGroups && !shouldHide(it) }
                 if (visible != null && (validCache == null || visible.id > validCache.id)) {

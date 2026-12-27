@@ -37,6 +37,10 @@ object UpdateHelper {
         true to Regex("^entinygram(?:-beta)?-plugins-(arm64|armeabi-v7a)-(.+)-(\\d+)\\.apk$"),
     )
 
+    private val deviceAbi: String by lazy {
+        if ("arm64-v8a" in Build.SUPPORTED_64_BIT_ABIS) "arm64" else "armeabi-v7a"
+    }
+
     @Volatile
     private var resolvedChannelId: Long? = null
 
@@ -92,6 +96,7 @@ object UpdateHelper {
     @Volatile
     private var pendingSourceMessage: TLRPC.Message? = null
 
+    @Volatile
     private var downloadGeneration = 0L
     @Volatile var isPendingStart: Boolean = false
         private set
@@ -290,7 +295,7 @@ object UpdateHelper {
     fun getCompletedApkFile(): File? {
         val doc = SharedConfig.pendingAppUpdate?.document ?: return null
         if (isDownloading()) return null
-        val file = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(doc, true)
+        val file = FileLoader.getInstance(downloadAccount).getPathToAttach(doc, true)
         return file?.takeIf { it.isFile && it.length() > 0 && (doc.size <= 0 || it.length() == doc.size) }
     }
 
@@ -313,14 +318,17 @@ object UpdateHelper {
             callback?.invoke(CheckResult.Error("resolve backoff"))
             return
         }
-        if (inflight && now - inflightSince in 0L until INFLIGHT_TIMEOUT_MS) {
-            if (callback != null) {
-                synchronized(queuedCallbacks) { queuedCallbacks.add(callback) }
+        val alreadyRunning = synchronized(queuedCallbacks) {
+            if (inflight && now - inflightSince in 0L until INFLIGHT_TIMEOUT_MS) {
+                if (callback != null) queuedCallbacks.add(callback)
+                true
+            } else {
+                inflight = true
+                inflightSince = now
+                false
             }
-            return
         }
-        inflight = true
-        inflightSince = now
+        if (alreadyRunning) return
         MessagesController.getInstance(account).userNameResolver.resolve(USERNAME) { peerId ->
             if (isInvalidPeer(peerId)) {
                 lastResolveFailureMs = System.currentTimeMillis()
@@ -341,7 +349,7 @@ object UpdateHelper {
             return
         }
         val plugins = BuildConfig.INU_PLUGINLESS
-        val abi = if ("arm64-v8a" in Build.SUPPORTED_64_BIT_ABIS) "arm64" else "armeabi-v7a"
+        val abi = deviceAbi
         MessagesController.getInstance(account).userNameResolver.resolve(USERNAME) { peerId ->
             AndroidUtilities.runOnUIThread {
                 if (peerId == null || peerId >= 0L) {
@@ -406,7 +414,7 @@ object UpdateHelper {
         peerId: Long,
         tag: String,
         plugins: Boolean = !BuildConfig.INU_PLUGINLESS && !BuildConfig.INU_EXTERNAL_ENGINES,
-        abi: String = "arm64",
+        abi: String = deviceAbi,
         callback: (List<TLRPC.Message>, String?) -> Unit,
     ) {
         val mc = MessagesController.getInstance(account)
@@ -508,13 +516,13 @@ object UpdateHelper {
         withChangelog(msg, info, updateObj, isBeta) { finish(callback, CheckResult.Updated(updateObj)) }
     }
 
+    @JvmOverloads
     @JvmStatic
-    fun onNewMessage(msg: TLRPC.Message) {
+    fun onNewMessage(msg: TLRPC.Message, account: Int = UserConfig.selectedAccount) {
         if (!InuConfig.UPDATES_ENABLED.value || BuildConfig.INU_BUILD_TYPE == "debug") return
         val channelId = resolvedChannelId ?: run { check(null); return }
         if (msg.peer_id?.channel_id != channelId) return
         if (msg.rich_message != null) {
-            val account = UserConfig.selectedAccount
             AndroidUtilities.runOnUIThread {
                 if (msg.rich_message?.part == true) {
                     loadRichMessage(account, msg.id) { full -> if (full != null) handleLiveCandidate(full, postTags(full)) }
@@ -739,11 +747,11 @@ object UpdateHelper {
     }
 
     private fun finish(callback: ((CheckResult) -> Unit)?, result: CheckResult) {
-        inflight = false
         if (result is CheckResult.UpToDate || result is CheckResult.Updated) {
             InuConfig.UPDATE_LAST_CHECK_MS.value = System.currentTimeMillis()
         }
         val queued = synchronized(queuedCallbacks) {
+            inflight = false
             if (queuedCallbacks.isEmpty()) null
             else ArrayList(queuedCallbacks).also { queuedCallbacks.clear() }
         }
@@ -757,7 +765,7 @@ object UpdateHelper {
     private fun extractApkInfo(
         msg: TLRPC.Message,
         plugins: Boolean = !BuildConfig.INU_PLUGINLESS && !BuildConfig.INU_EXTERNAL_ENGINES,
-        abi: String = "arm64",
+        abi: String = deviceAbi,
     ): ApkInfo? {
         val apkName = apkNames.getValue(plugins)
         fun match(doc: TLRPC.Document): ApkInfo? {

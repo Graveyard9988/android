@@ -5,7 +5,7 @@ import org.telegram.messenger.MessagesStorage
 
 // entiny: bump VERSION after any change; new columns go last, nullable or with a constant default; a changed index takes a new name and the old one goes to REMOVED_INDEXES
 object EntinyDatabase {
-    private const val VERSION = "34"
+    private const val VERSION = "35"
 
     private val TABLES = mapOf(
         "inu_kv" to listOf("key TEXT PRIMARY KEY", "value TEXT"),
@@ -63,13 +63,20 @@ object EntinyDatabase {
         "idx_inu_edit_history_archived_at ON inu_edit_history(archived_at)",
         "idx_inu_edit_history_media ON inu_edit_history(media_path)",
         "idx_inu_recent_dialogs_opened ON inu_recent_dialogs(opened_at)",
-        "idx_inu_contact_changes_user ON inu_contact_changes(user_id)",
-        "idx_inu_presence_logs_user ON inu_presence_logs(user_id)",
+        "idx_inu_bookmarks_added ON inu_bookmarks(added_at, msg_id)",
+        "idx_inu_contact_changes_user_date ON inu_contact_changes(user_id, date DESC)",
+        "idx_inu_presence_logs_user_ts ON inu_presence_logs(user_id, timestamp DESC)",
         "idx_inu_presence_logs_ts ON inu_presence_logs(timestamp)",
     )
 
     private val REMOVED_TABLES = listOf("inu_deleted_reactions", "inu_feed_cache", "inu_last_seen", "inu_preserved_messages")
-    private val REMOVED_INDEXES = listOf("idx_inu_deleted_messages_dialog", "idx_inu_edit_history", "idx_inu_edit_history_revision")
+    private val REMOVED_INDEXES = listOf(
+        "idx_inu_deleted_messages_dialog",
+        "idx_inu_edit_history",
+        "idx_inu_edit_history_revision",
+        "idx_inu_contact_changes_user",
+        "idx_inu_presence_logs_user",
+    )
 
     fun sync(storage: MessagesStorage) {
         val db = storage.database
@@ -77,15 +84,15 @@ object EntinyDatabase {
         val previous = InuDatabaseHelper.readKv(db, "version")
         if (previous == VERSION) return
 
-        addEditHistoryId(db)
-        for ((table, definitions) in TABLES) syncTable(db, table, definitions)
-        INDEXES.forEach { db.exec("CREATE INDEX IF NOT EXISTS $it") }
-        REMOVED_TABLES.forEach { db.exec("DROP TABLE IF EXISTS $it") }
-        REMOVED_INDEXES.forEach { db.exec("DROP INDEX IF EXISTS $it") }
-        db.exec("UPDATE inu_deleted_messages SET deleted_at = date WHERE deleted_at IS NULL")
-        db.exec("UPDATE inu_edit_history SET archived_at = date WHERE archived_at IS NULL")
-
         db.savepoint {
+            addEditHistoryId(db)
+            for ((table, definitions) in TABLES) syncTable(db, table, definitions)
+            INDEXES.forEach { db.exec("CREATE INDEX IF NOT EXISTS $it") }
+            REMOVED_TABLES.forEach { db.exec("DROP TABLE IF EXISTS $it") }
+            REMOVED_INDEXES.forEach { db.exec("DROP INDEX IF EXISTS $it") }
+            db.exec("UPDATE inu_deleted_messages SET deleted_at = date WHERE deleted_at IS NULL")
+            db.exec("UPDATE inu_edit_history SET archived_at = date WHERE archived_at IS NULL")
+
             if (previous != null && (previous.toIntOrNull() ?: 0) < 33) {
                 refetchMisplacedMessages(db, "uid", "messages_v2", "messages_holes", "media_v4", "media_holes_v2")
                 refetchMisplacedMessages(db, "uid, topic_id", "messages_topics", "messages_holes_topics", "media_topics", "media_holes_topics")

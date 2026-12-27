@@ -10,8 +10,8 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
-import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
+import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
 import java.io.File
@@ -26,9 +26,9 @@ object ArchiveExportHelper {
 
     fun export(fragment: BaseFragment) {
         val filesDir = fragment.parentActivity?.filesDir ?: return
-        val storage = MessagesStorage.getInstance(fragment.currentAccount)
-        storage.storageQueue.postRunnable {
-            val result = runCatching { ArchiveDatabase.read(fragment.currentAccount) { write(filesDir, it) } }.onFailure { FileLog.e(it) }
+        val account = fragment.currentAccount
+        Utilities.globalQueue.postRunnable {
+            val result = runCatching { ArchiveDatabase.read(account) { write(filesDir, it) } }.onFailure { FileLog.e(it) }
             AndroidUtilities.runOnUIThread { finish(fragment, result.getOrNull()?.first, result.getOrNull()?.second ?: 0, result.isFailure) }
         }
     }

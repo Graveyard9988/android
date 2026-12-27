@@ -343,10 +343,11 @@ internal object ChatMessageMenuHelper {
     // #if PLUGINS
     // entiny: per-menu state so a late plugin render cannot clobber a newer menu
     private class MessageMenu(
-        val activity: ChatActivity,
+        activity: ChatActivity,
         val surface: ActionSurface,
         val registered: Map<ActionKey, RegisteredActionRow>,
     ) {
+        val activityRef = java.lang.ref.WeakReference(activity)
         var rows: List<ActionRow> = emptyList()
         val cells = HashMap<Int, ActionBarMenuSubItem>()
         var actionsCell: ActionBarMenuSubItem? = null
@@ -355,6 +356,10 @@ internal object ChatMessageMenuHelper {
     }
 
     private var messageMenu: MessageMenu? = null
+
+    fun onFragmentDestroy(activity: ChatActivity) {
+        if (messageMenu?.activityRef?.get() === activity) messageMenu = null
+    }
 
     private fun reservePluginItems(
         items: ArrayList<CharSequence>,
@@ -445,7 +450,7 @@ internal object ChatMessageMenuHelper {
             return
         }
         PluginIcons.setIcon(cell, row.text, row.icon, row.owner, R.drawable.msg_settings_old)
-        PluginActions.bindSecondaryCallback(cell, row, menu.surface) { menu.activity.closeMenu() }
+        PluginActions.bindSecondaryCallback(cell, row, menu.surface) { menu.activityRef.get()?.closeMenu() }
     }
 
     private fun bindActionsCell(menu: MessageMenu, cell: ActionBarMenuSubItem) {
@@ -454,7 +459,7 @@ internal object ChatMessageMenuHelper {
         if (lone != null && !PluginActions.isPinned(lone.key)) {
             PluginIcons.setIcon(cell, lone.text, lone.icon, lone.owner, R.drawable.msg_settings_old)
             cell.setRightIcon(0)
-            PluginActions.bindSecondaryCallback(cell, lone, menu.surface) { menu.activity.closeMenu() }
+            PluginActions.bindSecondaryCallback(cell, lone, menu.surface) { menu.activityRef.get()?.closeMenu() }
         } else if (PluginActions.getSubmenuRows(PluginActions.KIND_MESSAGE, enabled).isEmpty()) {
             cell.visibility = View.GONE
         }

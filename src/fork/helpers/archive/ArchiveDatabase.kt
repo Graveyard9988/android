@@ -55,6 +55,8 @@ object ArchiveDatabase {
         "INSERT INTO entiny_files(key, path, state, used_at) SELECT file_key, file_key, ${ArchiveFiles.LEGACY}, MAX(t) FROM (" +
             "SELECT file_key, COALESCE(deleted_at, date, 0) AS t FROM entiny_deleted WHERE file_key IS NOT NULL UNION ALL " +
             "SELECT file_key, COALESCE(archived_at, date, 0) FROM entiny_edits WHERE file_key IS NOT NULL) GROUP BY file_key",
+    ), listOf(
+        "CREATE INDEX IF NOT EXISTS idx_entiny_files_source ON entiny_files(source) WHERE source IS NOT NULL",
     ))
     private val VERSION = MIGRATIONS.size
 

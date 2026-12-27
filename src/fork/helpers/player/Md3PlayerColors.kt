@@ -107,18 +107,27 @@ class Md3PlayerColors private constructor(val dark: Boolean, private val c: IntA
 
         fun sample(bitmap: Bitmap?): Bitmap? {
             if (bitmap == null || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return null
+            var copied: Bitmap? = null
             return try {
                 var source: Bitmap = bitmap
                 if (Build.VERSION.SDK_INT >= 26 && bitmap.config == Bitmap.Config.HARDWARE) {
                     source = bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: return null
+                    copied = source
                 }
                 val k = min(1f, 112f / max(source.width, source.height))
                 val w = max(1, (source.width * k).roundToInt())
                 val h = max(1, (source.height * k).roundToInt())
                 val small = Bitmap.createScaledBitmap(source, w, h, true)
-                if (small === source) source.copy(Bitmap.Config.ARGB_8888, false) else small
+                val result = if (small === source) {
+                    if (copied != null) copied.also { copied = null } else source.copy(Bitmap.Config.ARGB_8888, false)
+                } else {
+                    small
+                }
+                result
             } catch (e: Throwable) {
                 null
+            } finally {
+                copied?.recycle()
             }
         }
 
@@ -205,7 +214,11 @@ object Md3PlayerArt {
         val sample = Md3PlayerColors.sample(bitmap) ?: return
         pending.add(key to callback)
         Utilities.globalQueue.postRunnable {
-            val seed = Md3PlayerColors.seedFromSample(sample, fallback)
+            val seed = try {
+                Md3PlayerColors.seedFromSample(sample, fallback)
+            } finally {
+                sample.recycle()
+            }
             AndroidUtilities.runOnUIThread {
                 seeds.put(key, seed)
                 for (i in pending.indices.reversed()) {

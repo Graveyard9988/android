@@ -4,14 +4,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.TypedValue
 import android.widget.TextView
+import desu.inugram.helpers.translate.TranslateHelper
 import desu.inugram.helpers.translate.TranslationProviderHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Components.TranslateAlert2
-import org.telegram.ui.RestrictedLanguagesSelectActivity
 
 @SuppressLint("ViewConstructor")
 class ChangelogView(
@@ -55,7 +54,7 @@ class ChangelogView(
     }
 
     private fun maybeTranslate() {
-        if (!showTranslation || loading || translated != null) return
+        if (!showTranslation || loading || translated != null || !canTranslate(sourceLanguage)) return
         loading = true
         render()
         translate(account, lines, sourceLanguage) {
@@ -71,11 +70,10 @@ class ChangelogView(
 
         private val cache = HashMap<List<String>, List<String>>()
 
-        private fun getTargetLanguage(): String = TranslateController.normalizeLanguage(TranslateAlert2.getToLanguage())
+        private fun getTargetLanguage(): String = TranslateController.normalizeLanguage(TranslateHelper.currentTargetLanguage())
 
         fun canTranslate(sourceLanguage: String): Boolean =
-            getTargetLanguage().substringBefore('-') != sourceLanguage &&
-                sourceLanguage !in RestrictedLanguagesSelectActivity.getRestrictedLanguages()
+            getTargetLanguage().substringBefore('-') != sourceLanguage
 
         private fun translate(account: Int, lines: List<String>, sourceLanguage: String, callback: (List<String>?) -> Unit) {
             val language = getTargetLanguage()

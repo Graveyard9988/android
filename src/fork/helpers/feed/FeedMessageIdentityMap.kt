@@ -10,6 +10,7 @@ internal class FeedMessageIdentityMap {
     private val realIdsByGeneratedId = ConcurrentHashMap<Int, MessageCompositeID>()
     private val messagesByRealId = HashMap<MessageCompositeID, MessageObject>()
     private val primaryByGroup = HashMap<GroupKey, MessageObject>()
+    private val groupMembers = HashMap<GroupKey, ArrayList<MessageObject>>()
     private val localGroupIds = HashMap<GroupKey, Long>()
 
     private var lastGeneratedId = FIRST_GENERATED_ID
@@ -50,15 +51,17 @@ internal class FeedMessageIdentityMap {
     }
 
     private fun promoteReplacementPrimary(groupKey: GroupKey, removed: MessageObject) {
+        val members = groupMembers[groupKey]
+        if (members != null) {
+            members.remove(removed)
+            if (members.isEmpty()) groupMembers.remove(groupKey)
+        }
         if (primaryByGroup[groupKey] !== removed) return
         primaryByGroup.remove(groupKey)
         var best: MessageObject? = null
-        for (candidate in messagesByRealId.values) {
-            if (candidate.dialogId == groupKey.dialogId &&
-                candidate.messageOwner.grouped_id == groupKey.groupedId &&
-                candidate.hasValidGroupId()
-            ) {
-                if (best == null || candidate.realId > best.realId) {
+        if (members != null) {
+            for (candidate in members) {
+                if (candidate.hasValidGroupId() && (best == null || candidate.realId > best.realId)) {
                     best = candidate
                 }
             }
@@ -76,6 +79,7 @@ internal class FeedMessageIdentityMap {
         realIdsByGeneratedId.clear()
         messagesByRealId.clear()
         primaryByGroup.clear()
+        groupMembers.clear()
         localGroupIds.clear()
         lastGeneratedId = FIRST_GENERATED_ID
         nextLocalGroupId = FIRST_LOCAL_GROUP_ID
@@ -126,6 +130,10 @@ internal class FeedMessageIdentityMap {
         } else {
             updatePrimaryGroupFlag(messageObject, compositeId.dialogId, realId)
             messagesByRealId[compositeId] = messageObject
+            if (messageObject.messageOwner.grouped_id != 0L) {
+                val groupKey = GroupKey(compositeId.dialogId, messageObject.messageOwner.grouped_id)
+                groupMembers.getOrPut(groupKey) { ArrayList(2) }.add(messageObject)
+            }
             added = true
         }
 
@@ -152,9 +160,12 @@ internal class FeedMessageIdentityMap {
         realIdsByGeneratedId[messageObject.id] = compositeId
         assignLocalGroupId(messageObject, compositeId.dialogId)
         val previous = messagesByRealId.put(compositeId, messageObject)
-        if (messageObject.hasValidGroupId()) {
+        if (messageObject.messageOwner.grouped_id != 0L) {
             val groupKey = GroupKey(compositeId.dialogId, messageObject.messageOwner.grouped_id)
-            if (previous != null && primaryByGroup[groupKey] === previous) {
+            val members = groupMembers.getOrPut(groupKey) { ArrayList(2) }
+            if (previous != null) members.remove(previous)
+            members.add(messageObject)
+            if (messageObject.hasValidGroupId() && previous != null && primaryByGroup[groupKey] === previous) {
                 messageObject.isPrimaryGroupMessage = true
                 primaryByGroup[groupKey] = messageObject
             }

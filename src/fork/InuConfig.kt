@@ -58,11 +58,10 @@ object InuConfig {
         FontConfig.register() // entiny: ensure config items register before load
         ReleaseDefaultsFreeze.applyIfNeeded(context, prefs)
         if (!prefs.contains(HIDE_DIALOGS_MENU.key) && (prefs.contains("drawer_keep_options_menu") || prefs.contains(NAVIGATION_DRAWER.key))) {
-            val old = prefs.all
-            val hidden = old[NAVIGATION_DRAWER.key] == true && old["drawer_keep_options_menu"] != true
+            val hidden = prefs.getBoolean(NAVIGATION_DRAWER.key, false) && !prefs.getBoolean("drawer_keep_options_menu", false)
             prefs.edit { putBoolean(HIDE_DIALOGS_MENU.key, hidden).remove("drawer_keep_options_menu") }
         }
-        if (prefs.all["streamer_mode"] == true) {
+        if (prefs.getBoolean("streamer_mode", false)) {
             prefs.edit {
                 putBoolean(HIDE_MY_PHONE_NUMBER.key, true)
                 putBoolean(HIDE_OTHER_PHONE_NUMBERS.key, true)
@@ -508,7 +507,7 @@ object InuConfig {
     @JvmField val CONFIRM_SEND_GIF = flag("confirm_send_gif")
     @JvmField val HIDE_BOT_WEBVIEW_DIALOGS = flag("hide_bot_webview_dialogs")
     @JvmField val HIDE_AI_EDITOR = flag("hide_ai_editor")
-    @JvmField val AI_CHAT_ACTIVE_PROVIDER = intFlag("ai_chat_active_provider", TRANSCRIBE_PROVIDER_GEMINI)
+    @JvmField val AI_CHAT_ACTIVE_PROVIDER = intFlag("ai_chat_active_provider", TRANSCRIBE_PROVIDER_GEMINI, exportable = false)
     @JvmField val AI_PROVIDERS = strFlag("ai_providers", "", exportable = false)
     @JvmField val AI_CHAT_PROVIDER_ID = strFlag("ai_chat_provider_id", "", exportable = false)
     @JvmField val AI_VOICE_PROVIDER_ID = strFlag("ai_voice_provider_id", "", exportable = false)
@@ -549,7 +548,7 @@ object InuConfig {
     const val AI_PROVIDER_OPENROUTER = 5
 
     @JvmField val AI_TRANSCRIBE_ENABLED = flag("ai_transcribe_enabled")
-    @JvmField val AI_TRANSCRIBE_PROVIDER = intFlag("ai_transcribe_provider", TRANSCRIBE_PROVIDER_GROQ)
+    @JvmField val AI_TRANSCRIBE_PROVIDER = intFlag("ai_transcribe_provider", TRANSCRIBE_PROVIDER_GROQ, exportable = false)
     @JvmField val AI_TRANSCRIBE_GROQ_MODEL = strFlag("ai_transcribe_groq_model", "", exportable = false)
     @JvmField val AI_TRANSCRIBE_GEMINI_MODEL = strFlag("ai_transcribe_gemini_model", "", exportable = false)
     @JvmField val AI_TRANSCRIBE_OPENAI_MODEL = strFlag("ai_transcribe_openai_model", "", exportable = false)
@@ -947,11 +946,11 @@ object InuConfig {
     @JvmField val LOCAL_MESSAGE_EDIT = flag("local_message_edit")
     @JvmField val AUTO_SAVE_STORIES = flag("auto_save_stories")
     @JvmField val SAVE_DELETED_MESSAGES = flag("save_deleted_messages")
-    @JvmField val SAVE_DELETED_PRIVATE = flag("save_deleted_private")
-    @JvmField val SAVE_DELETED_GROUPS = flag("save_deleted_groups")
-    @JvmField val SAVE_DELETED_CHANNELS = flag("save_deleted_channels")
-    @JvmField val SAVE_DELETED_BOTS = flag("save_deleted_bots")
-    @JvmField val SAVE_DELETED_SECRET = flag("save_deleted_secret")
+    @JvmField val SAVE_DELETED_PRIVATE = flag("save_deleted_private", exportable = false)
+    @JvmField val SAVE_DELETED_GROUPS = flag("save_deleted_groups", exportable = false)
+    @JvmField val SAVE_DELETED_CHANNELS = flag("save_deleted_channels", exportable = false)
+    @JvmField val SAVE_DELETED_BOTS = flag("save_deleted_bots", exportable = false)
+    @JvmField val SAVE_DELETED_SECRET = flag("save_deleted_secret", exportable = false)
     @JvmField val SAVE_DELETED_OWN = flag("save_deleted_own")
     @JvmField val DISABLE_DELETED_REPLIES = flag("disable_deleted_replies")
     @JvmField val KEEP_REMOVED_CHATS = flag("keep_removed_chats")
@@ -970,17 +969,17 @@ object InuConfig {
     @JvmField val SUPPRESS_SCREENSHOT_NOTIFICATION = flag("suppress_screenshot_notification")
     @JvmField val HIDE_SPONSORED_MESSAGES = flag("hide_sponsored_messages")
     @JvmField val SAVE_EDITED_MESSAGES = flag("save_edited_messages")
-    @JvmField val ARCHIVE_SCOPE_MODE = intFlag("archive_scope_mode", 0)
-    @JvmField val ARCHIVE_SCOPE_NEVER = strFlag("archive_scope_never", "")
-    @JvmField val ARCHIVE_SCOPE_ONLY = strFlag("archive_scope_only", "")
-    @JvmField val ARCHIVE_SCOPE_MIGRATED = flag("archive_scope_migrated")
+    @JvmField val ARCHIVE_SCOPE_MODE = intFlag("archive_scope_mode", 0, exportable = false)
+    @JvmField val ARCHIVE_SCOPE_NEVER = strFlag("archive_scope_never", "", exportable = false)
+    @JvmField val ARCHIVE_SCOPE_ONLY = strFlag("archive_scope_only", "", exportable = false)
+    @JvmField val ARCHIVE_SCOPE_MIGRATED = flag("archive_scope_migrated", exportable = false)
     @JvmField val ARCHIVE_MEDIA_QUOTA_GB = intFlag("archive_media_quota_gb", desu.inugram.helpers.archive.ArchiveFiles.DEFAULT_LIMIT_GB)
 
     // entiny: true while no file waits to be moved into the archive
     @JvmField val ARCHIVE_FILES_SETTLED = flag("archive_files_settled", exportable = false)
     // entiny: set only by older versions, for files they kept in place
     @JvmField val ARCHIVE_KEPT_MEDIA_PRESENT = flag("archive_kept_media_present", exportable = false)
-    @JvmField val ARCHIVE_SCOPE_KINDS_MIGRATED = flag("archive_scope_kinds_migrated")
+    @JvmField val ARCHIVE_SCOPE_KINDS_MIGRATED = flag("archive_scope_kinds_migrated", exportable = false)
     @JvmField val ARCHIVE_SCOPE_DELETED = strFlag("archive_scope_deleted", "")
     @JvmField val ARCHIVE_SCOPE_EDITED = strFlag("archive_scope_edited", "")
     @JvmField val ARCHIVE_MEDIA_ENABLED = flag("archive_media_enabled")
@@ -1289,7 +1288,7 @@ object InuConfig {
     @JvmField val FEED_UNREAD_COUNTER = flag("feed_unread_counter")
     @JvmField val FEED_CATEGORIES = strFlag("feed_categories", "{}")
 
-    // entiny: Pill Stack, ported from exteraGram/exteraless -- see src/kotlin/helpers/pillstack/.
+    // entiny: Pill Stack, ported from exteraGram/exteraless -- see src/fork/helpers/pillstack/.
     @JvmField val PILL_STACK_ENABLED = flag("pill_stack_enabled")
     @JvmField val PILL_STACK_VISIBLE_COUNT = intFlag("pill_stack_visible_count", 1)
     @JvmField val PILL_STACK_INFINITE_SCROLL = flag("pill_stack_infinite_scroll")

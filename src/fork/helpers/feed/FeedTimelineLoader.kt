@@ -263,9 +263,9 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
         var from = 0
         while (from < dialogIds.size) {
             val to = minOf(from + QUERY_BATCH_SIZE, dialogIds.size)
-            val sql = StringBuilder()
+            val sql = StringBuilder("SELECT data, mid, date, uid FROM (")
             for (i in from until to) {
-                if (sql.isNotEmpty()) sql.append(" UNION ALL ")
+                if (i > from) sql.append(" UNION ALL ")
                 val uid = dialogIds[i]
                 sql.append("SELECT data, mid, date, uid FROM (SELECT data, mid, date, uid FROM messages_v2 WHERE uid = ")
                 sql.append(uid)
@@ -285,6 +285,14 @@ internal class FeedTimelineLoader(private val currentAccount: Int) {
                 sql.append(perChannelLimit)
                 sql.append(')')
             }
+            sql.append(") ORDER BY date ")
+            sql.append(orderSql)
+            sql.append(", uid ")
+            sql.append(orderSql)
+            sql.append(", mid ")
+            sql.append(orderSql)
+            sql.append(" LIMIT ")
+            sql.append(resultLimit)
             val selfId = UserConfig.getInstance(currentAccount).clientUserId
             val sqlCursor = db.queryFinalized(sql.toString())
             try {

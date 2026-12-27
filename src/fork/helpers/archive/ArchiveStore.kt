@@ -27,20 +27,43 @@ object ArchiveStore {
         val deletedAt: Long, val attempts: Int?, val paths: List<String>,
     )
 
-    internal fun legacyMedia(db: SQLiteDatabase, limit: Int): List<LegacyMedia> = db.readList(
-        "SELECT t.user_id, t.dialog_id, t.msg_id, d.file_key, d.message, COALESCE(d.deleted_at, d.date, 0), m.attempts, d.msg_id FROM (" +
-            "SELECT user_id, dialog_id, msg_id FROM entiny_kept_media UNION SELECT user_id, dialog_id, msg_id FROM entiny_media_tasks LIMIT ?) t " +
-            "LEFT JOIN entiny_deleted d ON d.user_id = t.user_id AND d.dialog_id = t.dialog_id AND d.msg_id = t.msg_id " +
-            "LEFT JOIN entiny_media_tasks m ON m.user_id = t.user_id AND m.dialog_id = t.dialog_id AND m.msg_id = t.msg_id", limit,
-    ) { c ->
-        val paths = db.readList(
-            "SELECT path FROM entiny_kept_media WHERE user_id = ? AND dialog_id = ? AND msg_id = ? AND path IS NOT NULL",
-            c.longValue(0), c.longValue(1), c.intValue(2),
-        ) { it.stringValue(0) }
-        LegacyMedia(
-            c.longValue(0), c.longValue(1), c.intValue(2), !c.isNull(7), c.stringValue(3), readArchivedMessage(c, 4, c.longValue(1), c.intValue(2)),
-            c.longValue(5), if (c.isNull(6)) null else c.intValue(6), paths,
-        )
+    internal fun legacyMedia(db: SQLiteDatabase, limit: Int): List<LegacyMedia> {
+        val rows = db.readList(
+            "SELECT t.user_id, t.dialog_id, t.msg_id, d.file_key, d.message, COALESCE(d.deleted_at, d.date, 0), m.attempts, d.msg_id FROM (" +
+                "SELECT user_id, dialog_id, msg_id FROM entiny_kept_media UNION SELECT user_id, dialog_id, msg_id FROM entiny_media_tasks LIMIT ?) t " +
+                "LEFT JOIN entiny_deleted d ON d.user_id = t.user_id AND d.dialog_id = t.dialog_id AND d.msg_id = t.msg_id " +
+                "LEFT JOIN entiny_media_tasks m ON m.user_id = t.user_id AND m.dialog_id = t.dialog_id AND m.msg_id = t.msg_id", limit,
+        ) { c ->
+            LegacyMedia(
+                c.longValue(0), c.longValue(1), c.intValue(2), !c.isNull(7), c.stringValue(3), readArchivedMessage(c, 4, c.longValue(1), c.intValue(2)),
+                c.longValue(5), if (c.isNull(6)) null else c.intValue(6), emptyList(),
+            )
+        }
+        if (rows.isEmpty()) return rows
+        val pathsByKey = HashMap<Triple<Long, Long, Int>, MutableList<String>>()
+        for (batch in rows.chunked(50)) {
+            val predicate = batch.joinToString(" OR ") { "(user_id = ? AND dialog_id = ? AND msg_id = ?)" }
+            val args = Array<Any>(batch.size * 3) { i ->
+                val row = batch[i / 3]
+                when (i % 3) {
+                    0 -> row.userId
+                    1 -> row.dialogId
+                    else -> row.msgId
+                }
+            }
+            db.queryFinalized(
+                "SELECT user_id, dialog_id, msg_id, path FROM entiny_kept_media WHERE path IS NOT NULL AND ($predicate)",
+                *args,
+            ).useCursor { c ->
+                while (c.next()) {
+                    pathsByKey.getOrPut(Triple(c.longValue(0), c.longValue(1), c.intValue(2))) { ArrayList(2) }.add(c.stringValue(3))
+                }
+            }
+        }
+        return rows.map { row ->
+            val paths = pathsByKey[Triple(row.userId, row.dialogId, row.msgId)] ?: return@map row
+            LegacyMedia(row.userId, row.dialogId, row.msgId, row.archived, row.fileKey, row.message, row.deletedAt, row.attempts, paths)
+        }
     }
 
     internal fun setFileKey(db: SQLiteDatabase, item: LegacyMedia, key: String) =

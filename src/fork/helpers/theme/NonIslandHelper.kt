@@ -317,7 +317,10 @@ object NonIslandHelper {
     ) : View(container.context), ViewTreeObserver.OnPreDrawListener {
         private val background = ClassicBarDrawable(factory, this, resourcesProvider, Theme.key_dialogBackground)
         private val shadow = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(Theme.multAlpha(Theme.getColor(Theme.key_dialogShadowLine, resourcesProvider), 0.5f), 0))
-        private var segments = FloatArray(0)
+        private val scratchY = FloatArray(tracked.size)
+        private val scratchAlpha = FloatArray(tracked.size)
+        private var segments = FloatArray(tracked.size * 2)
+        private var segmentCount = 0
 
         init {
             background.callback = this
@@ -336,7 +339,7 @@ object NonIslandHelper {
 
         override fun onPreDraw(): Boolean {
             val originY = top + translationY
-            val visible = ArrayList<Pair<Float, Float>>(tracked.size)
+            var count = 0
             for (view in tracked) {
                 var y = if (view === caption) captionTopOffset() else 0f
                 var alpha = 1f
@@ -347,19 +350,41 @@ object NonIslandHelper {
                     y += v.top + v.translationY
                     v = v.parent as? View ?: break
                 }
-                if (v === container && alpha > 0f) visible.add(y - originY to alpha)
+                if (v === container && alpha > 0f) {
+                    val relY = y - originY
+                    var pos = count
+                    while (pos > 0 && scratchY[pos - 1] > relY) {
+                        scratchY[pos] = scratchY[pos - 1]
+                        scratchAlpha[pos] = scratchAlpha[pos - 1]
+                        pos--
+                    }
+                    scratchY[pos] = relY
+                    scratchAlpha[pos] = alpha
+                    count++
+                }
             }
-            visible.sortBy { it.first }
-            val next = FloatArray(visible.size * 2) { if (it % 2 == 0) visible[it / 2].first else visible[it / 2].second }
-            if (!next.contentEquals(segments)) {
-                segments = next
+            var changed = count != segmentCount
+            if (!changed) {
+                for (i in 0 until count) {
+                    if (segments[i * 2] != scratchY[i] || segments[i * 2 + 1] != scratchAlpha[i]) {
+                        changed = true
+                        break
+                    }
+                }
+            }
+            if (changed) {
+                segmentCount = count
+                for (i in 0 until count) {
+                    segments[i * 2] = scratchY[i]
+                    segments[i * 2 + 1] = scratchAlpha[i]
+                }
                 invalidate()
             }
             return true
         }
 
         override fun onDraw(canvas: Canvas) {
-            val count = segments.size / 2
+            val count = segmentCount
             if (count == 0) return
             val bottom = ceil(container.height - top - translationY).toInt()
             var alpha = 0f
@@ -464,15 +489,40 @@ object NonIslandHelper {
     @JvmStatic
     fun drawTopBarsBlur(canvas: Canvas, source: GlassSource?, headerTop: Int, width: Int, searchField: FragmentSearchField?, filterTabs: FilterTabsView?, topPanel: DialogsActivityTopPanelLayout?) {
         if (source == null) return
-        fun hasExternalBlur(view: View, background: ClassicBarDrawable?) = view.isVisible && background != null && background.externalBlur && background.isBlurred
-        val segments = listOfNotNull(
-            searchField?.takeIf { hasExternalBlur(it, it.inu_classicBackground) }?.let { BlurSegment(it.inu_classicBackground, it.y, it.y + it.height, it.alpha) },
-            filterTabs?.takeIf { hasExternalBlur(it, it.inu_classicBackground) }?.let { BlurSegment(it.inu_classicBackground, it.y, it.y + it.height, it.alpha) },
-            topPanel?.takeIf { hasExternalBlur(it, it.inu_classicBackground) }?.let { BlurSegment(it.inu_classicBackground, it.y, it.y + it.getAnimatedHeightWithPadding(0f), it.alpha * it.metadata.totalVisibility) },
-        ).filter { it.bottom > it.top && it.alpha > 0f }.sortedBy { it.top }.toMutableList()
-        val first = segments.firstOrNull() ?: return
-        if (headerTop < first.top) segments.add(0, BlurSegment(first.background, headerTop.toFloat(), first.top, 1f))
-        drawBlurSegments(canvas, source, width.toFloat(), segments)
+        var count = 0
+        fun addBar(view: View?, background: ClassicBarDrawable?, height: Float, alpha: Float) {
+            if (view == null || !view.isVisible || background == null || !background.externalBlur || !background.isBlurred) return
+            val top = view.y
+            val bottom = top + height
+            if (bottom <= top || alpha <= 0f) return
+            var pos = count
+            while (pos > 0 && blurSegments[pos - 1].top > top) {
+                val dst = blurSegments[pos]
+                val src = blurSegments[pos - 1]
+                dst.set(src.background!!, src.top, src.bottom, src.alpha)
+                pos--
+            }
+            blurSegments[pos].set(background, top, bottom, alpha)
+            count++
+        }
+        addBar(searchField, searchField?.inu_classicBackground, searchField?.height?.toFloat() ?: 0f, searchField?.alpha ?: 0f)
+        addBar(filterTabs, filterTabs?.inu_classicBackground, filterTabs?.height?.toFloat() ?: 0f, filterTabs?.alpha ?: 0f)
+        if (topPanel != null) {
+            addBar(topPanel, topPanel.inu_classicBackground, topPanel.getAnimatedHeightWithPadding(0f), topPanel.alpha * topPanel.metadata.totalVisibility)
+        }
+        if (count == 0) return
+        val firstTop = blurSegments[0].top
+        val firstBg = blurSegments[0].background!!
+        if (headerTop < firstTop) {
+            for (i in count downTo 1) {
+                val src = blurSegments[i - 1]
+                blurSegments[i].set(src.background!!, src.top, src.bottom, src.alpha)
+            }
+            blurSegments[0].set(firstBg, headerTop.toFloat(), firstTop, 1f)
+            count++
+        }
+        drawBlurSegments(canvas, source, width.toFloat(), count)
+        clearBlurSegments(count)
     }
 
     // how far the stock frosted blur (40dp radius) samples: content nearer to a bar than this must be captured, or the
@@ -487,18 +537,25 @@ object NonIslandHelper {
         val blurSource = source?.takeIf { background.isBlurred }
         val barTop = filterTabs.y
         val barBottom = barTop + filterTabs.height
-        val segments = listOfNotNull(
-            BlurSegment(background, barTop, barBottom, filterTabs.alpha).takeIf { blurSource != null && filterTabs.isVisible },
-            BlurSegment(background, barBottom, height.toFloat(), belowAlpha),
-        ).filter { it.bottom > it.top && it.alpha > 0f }
-        if (segments.isEmpty()) return
+        var count = 0
+        if (blurSource != null && filterTabs.isVisible && barBottom > barTop && filterTabs.alpha > 0f) {
+            blurSegments[count++].set(background, barTop, barBottom, filterTabs.alpha)
+        }
+        val bottomEdge = height.toFloat()
+        if (bottomEdge > barBottom && belowAlpha > 0f) {
+            blurSegments[count++].set(background, barBottom, bottomEdge, belowAlpha)
+        }
+        if (count == 0) return
         if (blurSource != null) {
-            drawBlurSegments(canvas, blurSource, width.toFloat(), segments)
+            drawBlurSegments(canvas, blurSource, width.toFloat(), count)
+            clearBlurSegments(count)
             return
         }
-        for (segment in segments) {
-            segment.background.drawTint(canvas, 0f, segment.top, width.toFloat(), segment.bottom, (segment.alpha * 255).toInt())
+        for (i in 0 until count) {
+            val segment = blurSegments[i]
+            segment.background!!.drawTint(canvas, 0f, segment.top, width.toFloat(), segment.bottom, (segment.alpha * 255).toInt())
         }
+        clearBlurSegments(count)
     }
 
     private val listRect = RectF()
@@ -544,32 +601,66 @@ object NonIslandHelper {
         }
     }
 
-    private fun drawBlurSegments(canvas: Canvas, source: GlassSource, right: Float, segments: List<BlurSegment>) {
-        if (segments.all { it.alpha >= 1f } && segments.zipWithNext().all { (a, b) -> b.top <= a.bottom }) {
-            val top = segments.first().top
-            val bottom = segments.maxOf { it.bottom }
-            val count = canvas.save()
+    private val blurSegments = Array(4) { BlurSegment() }
+
+    private fun clearBlurSegments(count: Int) {
+        for (i in 0 until count) blurSegments[i].background = null
+    }
+
+    private fun drawBlurSegments(canvas: Canvas, source: GlassSource, right: Float, count: Int) {
+        var contiguousOpaque = true
+        for (i in 0 until count) {
+            if (blurSegments[i].alpha < 1f) {
+                contiguousOpaque = false
+                break
+            }
+            if (i + 1 < count && blurSegments[i + 1].top > blurSegments[i].bottom) {
+                contiguousOpaque = false
+                break
+            }
+        }
+        if (contiguousOpaque) {
+            val top = blurSegments[0].top
+            var bottom = blurSegments[0].bottom
+            for (i in 1 until count) {
+                if (blurSegments[i].bottom > bottom) bottom = blurSegments[i].bottom
+            }
+            val saved = canvas.save()
             canvas.clipRect(0f, top, right, bottom)
             source.draw(canvas, 0f, top, right, bottom)
-            canvas.restoreToCount(count)
+            canvas.restoreToCount(saved)
             var tinted = top
-            for (segment in segments) {
+            for (i in 0 until count) {
+                val segment = blurSegments[i]
                 if (segment.bottom <= tinted) continue
-                segment.background.drawTint(canvas, 0f, maxOf(segment.top, tinted), right, segment.bottom, 255)
+                segment.background!!.drawTint(canvas, 0f, maxOf(segment.top, tinted), right, segment.bottom, 255)
                 tinted = segment.bottom
             }
             return
         }
-        for (segment in segments) {
-            val count = if (segment.alpha < 1f) canvas.saveLayerAlpha(0f, segment.top, right, segment.bottom, (segment.alpha * 255).toInt()) else canvas.save()
+        for (i in 0 until count) {
+            val segment = blurSegments[i]
+            val saved = if (segment.alpha < 1f) canvas.saveLayerAlpha(0f, segment.top, right, segment.bottom, (segment.alpha * 255).toInt()) else canvas.save()
             canvas.clipRect(0f, segment.top, right, segment.bottom)
             source.draw(canvas, 0f, segment.top, right, segment.bottom)
-            segment.background.drawTint(canvas, 0f, segment.top, right, segment.bottom, 255)
-            canvas.restoreToCount(count)
+            segment.background!!.drawTint(canvas, 0f, segment.top, right, segment.bottom, 255)
+            canvas.restoreToCount(saved)
         }
     }
 
-    private class BlurSegment(val background: ClassicBarDrawable, val top: Float, val bottom: Float, val alpha: Float)
+    private class BlurSegment {
+        var background: ClassicBarDrawable? = null
+        var top: Float = 0f
+        var bottom: Float = 0f
+        var alpha: Float = 0f
+
+        fun set(background: ClassicBarDrawable, top: Float, bottom: Float, alpha: Float) {
+            this.background = background
+            this.top = top
+            this.bottom = bottom
+            this.alpha = alpha
+        }
+    }
 
     @JvmStatic
     fun applyGlobalSearchBar(field: FragmentSearchField, factory: BlurredBackgroundDrawableViewFactory, resourcesProvider: Theme.ResourcesProvider?) {
