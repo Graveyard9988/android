@@ -1,0 +1,200 @@
+name: Real Python engine integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/python-live-274]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [ebcf27f6ee7ed6a923778dc8bf62204d552a0789]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+          git fetch --depth=1 origin bab30e17116e106031be098509f023adbdcb611b
+          git checkout FETCH_HEAD -- src/fork/helpers/plugins/ExternalEngines.kt src/res/values*/strings_inu.xml
+          cargo entiny lint-patches
+      - uses: actions/checkout@v4
+        with:
+          repository: entinyGram/engine
+          ref: 09cc66940576dad1e25f5d24ad36c5fbb311c5bc
+          path: engine
+          persist-credentials: false
+      - run: |
+          cargo ndk --version || cargo install cargo-ndk --locked
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
+          mkdir -p .cache
+          curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/lezneve/entiny-icons/v1.4.0/icons.json -o .cache/entiny-icons-1.4.0.json
+          cargo entiny setup --ci
+          cargo entiny checker
+          cargo entiny check-translations
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
+          cargo entiny prepare-host --apply --fetch
+          python3 - <<'PY'
+          from pathlib import Path
+          def add(file,start,s):
+              p=Path("src/fork/"+file+".kt")
+              text=p.read_text()
+              assert text.count(start)==1
+              p.write_text(text.replace(start,start+s))
+          add("InuHooks","    fun onResume(launchActivity: LaunchActivity) {","""
+                  if (!pluginProbeStarted) {
+                      pluginProbeStarted = true
+                      android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                          val page = desu.inugram.ui.settings.PluginsActivity()
+                          launchActivity.presentFragment(page)
+                          android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ page.runProbe() }, 2500)
+                      }, 3000)
+                  }
+          """)
+          add("InuHooks","object InuHooks {",""" 
+              private var pluginProbeStarted=false
+          """)
+          add("helpers/update/EnginePackRepository","    private val key = trustedPublicKey.copyOf()","""
+              private val testAssets = context.assets
+              fun testOffer(): Offer {
+                  val c=testAssets.open("catalog.json").use { it.readBytes() }
+                  val s=testAssets.open("catalog.sig").use { it.readBytes() }
+                  return Offer(parseCatalog(c,s,true).single { it.engine==PluginEngine.EXTERA },c,s)
+              }
+          """)
+          p=Path("src/fork/helpers/update/EnginePackRepository.kt")
+          p.write_text(p.read_text().replace("if (source == null) github() else","if (source == null) testAssets.open(\"pack.bin\").use { verified(it,progress) } else"))
+          add("helpers/plugins/ExternalEngines","    private fun failed(engine: PluginEngine, error: Throwable) {","""
+                  android.util.Log.e("PluginsTest","FAIL",error)
+          """)
+          add("helpers/plugins/ExternalEngines","internal object ExternalEngines {","""
+              fun testStart() {
+                  android.util.Log.w("PluginsTest","ABI "+android.os.Build.SUPPORTED_ABIS.joinToString()+" supported "+supported(PluginEngine.EXTERA))
+                  InuConfig.PLUGINS_DEV_MODE.value=true
+                  val store=checkNotNull(repository)
+                  val offer=store.testOffer()
+                  android.util.Log.w("PluginsTest","Verified "+offer.entry.version)
+                  install(offer) {}
+              }
+          """)
+          add("helpers/plugins/ExternalEngines","        BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(error)).show()","""
+                  android.util.Log.e("PluginsTest","SETTINGS_ERROR")
+          """)
+          add("ui/settings/PluginsActivity","    private val rows = HashMap<String, PluginRow>()","""
+              private val probeHandler=android.os.Handler(android.os.Looper.getMainLooper())
+              fun runProbe(){
+                  ExternalEngines.testStart()
+                  pollProbe(0)
+              }
+              private fun pollProbe(i:Int){
+                  val host=ExternalEngines.pythonDev()
+                  if(host==null){
+                      if(i%10==0) android.util.Log.w("PluginsTest","Waiting "+ExternalEngines.status(PluginEngine.EXTERA).phase)
+                      if(i<100) probeHandler.postDelayed({pollProbe(i+1)},1000)
+                      return
+                  }
+                  android.util.Log.w("PluginsTest","ENGINE_OK")
+                  val ctx=org.telegram.messenger.ApplicationLoader.applicationContext
+                  val file=java.io.File(ctx.cacheDir,"next_unread_chat.plugin")
+                  ctx.assets.open("probe.bin").use { input -> file.outputStream().use { input.copyTo(it) } }
+                  host.devCommand("install",null,file) { result ->
+                      android.util.Log.w("PluginsTest","install "+result)
+                      probeHandler.postDelayed({
+                          host.devCommand("list",null,null){ list ->
+                              android.util.Log.w("PluginsTest","list "+list)
+                              if(!list.toString().contains("next_unread_chat")) return@devCommand
+                              val entry=list.getJSONArray("plugins").getJSONObject(0)
+                              if(!entry.getBoolean("enabled")) host.devCommand("enable","next_unread_chat",null){ android.util.Log.w("PluginsTest","enable "+it) }
+                          }
+                      },3000)
+                  }
+                  probeHandler.postDelayed({ ExternalEngines.pythonSettings(this)
+                      probeHandler.postDelayed({
+                          val screen=parentLayout?.lastFragment?.javaClass?.name.orEmpty()
+                          android.util.Log.w("PluginsTest","screen "+screen)
+                          if(screen.endsWith("PythonEngineSettingsActivity")) android.util.Log.w("PluginsTest","SETTINGS_OK")
+                      },2000)
+                  },25000)
+                  probeHandler.postDelayed({
+                      host.devCommand("list",null,null){ list ->
+                          android.util.Log.w("PluginsTest","final "+list)
+                          val item=list.optJSONArray("plugins")?.optJSONObject(0)
+                          if(item!=null && item.optString("id")=="next_unread_chat" && item.optBoolean("enabled") && item.optBoolean("running") && ExternalEngines.pythonPlugins().any{it.id.endsWith("next_unread_chat")}) android.util.Log.w("PluginsTest","PLUGIN_OK")
+                      }
+                  },32000)
+              }
+          """)
+          PY
+          mkdir -p worktree/TMessagesProj_App/src/main/assets
+          (
+            cd worktree/TMessagesProj_App/src/main/assets
+            fetch(){ curl -fLsS --retry 5 --retry-all-errors "$1" -o "$2"; }
+            fetch https://raw.githubusercontent.com/engix3/engi-plugins/0f88b3d474c453832afeffc56d171b01bd98b3a9/plugins/next_unread_chat/next_unread_chat.plugin probe.bin
+            echo "f2c13d116bedaf2574476f11e1dd69b0538148b43bbafd202ec1cc5575d5c1e6  probe.bin" | sha256sum -c
+            base=https://github.com/entinyGram/engine/releases
+            for f in catalog.json catalog.sig; do fetch "$base/latest/download/$f" "$f"; done
+            jq -e '.engines[]|select(.id=="extera" and .abi=="arm64-v8a")' catalog.json >/tmp/entry
+            fetch "$base/download/$(jq -r .releaseTag /tmp/entry)/$(jq -r .asset /tmp/entry)" pack.bin
+            echo "$(jq -r .sha256 /tmp/entry)  pack.bin" | sha256sum -c
+          )
+          for dir in TMessagesProj TMessagesProj_App; do
+            echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
+          done
+          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add aarch64-linux-android)
+          cd worktree
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          cpu="$ANDROID_NDK_HOME/sources/android/cpufeatures"
+          test -f "$cpu/cpu-features.c"
+          export CPATH="$cpu"
+          file=TMessagesProj/jni/CMakeLists.txt
+          sed -i "1i include_directories($cpu)" "$file"
+          grep -in cpufeatures "$file"
+          sed -i -E "/include\\(AndroidNdkModules\\)/d; /android_ndk_import_module_cpufeatures\\(/c\\add_library(cpufeatures STATIC $cpu/cpu-features.c)\ntarget_include_directories(cpufeatures PUBLIC $cpu)\ntarget_link_libraries(cpufeatures PUBLIC dl)" "$file"
+          grep -in cpufeatures "$file"
+          df -h .
+      - name: Assemble and sign ARM64 APK
+        run: |
+          cd worktree
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          export CPATH="$ANDROID_NDK_HOME/sources/android/cpufeatures"
+          ABI_FILTERS=arm64-v8a INU_BUILD=2026122800 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          apk=TMessagesProj_App/build/outputs/apk/release/app.apk
+          keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose ../verify.apk
+          cd ..
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk verify.apk
+      - run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          target: google_apis
+          api-level: 33
+          arch: x86_64
+          script: |
+            adb install --no-streaming verify.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
+            sleep 135
+            adb logcat -b crash -d
+            adb logcat -d -s PluginsTest
+            adb logcat -d -s PluginsTest | grep SETTINGS_OK
+            adb logcat -d -s PluginsTest | grep PLUGIN_OK
+            adb shell pidof ua.entaytion.entinygram
