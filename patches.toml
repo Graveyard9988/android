@@ -4047,12 +4047,12 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:41:51+02:00"
 message = "Send typed comment after forwarded messages when enabled."
 
-[patches."chat/channel-bottom-discuss.patch"]
-author = "Oleksii Kulinich entaytion@gmail.com"
-date = "2026-12-27T11:42:23+02:00"
-message = "Show a View Discussion button in place of Mute in linked channels."
-
 [patches."notifications/keep-deleted-notifications.patch"]
 author = "Codex codex@openai.com"
 date = "2026-12-27T18:53:44+03:30"
 message = "Keep eligible notifications on remote message deletion."
+
+[patches."chat/channel-bottom-discuss.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-27T11:42:23+02:00"
+message = "Show a View Discussion button in place of Mute in linked channels."
