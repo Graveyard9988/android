@@ -1,4 +1,4 @@
-name: PR 273 Android integration
+name: PR 273 offline keyguard and ghost mode
 on:
   workflow_dispatch:
   push:
@@ -60,6 +60,25 @@ jobs:
                           val kind = desu.inugram.helpers.archive.ArchiveScope.Kind.DELETED
                           scope.setMode(kind, 0)
                           scope.save(kind, true, desu.inugram.helpers.archive.ArchiveScope.Entry(0, listOf(902L)))
+                          val ghost = desu.inugram.helpers.security.GhostHelper
+                          InuConfig.GHOST_SCOPE_USERS.value = true
+                          InuConfig.GHOST_HIDE_READ.value = true
+                          fun suppressed(): Boolean {
+                              val req = org.telegram.tgnet.TLRPC.TL_messages_readHistory()
+                              req.peer = org.telegram.tgnet.TLRPC.TL_inputPeerUser().apply { user_id = 901L }
+                              req.max_id = 701
+                              return ghost.processSendRequest(req, 0, null, null)
+                          }
+                          InuConfig.GHOST_MODE_ENABLED.value = false
+                          check(!suppressed())
+                          InuConfig.GHOST_MODE_ENABLED.value = true
+                          check(suppressed())
+                          android.util.Log.w("PR273","GHOST_OK")
+                          val me = org.telegram.tgnet.TLRPC.TL_user().apply { id=99001L; first_name="Offline"; self=true }
+                          org.telegram.messenger.UserConfig.getInstance(0).setCurrentUser(me)
+                          val mc = org.telegram.messenger.MessagesController.getInstance(0)
+                          mc.putUser(me,false)
+                          for (n in 901L..903L) mc.putUser(org.telegram.tgnet.TLRPC.TL_user().apply { id=n; first_name="OfflineSender" },false)
                           org.telegram.messenger.NotificationsController.getInstance(0).pr273Test()
                       }, 3000)
                   }""").replace("object InuHooks {","object InuHooks {\n    private var pr273Started = false"))
@@ -73,7 +92,7 @@ jobs:
                       for (int i=1;i<=3;i++) {
                           TLRPC.TL_message m=new TLRPC.TL_message();
                           m.id=700+i;
-                          m.message="test";
+                          m.message="PrivateProbe273"; m.unread=true;
                           m.date=(int)(System.currentTimeMillis()/1000);
                           m.dialog_id=900+i;
                           m.peer_id=new TLRPC.TL_peerUser();
@@ -88,18 +107,29 @@ jobs:
                       pushMessagesDict.put(0L,map);
                       LongSparseArray<ArrayList<Integer>> batch=new LongSparseArray<>();
                       batch.put(0L,ids);
-                      notifyCheck=true;
+                      total_unread_count=3;
+                      for(long n=901;n<=903;n++) pushDialogs.put(n,1);
+                      notifyCheck=false;
                       removeDeletedMessagesFromNotifications(batch,false,true);
                       notificationsQueue.postRunnable(() -> {
                           android.util.Log.w("PR273","before read live="+pushMessages.size()+" map="+map.size()+" attached="+(pushMessagesDict.get(0L)==map));
                           if(pushMessagesDict.get(0L)!=map || pushMessages.size()!=1 || map.size()!=1 || map.get(701)==null || pushMessages.get(0)!=map.get(701)) throw new AssertionError("mixed batch "+map.size());
                           android.util.Log.w("PR273","MIXED_OK");
+                          notificationsQueue.postRunnable(() -> {
+                          android.app.KeyguardManager km=(android.app.KeyguardManager)ApplicationLoader.applicationContext.getSystemService("keyguard");
+                          android.app.NotificationManager nm=(android.app.NotificationManager)ApplicationLoader.applicationContext.getSystemService("notification");
+                          android.util.Log.w("PR273","locked="+km.isDeviceLocked()+" count="+nm.getActiveNotifications().length);
+                          for(android.service.notification.StatusBarNotification sb : nm.getActiveNotifications()){
+                              android.app.Notification nt=sb.getNotification();
+                              android.util.Log.w("PR273","visibility="+nt.visibility+" channel="+nt.getChannelId()+" text="+nt.extras.getCharSequence("android.text"));
+                          }
                           processReadMessages(null,901L,0,701,false);
                           notificationsQueue.postRunnable(() -> {
                               android.util.Log.w("PR273","after read live="+pushMessages.size()+" map="+map.size());
                               if(pushMessagesDict.get(0L)!=null || map.size()!=0 || !pushMessages.isEmpty()) throw new AssertionError("read cleanup");
                               android.util.Log.w("PR273","READ_OK");
                           });
+                          }, 50000);
                       });
                   });
               }
@@ -135,18 +165,45 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose ../verify.apk
           cd ..
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk verify.apk
-      - run: sudo chmod 666 /dev/kvm
+      - run: |
+          sudo chmod 666 /dev/kvm
+          cat > offline.sh <<'SH'
+          set -eu
+          adb install --no-streaming verify.apk
+          adb shell pm grant ua.entaytion.entinygram android.permission.POST_NOTIFICATIONS
+          adb shell svc wifi disable
+          adb shell svc data disable
+          adb shell locksettings set-pin 273891
+          adb shell settings put secure lock_screen_show_notifications 1
+          adb shell settings put secure lock_screen_allow_private_notifications 0
+          adb shell settings put secure lock_screen_lock_after_timeout 0
+          adb logcat -c
+          adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
+          sleep 12
+          adb logcat -b crash -d
+          adb logcat -d -s PR273
+          adb shell input keyevent 223
+          sleep 4
+          adb shell input keyevent 224
+          sleep 2
+          adb shell uiautomator dump /sdcard/locked.xml
+          adb shell cat /sdcard/locked.xml > locked.xml
+          grep -oE 'text="[^"]+"' locked.xml | sort -u | head -40
+          adb shell input keyevent 223
+          sleep 42
+          adb logcat -b crash -d
+          adb logcat -d -s PR273 > probe.log
+          cat probe.log
+          grep GHOST_OK probe.log
+          grep MIXED_OK probe.log
+          grep READ_OK probe.log
+          grep 'locked=true count=[1-9]' probe.log
+          grep 'visibility=0 .*PrivateProbe273' probe.log
+          if grep -qE 'PrivateProbe273|OfflineSender' locked.xml; then exit 1; fi
+          adb shell pidof ua.entaytion.entinygram
+          SH
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
           arch: x86_64
-          script: |
-            adb install --no-streaming verify.apk
-            adb shell pm grant ua.entaytion.entinygram android.permission.POST_NOTIFICATIONS
-            adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
-            sleep 45
-            adb logcat -b crash -d
-            adb logcat -d -s PR273
-            adb logcat -d -s PR273 | grep MIXED_OK
-            adb logcat -d -s PR273 | grep READ_OK
-            adb shell pidof ua.entaytion.entinygram
+          script: bash offline.sh
