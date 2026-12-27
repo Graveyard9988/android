@@ -88,13 +88,16 @@ jobs:
                       pushMessagesDict.put(0L,map);
                       LongSparseArray<ArrayList<Integer>> batch=new LongSparseArray<>();
                       batch.put(0L,ids);
+                      notifyCheck=true;
                       removeDeletedMessagesFromNotifications(batch,false,true);
                       notificationsQueue.postRunnable(() -> {
-                          if(map.size()!=1 || map.get(701)==null) throw new AssertionError("mixed batch "+map.size());
+                          android.util.Log.w("PR273","before read live="+pushMessages.size()+" map="+map.size()+" attached="+(pushMessagesDict.get(0L)==map));
+                          if(pushMessagesDict.get(0L)!=map || pushMessages.size()!=1 || map.size()!=1 || map.get(701)==null || pushMessages.get(0)!=map.get(701)) throw new AssertionError("mixed batch "+map.size());
                           android.util.Log.w("PR273","MIXED_OK");
                           processReadMessages(null,901L,0,701,false);
                           notificationsQueue.postRunnable(() -> {
-                              if(map.size()!=0 || !pushMessages.isEmpty()) throw new AssertionError("read cleanup");
+                              android.util.Log.w("PR273","after read live="+pushMessages.size()+" map="+map.size());
+                              if(pushMessagesDict.get(0L)!=null || map.size()!=0 || !pushMessages.isEmpty()) throw new AssertionError("read cleanup");
                               android.util.Log.w("PR273","READ_OK");
                           });
                       });
