@@ -1169,6 +1169,8 @@ object InuConfig {
     @JvmField val STRICT_DOWNLOADS = flag("strict_downloads")
     @JvmField val PROXY_LIST_MENU = flag("proxy_list_menu")
     @JvmField val PROXY_SORT_BY_DATE = flag("proxy_sort_by_date")
+    @JvmField val AUTO_DISABLE_PROXY_ON_VPN = flag("auto_disable_proxy_on_vpn")
+    @JvmField val PROXY_SUPPRESSED_BY_VPN = flag("proxy_suppressed_by_vpn", exportable = false)
     @JvmField val CLEAN_MEDIA_METADATA = flag("clean_media_metadata")
     @JvmField val RENAME_DOCUMENTS = flag("rename_documents")
     @JvmField val ALWAYS_SEND_VIDEOS_HD = flag("always_send_videos_hd")

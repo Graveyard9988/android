@@ -3,6 +3,7 @@ package desu.inugram.ui.settings.schemas
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.push.UnifiedPushHelper
 import desu.inugram.ui.settings.*
 import org.telegram.messenger.LocaleController
@@ -22,6 +23,10 @@ internal object SystemNetworkSchemas {
         }
         section(R.string.ProxySettings, R.string.InuProxyListMenuInfo) {
             toggle(InuConfig.PROXY_LIST_MENU, R.string.InuProxyListMenu)
+            toggle(
+                InuConfig.AUTO_DISABLE_PROXY_ON_VPN, R.string.InuAutoDisableProxyOnVpn,
+                onChange = { _, _ -> ProxyVpnHelper.reconcile() },
+            )
         }
     }
 
