@@ -185,14 +185,15 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           target: google_apis
-          api-level: 33
+          api-level: 34
           arch: x86_64
           script: |
-            adb install --no-streaming verify.apk
+            adb install --abi arm64-v8a --no-streaming verify.apk
             adb shell svc wifi disable
             adb shell svc data disable
             adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
             sleep 135
+            adb logcat -d | grep -Ei "PythonException|FATAL EXCEPTION|UnsatisfiedLinkError|ScannerException|PluginGuard" | tail -30
             adb logcat -b crash -d
             adb logcat -d -s PluginsTest
             adb logcat -d -s PluginsTest | grep SETTINGS_OK
