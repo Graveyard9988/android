@@ -43,6 +43,9 @@ internal class PluginVideoEncoder private constructor(
 
     /** engine thread only */
     private var scaled: Bitmap? = null
+    private var scaleCanvas: Canvas? = null
+    private val scaleBounds = RectF()
+    private val scalePaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
     /** memcpy, not `getPixels`, which would unpremultiply */
     fun snapshot(source: Bitmap): ByteBuffer {
@@ -107,6 +110,7 @@ internal class PluginVideoEncoder private constructor(
     fun close() {
         if (closed) return
         closed = true
+        scaleCanvas = null
         scaled?.recycle()
         scaled = null
         if (runCatching { queue.execute { discard() } }.isFailure) discard()
@@ -128,14 +132,10 @@ internal class PluginVideoEncoder private constructor(
         val scale = minOf(width.toFloat() / source.width, height.toFloat() / source.height)
         val w = source.width * scale
         val h = source.height * scale
-        val canvas = Canvas(into)
+        val canvas = scaleCanvas ?: Canvas(into).also { scaleCanvas = it }
         canvas.drawColor(android.graphics.Color.BLACK)
-        canvas.drawBitmap(
-            source,
-            null,
-            RectF((width - w) / 2f, (height - h) / 2f, (width + w) / 2f, (height + h) / 2f),
-            Paint(Paint.FILTER_BITMAP_FLAG),
-        )
+        scaleBounds.set((width - w) / 2f, (height - h) / 2f, (width + w) / 2f, (height + h) / 2f)
+        canvas.drawBitmap(source, null, scaleBounds, scalePaint)
         return into
     }
 

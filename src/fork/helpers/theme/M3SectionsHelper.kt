@@ -246,25 +246,29 @@ object M3SectionsHelper {
     @JvmStatic
     fun drawOwnSectionsBackgrounds(canvas: Canvas, container: ViewGroup) {
         if (container.getTag(R.id.inu_own_sections) != TRUE) return
-        drawRowsBackgrounds(canvas, container, fillVisibleChildren(container, visibleChildrenScratch), null, fullWidth = false)
+        withVisibleChildren(container) { drawRowsBackgrounds(canvas, container, it, null, fullWidth = false) }
     }
 
     @JvmStatic
     fun clipOwnSectionChild(canvas: Canvas, container: ViewGroup, child: View) {
         if (container.getTag(R.id.inu_own_sections) != TRUE) return
-        clipRowsChild(canvas, container, fillVisibleChildren(container, visibleChildrenScratch), child, fullWidth = false)
+        withVisibleChildren(container) { clipRowsChild(canvas, container, it, child, fullWidth = false) }
     }
 
     // entiny: drawChild calls this per child every frame - reuse the list instead of allocating two per child
     private val visibleChildrenScratch = ArrayList<View>()
 
-    private fun fillVisibleChildren(container: ViewGroup, out: ArrayList<View>): ArrayList<View> {
-        out.clear()
-        for (i in 0 until container.childCount) {
-            val child = container.getChildAt(i)
-            if (child.visibility == View.VISIBLE) out.add(child)
+    private inline fun withVisibleChildren(container: ViewGroup, block: (List<View>) -> Unit) {
+        val rows = visibleChildrenScratch
+        try {
+            for (i in 0 until container.childCount) {
+                val child = container.getChildAt(i)
+                if (child.visibility == View.VISIBLE) rows.add(child)
+            }
+            block(rows)
+        } finally {
+            rows.clear()
         }
-        return out
     }
 
     private fun drawRowsBackgrounds(

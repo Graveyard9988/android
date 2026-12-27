@@ -388,7 +388,14 @@ object PluginMessageFilters : SessionResource {
     @Suppress("DEPRECATION")
     private fun readButtonUrls(owner: TLRPC.Message): String {
         val markup = owner.reply_markup as? TLRPC.TL_replyInlineMarkup ?: return ""
-        return markup.rows.flatMap { it.buttons }.mapNotNull { it.url?.takeIf(String::isNotEmpty) }.joinToString("\n")
+        return buildString {
+            for (row in markup.rows) for (button in row.buttons) {
+                val url = button.url
+                if (url.isNullOrEmpty()) continue
+                if (isNotEmpty()) append('\n')
+                append(url)
+            }
+        }
     }
 
     private fun readMediaType(media: TLRPC.MessageMedia?): String? = when (media) {

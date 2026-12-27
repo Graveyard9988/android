@@ -244,7 +244,7 @@ object PluginUpdates : SessionResource {
     }
 
     /** `true` when the batch was queued and the caller must apply nothing */
-    private fun routeUpdates(
+    private inline fun routeUpdates(
         account: Int,
         handedBack: Boolean,
         snapshots: Boolean,

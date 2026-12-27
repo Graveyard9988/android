@@ -36,6 +36,7 @@ class WideChannelPostsPreviewCell(context: Context, fragment: BaseFragment) : Fr
     private val resourcesProvider = fragment.resourceProvider
     private val regularCell = createCell(context, false)
     private val wideCell = createCell(context, true)
+    private val previewCells = arrayOf(regularCell, wideCell)
     private val shadowDrawable: Drawable = Theme.getThemedDrawable(
         context, R.drawable.greydivider_bottom,
         Theme.getColor(Theme.key_windowBackgroundGrayShadow, resourcesProvider),
@@ -140,7 +141,7 @@ class WideChannelPostsPreviewCell(context: Context, fragment: BaseFragment) : Fr
         val width = MeasureSpec.getSize(widthMeasureSpec)
         if (width > 0 && previewWidth != width) {
             previewWidth = width
-            for (cell in arrayOf(regularCell, wideCell)) {
+            for (cell in previewCells) {
                 cell.messageObject?.resetLayout()
                 cell.forceResetMessageObject()
             }
@@ -154,7 +155,7 @@ class WideChannelPostsPreviewCell(context: Context, fragment: BaseFragment) : Fr
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        for (cell in arrayOf(regularCell, wideCell)) {
+        for (cell in previewCells) {
             cell.layout(0, dp(10f), cell.measuredWidth, dp(10f) + cell.measuredHeight)
         }
     }
