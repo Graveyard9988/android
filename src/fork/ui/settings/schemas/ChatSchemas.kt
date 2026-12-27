@@ -104,6 +104,7 @@ internal object ChatSchemas {
                 )
                 toggle(InuConfig.HIDE_BOTTOM_BAR_NON_JOINED, R.string.InuHideJoinBar, R.string.InuHideJoinBarInfo)
                 toggle(InuConfig.CLASSIC_CHANNEL_BUTTON, R.string.InuClassicChannelButton, R.string.InuClassicChannelButtonInfo)
+                toggle(InuConfig.CHANNEL_BOTTOM_DISCUSS, R.string.InuChannelBottomDiscuss, R.string.InuChannelBottomDiscussInfo)
                 toggle(InuConfig.HIDE_SEND_AS_PICKER, R.string.InuHideSendAsPicker, R.string.InuHideSendAsPickerInfo)
                 toggle(InuConfig.HIDE_HASHTAG_SUGGESTIONS, R.string.InuHideHashtagSuggestions)
                 toggle(InuConfig.HIDE_RICH_EDITOR_BUTTON, R.string.InuHideRichEditorButton)
@@ -186,6 +187,7 @@ internal object ChatSchemas {
     val CHAT_FORWARDING = schema("chat-forwarding", R.string.InuForwardAndReplies, R.drawable.entiny_forward, R.string.InuRootChats) {
         section(R.string.InuForwardAndReplies) {
             link(R.string.InuForwardPro, R.drawable.entiny_forward_pro, slug = "forward-pro-open") { SchemaPageActivity(FORWARD_PRO) }
+            toggle(InuConfig.FORWARD_COMMENT_AFTER, R.string.InuForwardCommentAfter, R.string.InuForwardCommentAfterInfo)
             toggle(
                 InuConfig.SELECTION_TOP_NO_QUOTE.setting, R.string.InuSelectionTopNoQuote, R.string.InuSelectionTopNoQuoteInfo,
                 visible = { InuConfig.SELECTION_TOP_NO_QUOTE.available },

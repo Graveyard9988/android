@@ -33,6 +33,7 @@ internal class ForwardDestinations(account: Int) {
     fun enabled(key: String) = prefs.getBoolean(prefix + key, when (key) {
         "haptics" -> InuConfig.FORWARD_PRO_HAPTICS.value
         "notice" -> InuConfig.FORWARD_PRO_NOTICE.value
+        "commentLast" -> InuConfig.FORWARD_COMMENT_AFTER.value
         else -> key == "icons" || key == "titles"
     })
     fun saved(key: String) = enabled("buttons") && enabled(key)

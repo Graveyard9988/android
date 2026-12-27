@@ -635,6 +635,24 @@ object ChatHelper {
     }
 
     @JvmStatic
+    fun showChannelBottomDiscuss(chat: TLRPC.Chat?, chatInfo: TLRPC.ChatFull?): Boolean =
+        InuConfig.CHANNEL_BOTTOM_DISCUSS.value &&
+            chat != null &&
+            ChatObject.isChannelAndNotMegaGroup(chat) &&
+            !ChatObject.isNotInChat(chat) &&
+            chatInfo != null &&
+            chatInfo.linked_chat_id != 0L
+
+    @JvmStatic
+    fun openChannelBottomDiscuss(activity: ChatActivity, chat: TLRPC.Chat?, chatInfo: TLRPC.ChatFull?): Boolean {
+        if (!showChannelBottomDiscuss(chat, chatInfo)) return false
+        val args = android.os.Bundle()
+        args.putLong("chat_id", chatInfo!!.linked_chat_id)
+        activity.presentFragment(ChatActivity(args))
+        return true
+    }
+
+    @JvmStatic
     fun onFragmentDestroy(activity: ChatActivity) {
         // entiny: cancel in-flight translations and clear per-dialog cooldown state so entries don't grow forever
         desu.inugram.helpers.translate.engine.TranslationQueue.cancel(activity.currentAccount, activity.dialogId, includeDrafts = true)

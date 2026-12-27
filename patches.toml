@@ -4041,3 +4041,13 @@ message = "Disable local replies and quotes to kept deleted messages when the se
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-26T15:56:35+03:30"
 message = "Respect automatic download settings for voice messages in chats, notifications and playback."
+
+[patches."chat/forward-comment-after.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-27T11:41:51+02:00"
+message = "Send typed comment after forwarded messages when enabled."
+
+[patches."chat/channel-bottom-discuss.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-27T11:42:23+02:00"
+message = "Show a View Discussion button in place of Mute in linked channels."

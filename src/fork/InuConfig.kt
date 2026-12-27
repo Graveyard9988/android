@@ -458,6 +458,8 @@ object InuConfig {
     @JvmField val CHAT_KEEP_POSITION_ON_REPLY = flag("chat_keep_position_on_reply")
     @JvmField val CHAT_TWO_FINGER_SELECT = flag("chat_two_finger_select")
     @JvmField val CHAT_REMEMBER_ALL_REPLIES = flag("chat_remember_all_replies")
+    @JvmField val FORWARD_COMMENT_AFTER = flag("forward_comment_after")
+    @JvmField val CHANNEL_BOTTOM_DISCUSS = flag("channel_bottom_discuss")
     val FORWARD_PRO_ENABLED = flag("forward_pro_enabled")
     val FORWARD_PRO_MENU = flag("forward_pro_menu")
     val FORWARD_PRO_SELECTION_BOTTOM = flag("forward_pro_selection_bottom")

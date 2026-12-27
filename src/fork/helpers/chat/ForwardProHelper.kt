@@ -153,7 +153,7 @@ object ForwardProHelper {
         }.sortedBy { UserConfig.getInstance(it).loginTime }
         private val generation = InuHooks.slotGeneration(account)
         private var sendCommentLast = false
-        val commentAfter get() = sendCommentLast && InuConfig.FORWARD_PRO_COMMENT_ORDER.value
+        val commentAfter get() = if (InuConfig.FORWARD_PRO_COMMENT_ORDER.value) sendCommentLast else InuConfig.FORWARD_COMMENT_AFTER.value
         private val edits = HashMap<Int, CharSequence>()
         private val folders = MessagesController.getInstance(account).getDialogFilters().filterNot { it.isDefault || it.locked }
         private val destinations = if (InuConfig.FORWARD_PRO_DESTINATIONS.value) ForwardDestinations(account) else null
@@ -164,7 +164,9 @@ object ForwardProHelper {
         private var hideCaption = InuConfig.FORWARD_PRO_CAPTION.value && destinations?.saved("caption") == true
         private var stripLinks = InuConfig.FORWARD_PRO_LINKS.value && destinations?.saved("links") == true
         init {
-            sendCommentLast = destinations?.saved("commentLast") == true
+            sendCommentLast = destinations?.let {
+                if (it.enabled("buttons")) it.enabled("commentLast") else InuConfig.FORWARD_COMMENT_AFTER.value
+            } ?: InuConfig.FORWARD_COMMENT_AFTER.value
             if (InuConfig.FORWARD_PRO_SENDER.value && destinations?.saved("sender") == true) hideAuthor = true
         }
         private var refreshEditButton: (() -> Unit)? = null

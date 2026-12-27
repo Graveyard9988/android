@@ -231,6 +231,8 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE215 | media size on voice and kept self-destruct media | active | show the file size next to a voice message duration and on self-destruct media while keeping it is enabled. follows the show media size toggle. stickers and GIFs never show a size - *requested in [HushTelegram#169](https://github.com/SysAdminDoc/HushTelegram/issues/169)* |
 | FE216 | rich post forward parity | active | hide sender and hide caption now work on rich posts (sent as a copy, or just their media), and a single rich post can be edited in the rich editor before forwarding, both in Forward Pro and in the forward preview. free accounts are asked before the post is converted to text - *ported from [NagramXTurbo](https://github.com/temporaryna/NagramXTurbo/commit/5b2389d9ab831465a3451fa6102f5f0a7f6f2ff2) ([second commit](https://github.com/temporaryna/NagramXTurbo/commit/63f1bce40dd5d684e25406f18325c615dc2a177e))* |
 | FE217 | hidden accounts leave no trace | active | a passcode-hidden account no longer counts in the launcher badge, shows no widget content, creates no Android system account, no popups or group call invites, and drops its notification categories from system settings; it is not named in notification or call branding. logging in with its number or a passkey asks for its passcode instead of saying it is already logged in. showing the account again brings it all back - *from [Novagram](https://github.com/Novagramorg/android/commit/94fac298846464c05744db856b625ad3d8655094), requested in #110* |
+| FE258 | send comment after forwarded messages | active | optional toggle in Forwarding & Replies that sends text typed while forwarding below the forwarded messages instead of above, across both the share sheet and in-chat forwarding; off by default |
+| FE259 | show group instead of mute in channels | active | optional toggle in Input Bar that replaces the Mute/Unmute bottom bar button in joined channels with a linked discussion group with a View Discussion button; off by default |
 
 ### media, camera & player
 
@@ -1164,6 +1166,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E600 | collapse-long-messages | active | shorten long messages and captions with an inline Show more link | |
 | E601 | disable-deleted-replies | active | disable local replying and quoting on kept deleted messages, clear the reply bar on live delete, and strip disabled replies before sending | |
 | E602 | voice-auto-download | active | honor automatic media download settings for voice notes in chat, notification previews and next-message preloading | |
+| E603 | forward-comment-after | active | send typed comment after forwarded messages in the share sheet and in-chat forward bar when enabled | |
+| E604 | channel-bottom-discuss | active | show a View Discussion button in place of Mute in joined channels with a linked discussion group | |
 | E536 | external-engine-host-build-fixes | merged | apply host.pro in library R8 release builds | custom feed parts moved into `feed/custom-feed` (2026-12-16); squashed into `plugins/external-engines` (2026-12-20) |
 | E537 | local-folders-pins-and-tabs | merged | prevent sharing local folders, skip local pins when reordering server pins, keep tab badges clear of labels and guard the debug canvas action | squashed into `dialogs/local-folders`, debug canvas hunk dropped (2026-12-16) |
 | E557 | full-wipe | active | add a clear-everything item to the storage usage menu | 2026-12-13 |

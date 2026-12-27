@@ -1,0 +1,33 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index b6b2e85003..b179ec619e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -9131,6 +9131,8 @@ public class ChatActivity extends BaseFragment implements
+                         changeChannelNews(false, false);
+                     } else if (inu_showNewsChannelButton()) {
+                         showChannelMembershipMenu();
++                    } else if (desu.inugram.helpers.chat.ChatHelper.openChannelBottomDiscuss(this, currentChat, chatInfo)) {
++                        return;
+                     } else {
+                         toggleMute(true);
+                     }
+@@ -24858,6 +24860,9 @@ public class ChatActivity extends BaseFragment implements
+                             getMessagesController().startShortPoll(chat, classGuid, false);
+                         }
+                     }
++                    if (desu.inugram.InuConfig.CHANNEL_BOTTOM_DISCUSS.getValue()) {
++                        updateBottomOverlay();
++                    }
+                 }
+                 boolean animated = openAnimationStartTime != 0 && SystemClock.elapsedRealtime() >= openAnimationStartTime + 150;
+                 checkActionBarMenu(animated);
+@@ -30439,6 +30444,9 @@ public class ChatActivity extends BaseFragment implements
+                             offer ? "add_chats" : (currentChat.in_news ? "in_news" : "in_chats") + (getMessagesController().isDialogMuted(dialog_id, 0) ? "_muted" : ""));
+                         // the offer uses the settled state's white glass pill
+                         bottomOverlayChatText.setEnabled(!channelMembershipRequest);
++                    } else if (desu.inugram.helpers.chat.ChatHelper.showChannelBottomDiscuss(currentChat, chatInfo)) {
++                        bottomOverlayChatText.setText(LocaleController.getString(R.string.ViewDiscussion), false);
++                        bottomOverlayChatText.setEnabled(true);
+                     } else if (!getMessagesController().isDialogMuted(dialog_id, getTopicId())) {
+                         bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelMuteNoCaps), false);
+                         bottomOverlayChatText.setEnabled(true);
