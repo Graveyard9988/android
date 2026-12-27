@@ -12,35 +12,10 @@ index 1ab09faf4f..5349cffa70 100644
              maxDownloadRequests = 8;
              maxDownloadRequestsBig = 8;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-index fd34edeba8..d5afbc70db 100644
+index fd34edeba8..4164c37400 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -11,6 +11,7 @@ package org.telegram.messenger;
- import android.annotation.SuppressLint;
- import android.app.Activity;
- import android.content.SharedPreferences;
-+import android.os.SystemClock;
- import android.util.Log;
- import android.util.SparseArray;
- import android.util.SparseIntArray;
-@@ -27,6 +28,8 @@ import java.lang.reflect.Method;
- import java.util.ArrayList;
- import java.util.Arrays;
- 
-+import desu.inugram.helpers.media.UploadPacing;
-+
- public class FileUploadOperation {
- 
-     private static class UploadCachedResult {
-@@ -48,6 +51,7 @@ public class FileUploadOperation {
-     private static final int maxUploadingSlowNetworkKBytes = 32;
- 
-     private int maxRequestsCount;
-+    private UploadPacing inu_uploadPacing;
-     private int uploadConnectionsCount = 4;
-     private final int[] uploadRequestsPerConnection = new int[ConnectionsManager.UploadConnectionsCountPremium];
-     private int uploadChunkSize = 64 * 1024;
-@@ -328,7 +332,8 @@ public class FileUploadOperation {
+@@ -328,7 +328,8 @@ public class FileUploadOperation {
                  if (AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() && totalFileSize > FileLoader.DEFAULT_MAX_FILE_SIZE) {
                      maxUploadParts = MessagesController.getInstance(currentAccount).config.uploadMaxFilePartsPremium.get();
                  }
@@ -50,40 +25,3 @@ index fd34edeba8..d5afbc70db 100644
                  if (1024 % uploadChunkSize != 0) {
                      int chunkSize = 64;
                      while (uploadChunkSize > chunkSize) {
-@@ -337,6 +342,7 @@ public class FileUploadOperation {
-                     uploadChunkSize = chunkSize;
-                 }
-                 maxRequestsCount = Math.max(1, (slowNetwork ? maxUploadingSlowNetworkKBytes : maxUploadingKBytes) / uploadChunkSize);
-+                inu_uploadPacing = !slowNetwork && fasterUploads ? new UploadPacing(maxRequestsCount) : null;
-                 // TDLib uploads premium files over 8 sessions.
-                 uploadConnectionsCount = AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() ? ConnectionsManager.UploadConnectionsCountPremium : 4;
- 
-@@ -477,6 +483,9 @@ public class FileUploadOperation {
-                 }
-             }
- 
-+            if (inu_uploadPacing != null && currentUploadRequetsCount >= inu_uploadPacing.getLimit()) {
-+                return;
-+            }
-             if (estimatedSize != 0) {
-                 if (readBytesCount + uploadChunkSize > availableSize) {
-                     return;
-@@ -577,7 +586,7 @@ public class FileUploadOperation {
-         }
-         final int requestConnectionNum = connectionType >> 16;
-         uploadRequestsPerConnection[requestConnectionNum]++;
--        long time = System.currentTimeMillis();
-+        final long sentAt = inu_uploadPacing != null ? SystemClock.elapsedRealtime() : 0;
-         int[] requestToken = new int[1];
-         requestToken[0] = ConnectionsManager.getInstance(currentAccount).sendRequest(finalRequest, (response, error) -> {
-             if (currentOperationGuid != operationGuid) {
-@@ -610,6 +619,9 @@ public class FileUploadOperation {
-                 if (state != 1) {
-                     return;
-                 }
-+                if (inu_uploadPacing != null && currentRequestBytes == uploadChunkSize) {
-+                    inu_uploadPacing.onPartUploaded(requestNumFinal, requestNum, SystemClock.elapsedRealtime() - sentAt);
-+                }
-                 uploadedBytesCount += currentRequestBytes;
-                 long size;
-                 if (estimatedSize != 0) {

@@ -304,7 +304,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE248 | exteraGram plugins in repositories | active | channel repositories and the market also list exteraGram `.plugin`, `.elyx` and `.eaf` files on devices that can run the engine, with an engine filter, a badge, installation through the exteraGram install window and updates from the channel a plugin came from |
 | FE154 | osmdroid map view | active | optional pure-java openstreetmap renderer replacing maplibre, about 12 MB less native code |
 | FE155 | **faster cold start** | active | **faster cold start**, locale caching and a smaller apk without android auto |
-| FE156 | adaptive faster uploads | active | adjusts the number of parallel upload requests based on how quickly the server acknowledges file parts |
+| FE156 | adaptive faster uploads | dropped | removed 2026-12-27: uploads could stay at one parallel request on slower connections |
 | FE157 | memory | active | image caches freed shortly after minimize, closed chats and photo viewers no longer leak through the emoji panel |
 | FE158 | system emoji | active | draw emoji with the system font |
 | FE159 | quiet voice messages when locked | active | headset, car or lock screen controls cannot start voice or round messages on a locked phone - *inspired by HushTelegram* |

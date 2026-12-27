@@ -14,10 +14,10 @@ index 416c328f81..c247e87530 100644
                  }
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-index d5afbc70db..dcc2ecf3be 100644
+index 4164c37400..778c774638 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -159,34 +159,40 @@ public class FileUploadOperation {
+@@ -155,34 +155,40 @@ public class FileUploadOperation {
                  if (BuildVars.LOGS_ENABLED) {
                      FileLog.d("network changed to slow = " + slowNetwork);
                  }
@@ -83,7 +83,7 @@ index d5afbc70db..dcc2ecf3be 100644
      }
  
      public void cancel() {
-@@ -252,6 +258,11 @@ public class FileUploadOperation {
+@@ -248,6 +254,11 @@ public class FileUploadOperation {
                  }
              }
              availableSize = finalSize > 0 ? finalSize : newAvailableSize;
