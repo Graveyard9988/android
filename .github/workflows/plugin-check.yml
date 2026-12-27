@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [a43e5162bb5fd4cda965df77c902d91ac0be4d3a]
+        revision: [ebcf27f6ee7ed6a923778dc8bf62204d552a0789]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
