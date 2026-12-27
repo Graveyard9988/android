@@ -46,6 +46,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE257 | disable local reply to deleted messages | active | optional toggle under Save deleted messages that disables replying and quoting on locally kept deleted messages, clears the reply bar if a target message is deleted while composing, and strips the reply before sending; off by default |
 | FE260 | archive import | active | export the archive as a zip with formatting and media, and restore it, or import the database of AyuGram and related clients, with attachments from their folder |
 | FE261 | liquid press | active | round buttons swell and stretch after the finger while pressed, off by default in the iOS design group - *inspired by iOS Experience* |
+| FE262 | pop-up message menu | active | split the message menu into separate cards that spring into place, off by default - *inspired by the AyuGram menu, issue #272* |
 | FE205 | hidden message details | removed | separate switch retired when the extra rows were merged into FE104 (2026-12-20) |
 | FE203 | profile insights | removed | the profile menu dump duplicated the profile and the photo viewer (2026-12-20) |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
@@ -1219,6 +1220,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
 | E555 | preview-fallback | active | retry the original URL once when a replacement returns no usable preview | |
 | E605 | liquid-press | active | swell and stretch round buttons under the finger, with the header glass following | |
+| E606 | message-menu-cards | active | split the message menu into separate cards that spring into place | |
 
 ### patches: inugram (572)
 

@@ -885,6 +885,7 @@ object InuConfig {
     @JvmField val FORMATTING_POPUP_ITEMS = FormattingPopupConfig("formatting_popup_items")
     @JvmField val MESSAGE_MENU_ITEMS = MessageMenuConfig("message_menu_items")
     @JvmField val MESSAGE_MENU_BOTTOM_ROW = flag("message_menu_bottom_row")
+    @JvmField val MESSAGE_MENU_CARDS = flag("message_menu_cards")
     @JvmField val MESSAGE_MENU_QUICK_ACTIONS_TOP = flag("message_menu_quick_actions_top")
     @JvmField val CHAT_MENU_ITEMS = ChatMenuConfig("chat_menu_items")
     @JvmField val PROFILE_SETTINGS_ROWS = ProfileMenuConfig("profile_settings_rows")
