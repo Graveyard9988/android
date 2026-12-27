@@ -1,0 +1,27 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
+index e5004d10ad..ca365cacff 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
+@@ -2636,7 +2636,10 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+         }
+         if (glassDrawableBack != null && hasBackButton && !inu_nonIsland) {
+             glassDrawableBack.setBounds(0, t, s + p * 2 + inu_backPillExtra(), b);
++            canvas.save();
++            desu.inugram.helpers.theme.LiquidPress.follow(canvas, backButtonImageView, glassDrawableBack.getBounds());
+             glassDrawableBack.draw(canvas);
++            canvas.restore();
+         }
+         if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay() && !inu_nonIsland) {
+             glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+index 0ef9b6b261..7b904787c9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+@@ -3551,6 +3551,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+     private boolean tabsEvents;
+     @Override
+     public boolean dispatchTouchEvent(MotionEvent ev) {
++        desu.inugram.helpers.theme.LiquidPress.onTouch(this, ev);
+         final boolean tabs = ev.getY() > getHeight() - getBottomTabsHeight(true) - systemAndDisplayInsets.bottom;
+ 
+         BaseFragment.AttachedSheet lastSheet = null;

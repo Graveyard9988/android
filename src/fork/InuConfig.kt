@@ -935,6 +935,7 @@ object InuConfig {
     @JvmField val HIDE_DOWNLOADS_BUTTON = flag("hide_downloads_button")
     @JvmField val IOS_CHAT_HEADER = flag("ios_chat_header")
     @JvmField val IOS_CHAT_LIST = flag("ios_chat_list")
+    @JvmField val IOS_LIQUID_PRESS = flag("ios_liquid_press")
     @JvmField val IOS_MESSAGE_MENU = flag("ios_message_menu")
     @JvmField val IOS_MESSAGE_MENU_TRIGGER = intFlag("ios_message_menu_trigger", 0)
     @JvmField val IOS_MESSAGE_MENU_SWIPE = flag("ios_message_menu_swipe")
