@@ -1,162 +1,148 @@
-name: PR 273 Android smoke test
+name: PR 273 Android integration
 on:
+  workflow_dispatch:
   push:
     branches: [ci/notifications-273-9a3ef42]
 permissions:
   contents: read
 jobs:
-  build:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [9a3ef42bb3642fb452f9a98dce4e24cf2455d538]
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 150
     steps:
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+      - run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
         with:
-          tool-cache: false
-          android: false
-          dotnet: true
-          haskell: true
-          large-packages: false
-          swap-storage: true
-
-      # entiny: the cleanup above runs swapoff -a, so the build needs its own swap
-      - name: Add swap
-        run: |
-          sudo fallocate -l 10G /inu-swapfile
-          sudo chmod 600 /inu-swapfile
-          sudo mkswap /inu-swapfile
-          sudo swapon /inu-swapfile
-          free -h
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
+          ref: ${{ matrix.revision }}
           fetch-depth: 1
           persist-credentials: false
-
-      - name: Configure git identity
-        run: |
-          git config --global user.email ci@entinygram
-          git config --global user.name 'entinygram ci'
-
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d # v1.2
-        with:
-          append-timestamp: true
-          key: ${{ runner.os }}-ndk-27.2-arm64-release
-          restore-keys: |
-            ${{ runner.os }}-ndk-27.2-arm64-release
-            ${{ runner.os }}-ndk-27.2-
-            ${{ runner.os }}-
-          max-size: 5G
-          verbose: 2
-          save: true
-
-
-      - name: Cache project tools
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.cargo/registry
-            tools/entiny/target
-            engine/target
-          key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
-          restore-keys: |
-            ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
-            ${{ runner.os }}-entiny-
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+          cargo entiny lint-patches
+      - uses: actions/checkout@v4
         with:
           repository: entinyGram/engine
           path: engine
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Cargo.toml
-            /Cargo.lock
-            /tools/src/
-            /bridge/
-            /scanner/host/
-            /inugram/types/grants.json
-            /inugram/types/package.json
-            /exteragram/manifest/
-            /exteragram/overlay/strings/
-            /exteragram/overlay/res/drawable/inu_engine_*.xml
-            /exteragram/overlay/engine/java/de/robv/android/xposed/
-            /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
-            /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
-
-      - name: Prepare the plugin bridge
-        run: |
+      - run: |
+          cargo ndk --version || cargo install cargo-ndk --locked
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
           cargo entiny setup --ci
+          cargo entiny checker
+          cargo entiny check-translations
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           cargo entiny prepare-host --apply --fetch
-
-      - name: Configure offline test build
-        run: |
-          mkdir -p ~/.gradle
           python3 - <<'PY'
-          import json,pathlib
-          clients=[dict(client_info=dict(mobilesdk_app_id="1:123456789012:android:0123456789abcdef",android_client_info=dict(package_name=p)),api_key=[dict(current_key="offline-test-only")]) for p in ["ua.entaytion.entinygram","desu.inugram","org.telegram.messenger"]]
-          for m in ["TMessagesProj","TMessagesProj_App"]:
-              f=pathlib.Path("worktree",m,"google-services.json")
-              f.write_text(json.dumps(dict(project_info=dict(project_number="123456789012",project_id="offline-test-only",storage_bucket="offline-test-only.appspot.com"),client=clients,configuration_version="1")))
+          from pathlib import Path
+          p=Path("src/fork/InuHooks.kt")
+          a="    fun onResume(launchActivity: LaunchActivity) {"
+          s=p.read_text()
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+"""
+                  if (!pr273Started) {
+                      pr273Started = true
+                      android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                          InuConfig.SAVE_DELETED_MESSAGES.value = true
+                          InuConfig.KEEP_DELETED_NOTIFICATIONS.value = true
+                          val scope = desu.inugram.helpers.archive.ArchiveScope
+                          val kind = desu.inugram.helpers.archive.ArchiveScope.Kind.DELETED
+                          scope.setMode(kind, 0)
+                          scope.save(kind, true, desu.inugram.helpers.archive.ArchiveScope.Entry(0, listOf(902L)))
+                          org.telegram.messenger.NotificationsController.getInstance(0).pr273Test()
+                      }, 3000)
+                  }""").replace("object InuHooks {","object InuHooks {\n    private var pr273Started = false"))
+          p=Path("worktree/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java")
+          s=p.read_text()
+          p.write_text(s[:s.rindex("}")]+"""
+              public void pr273Test() {
+                  notificationsQueue.postRunnable(() -> {
+                      SparseArray<MessageObject> map = new SparseArray<>();
+                      ArrayList<Integer> ids = new ArrayList<>();
+                      for (int i=1;i<=3;i++) {
+                          TLRPC.TL_message m=new TLRPC.TL_message();
+                          m.id=700+i;
+                          m.message="test";
+                          m.date=(int)(System.currentTimeMillis()/1000);
+                          m.dialog_id=900+i;
+                          m.peer_id=new TLRPC.TL_peerUser();
+                          m.peer_id.user_id=m.dialog_id;
+                          m.from_id=m.peer_id;
+                          MessageObject o=new MessageObject(currentAccount,m,false,false);
+                          o.isReactionPush=i==3;
+                          map.put(m.id,o);
+                          ids.add(m.id);
+                          pushMessages.add(o);
+                      }
+                      pushMessagesDict.put(0L,map);
+                      LongSparseArray<ArrayList<Integer>> batch=new LongSparseArray<>();
+                      batch.put(0L,ids);
+                      removeDeletedMessagesFromNotifications(batch,false,true);
+                      notificationsQueue.postRunnable(() -> {
+                          if(map.size()!=1 || map.get(701)==null) throw new AssertionError("mixed batch "+map.size());
+                          android.util.Log.w("PR273","MIXED_OK");
+                          processReadMessages(null,901L,0,701,false);
+                          notificationsQueue.postRunnable(() -> {
+                              if(map.size()!=0 || !pushMessages.isEmpty()) throw new AssertionError("read cleanup");
+                              android.util.Log.w("PR273","READ_OK");
+                          });
+                      });
+                  });
+              }
+          }
+          """)
           PY
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-        with:
-          packages: >-
-            platforms;android-36
-            build-tools;36.0.0
-            cmake;3.31.6
-            ndk;27.2.12479018
-
-      - name: Tune Gradle
+          for dir in TMessagesProj TMessagesProj_App; do
+            echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
+          done
+          (cd worktree/TMessagesProj/jni/gram-wallet && rustup target add aarch64-linux-android)
+          cd worktree
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          cpu="$ANDROID_NDK_HOME/sources/android/cpufeatures"
+          test -f "$cpu/cpu-features.c"
+          export CPATH="$cpu"
+          file=TMessagesProj/jni/CMakeLists.txt
+          sed -i "1i include_directories($cpu)" "$file"
+          grep -in cpufeatures "$file"
+          sed -i -E "/include\\(AndroidNdkModules\\)/d; /android_ndk_import_module_cpufeatures\\(/c\\add_library(cpufeatures STATIC $cpu/cpu-features.c)\ntarget_include_directories(cpufeatures PUBLIC $cpu)\ntarget_link_libraries(cpufeatures PUBLIC dl)" "$file"
+          grep -in cpufeatures "$file"
+          df -h .
+      - name: Assemble and sign arm64-v8a APK
         run: |
-          echo 'org.gradle.caching=true'                                              >> ~/.gradle/gradle.properties
-          echo 'org.gradle.parallel=true'                                             >> ~/.gradle/gradle.properties
-          echo 'org.gradle.jvmargs=-Xmx8192m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
-          echo 'android.native.buildOutput=verbose'                                   >> ~/.gradle/gradle.properties
-
-      # entiny: wallet-engine builds from source in every variant; run inside gram-wallet so the
-      # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
-      - name: Install wallet engine Rust targets
-        working-directory: worktree/TMessagesProj/jni/gram-wallet
-        run: rustup target add aarch64-linux-android armv7-linux-androideabi
-
-      - name: Compile external engine host
-        working-directory: worktree
-        env:
-          COMMIT_ID: 9a3ef42bb3642fb452f9a98dce4e24cf2455d538
-          INU_BUILD: '2026122700'
-          INU_BUILD_TYPE: beta
-          ABI_FILTERS: arm64-v8a
-        run: |
-          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          cd worktree
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          export CPATH="$ANDROID_NDK_HOME/sources/android/cpufeatures"
+          ABI_FILTERS=arm64-v8a INU_BUILD=2026122700 INU_BUILD_TYPE=beta COMMIT_ID=${{ matrix.revision }} ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="${{ matrix.revision }}" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
           apk=TMessagesProj_App/build/outputs/apk/release/app.apk
-          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk "$apk"
-          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -alias test -storepass android -keypass android -keyalg RSA -dname CN=Test -validity 3
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$RUNNER_TEMP/test.jks" --ks-pass pass:android --out ../test.apk "$apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: notifications-test
-          path: test.apk
-          retention-days: 3
-      - name: Allow emulator acceleration
-        run: sudo chmod 666 /dev/kvm
+          keytool -genkeypair -keystore /tmp/verify.jks -alias test -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" sign --ks /tmp/verify.jks --ks-pass pass:android --out ../verify.apk "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose ../verify.apk
+          cd ..
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-host-apk verify.apk
+      - run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
+          api-level: 33
           target: google_apis
           arch: x86_64
           script: |
-            adb shell getprop ro.product.cpu.abilist
-            adb install test.apk
+            adb install verify.apk
+            adb shell pm grant ua.entaytion.entinygram android.permission.POST_NOTIFICATIONS
             adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
-            sleep 15
+            sleep 35
             adb logcat -b crash -d
-            adb shell pidof ua.entaytion.entinygram
+            adb logcat -d -s PR273
+            adb logcat -d -s PR273 | grep READ_OK
