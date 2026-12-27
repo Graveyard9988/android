@@ -66,6 +66,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     private var safeModeBanner: WarningBanner? = null
     private var devBanner: WarningBanner? = null
     private var reorderSectionId = -1
+    private var visiblePluginLimit = PLUGIN_PAGE_SIZE
+    private var displayedSnapshot = emptyList<Plugin>()
     private var marketSeeded = false
     private var compactItem: ActionBarMenuSubItem? = null
     private var removeAllItem: ActionBarMenuSubItem? = null
@@ -241,6 +243,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         )
 
         val plugins = PluginManager.plugins()
+        displayedSnapshot = plugins
         removeAllItem?.visibility = if (plugins.isEmpty()) View.GONE else View.VISIBLE
         // md3 draws a header as its own detached row, so the card already ends there; the classic
         // style needs the gap spelled out, or the engine toggle and the list read as one block
@@ -252,10 +255,17 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             if (classic) items.add(UItem.asShadow(null))
             items.add(UItem.asHeader(LocaleController.getString(R.string.InuPluginsInstalled)))
             reorderSectionId = adapter.reorderSectionStart()
-            plugins.forEachIndexed { i, plugin ->
-                items.add(buildRow(plugin, divider = classic && i != plugins.lastIndex))
+            val visible = minOf(plugins.size, visiblePluginLimit)
+            for (i in 0 until visible) {
+                items.add(buildRow(plugins[i], divider = classic && i < visible - 1))
             }
             adapter.reorderSectionEnd()
+            val remaining = plugins.size - visible
+            if (remaining > 0) {
+                val label = LocaleController.getString(R.string.ShowMore)
+                val next = minOf(remaining, PLUGIN_PAGE_SIZE)
+                items.add(UItem.asButton(BUTTON_MORE_PLUGINS, R.drawable.arrow_more, "$label ($next / $remaining)"))
+            }
         }
 
         items.add(UItem.asShadow(null))
@@ -314,8 +324,16 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
 
     private fun applyReorder(items: List<UItem>) {
         val ordered = items.mapNotNull { it.`object` as? Plugin }
-        if (ordered.size != PluginManager.plugins().size) return
-        PluginManager.setOrder(ordered)
+        val all = PluginManager.plugins()
+        val visible = minOf(all.size, visiblePluginLimit)
+        if (all !== displayedSnapshot || ordered.size != visible ||
+            ordered.toSet() != all.subList(0, visible).toSet()
+        ) {
+            listView.adapter.update(false)
+            return
+        }
+        PluginManager.setOrder(ordered + all.drop(visible))
+        displayedSnapshot = PluginManager.plugins()
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -361,6 +379,10 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
             }
             PYTHON_TOGGLE -> onEngineClick(PluginEngine.EXTERA)
             BUTTON_LOAD -> launchLoad()
+            BUTTON_MORE_PLUGINS -> {
+                visiblePluginLimit += PLUGIN_PAGE_SIZE
+                listView.adapter.update(true)
+            }
             BUTTON_REPOS -> presentFragment(MarketActivity())
             BUTTON_ONLINE_DOTS -> SlopFeatures.openPlugin(this, R.string.InuSlopOnlineDots, "presence-dots")
             BUTTON_BLOCKED_AVATARS -> SlopFeatures.openPlugin(this, R.string.InuSlopBlockedAvatars, "blocked-avatars")
@@ -663,6 +685,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private val PYTHON_TOGGLE = InuUtils.generateId()
         private val INU_ACTIONS = InuUtils.generateId()
         private val PYTHON_ACTIONS = InuUtils.generateId()
+        private const val PLUGIN_PAGE_SIZE = 100
+        private val BUTTON_MORE_PLUGINS = InuUtils.generateId()
         private val BUTTON_LOAD = InuUtils.generateId()
         private val BUTTON_REPOS = InuUtils.generateId()
         private val SAFE_MODE_BANNER = InuUtils.generateId()
