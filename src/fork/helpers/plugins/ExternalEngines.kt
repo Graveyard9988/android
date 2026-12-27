@@ -11,7 +11,10 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.DispatchQueue
 import org.telegram.messenger.FileLog
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.Components.BulletinFactory
 import java.util.EnumMap
 
 internal object ExternalEngines {
@@ -102,7 +105,28 @@ internal object ExternalEngines {
         PluginEngine.EXTERA -> python?.enabled() == true
     }
 
-    fun pythonSettings(fragment: BaseFragment) = python?.settings(fragment)
+    fun pythonSettings(fragment: BaseFragment) {
+        val host = python
+        val layout = fragment.parentLayout ?: return
+        val before = layout.lastFragment
+        val error = try {
+            if (host == null || !host.enabled()) {
+                R.string.InuPythonSettingsNotReady
+            } else {
+                host.settings(fragment)
+                // entiny: the bridge logs reflection failures and returns normally.
+                if (layout.lastFragment !== before || fragment.isPaused) return
+                R.string.InuPythonSettingsFailed
+            }
+        } catch (e: Exception) {
+            FileLog.e(e)
+            R.string.InuPythonSettingsFailed
+        } catch (e: LinkageError) {
+            FileLog.e(e)
+            R.string.InuPythonSettingsFailed
+        }
+        BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(error)).show()
+    }
 
     fun pythonPlugins(): List<Plugin> = runCatching { python?.plugins() }.getOrElse {
         FileLog.e(it)
