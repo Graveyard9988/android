@@ -2,6 +2,7 @@ package desu.inugram.ui.settings.schemas
 
 import android.os.Build
 import desu.inugram.InuConfig
+import desu.inugram.helpers.LauncherNameHelper
 import desu.inugram.helpers.LocalPremiumHelper
 import desu.inugram.helpers.security.BiometricHelper
 import desu.inugram.helpers.security.ParanoiaHelper
@@ -89,6 +90,13 @@ internal object PrivacySchemas {
                 onChange = { page, _ -> RecentsPrivacyHelper.sync(page.parentActivity) },
             )
             toggle(
+                InuConfig.APP_NAME_TELEGRAM, R.string.InuAppNameTelegram, R.string.InuAppNameTelegramInfo,
+                onChange = { page, _ ->
+                    LauncherNameHelper.applyName()
+                    page.rebuildAll()
+                },
+            )
+            toggle(
                 InuConfig.HIDE_SYSTEM_ACCOUNT, R.string.InuHideSystemAccount, R.string.InuHideSystemAccountInfo,
                 onChange = { _, _ -> SystemAccountHelper.onToggled() },
             )
@@ -96,7 +104,7 @@ internal object PrivacySchemas {
         section(R.string.InuAnonymityLeavesDevice) {
             toggle(InuConfig.INCOGNITO_KEYBOARD, R.string.InuIncognitoKeyboard, R.string.InuIncognitoKeyboardInfo)
             toggle(InuConfig.ANONYMOUS_FILE_NAMES, R.string.InuAnonymousFileNames, R.string.InuAnonymousFileNamesInfo)
-            settingLink(R.string.InuCleanMediaMetadata, InuConfig.CLEAN_MEDIA_METADATA) { Schemas.MEDIA_PHOTOS_VIDEO }
+            toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
             toggle(InuConfig.DISABLE_DRAFT_UPLOAD, R.string.InuDisableDraftUpload, R.string.InuDisableDraftUploadInfo)
             toggle(InuConfig.DISABLE_TELEMETRY, R.string.InuDisableTelemetry, R.string.InuDisableTelemetryInfo)
         }
@@ -111,8 +119,8 @@ internal object PrivacySchemas {
                 "strip-tracking-params-source", R.string.InuStripTrackingParamsSourceRow,
                 build = { page, id -> UItem.asCustom(id, SchemasActions.trackingSourceRow(page, id)) },
             )
-            settingLink(R.string.InuDisableLinkPreviews, InuConfig.DISABLE_LINK_PREVIEWS) { Schemas.CHAT_INPUT }
-            settingLink(R.string.InuWarnLinkMismatch, InuConfig.WARN_LINK_MISMATCH) { Schemas.CHAT_CONFIRMATIONS }
+            toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
+            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
         }
     }
 

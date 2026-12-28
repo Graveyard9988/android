@@ -185,28 +185,6 @@ class SectionBuilder {
         rows.add(Row.Link(slug, titleRes, icon, value, badge, chevron, create).also { it.visible = visible })
     }
 
-    fun settingLink(
-        titleRes: Int,
-        item: InuConfig.BoolItem,
-        target: () -> Schema,
-    ) {
-        custom(
-            slug = null,
-            titleRes = titleRes,
-            build = { page, id ->
-                val value = LocaleController.getString(if (item.value) R.string.PasswordOn else R.string.PasswordOff)
-                page.mkSubPageButton(id, LocaleController.getString(titleRes), value)
-            },
-            click = { page, _ ->
-                val schema = target()
-                val fragment = SchemaPageActivity(schema)
-                val rowId = schema.rowId(item)
-                if (rowId != -1) fragment.withHighlight(rowId)
-                page.presentFragment(fragment)
-            },
-        )
-    }
-
     fun group(
         slug: String,
         titleRes: Int,

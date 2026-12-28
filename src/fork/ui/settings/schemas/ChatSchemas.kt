@@ -91,7 +91,6 @@ internal object ChatSchemas {
             }
             section(R.string.InuSettingsSectionSending) {
                 toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
-                toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
                 toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
             }
         }
@@ -357,7 +356,6 @@ internal object ChatSchemas {
         }
         section(R.string.InuLinksAndBrowser) {
             toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
-            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
             toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
         }
         section(R.string.InuCallsSection) {
