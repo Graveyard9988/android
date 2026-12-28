@@ -141,6 +141,7 @@ class ArchiveCacheActivity(
     }
 
     override fun onFragmentDestroy() {
+        ArchiveFileImport.cancelFolder(this)
         refreshGeneration++
         super.onFragmentDestroy()
     }

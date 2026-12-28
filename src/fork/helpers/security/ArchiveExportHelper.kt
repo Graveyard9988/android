@@ -36,35 +36,42 @@ object ArchiveExportHelper {
         val activity = fragment.parentActivity ?: return
         val filesDir = activity.filesDir
         val account = fragment.currentAccount
+        val userId = ArchiveDatabase.signedInUser(account)
+        if (userId == 0L) return
         val progress = AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER, fragment.resourceProvider)
         progress.setCanCancel(false)
         progress.show()
         // entiny: the media queue, so no file moves or goes away while it is packed
         ArchiveFiles.post {
-            val result = runCatching { write(filesDir, account, ayu) }.onFailure { FileLog.e(it) }
+            val result = runCatching { write(filesDir, account, userId, ayu) }.onFailure { FileLog.e(it) }
             AndroidUtilities.runOnUIThread {
                 runCatching { progress.dismiss() }
+                if (fragment.parentActivity == null || fragment.currentAccount != account ||
+                    ArchiveDatabase.signedInUser(account) != userId) {
+                    result.getOrNull()?.first?.delete()
+                    return@runOnUIThread
+                }
                 finish(fragment, result.getOrNull()?.first, result.getOrNull()?.second ?: 0, result.isFailure)
             }
         }
     }
 
-    private fun write(filesDir: File, account: Int, ayu: Boolean): Pair<File, Int>? {
+    private fun write(filesDir: File, account: Int, userId: Long, ayu: Boolean): Pair<File, Int>? {
         val dir = File(filesDir, "cache/inu_share_once")
         if (!dir.exists()) dir.mkdirs()
-        // entiny: an export with media is large, older ones do not stay
-        dir.listFiles { file -> file.name.startsWith(PREFIX) }?.forEach { it.delete() }
         val stamp = stampFormat.get()!!.format(Date())
         val suffix = if (ayu) "-ayu" else ""
-        val target = File(dir, "$PREFIX$stamp$suffix.zip")
+        val target = File(dir, "$PREFIX$stamp$suffix-${java.util.UUID.randomUUID()}.zip")
         val index = File.createTempFile("archive-", ".tmp", ApplicationLoader.applicationContext.cacheDir)
         val entryName = if (ayu) AyuBundle.DATABASE else ArchiveFiles.EXPORT_INDEX
         val files = LinkedHashMap<String, String>()
         try {
             val count = ArchiveDatabase.read(account) { archive ->
+                check(archive.userId == userId)
                 if (ayu) ArchiveStore.writeAyu(archive, index, files)
                 else index.bufferedWriter().use { ArchiveStore.writeArchiveJson(archive, it, files) }
             } ?: return null
+            if (count == 0) return null
             var entries = 1
             ZipOutputStream(target.outputStream().buffered()).use { zip ->
                 zip.putNextEntry(ZipEntry(entryName))
@@ -73,20 +80,24 @@ object ArchiveExportHelper {
                 // entiny: media is compressed already
                 zip.setLevel(Deflater.NO_COMPRESSION)
                 files.values.forEachIndexed { i, path ->
-                    val source = File(path).takeIf { it.isFile } ?: return@forEachIndexed
+                    val source = File(path)
+                    val size = source.length()
+                    check(source.isFile)
                     zip.putNextEntry(ZipEntry(if (ayu) AyuExport.attachment(i, path) else "files/$i"))
-                    source.inputStream().use { it.copyTo(zip) }
+                    source.inputStream().use { check(it.copyTo(zip) == size) }
                     entries++
                 }
             }
             // entiny: an export past the zip limits must fail here, not at the import that needs it
             ZipFile(target).use { check(it.size() == entries && it.getEntry(entryName) != null) }
+            check(ArchiveDatabase.signedInUser(account) == userId)
+            dir.listFiles { file -> file != target && file.name.startsWith(PREFIX) }?.forEach { it.delete() }
             return target to count
         } catch (e: Throwable) {
             target.delete()
             throw e
         } finally {
-            index.delete()
+            if (ayu) android.database.sqlite.SQLiteDatabase.deleteDatabase(index) else index.delete()
         }
     }
 

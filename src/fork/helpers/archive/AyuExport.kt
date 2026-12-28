@@ -44,7 +44,7 @@ internal class AyuExport(private val db: SQLiteDatabase, private val owner: Long
             else -> 3
         }
         val values = ContentValues().apply {
-            for (column in ZERO_COLUMNS) put(column, 0)
+            for (column in ZERO_COLUMNS) put(column, 0L)
             put("userId", owner)
             put("dialogId", dialog)
             put("peerId", dialog)

@@ -31,11 +31,11 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>, priva
         val media = stored ?: file?.let {
             when (row.getColumnIndex("documentType").let { column -> if (column < 0) 0 else row.getInt(column) }) {
                 TYPE_PHOTO -> photo(name, date, it)
-                TYPE_FILE -> document(row, name, date, it)
+                TYPE_FILE, TYPE_STICKER -> document(row, name, date, it)
                 else -> null
             }
         }
-        val missing = path.isNotEmpty() && file == null
+        val missing = path.isNotEmpty() && (file == null || file.size <= 0 || media == null)
         if (media == null || file == null || file.size <= 0) return Result(media, null, null, missing)
         val extension = name.substringAfterLast('.', "").take(10)
         val identity = if (bundled) "$name:${file.size}:${file.crc}" else name
@@ -104,6 +104,7 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>, priva
 
     companion object {
         private const val TYPE_PHOTO = 1
+        private const val TYPE_STICKER = 2
         private const val TYPE_FILE = 3
         private const val ATTACHMENTS = "Saved Attachments"
 

@@ -34,7 +34,16 @@ import java.util.zip.ZipFile
 object ArchiveFileImport {
     private const val BATCH = 500
     const val REQUEST_FOLDER = 31004
-    private var waiting: File? = null
+    private data class Pending(val file: File, val account: Int, val userId: Long) {
+        fun matches(fragment: BaseFragment) = fragment.currentAccount == account &&
+            userId != 0L && ArchiveDatabase.signedInUser(account) == userId
+    }
+
+    private val waiting = java.util.IdentityHashMap<BaseFragment, Pending>()
+
+    fun cancelFolder(fragment: BaseFragment) {
+        waiting.remove(fragment)?.let { discard(it.file) }
+    }
     private const val SQLITE_HEADER = "SQLite format 3"
     private const val ZIP_HEADER = "PK"
     private val TABLES = listOf("DeletedMessage" to false, "EditedMessage" to true)
@@ -58,11 +67,12 @@ object ArchiveFileImport {
         var skippedFiles = false
         var missingFiles = 0
         var zip: ZipFile? = null
+        var bundled = false
 
         fun add(row: Row) {
             // entiny: an empty bubble tells nothing, and secret chat ids mean nothing on another install
             // entiny: our zip keeps revisions that had neither text nor media
-            val empty = row.text.isEmpty() && row.message == null && row.media == null && !(row.edit && zip != null)
+            val empty = row.text.isEmpty() && row.message == null && row.media == null && !(row.edit && (zip != null || bundled))
             if (empty || row.msgId == 0 || row.dialogId == 0L || DialogObject.isEncryptedDialog(row.dialogId)) return
             own++
             pending.add(row)
@@ -74,6 +84,7 @@ object ArchiveFileImport {
             // entiny: the deletion time is now, or the age cleanup would drop old messages right away
             val now = (System.currentTimeMillis() / 1000L).toInt()
             // entiny: files are copied outside the database lock, stock storage waits on it
+            check(ArchiveDatabase.signedInUser(account) == ownUserId)
             val files = pending.map { row -> stage(row) }
             val added = ArrayList<Pair<Row, String?>>()
             ArchiveDatabase.write(account) { archive ->
@@ -143,34 +154,37 @@ object ArchiveFileImport {
 
     fun import(fragment: BaseFragment, uri: Uri, done: () -> Unit) {
         if (fragment.parentActivity == null) return
+        val account = fragment.currentAccount
+        val userId = ArchiveDatabase.signedInUser(account)
+        if (userId == 0L) return
         val progress = spinner(fragment) ?: return
         Utilities.globalQueue.postRunnable {
             val file = File(ApplicationLoader.applicationContext.cacheDir, "archive-import-${java.util.UUID.randomUUID()}")
+            val pending = Pending(file, account, userId)
             val result = runCatching {
                 ApplicationLoader.applicationContext.contentResolver.openInputStream(uri)!!.use { input ->
-                    file.outputStream().use { input.copyTo(it) }
+                    file.outputStream().use { AyuBundle.copyInput(input, it, file.parentFile!!) }
                 }
                 hasHeader(file, SQLITE_HEADER) && needsFolder(file)
             }.onFailure { FileLog.e(it) }
             AndroidUtilities.runOnUIThread {
                 runCatching { progress.dismiss() }
                 when {
-                    result.isFailure -> {
+                    result.isFailure || !pending.matches(fragment) -> {
                         discard(file)
                         if (fragment.parentActivity != null) BulletinFactory.of(fragment)
                             .createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
                     }
-                    result.getOrThrow() -> askFolder(fragment, file, done)
-                    else -> run(fragment, file, null, done)
+                    result.getOrThrow() -> askFolder(fragment, pending, done)
+                    else -> run(fragment, pending, null, done)
                 }
             }
         }
     }
 
     fun onFolder(fragment: BaseFragment, tree: Uri?, done: () -> Unit) {
-        val file = waiting ?: return
-        waiting = null
-        if (tree == null) discard(file) else run(fragment, file, tree, done)
+        val pending = waiting.remove(fragment) ?: return
+        if (tree == null) discard(pending.file) else run(fragment, pending, tree, done)
     }
 
     private fun discard(file: File) {
@@ -185,21 +199,21 @@ object ArchiveFileImport {
         return progress
     }
 
-    private fun askFolder(fragment: BaseFragment, file: File, done: () -> Unit) {
+    private fun askFolder(fragment: BaseFragment, pending: Pending, done: () -> Unit) {
+        val file = pending.file
         val activity = fragment.parentActivity ?: return discard(file)
         val builder = AlertDialog.Builder(activity, fragment.resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuImportArchive))
             .setMessage(LocaleController.getString(R.string.InuImportArchiveMedia))
             .setPositiveButton(LocaleController.getString(R.string.InuImportArchiveChooseFolder)) { _, _ ->
-                waiting = file
+                waiting.put(fragment, pending)?.let { discard(it.file) }
                 runCatching { fragment.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_FOLDER) }.onFailure {
                     FileLog.e(it)
-                    waiting = null
-                    discard(file)
+                    cancelFolder(fragment)
                     BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
                 }
             }
-            .setNegativeButton(LocaleController.getString(R.string.InuImportArchiveTextOnly)) { _, _ -> run(fragment, file, null, done) }
+            .setNegativeButton(LocaleController.getString(R.string.InuImportArchiveTextOnly)) { _, _ -> run(fragment, pending, null, done) }
         val dialog = builder.create()
         dialog.setOnCancelListener { discard(file) }
         if (fragment.showDialog(dialog) == null) discard(file)
@@ -215,10 +229,10 @@ object ArchiveFileImport {
         }
     }
 
-    private fun run(fragment: BaseFragment, file: File, tree: Uri?, done: () -> Unit) {
-        val account = fragment.currentAccount
-        val userId = ArchiveDatabase.signedInUser(account)
-        val progress = (if (userId == 0L) null else spinner(fragment)) ?: return discard(file)
+    private fun run(fragment: BaseFragment, pending: Pending, tree: Uri?, done: () -> Unit) {
+        val (file, account, userId) = pending
+        if (!pending.matches(fragment)) return discard(file)
+        val progress = spinner(fragment) ?: return discard(file)
         // entiny: the media queue, no sweep or eviction runs beside an import
         ArchiveFiles.post {
             val importer = Importer(account, userId)
@@ -234,8 +248,10 @@ object ArchiveFileImport {
             discard(file)
             AndroidUtilities.runOnUIThread {
                 runCatching { progress.dismiss() }
-                report(fragment, importer, result.exceptionOrNull())
-                done()
+                if (pending.matches(fragment)) {
+                    report(fragment, importer, result.exceptionOrNull())
+                    done()
+                }
             }
         }
     }
@@ -251,6 +267,9 @@ object ArchiveFileImport {
             error is IOException && error !is ZipException && error !is MalformedJsonException ->
                 factory.createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred))
             error != null -> factory.createErrorBulletin(LocaleController.getString(R.string.InuImportArchiveFailed))
+            added == 0 && importer.missingFiles > 0 -> factory.createErrorBulletin(
+                LocaleController.formatString(R.string.InuImportArchiveMissing, importer.missingFiles),
+            )
             added == 0 -> factory.createErrorBulletin(LocaleController.getString(
                 if (importer.skippedFiles) R.string.InuArchiveMediaRefused else R.string.InuImportArchiveNothing,
             ))
@@ -285,6 +304,7 @@ object ArchiveFileImport {
                 val files = entries.mapValues { (_, entry) ->
                     ImportFile(entry.size, entry.crc) { AyuBundle.openMedia(zip, entry) }
                 }
+                importer.bundled = true
                 readDatabase(db, importer, AyuMediaImport(files, bundled = true), true)
                 importer.flush()
             }
@@ -374,13 +394,14 @@ object ArchiveFileImport {
                             importer.foreign++
                             continue
                         }
+                        val messageId = row.long("messageId")
+                        if (messageId == 0L || messageId.toInt().toLong() != messageId) continue
                         val editDate = if (edit) row.long("editDate").toInt() else 0
                         val date = if (editDate > 0) editDate else row.long("date").toInt()
                         val found = media.read(row, date)
-                        // entiny: counted before empty rows are dropped, and only when a folder was chosen
                         if (countMissing && found.missing) importer.missingFiles++
                         val parsed = Row(
-                            edit, row.long("dialogId"), row.long("messageId").toInt(), row.long("fromId"), date,
+                            edit, row.long("dialogId"), messageId.toInt(), row.long("fromId"), date,
                             row.string("text"), readEntities(row.blob("textEntities")),
                             media = found.media, key = found.key, source = found.file,
                         )
