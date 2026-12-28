@@ -709,6 +709,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private const val MENU_REVIEW = 3
         private const val MENU_EXPORT = 4
         private const val MENU_IMPORT = 5
+        // entiny: the Python row injected by the engine builds its id from this
+        private const val ITEM_BASE = 20000
         private const val REQ_LOAD = 31010
 
         @JvmField
