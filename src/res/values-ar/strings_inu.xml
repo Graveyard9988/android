@@ -751,7 +751,7 @@
     <string name="InuDisableChatPreviewExpand">معاينة محادثة تفاعلية</string>
     <string name="InuDisableChatPreviewExpandInfo">تعطيل النقر للتوسيع، وجعل الفقاعات تفاعلية بدلاً من ذلك</string>
     <string name="InuDisableChatThemes">تعطيل سمات المحادثة المخصصة</string>
-    <string name="InuDisableChatTitlePhone">عدم إظهار رقم الهاتف في العنوان أبداً</string>
+    <string name="InuDisableChatTitlePhone">الرقم في عنوان المحادثة</string>
     <string name="InuDisableContactsPermissionNag">إخفاء طلب إذن جهات الاتصال</string>
     <string name="InuDisableContactsPermissionNagInfo">يوقف رسالة بدء التشغيل لطلب الوصول إلى جهات الاتصال؛ تبقى المزامنة تعمل إذا مُنح الإذن يدوياً.</string>
     <string name="InuDisableDraftUpload">تعطيل رفع المسودات</string>
@@ -939,7 +939,7 @@
     <string name="InuFontVariableSlant">خط متغيّر (%1$s)</string>
     <string name="InuForceNoVibration">تعطيل كل الاهتزازات</string>
     <string name="InuForceNoVibrationInfo">يوقف الاهتزاز اللمسي واهتزاز التطبيق والإشعارات حتى لو كان مفعلًا في إعدادات Telegram.</string>
-    <string name="InuForceRelayCalls">فرض ترحيل المكالمات</string>
+    <string name="InuForceRelayCalls">إخفاء عنوان IP في المكالمات</string>
     <string name="InuForceRelayCallsInfo">توجيه المكالمات عبر خوادم الترحيل التابعة لـ Telegram، وليس نظير إلى نظير أبداً، لإخفاء عنوان IP الحقيقي.</string>
     <string name="InuForceTranslate">فرض الترجمة</string>
     <string name="InuForceTranslateInfo">الترجمة حتى لو اعتقد Telegram أن النص بلغتك أو ضمن قائمة \"عدم الترجمة\".</string>
@@ -1109,7 +1109,7 @@
     <string name="InuHideKeyboardOnScroll">إخفاء لوحة المفاتيح عند التمرير</string>
     <string name="InuHideMessage">إخفاء</string>
     <string name="InuHideMessageSummary">زر ملخص الرسالة</string>
-    <string name="InuHideMyPhoneNumber">إخفاء رقم هاتفي</string>
+    <string name="InuHideMyPhoneNumber">رقمي</string>
     <string name="InuHideSystemAccount">إخفاء الحساب في النظام</string>
     <string name="InuHideSystemAccountInfo">يزيل entinyGram من قائمة حسابات النظام. أثناء التفعيل لا تتم مزامنة جهات الاتصال مع دفتر الهاتف.</string>
     <string name="InuHidePaidReactionUpsell">إخفاء ترويج التفاعلات المدفوعة</string>
@@ -2494,10 +2494,9 @@
     <string name="InuStoryGhostAlertNever">لا تسأل مرة أخرى</string>
     <string name="InuStoryGhostAlertTitle">وضع الشبح لا يخفي هذه المشاهدة</string>
     <string name="InuStoryGhostAlertWatch">شاهد على أي حال</string>
-    <string name="InuStripTrackingParams">إزالة معاملات التتبع</string>
     <string name="InuStripTrackingParamsAlreadyLatest">القواعد محدّثة بالفعل</string>
-    <string name="InuStripTrackingParamsOnOpen">عند فتح الروابط</string>
-    <string name="InuStripTrackingParamsOnPaste">عند اللصق</string>
+    <string name="InuStripTrackingParamsOnOpen">تنظيف الروابط عند فتحها</string>
+    <string name="InuStripTrackingParamsOnPaste">تنظيف الروابط عند لصقها</string>
     <string name="InuStripTrackingParamsRevert">الرجوع إلى القواعد المضمّنة</string>
     <string name="InuStripTrackingParamsSource">مرشّح AdGuard لتتبع الروابط، حُدّث %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">مصدر المرشّح</string>
@@ -2766,10 +2765,10 @@
     <string name="InuPreviewPrivateChannelsInfo">يفتح رابط الدعوة القناة مباشرة ويغادرها عند إغلاقها. يرى المشرفون انضمامك ومغادرتك</string>
     <string name="InuCalculator">آلة حاسبة في الرسائل</string>
     <string name="InuCalculatorInfo">تُرسل رسالة مثل ‎=2+2*3 بالشكل 2+2*3 = 8. يتم الحساب على هذا الجهاز</string>
-    <string name="InuStreamerMode">\"وضع البث\"</string>
-    <string name="InuStreamerModeInfo">يخفي أرقام الهواتف ومحتوى الإشعارات على الشاشة أو البث. لا يمنع لقطات الشاشة.</string>
-    <string name="InuHideOtherPhoneNumbers">إخفاء أرقام هواتف الآخرين</string>
-    <string name="InuHideNotificationContent">إخفاء محتوى الإشعارات</string>
+    <string name="InuStreamerMode">إخفاء الأرقام والإشعارات</string>
+    <string name="InuStreamerModeInfo">للبث المباشر ومشاركة الشاشة والعيون المتطفلة. يخفي فقط ما يظهر على جهازك؛ يرى الآخرون كل شيء كما كان من قبل. لا يمنع لقطات الشاشة.</string>
+    <string name="InuHideOtherPhoneNumbers">أرقام الآخرين</string>
+    <string name="InuHideNotificationContent">نص الإشعارات</string>
     <string name="InuMergeMessages">دمج رسائلي</string>
     <string name="InuMergeMessagesInfo">النص المرسل خلال دقيقتين من آخر رسالة صادرة يُضاف إليها بالتعديل</string>
     <string name="InuSendAsNewMessage">إرسال كرسالة جديدة</string>
@@ -2943,4 +2942,32 @@
     <string name="InuMemberMessagesMenu">عرض الرسائل في قائمة العضو</string>
     <string name="InuChannelBottomDiscuss">عرض المجموعة بدلاً من كتم الصوت</string>
     <string name="InuChannelBottomDiscussInfo">في القنوات المرتبطة بمجموعة مناقشة، يفتح الشريط السفلي المجموعة بدلاً من تبديل الإشعارات</string>
+    <string name="InuAnonymityOthers">ما يعرفه الآخرون</string>
+    <string name="InuAnonymityScreen">ما يظهر على شاشتك</string>
+    <string name="InuAnonymityLeavesDevice">ما يغادر جهازك</string>
+    <string name="InuAnonymityLinks">الروابط</string>
+    <string name="InuPrivacyCheck">فحص الخصوصية</string>
+    <string name="InuPrivacyCheckInfo">يعرض الإعدادات الحالية لحساب تيليجرام فقط. اضغط على أي صف لفتحه وتغييره.</string>
+    <string name="InuPrivacyCheckFindByPhone">العثور برقم الهاتف</string>
+    <string name="InuPrivacyCheckStatusOk">جيد</string>
+    <string name="InuPrivacyCheckStatusReview">مراجعة</string>
+    <string name="InuPrivacyCheckStatusUnknown">غير معروف</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">هذا الجهاز فقط</string>
+    <string name="InuPrivacyCheckNone">لا يوجد</string>
+    <string name="InuPrivacyCheckOtherSessions_one">جهاز آخر واحد</string>
+    <string name="InuPrivacyCheckOtherSessions_two">جهازان آخران</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d أجهزة أخرى</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d جهازًا آخر</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d جهاز آخر</string>
+    <string name="InuPrivacyCheckWebSites_one">موقع واحد</string>
+    <string name="InuPrivacyCheckWebSites_two">موقعان</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d مواقع</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d موقعًا</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d موقع</string>
+    <string name="InuIncognitoKeyboard">لوحة مفاتيح متخفية</string>
+    <string name="InuIncognitoKeyboardInfo">الطلب من لوحة المفاتيح عدم تعلّم أو حفظ ما تكتبه في جميع المحادثات والحقول. يعمل إذا كانت لوحة المفاتيح تدعم ذلك.</string>
+    <string name="InuAnonymousFileNames">أسماء ملفات مجهولة</string>
+    <string name="InuAnonymousFileNamesInfo">إرسال الصور والفيديوهات المرفقة كملفات باسم محايد بدلاً من اسمها الأصلي. تحتفظ الملفات الأخرى بأسمائها.</string>
+    <string name="InuHideRecentsPreview">إخفاء المعاينة في التطبيقات الأخيرة</string>
+    <string name="InuHideRecentsPreviewInfo">إخفاء المحادثات في مبدّل تطبيقات أندرويد مع الاستمرار في السماح بلقطات الشاشة.</string>
 </resources>

@@ -745,7 +745,7 @@
     <string name="InuDisableChatPreviewExpand">پیش‌نمایش تعاملی گفتگو</string>
     <string name="InuDisableChatPreviewExpandInfo">ضربه برای بزرگ‌کردن غیرفعال شود و در عوض حباب‌ها تعاملی شوند</string>
     <string name="InuDisableChatThemes">غیرفعال کردن تم‌های سفارشی گفتگو</string>
-    <string name="InuDisableChatTitlePhone">هرگز شماره تلفن را در عنوان نشان نده</string>
+    <string name="InuDisableChatTitlePhone">شماره در عنوان گفتگو</string>
     <string name="InuDisableContactsPermissionNag">پنهان کردن درخواست مجوز مخاطبان</string>
     <string name="InuDisableContactsPermissionNagInfo">پیام هنگام راه‌اندازی برای دسترسی به مخاطبان را متوقف می‌کند؛ اگر مجوز را دستی بدهید همگام‌سازی همچنان کار می‌کند.</string>
     <string name="InuDisableDraftUpload">غیرفعال کردن بارگذاری پیش‌نویس‌ها</string>
@@ -931,7 +931,7 @@
     <string name="InuFontVariableSlant">فونت متغیر (%1$s)</string>
     <string name="InuForceNoVibration">غیرفعال کردن همه لرزش‌ها</string>
     <string name="InuForceNoVibrationInfo">لرزش لمسی، لرزش درون‌برنامه و اعلان‌ها را حتی اگر در تنظیمات تلگرام روشن باشد خاموش می‌کند.</string>
-    <string name="InuForceRelayCalls">اجبار تماس از طریق رله</string>
+    <string name="InuForceRelayCalls">پنهان کردن نشانی IP در تماس‌ها</string>
     <string name="InuForceRelayCallsInfo">تماس‌ها را به‌جای همتا‌به‌همتا از سرورهای رله تلگرام هدایت می‌کند تا IP واقعی پنهان بماند.</string>
     <string name="InuForceTranslate">اجبار ترجمه</string>
     <string name="InuForceTranslateInfo">ترجمه حتی وقتی تلگرام متن را هم‌زبان یا در فهرست «ترجمه نشود» بداند.</string>
@@ -1101,7 +1101,7 @@
     <string name="InuHideKeyboardOnScroll">پنهان کردن صفحه‌کلید هنگام اسکرول</string>
     <string name="InuHideMessage">پنهان کردن</string>
     <string name="InuHideMessageSummary">دکمه خلاصه پیام</string>
-    <string name="InuHideMyPhoneNumber">پنهان کردن شماره تلفن من</string>
+    <string name="InuHideMyPhoneNumber">شماره من</string>
     <string name="InuHideSystemAccount">پنهان کردن حساب در سیستم</string>
     <string name="InuHideSystemAccountInfo">entinyGram را از فهرست حساب‌های سیستم حذف می‌کند. تا زمانی که روشن است، مخاطبین با دفترچه تلفن همگام‌سازی نمی‌شوند.</string>
     <string name="InuHidePaidReactionUpsell">پنهان کردن تبلیغ واکنش پولی</string>
@@ -2479,10 +2479,9 @@
     <string name="InuStoryGhostAlertNever">دیگر نپرس</string>
     <string name="InuStoryGhostAlertTitle">حالت روح این بازدید را پنهان نمی‌کند</string>
     <string name="InuStoryGhostAlertWatch">به هر حال ببین</string>
-    <string name="InuStripTrackingParams">حذف پارامترهای ردیابی</string>
     <string name="InuStripTrackingParamsAlreadyLatest">قوانین از قبل به‌روز هستند</string>
-    <string name="InuStripTrackingParamsOnOpen">هنگام باز کردن پیوندها</string>
-    <string name="InuStripTrackingParamsOnPaste">هنگام چسباندن</string>
+    <string name="InuStripTrackingParamsOnOpen">پاک‌سازی پیوند هنگام باز کردن</string>
+    <string name="InuStripTrackingParamsOnPaste">پاک‌سازی پیوند هنگام جای‌گذاری</string>
     <string name="InuStripTrackingParamsRevert">بازگشت به قوانین همراه برنامه</string>
     <string name="InuStripTrackingParamsSource">فیلتر ردیابی URL از AdGuard، به‌روزرسانی %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">منبع فیلتر</string>
@@ -2751,10 +2750,10 @@
     <string name="InuPreviewPrivateChannelsInfo">پیوند دعوت کانال را بی‌درنگ باز می‌کند و با بستن خارج می‌شود. مدیران ورود و خروج را می‌بینند</string>
     <string name="InuCalculator">ماشین‌حساب در پیام‌ها</string>
     <string name="InuCalculatorInfo">پیامی مانند ‎=2+2*3 به شکل 2+2*3 = 8 فرستاده می‌شود. محاسبه روی همین دستگاه است</string>
-    <string name="InuStreamerMode">«حالت استریمر»</string>
-    <string name="InuStreamerModeInfo">شماره تلفن و محتوای اعلان‌ها را روی صفحه یا استریم پنهان می‌کند. جلوی اسکرین‌شات را نمی‌گیرد.</string>
-    <string name="InuHideOtherPhoneNumbers">پنهان کردن شماره تلفن دیگران</string>
-    <string name="InuHideNotificationContent">پنهان کردن محتوای اعلان‌ها</string>
+    <string name="InuStreamerMode">پنهان کردن شماره‌ها و اعلان‌ها</string>
+    <string name="InuStreamerModeInfo">برای استریم، اشتراک‌گذاری صفحه و نگاه‌های کنجکاو. فقط چیزهایی را پنهان می‌کند که روی دستگاه شما دیده می‌شود؛ دیگران همه چیز را مثل قبل می‌بینند. جلوی اسکرین‌شات را نمی‌گیرد.</string>
+    <string name="InuHideOtherPhoneNumbers">شماره دیگران</string>
+    <string name="InuHideNotificationContent">متن اعلان‌ها</string>
     <string name="InuMergeMessages">ادغام پیام‌های من</string>
     <string name="InuMergeMessagesInfo">متن ارسالی تا ۲ دقیقه پس از آخرین پیام خودی با ویرایش به همان پیام افزوده می‌شود</string>
     <string name="InuSendAsNewMessage">ارسال به‌عنوان پیام جدید</string>
@@ -2928,4 +2927,30 @@
     <string name="InuMemberMessagesMenu">مشاهدهٔ پیام‌ها در فهرست عضو</string>
     <string name="InuChannelBottomDiscuss">نمایش گروه به‌جای بی‌صدا کردن</string>
     <string name="InuChannelBottomDiscussInfo">در کانال‌های دارای گروه گفتگو، نوار پایین به‌جای تغییر وضعیت اعلان‌ها، گروه را باز می‌کند</string>
+    <string name="InuAnonymityOthers">آنچه دیگران می‌فهمند</string>
+    <string name="InuAnonymityScreen">آنچه روی صفحه شما دیده می‌شود</string>
+    <string name="InuAnonymityLeavesDevice">آنچه از دستگاه شما خارج می‌شود</string>
+    <string name="InuAnonymityLinks">پیوندها</string>
+    <string name="InuPrivacyCheck">بررسی حریم خصوصی</string>
+    <string name="InuPrivacyCheckInfo">تنها تنظیمات فعلی حساب تلگرام شما را نشان می‌دهد. برای باز کردن و تغییر هر مورد، روی آن بزنید.</string>
+    <string name="InuPrivacyCheckFindByPhone">پیدا کردن با شماره تلفن</string>
+    <string name="InuPrivacyCheckStatusOk">خوب</string>
+    <string name="InuPrivacyCheckStatusReview">بررسی</string>
+    <string name="InuPrivacyCheckStatusUnknown">نامشخص</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">فقط همین دستگاه</string>
+    <string name="InuPrivacyCheckNone">هیچ</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d دستگاه دیگر</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d دستگاه دیگر</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d دستگاه دیگر</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d دستگاه دیگر</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d وب‌سایت</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d وب‌سایت</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d وب‌سایت</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d وب‌سایت</string>
+    <string name="InuIncognitoKeyboard">صفحه‌کلید ناشناس</string>
+    <string name="InuIncognitoKeyboardInfo">از صفحه‌کلید می‌خواهد آنچه را در همه گفتگوها و کادرها می‌نویسید یاد نگیرد و به خاطر نسپارد. در صورت پشتیبانی صفحه‌کلید کار می‌کند.</string>
+    <string name="InuAnonymousFileNames">نام‌های ناشناس برای فایل‌ها</string>
+    <string name="InuAnonymousFileNamesInfo">عکس‌ها و ویدیوهای ارسال‌شده به صورت فایل با نام خنثی به جای نام اصلی فرستاده می‌شوند. سایر فایل‌ها نام خود را حفظ می‌کنند.</string>
+    <string name="InuHideRecentsPreview">پنهان کردن پیش‌نمایش در برنامه‌های اخیر</string>
+    <string name="InuHideRecentsPreviewInfo">گفتگوها را در نمای برنامه‌های اخیر اندروید پنهان می‌کند، بدون اینکه اسکرین‌شات را مسدود کند.</string>
 </resources>

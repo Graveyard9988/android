@@ -20,6 +20,7 @@ import desu.inugram.ui.settings.HiddenSendersSettingsActivity
 import desu.inugram.ui.settings.LocalNamesSettingsActivity
 import desu.inugram.ui.settings.PinnedReactionsActivity
 import desu.inugram.ui.settings.PresenceWatchListSettingsActivity
+import desu.inugram.ui.settings.PrivacyCheckActivity
 import desu.inugram.ui.settings.Schemas
 import desu.inugram.ui.settings.ChatHeaderSettingsActivity
 import desu.inugram.ui.settings.ChatMenuOrderActivity
@@ -126,6 +127,7 @@ object SearchRegistry {
             add(AntiDeletionSettingsActivity.PAGE)
             add(Schemas.PRIVACY_SECURITY.page)
             add(Schemas.PRIVACY_ANONYMITY.page)
+            add(PrivacyCheckActivity.PAGE)
             add(Schemas.RESTRICTED.page)
             add(Schemas.AI_TRANSLATOR.page)
             add(TranslatorSettingsActivity.PAGE)

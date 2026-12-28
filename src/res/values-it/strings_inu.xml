@@ -756,7 +756,7 @@ Sistema: %6$s
     <string name="InuDisableChatPreviewExpand">Anteprima chat interattiva</string>
     <string name="InuDisableChatPreviewExpandInfo">Disattiva il tocco per espandere e rende interattivi i fumetti</string>
     <string name="InuDisableChatThemes">Disattiva i temi personalizzati delle chat</string>
-    <string name="InuDisableChatTitlePhone">Non mostrare mai il numero di telefono nel titolo</string>
+    <string name="InuDisableChatTitlePhone">Numero nel titolo della chat</string>
     <string name="InuDisableContactsPermissionNag">Nascondi la richiesta di permesso per i contatti</string>
     <string name="InuDisableContactsPermissionNagInfo">Interrompe la richiesta all\'avvio per l\'accesso ai contatti; la sincronizzazione funziona comunque se concesso manualmente.</string>
     <string name="InuDisableDraftUpload">Disattiva il caricamento delle bozze</string>
@@ -943,7 +943,7 @@ Sistema: %6$s
     <string name="InuFontVariableSlant">Font variabile (%1$s)</string>
     <string name="InuForceNoVibration">Disattiva tutte le vibrazioni</string>
     <string name="InuForceNoVibrationInfo">Disattiva la vibrazione aptica, dell\'app e delle notifiche, anche se attivata nelle impostazioni di Telegram.</string>
-    <string name="InuForceRelayCalls">Forza le chiamate tramite relay</string>
+    <string name="InuForceRelayCalls">Nascondi indirizzo IP nelle chiamate</string>
     <string name="InuForceRelayCallsInfo">Instrada le chiamate sui relay Telegram, mai peer-to-peer, nascondendo l\'IP reale.</string>
     <string name="InuForceTranslate">Forza la traduzione</string>
     <string name="InuForceTranslateInfo">Tradurre anche se Telegram ritiene che il testo sia nella lingua madre o nell\'elenco «Non tradurre».</string>
@@ -1114,7 +1114,7 @@ Tocca per personalizzare…</string>
     <string name="InuHideKeyboardOnScroll">Nascondi la tastiera allo scorrimento</string>
     <string name="InuHideMessage">Nascondi</string>
     <string name="InuHideMessageSummary">Pulsante riassunto del messaggio</string>
-    <string name="InuHideMyPhoneNumber">Nascondi il mio numero di telefono</string>
+    <string name="InuHideMyPhoneNumber">Il mio numero</string>
     <string name="InuHideSystemAccount">Nascondi l\'account nel sistema</string>
     <string name="InuHideSystemAccountInfo">Rimuove entinyGram dall\'elenco degli account di sistema. Finché è attivo, i contatti non vengono sincronizzati con la rubrica del telefono.</string>
     <string name="InuHidePaidReactionUpsell">Nascondi la promo delle reazioni a pagamento</string>
@@ -2500,10 +2500,9 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuStoryGhostAlertNever">Non chiedere più</string>
     <string name="InuStoryGhostAlertTitle">La modalità fantasma non nasconde questa visualizzazione</string>
     <string name="InuStoryGhostAlertWatch">Guarda comunque</string>
-    <string name="InuStripTrackingParams">Rimuovi i parametri di tracciamento</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Hai già il set di regole più recente</string>
-    <string name="InuStripTrackingParamsOnOpen">All\'apertura dei link</string>
-    <string name="InuStripTrackingParamsOnPaste">Quando incolli</string>
+    <string name="InuStripTrackingParamsOnOpen">Pulisci i link all\'apertura</string>
+    <string name="InuStripTrackingParamsOnPaste">Pulisci i link quando incolli</string>
     <string name="InuStripTrackingParamsRevert">Torna alle regole incluse</string>
     <string name="InuStripTrackingParamsSource">Filtro AdGuard URL Tracking, aggiornato %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">Origine del filtro</string>
@@ -2772,10 +2771,10 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuPreviewPrivateChannelsInfo">Il link d’invito apre subito il canale e lo abbandona quando lo chiudi. Gli amministratori vedono entrata e uscita</string>
     <string name="InuCalculator">Calcolatrice nei messaggi</string>
     <string name="InuCalculatorInfo">Un messaggio come =2+2*3 viene inviato come 2+2*3 = 8. Il calcolo avviene sul dispositivo</string>
-    <string name="InuStreamerMode">«Modalità streamer»</string>
-    <string name="InuStreamerModeInfo">Nasconde numeri di telefono e contenuto delle notifiche su schermo o stream. Non blocca gli screenshot.</string>
-    <string name="InuHideOtherPhoneNumbers">Nascondi i numeri di telefono degli altri</string>
-    <string name="InuHideNotificationContent">Nascondi contenuto delle notifiche</string>
+    <string name="InuStreamerMode">Nascondi numeri e notifiche</string>
+    <string name="InuStreamerModeInfo">Per stream, condivisione schermo e occhi indiscreti. Nasconde solo ciò che appare sul tuo dispositivo; gli altri vedono tutto come prima. Non blocca gli screenshot.</string>
+    <string name="InuHideOtherPhoneNumbers">Numeri di altre persone</string>
+    <string name="InuHideNotificationContent">Testo nelle notifiche</string>
     <string name="InuMergeMessages">Unisci i miei messaggi</string>
     <string name="InuMergeMessagesInfo">Il testo inviato entro 2 minuti dall\'ultimo messaggio proprio viene aggiunto modificandolo</string>
     <string name="InuSendAsNewMessage">Invia come nuovo messaggio</string>
@@ -2949,4 +2948,30 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuMemberMessagesMenu">Vedi messaggi nel menu del membro</string>
     <string name="InuChannelBottomDiscuss">Mostra gruppo invece di Silenzia</string>
     <string name="InuChannelBottomDiscussInfo">Nei canali con un gruppo di discussione collegato, la barra in basso apre il gruppo invece di cambiare le notifiche</string>
+    <string name="InuAnonymityOthers">Cosa scoprono gli altri</string>
+    <string name="InuAnonymityScreen">Cosa appare sullo schermo</string>
+    <string name="InuAnonymityLeavesDevice">Cosa lascia il dispositivo</string>
+    <string name="InuAnonymityLinks">Collegamenti</string>
+    <string name="InuPrivacyCheck">Controllo privacy</string>
+    <string name="InuPrivacyCheckInfo">Mostra solo le impostazioni attuali del tuo account Telegram. Tocca una riga per aprirla e modificarla.</string>
+    <string name="InuPrivacyCheckFindByPhone">Trova tramite numero</string>
+    <string name="InuPrivacyCheckStatusOk">Bene</string>
+    <string name="InuPrivacyCheckStatusReview">Controlla</string>
+    <string name="InuPrivacyCheckStatusUnknown">Sconosciuto</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">Solo questo dispositivo</string>
+    <string name="InuPrivacyCheckNone">Nessuno</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d altro dispositivo</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d altri dispositivi</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d altri dispositivi</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d altri dispositivi</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d sito web</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d siti web</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d siti web</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d siti web</string>
+    <string name="InuIncognitoKeyboard">Tastiera in incognito</string>
+    <string name="InuIncognitoKeyboardInfo">Chiede alla tastiera di non apprendere né ricordare ciò che scrivi in tutte le chat e i campi. Funziona se la tastiera lo supporta.</string>
+    <string name="InuAnonymousFileNames">Nomi file anonimi</string>
+    <string name="InuAnonymousFileNamesInfo">Invia foto e video allegati come file con un nome neutro invece del nome originale. Gli altri file mantengono il loro nome.</string>
+    <string name="InuHideRecentsPreview">Nascondi anteprima nelle app recenti</string>
+    <string name="InuHideRecentsPreviewInfo">Nasconde le chat nel selettore app recenti di Android senza bloccare gli screenshot.</string>
 </resources>

@@ -73,7 +73,11 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE023 | mask app name on the server | removed | changed only what this device showed (2026-11-29) |
 | FE024 | estimated registration date | removed | guessed registration date of users; reason not recorded (4a4956924) (2026-10-22) |
 | FE025 | compact deleted archive view | removed | broken, with its diff toggle (2026-10-20) |
-| FE185 | "streamer mode" | active | expandable group of privacy toggles for hiding your phone number, other users' phone numbers, phone numbers in chat titles, and notification content; does not force FLAG_SECURE or block screenshots. existing streamer mode users migrate to the individual toggles - *idea from [tele](https://github.com/gettele/android)* |
+| FE185 | hide numbers and notifications | active | expandable group of toggles for hiding your phone number, other people's numbers, numbers in chat titles (pinned on while other people's numbers are hidden), and notification text on your screen; does not force FLAG_SECURE or block screenshots. existing streamer mode users migrate to the individual toggles - *idea from [tele](https://github.com/gettele/android)* |
+| FE267 | privacy check | active | read-only checklist in Anonymity showing current Telegram account privacy rules (phone number, find by number, profile photo, forwards, calls, peer-to-peer), two-step verification, other active sessions, connected websites and contact sync, with a tap to open the stock screen to change each one |
+| FE268 | incognito keyboard | active | optional toggle in Anonymity that asks keyboards supporting incognito mode not to learn typed text across all chats and text fields; off by default |
+| FE269 | anonymous file names | active | optional toggle in Anonymity that replaces original image and video file names with neutral photo.ext / video.ext names when sending them as files, keeping extensions, other documents and explicit custom names intact; off by default |
+| FE270 | hide preview in recent apps | active | optional toggle in Anonymity on Android 13+ that hides app content in the Recents switcher without blocking screenshots or overriding passcode FLAG_SECURE; off by default |
 
 ### unlocks & restrictions
 
@@ -1225,6 +1229,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E605 | liquid-press | active | swell and stretch round buttons under the finger, with the header glass following | |
 | E606 | message-menu-cards | active | split the message menu into separate cards that spring into place | |
 | E607 | keep-deleted-notifications | active | keep eligible alerts on remote deletion until read or dismissed | |
+| E609 | incognito-keyboard | active | set the no-personalized-learning flag on every text field when the toggle is on | |
+| E610 | anonymous-file-names | active | replace the upload name of photos and videos sent as files when the toggle is on | |
 
 ### patches: inugram (572)
 

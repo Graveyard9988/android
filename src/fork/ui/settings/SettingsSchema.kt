@@ -10,6 +10,7 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -113,6 +114,12 @@ class Schema(
     internal val rowsById: Map<Int, Row> = rows.associateBy { it.id }
     internal val hasReorder: Boolean = rows.any { it is Row.Reorder }
 
+    fun rowId(item: InuConfig.Item<*>): Int = rows.firstOrNull {
+        (it is Row.Toggle && it.item === item) ||
+            (it is Row.Choice && it.item === item) ||
+            (it is Row.Slider && it.item === item)
+    }?.id ?: -1
+
     private fun entry(slug: String, titleRes: Int, id: Int, visible: (() -> Boolean)? = null) =
         SearchRegistry.Entry(slug, titleRes, id, Schemas.LEGACY_ENTRY_SLUGS[slug].orEmpty(), visible)
 
@@ -176,6 +183,28 @@ class SectionBuilder {
         create: () -> SettingsPageActivity,
     ) {
         rows.add(Row.Link(slug, titleRes, icon, value, badge, chevron, create).also { it.visible = visible })
+    }
+
+    fun settingLink(
+        titleRes: Int,
+        item: InuConfig.BoolItem,
+        target: () -> Schema,
+    ) {
+        custom(
+            slug = null,
+            titleRes = titleRes,
+            build = { page, id ->
+                val value = LocaleController.getString(if (item.value) R.string.PasswordOn else R.string.PasswordOff)
+                page.mkSubPageButton(id, LocaleController.getString(titleRes), value)
+            },
+            click = { page, _ ->
+                val schema = target()
+                val fragment = SchemaPageActivity(schema)
+                val rowId = schema.rowId(item)
+                if (rowId != -1) fragment.withHighlight(rowId)
+                page.presentFragment(fragment)
+            },
+        )
     }
 
     fun group(

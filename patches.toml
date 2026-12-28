@@ -4066,3 +4066,13 @@ message = "Split the message menu into pop-up cards when enabled."
 author = "Codex codex@openai.com"
 date = "2026-12-27T18:53:44+03:30"
 message = "Keep eligible notifications on remote message deletion."
+
+[patches."privacy/incognito-keyboard.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-28T13:58:13+02:00"
+message = "Ask keyboards not to learn typed text when incognito keyboard is on."
+
+[patches."privacy/anonymous-file-names.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-28T13:58:15+02:00"
+message = "Give photos and videos sent as files a neutral name when anonymous file names are on."

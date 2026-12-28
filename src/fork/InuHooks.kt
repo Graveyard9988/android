@@ -79,6 +79,7 @@ import desu.inugram.helpers.search.SearchFromHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.restrictions.RestrictedReferenceSender
 import desu.inugram.helpers.security.GhostHelper
+import desu.inugram.helpers.security.RecentsPrivacyHelper
 import desu.inugram.helpers.security.SavedLastSeen
 import desu.inugram.helpers.security.PresenceHelper
 
@@ -262,7 +263,10 @@ object InuHooks {
         if (InuConfig.ANIMATION_SPEED.value != 1f) syncAnimationSpeed()
         syncChatInputRowHeight()
         desu.inugram.helpers.archive.ArchiveScope.init()
-        (context.applicationContext as? android.app.Application)?.let { desu.inugram.helpers.MemoryTrimHelper.init(it) }
+        (context.applicationContext as? android.app.Application)?.let {
+            desu.inugram.helpers.MemoryTrimHelper.init(it)
+            RecentsPrivacyHelper.init(it)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.registerOverlayChangeReceiver(context)
             MonetHelper.registerThemeReloadReceiver(context)
@@ -427,6 +431,7 @@ object InuHooks {
     @JvmStatic
     fun onResume(launchActivity: LaunchActivity) {
         SplashScreenHelper.sync(launchActivity)
+        RecentsPrivacyHelper.sync(launchActivity)
         if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.refreshMonetThemeIfChanged()

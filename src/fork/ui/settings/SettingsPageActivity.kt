@@ -405,7 +405,7 @@ abstract class SettingsPageActivity : UniversalFragment() {
     internal fun mkSubPageButton(id: Int, text: CharSequence): UItem =
         ButtonCellFactory.setting(id, text).onBind(bindSubPageArrow)
 
-    protected fun mkSubPageButton(id: Int, text: CharSequence, value: CharSequence?): UItem =
+    internal fun mkSubPageButton(id: Int, text: CharSequence, value: CharSequence?): UItem =
         ButtonCellFactory.setting(id, text, value).onBind(bindSubPageArrow)
 
     protected fun mkSubPageButton(id: Int, iconRes: Int, text: CharSequence): UItem =

@@ -748,7 +748,7 @@
     <string name="InuDisableChatPreviewExpand">Интерактивное превью чата</string>
     <string name="InuDisableChatPreviewExpandInfo">Отключить разворачивание по нажатию и сделать пузыри интерактивными</string>
     <string name="InuDisableChatThemes">Отключить пользовательские темы чатов</string>
-    <string name="InuDisableChatTitlePhone">Не показывать номер телефона в заголовке</string>
+    <string name="InuDisableChatTitlePhone">Номер в заголовке чата</string>
     <string name="InuDisableContactsPermissionNag">Запрос доступа к контактам</string>
     <string name="InuDisableContactsPermissionNagInfo">Убирает запрос доступа к контактам при запуске; синхронизация работает при ручном предоставлении доступа.</string>
     <string name="InuDisableDraftUpload">Не загружать черновики</string>
@@ -938,7 +938,7 @@
     <string name="InuFontVariableSlant">Вариативный шрифт (%1$s)</string>
     <string name="InuForceNoVibration">Отключить всю вибрацию</string>
     <string name="InuForceNoVibrationInfo">Отключает виброотклик, вибрацию в приложении и уведомлениях, даже если она включена в настройках Telegram.</string>
-    <string name="InuForceRelayCalls">Принудительный релей звонков</string>
+    <string name="InuForceRelayCalls">Скрывать IP в звонках</string>
     <string name="InuForceRelayCallsInfo">Направляет звонки через релеи Telegram вместо прямого соединения, скрывая реальный IP.</string>
     <string name="InuForceTranslate">Принудительный перевод</string>
     <string name="InuForceTranslateInfo">Переводить, даже если Telegram считает текст родным языком или он в списке «Не переводить».</string>
@@ -1109,7 +1109,7 @@
     <string name="InuHideKeyboardOnScroll">Скрывать клавиатуру при прокрутке</string>
     <string name="InuHideMessage">Скрыть</string>
     <string name="InuHideMessageSummary">Кнопка пересказа сообщения</string>
-    <string name="InuHideMyPhoneNumber">Скрыть мой номер телефона</string>
+    <string name="InuHideMyPhoneNumber">Мой номер</string>
     <string name="InuHideSystemAccount">Скрыть аккаунт в системе</string>
     <string name="InuHideSystemAccountInfo">Убирает entinyGram из системного списка аккаунтов. Пока включено, контакты не синхронизируются с телефонной книгой.</string>
     <string name="InuHidePaidReactionUpsell">Продвижение платных реакций</string>
@@ -2506,10 +2506,9 @@
     <string name="InuStoryGhostAlertNever">Больше не спрашивать</string>
     <string name="InuStoryGhostAlertTitle">Режим призрака не скрывает этот просмотр</string>
     <string name="InuStoryGhostAlertWatch">Всё равно смотреть</string>
-    <string name="InuStripTrackingParams">Удалять параметры трекинга</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Уже актуальная версия правил</string>
-    <string name="InuStripTrackingParamsOnOpen">При открытии ссылок</string>
-    <string name="InuStripTrackingParamsOnPaste">При вставке</string>
+    <string name="InuStripTrackingParamsOnOpen">Очищать ссылки при открытии</string>
+    <string name="InuStripTrackingParamsOnPaste">Очищать ссылки при вставке</string>
     <string name="InuStripTrackingParamsRevert">Откатить ко встроенным правилам</string>
     <string name="InuStripTrackingParamsSource">Фильтр URL Tracking от AdGuard, обновлён %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">Источник фильтра</string>
@@ -2778,10 +2777,10 @@
     <string name="InuPreviewPrivateChannelsInfo">Ссылка-приглашение сразу открывает канал и выходит из него при закрытии. Администраторы видят вход и выход</string>
     <string name="InuCalculator">Калькулятор в сообщениях</string>
     <string name="InuCalculatorInfo">Сообщение вида =2+2*3 отправится как 2+2*3 = 8. Считается на этом устройстве</string>
-    <string name="InuStreamerMode">«Режим стримера»</string>
-    <string name="InuStreamerModeInfo">Скрывает номера телефонов и текст уведомлений на экране и стримах. Не блокирует скриншоты.</string>
-    <string name="InuHideOtherPhoneNumbers">Скрыть номера телефонов других</string>
-    <string name="InuHideNotificationContent">Скрыть содержимое уведомлений</string>
+    <string name="InuStreamerMode">Скрыть номера и уведомления</string>
+    <string name="InuStreamerModeInfo">Для стримов, демонстрации экрана и чужих глаз. Скрывает только то, что видно на вашем устройстве, собеседники видят всё как раньше. Скриншоты не блокирует.</string>
+    <string name="InuHideOtherPhoneNumbers">Номера других людей</string>
+    <string name="InuHideNotificationContent">Текст в уведомлениях</string>
     <string name="InuMergeMessages">Склеивать мои сообщения</string>
     <string name="InuMergeMessagesInfo">Текст, отправленный в течение 2 минут после предыдущего своего сообщения, дописывается в него</string>
     <string name="InuSendAsNewMessage">Отправить отдельно</string>
@@ -2956,4 +2955,30 @@
     <string name="InuMemberMessagesMenu">Сообщения в меню участника</string>
     <string name="InuChannelBottomDiscuss">«Открыть обсуждение» вместо «Выкл. звук»</string>
     <string name="InuChannelBottomDiscussInfo">В каналах с привязанной группой нижняя кнопка открывает группу вместо переключения уведомлений</string>
+    <string name="InuAnonymityOthers">Что узнают другие</string>
+    <string name="InuAnonymityScreen">Что видно на вашем экране</string>
+    <string name="InuAnonymityLeavesDevice">Что покидает устройство</string>
+    <string name="InuAnonymityLinks">Ссылки</string>
+    <string name="InuPrivacyCheck">Проверка приватности</string>
+    <string name="InuPrivacyCheckInfo">Показывает только текущие настройки вашего аккаунта Telegram. Нажмите на любую строку, чтобы открыть и изменить её.</string>
+    <string name="InuPrivacyCheckFindByPhone">Поиск по номеру телефона</string>
+    <string name="InuPrivacyCheckStatusOk">Хорошо</string>
+    <string name="InuPrivacyCheckStatusReview">Проверить</string>
+    <string name="InuPrivacyCheckStatusUnknown">Неизвестно</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">Только это устройство</string>
+    <string name="InuPrivacyCheckNone">Нет</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d другое устройство</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d других устройства</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d других устройств</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d другого устройства</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d сайт</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d сайта</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d сайтов</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d сайта</string>
+    <string name="InuIncognitoKeyboard">Клавиатура в режиме инкогнито</string>
+    <string name="InuIncognitoKeyboardInfo">Просить клавиатуру не запоминать и не изучать вводимый текст во всех чатах и полях. Работает, если клавиатура это поддерживает.</string>
+    <string name="InuAnonymousFileNames">Анонимные имена файлов</string>
+    <string name="InuAnonymousFileNamesInfo">Отправлять фото и видео как файлы под нейтральным именем вместо исходного. Остальные файлы сохраняют свои имена.</string>
+    <string name="InuHideRecentsPreview">Скрывать содержимое в недавних</string>
+    <string name="InuHideRecentsPreviewInfo">Скрывать чаты в списке недавних приложений Android, не запрещая скриншоты.</string>
 </resources>

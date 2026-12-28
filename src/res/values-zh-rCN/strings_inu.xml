@@ -740,7 +740,7 @@
     <string name="InuDisableChatPreviewExpand">交互式聊天预览</string>
     <string name="InuDisableChatPreviewExpandInfo">禁用点击展开，改为让气泡可交互</string>
     <string name="InuDisableChatThemes">禁用自定义聊天主题</string>
-    <string name="InuDisableChatTitlePhone">不在标题中显示手机号</string>
+    <string name="InuDisableChatTitlePhone">聊天标题中的号码</string>
     <string name="InuDisableContactsPermissionNag">隐藏联系人权限请求</string>
     <string name="InuDisableContactsPermissionNagInfo">阻止启动时请求联系人权限；手动授权后同步仍可用。</string>
     <string name="InuDisableDraftUpload">禁用草稿上传</string>
@@ -927,7 +927,7 @@
     <string name="InuFontVariableSlant">可变字体 (%1$s)</string>
     <string name="InuForceNoVibration">禁用所有振动</string>
     <string name="InuForceNoVibrationInfo">即使在 Telegram 设置中已开启，也关闭触觉反馈、应用内振动和通知振动。</string>
-    <string name="InuForceRelayCalls">强制中继通话</string>
+    <string name="InuForceRelayCalls">通话中隐藏 IP 地址</string>
     <string name="InuForceRelayCallsInfo">通话始终经由 Telegram 中继服务器而非点对点，隐藏真实 IP。</string>
     <string name="InuForceTranslate">强制翻译</string>
     <string name="InuForceTranslateInfo">即使 Telegram 判定文本为母语或位于“不翻译”列表中，仍然翻译。</string>
@@ -1097,7 +1097,7 @@
     <string name="InuHideKeyboardOnScroll">滚动时隐藏键盘</string>
     <string name="InuHideMessage">隐藏</string>
     <string name="InuHideMessageSummary">消息摘要按钮</string>
-    <string name="InuHideMyPhoneNumber">隐藏我的手机号</string>
+    <string name="InuHideMyPhoneNumber">我的号码</string>
     <string name="InuHideSystemAccount">在系统中隐藏账户</string>
     <string name="InuHideSystemAccountInfo">从系统账户列表中移除 entinyGram。开启期间，联系人不会同步到手机通讯录。</string>
     <string name="InuHidePaidReactionUpsell">隐藏付费回应推销</string>
@@ -2463,10 +2463,9 @@
     <string name="InuStoryGhostAlertNever">不再询问</string>
     <string name="InuStoryGhostAlertTitle">幽灵模式没有隐藏此次浏览</string>
     <string name="InuStoryGhostAlertWatch">仍然查看</string>
-    <string name="InuStripTrackingParams">移除追踪参数</string>
     <string name="InuStripTrackingParamsAlreadyLatest">已是最新规则集</string>
-    <string name="InuStripTrackingParamsOnOpen">打开链接时</string>
-    <string name="InuStripTrackingParamsOnPaste">粘贴时</string>
+    <string name="InuStripTrackingParamsOnOpen">打开链接时清理</string>
+    <string name="InuStripTrackingParamsOnPaste">粘贴链接时清理</string>
     <string name="InuStripTrackingParamsRevert">恢复内置规则</string>
     <string name="InuStripTrackingParamsSource">AdGuard URL Tracking 过滤器，更新于 %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">过滤器源</string>
@@ -2735,10 +2734,10 @@
     <string name="InuPreviewPrivateChannelsInfo">邀请链接会直接打开频道，关闭后自动退出。管理员可见加入与退出记录</string>
     <string name="InuCalculator">消息计算器</string>
     <string name="InuCalculatorInfo">像 =2+2*3 这样的消息会以 2+2*3 = 8 发送。在本机计算</string>
-    <string name="InuStreamerMode">「主播模式」</string>
-    <string name="InuStreamerModeInfo">在屏幕或直播中隐藏手机号和通知内容。不会阻止截屏。</string>
-    <string name="InuHideOtherPhoneNumbers">隐藏他人的手机号</string>
-    <string name="InuHideNotificationContent">隐藏通知内容</string>
+    <string name="InuStreamerMode">隐藏号码与通知</string>
+    <string name="InuStreamerModeInfo">适用于直播、屏幕共享和防窥。仅隐藏本机显示的内容，对方看到的与之前一致。不会阻止截屏。</string>
+    <string name="InuHideOtherPhoneNumbers">他人的号码</string>
+    <string name="InuHideNotificationContent">通知文本</string>
     <string name="InuMergeMessages">合并我的消息</string>
     <string name="InuMergeMessagesInfo">在上一条消息后 2 分钟内发送的文字会通过编辑追加到该消息</string>
     <string name="InuSendAsNewMessage">作为新消息发送</string>
@@ -2913,4 +2912,30 @@
     <string name="InuMemberMessagesMenu">在成员菜单中查看消息</string>
     <string name="InuChannelBottomDiscuss">用“查看讨论组”替换静音按钮</string>
     <string name="InuChannelBottomDiscussInfo">在关联了讨论组的频道中，底部栏会直接打开讨论组，而不是切换通知</string>
+    <string name="InuAnonymityOthers">他人可见的信息</string>
+    <string name="InuAnonymityScreen">屏幕上显示的内容</string>
+    <string name="InuAnonymityLeavesDevice">离开设备的数据</string>
+    <string name="InuAnonymityLinks">链接</string>
+    <string name="InuPrivacyCheck">隐私检查</string>
+    <string name="InuPrivacyCheckInfo">仅显示当前 Telegram 账号的设置。点击任意一项即可前往修改。</string>
+    <string name="InuPrivacyCheckFindByPhone">通过手机号找到我</string>
+    <string name="InuPrivacyCheckStatusOk">正常</string>
+    <string name="InuPrivacyCheckStatusReview">检查</string>
+    <string name="InuPrivacyCheckStatusUnknown">未知</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">仅此设备</string>
+    <string name="InuPrivacyCheckNone">无</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d 台其他设备</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d 台其他设备</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d 台其他设备</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d 台其他设备</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d 个网站</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d 个网站</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d 个网站</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d 个网站</string>
+    <string name="InuIncognitoKeyboard">隐身键盘</string>
+    <string name="InuIncognitoKeyboardInfo">请求输入法在所有聊天和输入框中不学习或记忆你的输入内容。需输入法支持。</string>
+    <string name="InuAnonymousFileNames">匿名文件名</string>
+    <string name="InuAnonymousFileNamesInfo">以文件形式发送照片和视频时使用中性名称代替原文件名。其他文件保留原名。</string>
+    <string name="InuHideRecentsPreview">在最近应用中隐藏预览</string>
+    <string name="InuHideRecentsPreviewInfo">在 Android 多任务切换器中隐藏聊天画面，同时仍允许截屏。</string>
 </resources>

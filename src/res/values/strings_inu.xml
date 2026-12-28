@@ -743,7 +743,7 @@
     <string name="InuDisableChatPreviewExpand">Interactive chat preview</string>
     <string name="InuDisableChatPreviewExpandInfo">Disable tap-to-expand, and make the bubbles interactive instead</string>
     <string name="InuDisableChatThemes">Disable custom chat themes</string>
-    <string name="InuDisableChatTitlePhone">Never show phone number in title</string>
+    <string name="InuDisableChatTitlePhone">Number in chat title</string>
     <string name="InuDisableContactsPermissionNag">Contacts permission request</string>
     <string name="InuDisableContactsPermissionNagInfo">Stops the startup prompt for contacts access; sync still works if granted manually.</string>
     <string name="InuDisableDraftUpload">Disable uploading drafts</string>
@@ -934,7 +934,7 @@
     <string name="InuFontVariableSlant">Variable font (%1$s)</string>
     <string name="InuForceNoVibration">Disable all vibration</string>
     <string name="InuForceNoVibrationInfo">Turn off haptics, in-app and notification vibration, even if enabled in Telegram settings.</string>
-    <string name="InuForceRelayCalls">Force relay calls</string>
+    <string name="InuForceRelayCalls">Hide IP address in calls</string>
     <string name="InuForceRelayCallsInfo">Route calls via Telegram relay servers, never peer-to-peer, hiding your real IP.</string>
     <string name="InuForceTranslate">Force translation</string>
     <string name="InuForceTranslateInfo">Translate even when Telegram thinks the text is in your language or on the \"Do not translate\" list.</string>
@@ -1104,7 +1104,7 @@
     <string name="InuHideKeyboardOnScroll">Hide keyboard on scroll</string>
     <string name="InuHideMessage">Hide</string>
     <string name="InuHideMessageSummary">Message summary button</string>
-    <string name="InuHideMyPhoneNumber">Hide my phone number</string>
+    <string name="InuHideMyPhoneNumber">My number</string>
     <string name="InuHideSystemAccount">Hide account in system</string>
     <string name="InuHideSystemAccountInfo">Removes entinyGram from the system Accounts list. Contacts are not synced to the phone book while this is on.</string>
     <string name="InuHidePaidReactionUpsell">Paid reaction upsell</string>
@@ -2475,10 +2475,9 @@
     <string name="InuStoryGhostAlertNever">Do not ask again</string>
     <string name="InuStoryGhostAlertTitle">Ghost mode is not hiding this view</string>
     <string name="InuStoryGhostAlertWatch">Watch anyway</string>
-    <string name="InuStripTrackingParams">Strip tracking parameters</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Already on the latest ruleset</string>
-    <string name="InuStripTrackingParamsOnOpen">When opening links</string>
-    <string name="InuStripTrackingParamsOnPaste">When pasting</string>
+    <string name="InuStripTrackingParamsOnOpen">Clean links when opening</string>
+    <string name="InuStripTrackingParamsOnPaste">Clean links when pasting</string>
     <string name="InuStripTrackingParamsRevert">Revert to bundled rules</string>
     <string name="InuStripTrackingParamsSource">AdGuard URL Tracking filter, updated %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">Filter source</string>
@@ -2747,10 +2746,10 @@
     <string name="InuPreviewPrivateChannelsInfo">An invite link opens the channel at once and leaves it when you close it. Admins can see you join and leave</string>
     <string name="InuCalculator">Calculator in messages</string>
     <string name="InuCalculatorInfo">A message like =2+2*3 is sent as 2+2*3 = 8. Counted on this device</string>
-    <string name="InuStreamerMode">\"Streamer mode\"</string>
-    <string name="InuStreamerModeInfo">Hides phone numbers and notification content on screen or streams. Doesn\'t block screenshots.</string>
-    <string name="InuHideOtherPhoneNumbers">Hide other users\' phone numbers</string>
-    <string name="InuHideNotificationContent">Hide notification content</string>
+    <string name="InuStreamerMode">Hide numbers and notifications</string>
+    <string name="InuStreamerModeInfo">For streams, screen sharing and prying eyes. Only hides what shows on your device; other people see everything as before. Doesn\'t block screenshots.</string>
+    <string name="InuHideOtherPhoneNumbers">Other people\'s numbers</string>
+    <string name="InuHideNotificationContent">Notification text</string>
     <string name="InuMergeMessages">Merge my messages</string>
     <string name="InuMergeMessagesInfo">Text sent within 2 minutes of your last message is added to it by editing</string>
     <string name="InuSendAsNewMessage">Send as new message</string>
@@ -2925,4 +2924,30 @@
     <string name="InuMemberMessagesMenu">View messages in the member menu</string>
     <string name="InuChannelBottomDiscuss">Show group instead of Mute</string>
     <string name="InuChannelBottomDiscussInfo">In channels with a linked discussion group, the bottom bar opens the group instead of toggling notifications</string>
+    <string name="InuAnonymityOthers">What others learn</string>
+    <string name="InuAnonymityScreen">What shows on your screen</string>
+    <string name="InuAnonymityLeavesDevice">What leaves your device</string>
+    <string name="InuAnonymityLinks">Links</string>
+    <string name="InuPrivacyCheck">Privacy check</string>
+    <string name="InuPrivacyCheckInfo">Only shows your current Telegram account settings. Tap any row to open it and change it.</string>
+    <string name="InuPrivacyCheckFindByPhone">Find by phone number</string>
+    <string name="InuPrivacyCheckStatusOk">OK</string>
+    <string name="InuPrivacyCheckStatusReview">Check</string>
+    <string name="InuPrivacyCheckStatusUnknown">Unknown</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">Only this device</string>
+    <string name="InuPrivacyCheckNone">None</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d other device</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d other devices</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d other devices</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d other devices</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d website</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d websites</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d websites</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d websites</string>
+    <string name="InuIncognitoKeyboard">Incognito keyboard</string>
+    <string name="InuIncognitoKeyboardInfo">Ask your keyboard not to learn or remember what you type in all chats and fields. Works if your keyboard supports it.</string>
+    <string name="InuAnonymousFileNames">Anonymous file names</string>
+    <string name="InuAnonymousFileNamesInfo">Send photos and videos attached as files under a neutral name instead of the original file name. Other files keep their names.</string>
+    <string name="InuHideRecentsPreview">Hide preview in recent apps</string>
+    <string name="InuHideRecentsPreviewInfo">Hide chats in the Android app switcher while still allowing screenshots.</string>
 </resources>

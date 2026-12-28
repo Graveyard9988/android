@@ -740,7 +740,7 @@
     <string name="InuDisableChatPreviewExpand">Etkileşimli sohbet önizlemesi</string>
     <string name="InuDisableChatPreviewExpandInfo">Büyütmek için dokunmayı devre dışı bırakır ve baloncukları etkileşimli hale getirir</string>
     <string name="InuDisableChatThemes">Özel sohbet temalarını devre dışı bırak</string>
-    <string name="InuDisableChatTitlePhone">Başlıkta asla telefon numarasını gösterme</string>
+    <string name="InuDisableChatTitlePhone">Sohbet başlığındaki numara</string>
     <string name="InuDisableContactsPermissionNag">Kişiler izni isteğini gizle</string>
     <string name="InuDisableContactsPermissionNagInfo">Başlangıçtaki kişiler erişimi istemi durdurulur; izin manuel verilirse senkronizasyon çalışmaya devam eder.</string>
     <string name="InuDisableDraftUpload">Taslak yüklemeyi devre dışı bırak</string>
@@ -929,7 +929,7 @@
     <string name="InuFontVariableSlant">Değişken yazı tipi (%1$s)</string>
     <string name="InuForceNoVibration">Tüm titreşimi kapat</string>
     <string name="InuForceNoVibrationInfo">Telegram ayarlarında açık olsa bile dokunsal geri bildirimi, uygulama içi ve bildirim titreşimini kapatır.</string>
-    <string name="InuForceRelayCalls">Aramaları Zorla Röleden Geçir</string>
+    <string name="InuForceRelayCalls">Aramalarda IP adresini gizle</string>
     <string name="InuForceRelayCallsInfo">Aramalar her zaman Telegram röle sunucuları üzerinden yönlendirilir, eşler arası değil; gerçek IP\'niz gizli kalır.</string>
     <string name="InuForceTranslate">Zorunlu çeviri</string>
     <string name="InuForceTranslateInfo">Telegram metnin dilinizde olduğunu düşünse veya \"Çevirme\" listesinde olsa bile çevir.</string>
@@ -1099,7 +1099,7 @@
     <string name="InuHideKeyboardOnScroll">Kaydırırken klavyeyi gizle</string>
     <string name="InuHideMessage">Gizle</string>
     <string name="InuHideMessageSummary">Mesaj özeti düğmesi</string>
-    <string name="InuHideMyPhoneNumber">Telefon numaramı gizle</string>
+    <string name="InuHideMyPhoneNumber">Numaram</string>
     <string name="InuHideSystemAccount">Hesabı sistemde gizle</string>
     <string name="InuHideSystemAccountInfo">entinyGram\'ı sistemin hesap listesinden kaldırır. Açıkken kişiler telefon rehberiyle eşitlenmez.</string>
     <string name="InuHidePaidReactionUpsell">Ücretli tepki teşvikini gizle</string>
@@ -2472,10 +2472,9 @@
     <string name="InuStoryGhostAlertNever">Bir daha sorma</string>
     <string name="InuStoryGhostAlertTitle">Hayalet modu bu görüntülemeyi gizlemiyor</string>
     <string name="InuStoryGhostAlertWatch">Yine de izle</string>
-    <string name="InuStripTrackingParams">İzleme parametrelerini temizle</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Zaten en son kural setindesiniz</string>
-    <string name="InuStripTrackingParamsOnOpen">Bağlantıları açarken</string>
-    <string name="InuStripTrackingParamsOnPaste">Yapıştırırken</string>
+    <string name="InuStripTrackingParamsOnOpen">Bağlantıları açarken temizle</string>
+    <string name="InuStripTrackingParamsOnPaste">Bağlantıları yapıştırırken temizle</string>
     <string name="InuStripTrackingParamsRevert">Yerleşik kurallara geri dön</string>
     <string name="InuStripTrackingParamsSource">AdGuard URL İzleme filtresi, güncellendi: %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">Filtre kaynağı</string>
@@ -2744,10 +2743,10 @@
     <string name="InuPreviewPrivateChannelsInfo">Davet bağlantısı kanalı hemen açar, kapattığınızda kanaldan çıkar. Yöneticiler giriş ve çıkışınızı görür</string>
     <string name="InuCalculator">Mesajlarda hesap makinesi</string>
     <string name="InuCalculatorInfo">=2+2*3 gibi bir mesaj 2+2*3 = 8 olarak gönderilir. Hesap bu cihazda yapılır</string>
-    <string name="InuStreamerMode">\"Yayıncı modu\"</string>
-    <string name="InuStreamerModeInfo">Ekranda veya yayınlarda telefon numaralarını ve bildirim içeriğini gizler. Ekran görüntüsünü engellemez.</string>
-    <string name="InuHideOtherPhoneNumbers">Diğer kullanıcıların telefon numaralarını gizle</string>
-    <string name="InuHideNotificationContent">Bildirim içeriğini gizle</string>
+    <string name="InuStreamerMode">Numaraları ve bildirimleri gizle</string>
+    <string name="InuStreamerModeInfo">Yayınlar, ekran paylaşımı ve meraklı gözler için. Yalnızca cihazınızda görünenleri gizler; diğer kişiler her şeyi eskisi gibi görür. Ekran görüntülerini engellemez.</string>
+    <string name="InuHideOtherPhoneNumbers">Diğer kişilerin numaraları</string>
+    <string name="InuHideNotificationContent">Bildirim metni</string>
     <string name="InuMergeMessages">Mesajlarımı birleştir</string>
     <string name="InuMergeMessagesInfo">Son mesajınızdan sonraki 2 dakika içinde gönderilen metin, düzenlenerek ona eklenir</string>
     <string name="InuSendAsNewMessage">Yeni mesaj olarak gönder</string>
@@ -2922,4 +2921,30 @@
     <string name="InuMemberMessagesMenu">Üye menüsünde mesajları görüntüle</string>
     <string name="InuChannelBottomDiscuss">Sessize Al yerine grubu göster</string>
     <string name="InuChannelBottomDiscussInfo">Bağlı tartışma grubu olan kanallarda alt çubuk bildirimleri değiştirmek yerine grubu açar</string>
+    <string name="InuAnonymityOthers">Diğerlerinin öğrendikleri</string>
+    <string name="InuAnonymityScreen">Ekranınızda görünenler</string>
+    <string name="InuAnonymityLeavesDevice">Cihazınızdan çıkanlar</string>
+    <string name="InuAnonymityLinks">Bağlantılar</string>
+    <string name="InuPrivacyCheck">Gizlilik kontrolü</string>
+    <string name="InuPrivacyCheckInfo">Yalnızca mevcut Telegram hesap ayarlarınızı gösterir. Açıp değiştirmek için herhangi bir satıra dokunun.</string>
+    <string name="InuPrivacyCheckFindByPhone">Telefon numarasıyla bulma</string>
+    <string name="InuPrivacyCheckStatusOk">İyi</string>
+    <string name="InuPrivacyCheckStatusReview">Kontrol et</string>
+    <string name="InuPrivacyCheckStatusUnknown">Bilinmiyor</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">Yalnızca bu cihaz</string>
+    <string name="InuPrivacyCheckNone">Yok</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d diğer cihaz</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d diğer cihaz</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d diğer cihaz</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d diğer cihaz</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d web sitesi</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d web sitesi</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d web sitesi</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d web sitesi</string>
+    <string name="InuIncognitoKeyboard">Gizli klavye</string>
+    <string name="InuIncognitoKeyboardInfo">Tüm sohbetlerde ve metin alanlarında yazdıklarınızı öğrenmemesini klavyeden ister. Klavyeniz destekliyorsa çalışır.</string>
+    <string name="InuAnonymousFileNames">Anonim dosya adları</string>
+    <string name="InuAnonymousFileNamesInfo">Dosya olarak gönderilen fotoğraf ve videoları orijinal adı yerine nötr bir adla gönderir. Diğer dosyalar adını korur.</string>
+    <string name="InuHideRecentsPreview">Son uygulamalarda önizlemeyi gizle</string>
+    <string name="InuHideRecentsPreviewInfo">Ekran görüntülerini engellemeden Android uygulama değiştiricide sohbetleri gizler.</string>
 </resources>

@@ -14,6 +14,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
+import org.telegram.utils.twidget.WidgetMedia
 
 internal object ChatSchemas {
     val CHATS = schema("chats-messages", R.string.InuRootChats, R.drawable.entiny_message_menu) {
@@ -256,6 +257,11 @@ internal object ChatSchemas {
                 },
                 slug = "web-preview-replacements",
             ) { WebPreviewReplacementsActivity() }
+            toggle(InuConfig.PREVIEW_PRIVATE_CHANNELS, R.string.InuPreviewPrivateChannels, R.string.InuPreviewPrivateChannelsInfo)
+            toggle(
+                InuConfig.DONT_AUTOPLAY_WIDGETS, R.string.InuDontAutoplayWidgets, R.string.InuDontAutoplayWidgetsInfo,
+                onChange = { _, new -> if (new) WidgetMedia.inu_onAutoplayDisabled() },
+            )
         }
         section(R.string.InuMentionsAndSearch) {
             button(
