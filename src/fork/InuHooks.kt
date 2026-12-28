@@ -184,6 +184,7 @@ object InuHooks {
     }
 
     private val slotObserver = NotificationCenter.NotificationCenterDelegate { id, account, _ ->
+        if (id == NotificationCenter.appDidLogout || id == NotificationCenter.onDatabaseReset) ReconnectSync.reset(account)
         when (id) {
             NotificationCenter.appDidLogout -> {
                 invalidateSlot(account)
@@ -312,6 +313,7 @@ object InuHooks {
     // entiny: re-assert presence on reconnect because stock resets connection-level online state
     private val connectionStateObserver = NotificationCenter.NotificationCenterDelegate { id, acc, _ ->
         if (id != NotificationCenter.didUpdateConnectionState) return@NotificationCenterDelegate
+        ReconnectSync.onState(acc)
         if (org.telegram.tgnet.ConnectionsManager.getInstance(acc).connectionState
             != org.telegram.tgnet.ConnectionsManager.ConnectionStateConnected
         ) return@NotificationCenterDelegate

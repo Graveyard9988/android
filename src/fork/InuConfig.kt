@@ -1095,6 +1095,7 @@ object InuConfig {
     // entiny: push through a UnifiedPush distributor (ntfy etc.) instead of Firebase
     @JvmField val UNIFIED_PUSH = flag("unified_push")
     val UNIFIED_PUSH_GATEWAY = strFlag("unified_push_gateway", "https://p2p.belloworld.it/", exportable = false)
+    @JvmField val RESYNC_ON_RECONNECT = flag("resync_on_reconnect")
     @JvmField val FOREGROUND_PUSH_SERVICE = flag("foreground_push_service")
     @JvmField val DEVICE_SPOOF = flag("device_spoof")
     @JvmField val DEVICE_SPOOF_PRESET = strFlag("device_spoof_preset", "oneplus_13r")
