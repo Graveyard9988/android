@@ -33,6 +33,7 @@ internal object AppearanceSchemas {
                     page.refresh()
                 },
             )
+            toggle(InuConfig.LOCAL_PROFILE_PHOTOS, R.string.InuLocalProfilePhotos, R.string.InuLocalProfilePhotosInfo)
             toggle(InuConfig.PROFILE_PHOTO_GRADIENT_FADE, R.string.InuProfilePhotoGradientFade)
             toggle(InuConfig.REDUCE_PROFILE_MOTION, R.string.InuReduceProfileMotion)
             toggle(InuConfig.DISABLE_PROFILE_SCROLL_SNAP, R.string.InuDisableProfileScrollSnap)

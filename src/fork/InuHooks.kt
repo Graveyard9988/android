@@ -192,6 +192,7 @@ object InuHooks {
                 invalidateSlot(account)
                 BurnHelper.clearAccount(account)
                 desu.inugram.helpers.chat.LocalEditHelper.clearAccount(account)
+                desu.inugram.helpers.profile.LocalProfilePhotos.clearAccount(account)
                 desu.inugram.helpers.chat.LocalReactionsHelper.clearAccount(account)
             }
             NotificationCenter.onDatabaseReset -> {
