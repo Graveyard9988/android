@@ -50,7 +50,7 @@ object LocalNameHelper {
 
     private fun prefs() = InuPrefs.of(PREFS)
 
-    private fun avatarDir() = File(ApplicationLoader.applicationContext.filesDir, "inu_local_avatars").apply { mkdirs() }
+    private fun avatarDir() = File(ApplicationLoader.applicationContext.filesDir, "inu_local_avatars")
 
     private fun map(account: Int): ConcurrentHashMap<Long, Entry> {
         maps[account]?.let { return it }
@@ -346,8 +346,9 @@ object LocalNameHelper {
     internal fun setAvatar(account: Int, dialogId: Long, source: File) {
         val entry = map(account).getOrPut(dialogId) { Entry() }
         val name = "${account}_${dialogId}_${System.currentTimeMillis()}.jpg"
-        source.copyTo(File(avatarDir(), name), overwrite = true)
-        entry.avatar?.let { File(avatarDir(), it).delete() }
+        val dir = avatarDir().apply { mkdirs() }
+        source.copyTo(File(dir, name), overwrite = true)
+        entry.avatar?.let { File(dir, it).delete() }
         entry.avatar = name
         persist(account)
         refreshUi(account, dialogId)

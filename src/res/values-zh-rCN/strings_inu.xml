@@ -786,7 +786,9 @@
     <string name="InuDonateMonobankJar">Monobank 存钱罐</string>
     <string name="InuDonateRow">支持项目</string>
     <string name="InuDonateRowInfo">支持方式和我的徽章</string>
-    <string name="InuSupporterProfile">这位用户支持了 entinyGram。</string>
+    <string name="InuSupporterNumber">编号</string>
+    <string name="InuSupporterSince">加入时间</string>
+    <string name="InuSupporterCardNote">感谢支持！entinyGram 对所有人免费，徽章是一份谢意，而不是付费功能。</string>
     <string name="InuSupporterInfo">entinyGram 对所有人免费。支持完全自愿，不会解锁额外功能。</string>
     <string name="InuSupporterThanks">任意捐赠即可解锁名字旁的徽章。累计满 1 美元可享 50 年自定义权限。</string>
     <string name="InuSupporterMine">我的徽章</string>
@@ -839,6 +841,15 @@
     <string name="InuEventLogShowDiff">以 diff 显示</string>
     <string name="InuExportArchive">导出存档</string>
     <string name="InuExportArchiveEmpty">没有可导出的内容</string>
+    <string name="InuImportArchive">导入存档</string>
+    <string name="InuImportArchiveDone">已导入 %1$d 条已删除消息和 %2$d 条编辑记录</string>
+    <string name="InuImportArchiveNothing">没有可导入的新内容</string>
+    <string name="InuImportArchiveOtherAccount">此存档属于另一个账号</string>
+    <string name="InuImportArchiveFailed">此文件不是消息存档</string>
+    <string name="InuImportArchiveMedia">附件保存在单独的文件夹中，通常是 Download/AyuGram/Saved Attachments。选择该文件夹即可一并导入。</string>
+    <string name="InuImportArchiveChooseFolder">选择文件夹</string>
+    <string name="InuImportArchiveTextOnly">不含文件</string>
+    <string name="InuImportArchiveMissing">未找到的附件：%1$d</string>
     <string name="InuFasterDownloads">加速下载</string>
     <string name="InuStrictDownloads">严格检查下载完整性</string>
     <string name="InuFasterDownloadsSection">下载速度</string>
@@ -1176,6 +1187,7 @@
     <string name="InuIosChatsTabFirstFolder">点击聊天标签返回首个文件夹</string>
     <string name="InuIosChatsTabFirstFolderInfo">点按已选中的“聊天”标签时，先回到第一个文件夹，再滚动到顶部。</string>
     <string name="InuIosInputAppearance">外观 (iOS)</string>
+    <string name="InuIosLiquidPress">果冻按压</string>
     <string name="InuIosMessageMenu">iOS 风格消息菜单</string>
     <string name="InuIosUI">iOS 设计</string>
     <string name="InuIosUIHint">将聊天列表、顶栏、输入框、消息菜单与底栏切换为 iOS 风格，各项仍可单独开关。</string>
@@ -1437,6 +1449,8 @@
     <string name="InuMessageHidden">消息已隐藏</string>
     <string name="InuMessageInput">输入栏</string>
     <string name="InuMessageMenuBottomGroup">快捷操作栏</string>
+    <string name="InuMessageMenuCards">弹出卡片</string>
+    <string name="InuMessageMenuCardsInfo">将消息菜单分成多张卡片，并以弹性动画出现</string>
     <string name="InuMessageMenuBottomRow">显示快捷操作栏</string>
     <string name="InuMessageMenuBottomRowInfo">消息菜单中一个可触及的快捷操作栏。</string>
     <string name="InuMessageMenuItems">项目</string>

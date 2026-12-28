@@ -2,7 +2,6 @@ package desu.inugram.helpers.chat
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.os.Bundle
 import android.text.InputType
 import android.text.SpannableString
@@ -453,8 +452,11 @@ object ChatHelper {
 
     @JvmStatic
     fun shouldForceHideBottomBar(activity: ChatActivity?): Boolean {
-        if (activity == null) return false
-        if (activity.isReport || ChannelPreviewHelper.isPreview(activity)) return false
+        if (activity == null || activity.isReport) return false
+        return shouldHideBottomBar(activity) && !ChannelPreviewHelper.isPreview(activity)
+    }
+
+    private fun shouldHideBottomBar(activity: ChatActivity): Boolean {
         val chatMode = activity.chatMode
         if (chatMode == ChatActivity.MODE_PINNED) return InuConfig.HIDE_BOTTOM_BAR_PINNED.value
         if (chatMode == ChatActivity.inu_MODE_ARCHIVE) return ArchiveChatHistory.buttonText(activity) == null
@@ -855,15 +857,15 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun hideServicePaints(fragment: ChatActivity): IntArray {
-        val paints = getServicePaints(fragment)
-        return IntArray(paints.size) { i -> paints[i].alpha.also { paints[i].alpha = 0 } }
+    fun hideServicePaints(fragment: ChatActivity): IntArray = IntArray(servicePaintKeys.size) { i ->
+        val paint = fragment.getThemedPaint(servicePaintKeys[i])
+        paint.alpha.also { paint.alpha = 0 }
     }
 
     @JvmStatic
     fun restoreServicePaints(fragment: ChatActivity, alphas: IntArray?) {
         alphas ?: return
-        getServicePaints(fragment).forEachIndexed { i, paint -> paint.alpha = alphas[i] }
+        servicePaintKeys.forEachIndexed { i, key -> fragment.getThemedPaint(key).alpha = alphas[i] }
     }
 
     // entiny: draw directly instead of render node because the node can re-record outside parent drawChild
@@ -879,10 +881,10 @@ object ChatHelper {
         canvas.restoreToCount(count)
     }
 
-    private fun getServicePaints(fragment: ChatActivity): Array<Paint> = arrayOf(
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackground),
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
+    private val servicePaintKeys = arrayOf(
+        Theme.key_paint_chatActionBackground,
+        Theme.key_paint_chatActionBackgroundSelected,
+        Theme.key_paint_chatActionBackgroundDarken,
     )
 
     private fun getFirstNameOrDefault(user: TLRPC.User?): String {

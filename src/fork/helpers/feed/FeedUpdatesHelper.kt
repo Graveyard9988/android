@@ -41,17 +41,17 @@ internal object FeedUpdatesHelper {
         addedReplies: Boolean,
         getMessage: (Long, Int) -> MessageObject?,
     ): ArrayList<MessageObject> {
-        val updated = ArrayList<MessageObject>()
+        val updated = LinkedHashSet<MessageObject>()
         updateCounters(views, true, updated, getMessage)
         updateCounters(forwards, false, updated, getMessage)
         updateReplies(replies, addedReplies, updated, getMessage)
-        return updated
+        return ArrayList(updated)
     }
 
     private fun updateCounters(
         counters: LongSparseArray<SparseIntArray>?,
         views: Boolean,
-        updated: ArrayList<MessageObject>,
+        updated: MutableSet<MessageObject>,
         getMessage: (Long, Int) -> MessageObject?,
     ) {
         if (counters == null) return
@@ -65,11 +65,11 @@ internal object FeedUpdatesHelper {
                 if (views) {
                     if (value > owner.views) {
                         owner.views = value
-                        addUpdated(updated, messageObject)
+                        updated.add(messageObject)
                     }
                 } else if (value > owner.forwards) {
                     owner.forwards = value
-                    addUpdated(updated, messageObject)
+                    updated.add(messageObject)
                 }
             }
         }
@@ -78,7 +78,7 @@ internal object FeedUpdatesHelper {
     private fun updateReplies(
         repliesArray: LongSparseArray<SparseArray<TLRPC.MessageReplies>>?,
         added: Boolean,
-        updated: ArrayList<MessageObject>,
+        updated: MutableSet<MessageObject>,
         getMessage: (Long, Int) -> MessageObject?,
     ) {
         if (repliesArray == null) return
@@ -109,13 +109,9 @@ internal object FeedUpdatesHelper {
                     owner.replies = update
                 }
                 messageObject.animateComments = true
-                addUpdated(updated, messageObject)
+                updated.add(messageObject)
             }
         }
-    }
-
-    private fun addUpdated(updated: ArrayList<MessageObject>, messageObject: MessageObject) {
-        if (!updated.contains(messageObject)) updated.add(messageObject)
     }
 
     private fun scrollPositionKey(account: Int): String {

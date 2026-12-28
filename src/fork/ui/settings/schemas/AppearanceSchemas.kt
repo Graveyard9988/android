@@ -100,6 +100,7 @@ internal object AppearanceSchemas {
                     R.string.InuIosButtonPlacement to InuConfig.IOS_INPUT_BUTTON_PLACEMENT,
                     R.string.InuIosMessageMenu to InuConfig.IOS_MESSAGE_MENU,
                     R.string.InuBottomTabs to InuConfig.IOS_BOTTOM_NAVIGATION_BAR,
+                    R.string.InuIosLiquidPress to InuConfig.IOS_LIQUID_PRESS,
                     infoRes = R.string.InuIosUIHint,
                     onChange = { page, changed ->
                         if (InuConfig.IOS_CHAT_HEADER in changed && InuConfig.IOS_CHAT_HEADER.value) InuConfig.CENTER_TITLE_CHATS.value = true

@@ -108,14 +108,13 @@ internal object ExternalEngines {
     fun pythonSettings(fragment: BaseFragment) {
         val host = python
         val layout = fragment.parentLayout ?: return
-        val before = layout.lastFragment
+        if (layout.lastFragment !== fragment || fragment.isPaused) return
         val error = try {
             if (host == null || !host.enabled()) {
                 R.string.InuPythonSettingsNotReady
             } else {
                 host.settings(fragment)
                 // entiny: the bridge logs reflection failures and returns normally.
-                if (layout.lastFragment !== before || fragment.isPaused) return
                 R.string.InuPythonSettingsFailed
             }
         } catch (e: Exception) {
@@ -125,7 +124,13 @@ internal object ExternalEngines {
             FileLog.e(e)
             R.string.InuPythonSettingsFailed
         }
-        BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(error)).show()
+        AndroidUtilities.runOnUIThread {
+            if (fragment.parentLayout === layout && layout.lastFragment === fragment &&
+                !fragment.isPaused && fragment.parentActivity != null
+            ) {
+                BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(error)).show()
+            }
+        }
     }
 
     fun pythonPlugins(): List<Plugin> = runCatching { python?.plugins() }.getOrElse {

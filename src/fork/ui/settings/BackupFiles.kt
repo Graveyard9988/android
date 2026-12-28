@@ -77,13 +77,15 @@ internal object BackupFiles {
         }
     }
 
-    fun pick(fragment: BaseFragment) {
+    fun pick(fragment: BaseFragment) = pickDocument(fragment, REQUEST)
+
+    fun pickDocument(fragment: BaseFragment, request: Int) {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
         }
         try {
-            fragment.startActivityForResult(intent, REQUEST)
+            fragment.startActivityForResult(intent, request)
         } catch (e: Exception) {
             BulletinFactory.of(fragment).createErrorBulletin(e.message.orEmpty()).show()
         }

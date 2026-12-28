@@ -101,7 +101,13 @@ class DeletedMarkCell(
     private inner class HueBar(context: Context) : View(context) {
         private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val thumbHsv = floatArrayOf(280f, 0.85f, 0.95f)
         private var hue = 280f
+
+        private fun thumbColor(): Int {
+            thumbHsv[0] = hue
+            return Color.HSVToColor(thumbHsv)
+        }
 
         fun setColor(color: Int) {
             if (color == 0) return
@@ -123,7 +129,7 @@ class DeletedMarkCell(
             val x = (hue / 360f) * width
             thumbPaint.color = Color.WHITE
             canvas.drawCircle(x, height / 2f, AndroidUtilities.dp(13f).toFloat(), thumbPaint)
-            thumbPaint.color = Color.HSVToColor(floatArrayOf(hue, 0.85f, 0.95f))
+            thumbPaint.color = thumbColor()
             canvas.drawCircle(x, height / 2f, AndroidUtilities.dp(10f).toFloat(), thumbPaint)
         }
 
@@ -131,7 +137,7 @@ class DeletedMarkCell(
         override fun onTouchEvent(event: MotionEvent): Boolean {
             if (event.actionMasked == MotionEvent.ACTION_DOWN) parent.requestDisallowInterceptTouchEvent(true)
             hue = (event.x / width * 360f).coerceIn(0f, 359f)
-            InuConfig.DELETED_MARK_COLOR.value = Color.HSVToColor(floatArrayOf(hue, 0.85f, 0.95f))
+            InuConfig.DELETED_MARK_COLOR.value = thumbColor()
             invalidate()
             onChanged()
             if (event.actionMasked == MotionEvent.ACTION_UP) rebuild()

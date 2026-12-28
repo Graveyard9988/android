@@ -710,6 +710,7 @@ object UrlCleanerHelper {
 
     @JvmStatic
     fun drawPendingRedirects(editText: EditText, canvas: Canvas) {
+        if (resolving.isEmpty()) return
         val text = editText.text ?: return
         val layout = editText.layout ?: return
         val spans = text.getSpans(0, text.length, PendingRedirectSpan::class.java)

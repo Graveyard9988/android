@@ -16,6 +16,7 @@ import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.BaseFragment
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 data class MenuItemVisibilityEntry(
@@ -316,13 +317,13 @@ object MenuItemVisibilityHelper {
         if (dirty) AndroidUtilities.runOnUIThread({ flush() }, 250)
     }
 
-    private val hiddenMenuGaps = WeakHashMap<ActionBarPopupWindow.ActionBarPopupWindowLayout, ArrayList<View>>()
+    private val hiddenMenuGaps = WeakHashMap<ActionBarPopupWindow.ActionBarPopupWindowLayout, ArrayList<WeakReference<View>>>()
 
     @JvmStatic
     fun trimMenuGaps(layout: ActionBarPopupWindow.ActionBarPopupWindowLayout, hasHiddenRows: Boolean) {
         val hidden = hiddenMenuGaps[layout]
         if (hidden != null && hidden.isNotEmpty()) {
-            for (gap in hidden) gap.visibility = View.VISIBLE
+            for (gap in hidden) gap.get()?.visibility = View.VISIBLE
             hidden.clear()
         }
         if (!hasHiddenRows) return
@@ -347,7 +348,7 @@ object MenuItemVisibilityHelper {
 
     private fun hideMenuGap(layout: ActionBarPopupWindow.ActionBarPopupWindowLayout, gap: View) {
         gap.visibility = View.GONE
-        hiddenMenuGaps.getOrPut(layout) { ArrayList() }.add(gap)
+        hiddenMenuGaps.getOrPut(layout) { ArrayList() }.add(WeakReference(gap))
     }
 
     @JvmStatic

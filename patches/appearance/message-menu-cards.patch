@@ -1,0 +1,44 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+index 10878cfc9f..8b58c6e62a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
+@@ -130,6 +130,8 @@ public class ActionBarPopupWindow extends PopupWindow {
+         private int gapStartY = -1000000;
+         private int gapEndY = -1000000;
+         private final Rect bgPaddings = new Rect();
++        public boolean inu_cards;
++        public float inu_cardsTime = 1f;
+         private onSizeChangedListener onSizeChangedListener;
+         private float reactionsEnterProgress = 1f;
+ 
+@@ -483,7 +485,9 @@ public class ActionBarPopupWindow extends PopupWindow {
+             if (swipeBackGravityBottom) {
+                 setTranslationY(getMeasuredHeight() * (1f - backScaleY));
+             }
+-            if (backgroundDrawable != null) {
++            if (inu_cards && backgroundDrawable != null && (swipeBackLayout == null || swipeBackLayout.transitionProgress == 0f)) {
++                desu.inugram.helpers.theme.MessageMenuCards.drawBackground(canvas, this, linearLayout, backgroundDrawable, bgPaddings, scrollView == null ? 0 : scrollView.getScrollY());
++            } else if (backgroundDrawable != null) {
+                 boolean inu_pinning = swipeBackLayout != null && swipeBackLayout.inu_isCurrentForegroundPinningScrim();
+                 int gapStartY = inu_pinning ? -1000000 : this.gapStartY;
+                 int start = gapStartY - (scrollView == null ? 0 : scrollView.getScrollY());
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index b179ec619e..3908dbc315 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -33960,6 +33960,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+             ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, themeDelegate, flags);
+             popupLayout.setMinimumWidth(AndroidUtilities.dp(200));
++            popupLayout.inu_cards = desu.inugram.InuConfig.MESSAGE_MENU_CARDS.getValue();
+             Rect backgroundPaddings = new Rect();
+             Drawable shadowDrawable = getParentActivity().getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
+             shadowDrawable.getPadding(backgroundPaddings);
+@@ -35277,6 +35278,7 @@ public class ChatActivity extends BaseFragment implements
+                     );
+                 }
+                 scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, inu_column != null ? 0 : finalPopupX, inu_column != null ? 0 : scrimPopupY);
++                desu.inugram.helpers.theme.MessageMenuCards.start(popupLayout);
+                 if (inu_column == null) {
+                     keepScrimPopupAboveKeyboard(scrimPopupWindow);
+                 }

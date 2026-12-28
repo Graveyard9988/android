@@ -102,6 +102,10 @@ object DeletedMessagesHelper {
     fun isKept(account: Int, dialogId: Long, msgId: Int): Boolean {
         if (BurnHelper.isBurned(account, dialogId, msgId)) return true
         if (!isSaveDeletedEnabled() && !InuConfig.SAVE_TIMED_MESSAGES.value && !InuConfig.SAVE_SELF_DESTRUCT_TEXT.value) return false
+        return isArchived(account, dialogId, msgId)
+    }
+
+    private fun isArchived(account: Int, dialogId: Long, msgId: Int): Boolean {
         ArchiveCache.ensureAccountLoaded(account)
         return ArchiveCache.isKept(account, dialogId, msgId)
     }
@@ -126,7 +130,7 @@ object DeletedMessagesHelper {
         if (BurnHelper.isBurned(msg.currentAccount, msg.getDialogId(), msg.id)) return true
         if (!isSaveDeletedEnabled()) return false
         if (EditHistoryHelper.isHistoryPreview(msg)) return false
-        return isKept(msg.currentAccount, msg.getDialogId(), msg.id)
+        return isArchived(msg.currentAccount, msg.getDialogId(), msg.id)
     }
 
     private fun isReplyBlockEnabled() = InuConfig.DISABLE_DELETED_REPLIES.value && isSaveDeletedEnabled()
