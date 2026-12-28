@@ -145,8 +145,7 @@ object ArchiveFileImport {
         if (fragment.parentActivity == null) return
         val progress = spinner(fragment) ?: return
         Utilities.globalQueue.postRunnable {
-            // entiny: one fixed name, an abandoned copy is overwritten by the next import
-            val file = File(ApplicationLoader.applicationContext.cacheDir, "archive-import")
+            val file = File(ApplicationLoader.applicationContext.cacheDir, "archive-import-${java.util.UUID.randomUUID()}")
             val result = runCatching {
                 ApplicationLoader.applicationContext.contentResolver.openInputStream(uri)!!.use { input ->
                     file.outputStream().use { input.copyTo(it) }
@@ -155,7 +154,15 @@ object ArchiveFileImport {
             }.onFailure { FileLog.e(it) }
             AndroidUtilities.runOnUIThread {
                 runCatching { progress.dismiss() }
-                if (result.getOrDefault(false)) askFolder(fragment, file, done) else run(fragment, file, null, done)
+                when {
+                    result.isFailure -> {
+                        discard(file)
+                        if (fragment.parentActivity != null) BulletinFactory.of(fragment)
+                            .createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
+                    }
+                    result.getOrThrow() -> askFolder(fragment, file, done)
+                    else -> run(fragment, file, null, done)
+                }
             }
         }
     }
@@ -198,7 +205,7 @@ object ArchiveFileImport {
         if (fragment.showDialog(dialog) == null) discard(file)
     }
 
-    private fun needsFolder(file: File): Boolean = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+    private fun needsFolder(file: File): Boolean = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
         TABLES.any { (table, _) ->
             runCatching {
                 db.rawQuery("SELECT mediaPath FROM $table WHERE mediaPath != ''", null).use { row ->
@@ -267,10 +274,21 @@ object ArchiveFileImport {
     }
 
     private fun readZip(file: File, importer: Importer) = ZipFile(file).use { zip ->
-        val index = requireNotNull(zip.getEntry(ArchiveFiles.EXPORT_INDEX)) { "Not a message archive" }
-        importer.zip = zip
-        readJson(zip.getInputStream(index), importer)
-        importer.flush()
+        val index = zip.getEntry(ArchiveFiles.EXPORT_INDEX)
+        if (index != null) {
+            importer.zip = zip
+            readJson(zip.getInputStream(index), importer)
+            importer.flush()
+        } else {
+            AyuBundle.read(zip, file.parentFile!!) { db, entries ->
+                require(hasHeader(db, SQLITE_HEADER))
+                val files = entries.mapValues { (_, entry) ->
+                    ImportFile(entry.size, entry.crc) { AyuBundle.openMedia(zip, entry) }
+                }
+                readDatabase(db, importer, AyuMediaImport(files, bundled = true), true)
+                importer.flush()
+            }
+        }
     }
 
     private fun readJson(input: InputStream, importer: Importer) {
@@ -340,11 +358,15 @@ object ArchiveFileImport {
         runCatching { Base64.decode(base64, Base64.DEFAULT) }.onFailure { FileLog.e(it) }.getOrNull()?.let { AyuMediaImport.readTl(it, reader) }
 
     private fun readDatabase(file: File, importer: Importer, media: AyuMediaImport, countMissing: Boolean) {
-        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             val tables = TABLES.filter { (table, _) ->
                 db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", arrayOf(table)).use { it.moveToFirst() }
             }
             require(tables.isNotEmpty()) { "Not a message database" }
+            db.rawQuery("PRAGMA quick_check(1)", null).use { check(it.moveToFirst() && it.getString(0) == "ok") }
+            for ((table, _) in tables) {
+                db.rawQuery("SELECT userId, dialogId, messageId FROM $table LIMIT 0", null).use { it.moveToFirst() }
+            }
             for ((table, edit) in tables) {
                 db.rawQuery("SELECT * FROM $table", null).use { row ->
                     while (row.moveToNext()) {
@@ -362,9 +384,15 @@ object ArchiveFileImport {
                             row.string("text"), readEntities(row.blob("textEntities")),
                             media = found.media, key = found.key, source = found.file,
                         )
-                        val message = if (edit || found.media == null) null else importer.message(parsed).also {
-                            it.media = found.media
-                            it.flags = it.flags or 512
+                        val message = if (edit || (found.media == null && parsed.text.isEmpty())) null else importer.message(parsed).also {
+                            if (found.media != null) {
+                                it.media = found.media
+                                it.flags = it.flags or 512
+                            }
+                            it.grouped_id = row.long("groupedId")
+                            if (it.grouped_id != 0L) it.flags = it.flags or 131072
+                            it.views = row.long("views").toInt()
+                            if (it.views > 0) it.flags = it.flags or 1024
                         }
                         importer.add(if (message == null) parsed else parsed.copy(message = message))
                     }

@@ -13,15 +13,19 @@ import org.telegram.tgnet.TLRPC
 import java.io.File
 import java.io.InputStream
 
-internal class ImportFile(val size: Long, val open: () -> InputStream)
+internal class ImportFile(val size: Long, val crc: Long? = null, val open: () -> InputStream)
 
 // entiny: an AyuGram-family database only names its attachments, the files sit in that app's download folder
-internal class AyuMediaImport(private val folder: Map<String, ImportFile>) {
+internal class AyuMediaImport(private val folder: Map<String, ImportFile>, private val bundled: Boolean = false) {
     class Result(val media: TLRPC.MessageMedia?, val key: String?, val file: ImportFile?, val missing: Boolean)
 
     fun read(row: Cursor, date: Int): Result {
         val path = row.string("mediaPath")
-        val file = if (path.isEmpty()) null else direct(path)?.let { found -> ImportFile(found.length()) { found.inputStream() } } ?: folder[File(path).name]
+        val file = when {
+            path.isEmpty() -> null
+            bundled -> folder[File(path).name]
+            else -> direct(path)?.let { found -> ImportFile(found.length()) { found.inputStream() } } ?: folder[File(path).name]
+        }
         val stored = row.blob("documentSerialized")?.let { bytes -> readTl(bytes) { TLRPC.MessageMedia.TLdeserialize(it, it.readInt32(false), false) } }
         val name = File(path).name
         val media = stored ?: file?.let {
@@ -34,7 +38,8 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>) {
         val missing = path.isNotEmpty() && file == null
         if (media == null || file == null || file.size <= 0) return Result(media, null, null, missing)
         val extension = name.substringAfterLast('.', "").take(10)
-        return Result(media, "ayu_${Utilities.MD5(name)}" + if (extension.isEmpty()) "" else ".$extension", file, false)
+        val identity = if (bundled) "$name:${file.size}:${file.crc}" else name
+        return Result(media, "ayu_${Utilities.MD5(identity)}" + if (extension.isEmpty()) "" else ".$extension", file, false)
     }
 
     private fun idOf(name: String): Long = Utilities.MD5(name).take(15).toLong(16)
