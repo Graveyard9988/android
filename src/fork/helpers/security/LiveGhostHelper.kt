@@ -135,21 +135,23 @@ object LiveGhostHelper {
         val resources = fragment?.resourceProvider
 
         if (anonId != 0L) {
-            val input = controller.getInputPeer(anonId)
-            val name = controller.getChat(-anonId)?.title ?: ""
-            if (hash != null) {
-                confirm(
-                    activity, fragment, resources,
-                    LocaleController.getString(R.string.InuGhostLiveAnonymous),
-                    AndroidUtilities.replaceTags(LocaleController.formatString(R.string.InuGhostLiveAlertLink, name)),
-                    LocaleController.getString(R.string.VoipChatJoin),
-                    { join.run(input, hasFew) },
-                )
-            } else {
-                join.run(input, hasFew)
-                showInfo(fragment, LocaleController.formatString(R.string.InuGhostLiveJoinedAs, name))
+            val input = controller.getInputPeer(anonId)?.takeIf { it !is TLRPC.TL_inputPeerEmpty }
+            if (input != null) {
+                val name = controller.getChat(-anonId)?.title ?: ""
+                if (hash != null) {
+                    confirm(
+                        activity, fragment, resources,
+                        LocaleController.getString(R.string.InuGhostLiveAnonymous),
+                        AndroidUtilities.replaceTags(LocaleController.formatString(R.string.InuGhostLiveAlertLink, name)),
+                        LocaleController.getString(R.string.VoipChatJoin),
+                        { join.run(input, hasFew) },
+                    )
+                } else {
+                    join.run(input, hasFew)
+                    showInfo(fragment, LocaleController.formatString(R.string.InuGhostLiveJoinedAs, name))
+                }
+                return
             }
-            return
         }
 
         val self = controller.getInputPeer(selfId)

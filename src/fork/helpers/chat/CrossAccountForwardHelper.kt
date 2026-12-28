@@ -2,6 +2,7 @@ package desu.inugram.helpers.chat
 
 import android.net.Uri
 import android.os.Bundle
+import desu.inugram.helpers.security.GhostScheduleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
@@ -224,15 +225,18 @@ object CrossAccountForwardHelper {
                 req.top_msg_id = target.topicId.toInt()
                 req.flags = req.flags or 512
             }
-            if (job.scheduleDate != 0) {
-                req.schedule_date = job.scheduleDate
+            val price = job.prices?.get(target.dialogId) ?: 0L
+            val scheduleDate = GhostScheduleHelper.forwardDate(
+                job.relay, target.dialogId, job.scheduleDate, job.scheduleRepeatPeriod, price, 0L, null
+            )
+            if (scheduleDate != 0) {
+                req.schedule_date = scheduleDate
                 req.flags = req.flags or 1024
                 if (job.scheduleRepeatPeriod != 0) {
                     req.schedule_repeat_period = job.scheduleRepeatPeriod
                     req.flags = req.flags or TLObject.FLAG_24
                 }
             }
-            val price = job.prices?.get(target.dialogId) ?: 0
             if (price > 0) {
                 req.allow_paid_stars = relayIds.size * price
                 req.flags = req.flags or 2097152

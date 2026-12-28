@@ -1,22 +1,25 @@
 package desu.inugram.helpers.security
 
 import android.os.SystemClock
-import desu.inugram.InuHooks
-import java.util.WeakHashMap
-import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.MessageObject
-import org.telegram.messenger.NotificationCenter
-import org.telegram.messenger.LocaleController
-import org.telegram.messenger.R
-import org.telegram.ui.Components.BulletinFactory
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.DialogObject
+import org.telegram.messenger.LocaleController
+import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessageSuggestionParams
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
+import org.telegram.messenger.SharedConfig
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.ui.Components.BulletinFactory
+import java.util.WeakHashMap
 
 object GhostScheduleHelper {
     private const val AHEAD = 12
@@ -70,9 +73,9 @@ object GhostScheduleHelper {
 
     private fun offerRecovery(account: Int, generation: Long, text: String, attempt: Int) {
         if (!InuHooks.isCurrentSlot(account, generation)) return
-        if (org.telegram.messenger.UserConfig.selectedAccount != account ||
-            org.telegram.messenger.ApplicationLoader.mainInterfacePaused || org.telegram.messenger.SharedConfig.appLocked ||
-            org.telegram.messenger.SharedConfig.isWaitingForPasscodeEnter) {
+        if (UserConfig.selectedAccount != account ||
+            ApplicationLoader.mainInterfacePaused || SharedConfig.appLocked ||
+            SharedConfig.isWaitingForPasscodeEnter) {
             if (attempt < 60) AndroidUtilities.runOnUIThread({ offerRecovery(account, generation, text, attempt + 1) }, 5000L)
             return
         }
@@ -80,7 +83,7 @@ object GhostScheduleHelper {
             R.raw.info, LocaleController.getString(R.string.InuForwardCommentNotSent), LocaleController.getString(R.string.Copy)
         ) {
             if (InuHooks.isCurrentSlot(account, generation) &&
-                org.telegram.messenger.UserConfig.selectedAccount == account) AndroidUtilities.addToClipboard(text)
+                UserConfig.selectedAccount == account) AndroidUtilities.addToClipboard(text)
         }.show()
     }
 
@@ -142,7 +145,7 @@ object GhostScheduleHelper {
         if (p.scheduleDate != 0 || p.retryMessageObject != null || p.scheduleRepeatPeriod != 0) return p.scheduleDate
         if (p.quick_reply_shortcut != null || p.quick_reply_shortcut_id != 0 || p.replyToStoryItem != null || p.sendingStory != null) return 0
         if (p.payStars != 0L || p.stars != 0L || p.monoForumPeer != 0L || p.ephemeralReceiverBotId != 0L) return 0
-        if (p.invoice != null || p.game != null || p.dice_stake != 0L) return 0
+        if (p.invoice != null || p.game != null || p.dice_stake != 0L || p.suggestionParams != null) return 0
         return if (suits(account, p.peer)) date(account, p.peer) else 0
     }
 
@@ -183,7 +186,6 @@ object GhostScheduleHelper {
         return Scope(first) { share.set(previous) }
     }
 
-    @JvmStatic
     private fun track(account: Int, peer: Long, date: Int, automatic: Boolean, message: TLObject) {
         if (date <= 0) return
         val plan = share.get()?.takeIf { it.account == account && it.peer == peer && date - it.first in 0..1 }
@@ -268,7 +270,7 @@ object GhostScheduleHelper {
     internal fun prepareRichRequest(account: Int, request: TLObject) {
         if (!InuConfig.GHOST_SCHEDULE_SEND.value) return
         fun schedule(peer: TLRPC.InputPeer?, reply: TLRPC.InputReplyTo?, current: Int, repeat: Int, stars: Long): Int {
-            if (repeat != 0 || stars != 0L || reply?.monoforum_peer_id != null || peer == null) return 0
+            if (repeat != 0 || stars != 0L || reply?.monoforum_peer_id != null || reply is TLRPC.TL_inputReplyToStory || peer == null) return 0
             val id = DialogObject.getPeerDialogId(peer)
             val next = if (current == 0 && suits(account, id)) date(account, id) else current
             track(account, id, next, current == 0, request)
@@ -303,10 +305,8 @@ object GhostScheduleHelper {
 
     @JvmStatic
     fun justScheduled(account: Int, dialogId: Long): Boolean = synchronized(scheduledAt) {
-        val now = SystemClock.elapsedRealtime()
-        scheduledAt.entries.any { (key, at) ->
-            key.account == account && key.dialogId == dialogId && now - at in 0L until QUIET_MS
-        }
+        val at = scheduledAt[Ticket(account, dialogId)] ?: return false
+        SystemClock.elapsedRealtime() - at in 0L until QUIET_MS
     }
 
     @JvmStatic
