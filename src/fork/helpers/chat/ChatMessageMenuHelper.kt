@@ -16,7 +16,6 @@ import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.StickerDownloadHelper
-import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.ai.AiComposeHelper
 import desu.inugram.helpers.ai.AiSummaryHelper
 import desu.inugram.helpers.archive.ArchiveChatHistory
@@ -542,9 +541,7 @@ internal object ChatMessageMenuHelper {
 
             ChatHelper.OPTION_REPLY_IN -> handleReplyIn(activity, selectedObject)
 
-            ChatHelper.OPTION_DETAILS, ChatHelper.OPTION_SHOW_JSON -> {
-                WebAppHelper.openTlViewer(activity, selectedObject.currentEvent ?: selectedObject.messageOwner)
-            }
+            ChatHelper.OPTION_DETAILS -> MessageDetailsHelper.open(activity, selectedObject)
 
             ChatHelper.OPTION_ADD_FILTER -> FilterFromMessageHelper.show(activity, selectedObject)
 
@@ -681,9 +678,6 @@ internal object ChatMessageMenuHelper {
         group: MessageObject.GroupedMessages?,
     ): Boolean {
         if (message == null) return false
-        if (option == ChatHelper.OPTION_DETAILS) {
-            return MessageDetailsHelper.openDetailsSubmenu(activity, popupLayout, cell, message, group)
-        }
         // #if PLUGINS
         if (option == ChatHelper.OPTION_PLUGIN_ACTIONS) {
             val menu = messageMenu ?: return true
@@ -760,11 +754,6 @@ internal object ChatMessageMenuHelper {
                 activity.processSelectedOption(
                     if (opposite == InuConfig.RepeatModeItem.COPY) ChatHelper.OPTION_REPEAT_COPY else ChatHelper.OPTION_REPEAT_FORWARD
                 )
-                true
-            }
-
-            ChatHelper.OPTION_DETAILS -> {
-                activity.processSelectedOption(ChatHelper.OPTION_SHOW_JSON)
                 true
             }
 

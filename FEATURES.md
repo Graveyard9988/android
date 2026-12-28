@@ -196,7 +196,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE101 | typing status spoof | active | fake typing, recording or uploading in any chat |
 | FE102 | input actions | active | link preview toggle, find & replace and attachment picker in the input menu |
 | FE103 | link previews | active | never generate or send them, or send the preview's media straight from its menu |
-| FE104 | message menu | active | message details include link targets, bot button data, video qualities, data centers, restrictions, fact checks, view-once status, file metadata and location records. View JSON, hide a message until you leave the chat or copy a photo |
+| FE104 | message menu | active | message details open as a page with the id, text, chat, sender, date, file and media facts, link targets, bot button data, video qualities, data centers, restrictions, fact checks, view-once status, file metadata and location records, with the raw JSON built on the device underneath. Hide a message until you leave the chat or copy a photo |
 | FE105 | **export chat** as json or html with media | active | **export chat** as json or html with media, including voice and video messages |
 | FE106 | bookmarks | active | enable from home & chat list settings, save up to 500 per chat, and tap a bookmark to jump to its message. bookmarked messages show a star next to the time, and category filters appear when they can narrow the list |
 | FE107 | silent broadcast bell | active | moved out of the input into the chat menu |

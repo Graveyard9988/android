@@ -112,7 +112,6 @@ object ChatHelper {
     const val OPTION_REPEAT = 514
     const val OPTION_REPEAT_COPY = 515
     const val OPTION_REPEAT_FORWARD = 516
-    const val OPTION_SHOW_JSON = 517
     const val OPTION_EDIT_HISTORY = 518
     const val OPTION_SAVE_STICKER_TO_DOWNLOADS = 521
     const val OPTION_MARK_AS_READ = 522

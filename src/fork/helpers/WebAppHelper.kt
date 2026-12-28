@@ -2,6 +2,7 @@ package desu.inugram.helpers
 
 import android.text.TextUtils
 import android.util.Base64
+import desu.inugram.ui.MessageDetailsActivity
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -18,6 +19,17 @@ object WebAppHelper {
     const val HELPER_BOT_USERNAME = "inu_helper_bot"
     const val HELPER_BOT_ID = 8589894659L
 
+    // #if PLUGINS
+    @JvmStatic
+    fun openTlViewer(fragment: BaseFragment, arr: List<TLObject>) {
+        fragment.presentFragment(MessageDetailsActivity(jsonObjects = arr))
+    }
+
+    @JvmStatic
+    fun openTlViewer(fragment: BaseFragment, obj: TLObject) {
+        fragment.presentFragment(MessageDetailsActivity(jsonObjects = listOf(obj)))
+    }
+    // #else
     @JvmStatic
     fun openTlViewer(fragment: BaseFragment, arr: List<TLObject>) {
         openTlViewer(fragment, object : TLObject() {
@@ -49,6 +61,7 @@ object WebAppHelper {
         val url = "https://schema.jppgr.am/embed#data=" + serialized + "&layer=" + TLRPC.LAYER + "&hide-toolbar=1";
         openInternalWebApp(fragment, url, LocaleController.getString(R.string.InuShowJson))
     }
+    // #endif
 
     private fun openInternalWebApp(fragment: BaseFragment, url: String, name: String) {
         val context = fragment.parentActivity ?: return

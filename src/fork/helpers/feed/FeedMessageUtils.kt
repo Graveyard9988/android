@@ -222,7 +222,6 @@ object FeedMessageUtils {
         ChatHelper.OPTION_SUMMARIZE,
         ChatHelper.OPTION_REMOVE_FROM_CACHE,
         ChatHelper.OPTION_COPY_MEDIA,
-        ChatHelper.OPTION_SHOW_JSON,
         ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS,
         ChatHelper.OPTION_MARK_AS_READ,
         ChatHelper.OPTION_AI_SUMMARIZE,
