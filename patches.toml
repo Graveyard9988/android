@@ -4047,11 +4047,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:41:51+02:00"
 message = "Send typed comment after forwarded messages when enabled."
 
-[patches."notifications/keep-deleted-notifications.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-27T18:53:44+03:30"
-message = "Keep eligible notifications on remote message deletion."
-
 [patches."chat/channel-bottom-discuss.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:42:23+02:00"
@@ -4066,3 +4061,8 @@ message = "Swell and stretch round buttons under the finger when liquid press is
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T18:15:25+02:00"
 message = "Split the message menu into pop-up cards when enabled."
+
+[patches."notifications/keep-deleted-notifications.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-27T18:53:44+03:30"
+message = "Keep eligible notifications on remote message deletion."
