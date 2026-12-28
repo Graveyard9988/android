@@ -426,9 +426,15 @@ object ArchiveFiles {
     private fun copy(source: File, target: File): Boolean = copy(target, source.length()) { source.inputStream() }
 
     private fun copy(target: File, size: Long, open: () -> InputStream): Boolean {
-        val partial = File(target.path + PARTIAL)
+        val folder = target.parentFile ?: return false
+        if (size < 0 || size > folder.usableSpace - MIN_FREE_BYTES) return false
+        val partial = try {
+            File.createTempFile("archive-", PARTIAL, folder)
+        } catch (e: Exception) {
+            FileLog.e("Archive temporary file was not created", e)
+            return false
+        }
         return try {
-            if (size < 0 || size > (target.parentFile?.usableSpace ?: 0L) - MIN_FREE_BYTES) return false
             open().use { input ->
                 FileOutputStream(partial).use { output ->
                     // entiny: an imported stream may be longer than it claims
@@ -437,7 +443,7 @@ object ArchiveFiles {
                     while (written <= size) {
                         val read = input.read(buffer)
                         if (read < 0) break
-                        if (read > size - written) return false
+                        if (read == 0 || read > size - written) return false
                         output.write(buffer, 0, read)
                         written += read
                     }
@@ -456,7 +462,7 @@ object ArchiveFiles {
     // entiny: media queue only, so no sweep runs between this and keepImported
     internal fun stageImport(key: String, size: Long, open: () -> InputStream): File? {
         if (key.isBlank() || key == "." || key == ".." || key.equals(".nomedia", true) ||
-            key.endsWith(PARTIAL, true) || size <= 0 || size > limitBytes()) return null
+            key.endsWith(PARTIAL, true) || size <= 0) return null
         ArchiveDatabase.use { row(it, key) }?.let { row ->
             existing(row.path, row.source)?.let { return it.takeIf { file -> file.length() == size } }
         }

@@ -208,6 +208,7 @@ object GoogleWebProvider : TranslationProvider {
 
     private fun translateGated(text: String, toLang: String, allowFallback: Boolean = true): String {
         val tl = normalizeToLang(toLang)
+        if (InuConfig.TRANSLATE_NEW_GOOGLE.value) translateViaNew(text, tl)?.let { return it }
         if (System.currentTimeMillis() < blockedUntil) {
             return translateViaApp(text, tl)
                 ?: translateViaDictionary(text, tl)
@@ -217,7 +218,6 @@ object GoogleWebProvider : TranslationProvider {
                     blockedFallback(text, toLang, allowFallback)
                 }
         }
-        if (InuConfig.TRANSLATE_NEW_GOOGLE.value) translateViaNew(text, tl)?.let { return it }
         return try {
             translateViaGtx(text, tl)
         } catch (e: ProviderRateLimitException) {
@@ -258,7 +258,7 @@ object GoogleWebProvider : TranslationProvider {
                 connectTimeout = FAST_CONNECT_TIMEOUT_MS,
                 readTimeout = FAST_READ_TIMEOUT_MS,
             )
-            JSONObject(resp).optString("translation", "").ifBlank { null }
+            (JSONObject(resp).opt("translation") as? String)?.takeIf { it.isNotBlank() }
         } catch (e: Exception) {
             Log.d(TAG, "translateViaNew failed: ${e.javaClass.simpleName}")
             null
