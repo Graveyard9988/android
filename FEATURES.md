@@ -113,6 +113,8 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE233 | filter from selected text | active | with message filters on, add exactly the selected text to a new or existing rule from the text selection menu | |
 | FE234 | confirm bot commands | active | optionally ask before a tapped bot command is sent, from a message or the bot menu | |
 | FE263 | keep deleted messages in notifications | active | optionally keep existing alerts for incoming messages covered by anti-deletion until read or dismissed | |
+| FE264 | dual story camera setting | active | choose in Camera & Sound whether Stories open with the front and rear cameras together, on supported devices | |
+| FE265 | sync after reconnecting | active | optionally check for missed messages once the connection returns, off by default - *inspired by Oxigram-Ayu* | |
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
 | FE238 | profile restrictions | active | an optional profile row says that voice messages or calls are blocked, writing needs Premium or Stars, or the read time is hidden; off by default |

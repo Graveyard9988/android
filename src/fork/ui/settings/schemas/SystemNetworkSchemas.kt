@@ -3,7 +3,7 @@ package desu.inugram.ui.settings.schemas
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
-import desu.inugram.ReconnectSync
+import desu.inugram.helpers.network.ReconnectSync
 import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.push.UnifiedPushHelper
 import desu.inugram.ui.settings.*

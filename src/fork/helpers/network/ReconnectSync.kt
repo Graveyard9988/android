@@ -1,5 +1,7 @@
-package desu.inugram
+package desu.inugram.helpers.network
 
+import desu.inugram.InuConfig
+import desu.inugram.InuHooks
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
