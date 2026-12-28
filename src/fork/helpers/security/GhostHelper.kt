@@ -61,10 +61,28 @@ object GhostHelper {
     fun setGhostMode(enabled: Boolean) {
         if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.cancelGhostDeadline()
         InuConfig.GHOST_MODE_ENABLED.value = enabled
+        if (enabled) hideEverythingIfNothingChosen()
         GhostPresence.syncPresenceAll()
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
         // entiny: dialogs list rows only rebind their ghost badge on updateInterfaces, not mainUserInfoChanged
         postInterfacesUpdate()
+    }
+
+    private fun hideEverythingIfNothingChosen() {
+        val options = listOf(
+            InuConfig.GHOST_HIDE_READ,
+            InuConfig.GHOST_HIDE_VOICE_READ,
+            InuConfig.GHOST_HIDE_STORY_READ,
+            InuConfig.GHOST_HIDE_POST_VIEWS,
+            InuConfig.GHOST_HIDE_TYPING,
+            InuConfig.GHOST_LIVE_ANONYMOUS,
+        )
+        val untouched = InuConfig.GHOST_LOCKS.value.isEmpty() &&
+            options.none { it.value } &&
+            InuConfig.GHOST_PRESENCE_MODE.value == InuConfig.GhostPresenceModeItem.NORMAL
+        if (!untouched) return
+        options.forEach { it.value = true }
+        InuConfig.GHOST_PRESENCE_MODE.value = InuConfig.GhostPresenceModeItem.HIDDEN
     }
 
     internal fun postInterfacesUpdate() {
