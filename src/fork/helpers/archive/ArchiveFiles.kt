@@ -428,7 +428,7 @@ object ArchiveFiles {
     private fun copy(target: File, size: Long, open: () -> InputStream): Boolean {
         val partial = File(target.path + PARTIAL)
         return try {
-            if ((target.parentFile?.usableSpace ?: 0L) < size + MIN_FREE_BYTES) return false
+            if (size < 0 || size > (target.parentFile?.usableSpace ?: 0L) - MIN_FREE_BYTES) return false
             open().use { input ->
                 FileOutputStream(partial).use { output ->
                     // entiny: an imported stream may be longer than it claims
@@ -437,6 +437,7 @@ object ArchiveFiles {
                     while (written <= size) {
                         val read = input.read(buffer)
                         if (read < 0) break
+                        if (read > size - written) return false
                         output.write(buffer, 0, read)
                         written += read
                     }
@@ -454,12 +455,17 @@ object ArchiveFiles {
 
     // entiny: media queue only, so no sweep runs between this and keepImported
     internal fun stageImport(key: String, size: Long, open: () -> InputStream): File? {
-        ArchiveDatabase.use { row(it, key) }?.let { row -> existing(row.path, row.source)?.let { return it } }
-        if (key.isBlank() || key == "." || key == ".." || key == ".nomedia" || key.endsWith(PARTIAL) || size <= 0) return null
-        val target = root()?.let { File(it, fileName(key)) }
-        if (target != null && target.length() == size) return target
-        // entiny: unlike a new download, an import never evicts what is already kept
-        if (target == null || usedBytes() + size > limitBytes() || !copy(target, size, open)) return null
+        if (key.isBlank() || key == "." || key == ".." || key.equals(".nomedia", true) ||
+            key.endsWith(PARTIAL, true) || size <= 0 || size > limitBytes()) return null
+        ArchiveDatabase.use { row(it, key) }?.let { row ->
+            existing(row.path, row.source)?.let { return it.takeIf { file -> file.length() == size } }
+        }
+        val folder = root() ?: return null
+        if (size > limitBytes() - usedBytes()) return null
+        val name = fileName(key)
+        val preferred = File(folder, name)
+        val target = if (preferred.exists()) File(folder, "${java.util.UUID.randomUUID()}_$name") else preferred
+        if (!copy(target, size, open)) return null
         if (used >= 0) used += size
         return target
     }

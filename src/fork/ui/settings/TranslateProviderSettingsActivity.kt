@@ -52,6 +52,7 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
             items.add(UItem.asShadow(null))
         }
         when (provider) {
+            TranslationProviders.PROVIDER_GOOGLE -> fieldRow(items, googleWebKey)
             TranslationProviders.PROVIDER_CLOUD -> fieldRow(items, cloudKey)
             TranslationProviders.PROVIDER_LIBRE -> {
                 fieldRow(items, libreUrl)
@@ -150,17 +151,18 @@ class TranslateProviderSettingsActivity : SettingsPageActivity() {
     private val llmPrompt = Field(R.string.InuTranslateLlmPrompt, InuConfig.TRANSLATE_LLM_PROMPT, R.drawable.entiny_message_design, multiline = true)
     private val microsoftKey = Field(R.string.InuTranslateMicrosoftApiKey, InuConfig.TRANSLATE_MICROSOFT_KEY, R.drawable.msg_secret, secret = true, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
     private val microsoftRegion = Field(R.string.InuTranslateMicrosoftRegion, InuConfig.TRANSLATE_MICROSOFT_REGION, R.drawable.entiny_globe)
+    private val googleWebKey = deeplKey.copyFor(InuConfig.TRANSLATE_GOOGLE_WEB_KEY)
     private val cloudKey = deeplKey.copyFor(InuConfig.TRANSLATE_CLOUD_KEY)
     private val libreKey = deeplKey.copyFor(InuConfig.TRANSLATE_LIBRE_KEY)
     private val libreUrl = Field(R.string.InuAiEndpointUrl, InuConfig.TRANSLATE_LIBRE_URL, R.drawable.entiny_globe, inputType = llmUrl.inputType)
     private fun Field.copyFor(item: InuConfig.StringItem) = Field(R.string.InuAiApiKeyHint, item, icon, true, inputType)
-    private val fields = listOf(cloudKey, libreKey, libreUrl, deeplKey, llmUrl, llmKey, llmModel, llmPrompt, microsoftKey, microsoftRegion)
+    private val fields = listOf(googleWebKey, cloudKey, libreKey, libreUrl, deeplKey, llmUrl, llmKey, llmModel, llmPrompt, microsoftKey, microsoftRegion)
 
     private fun fieldRow(items: ArrayList<UItem>, field: Field) {
         val value = field.config.value
         val shown = when {
             value.isEmpty() -> LocaleController.getString(R.string.None)
-            field.secret -> "••••" + value.takeLast(4)
+            field.secret -> "••••••••"
             else -> value
         }
         items.add(mkTwoLineEntry(field.id, field.icon, LocaleController.getString(field.titleRes), shown))

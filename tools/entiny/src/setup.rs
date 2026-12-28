@@ -210,7 +210,6 @@ pub fn run(root: &Path, args: &[String]) -> Result<bool> {
         changed |= native_deps::sync_submodules(root, &worktree, excluded, ci)?;
         changed |= native_deps::apply_submodule_patches(root, &worktree, excluded)?;
     }
-    changed |= native_deps::prepare_vendored_crates(root)?;
     native_deps::ensure_adguard_filter(root)?;
     ensure_exclude(&worktree, ".kotlin")?;
     ensure_exclude(&worktree, ".cxx")?;

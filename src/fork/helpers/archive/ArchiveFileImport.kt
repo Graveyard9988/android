@@ -112,14 +112,24 @@ object ArchiveFileImport {
                 if (key != null) ArchiveCache.rememberFile(account, row.dialogId, row.msgId, key)
             }
             pending.clear()
+            staged.clear()
         }
+
+        private val staged = HashMap<String, File>()
 
         private fun stage(row: Row): File? {
             val key = row.key ?: return null
             val source = row.source ?: zip?.let { zip ->
                 row.entry?.let { zip.getEntry(it) }?.let { entry -> ImportFile(entry.size) { zip.getInputStream(entry) } }
             } ?: return null
-            return ArchiveFiles.stageImport(key, source.size, source.open).also { if (it == null) skippedFiles = true }
+            staged[key]?.let { file ->
+                if (file.length() == source.size) return file
+                skippedFiles = true
+                return null
+            }
+            return ArchiveFiles.stageImport(key, source.size, source.open).also {
+                if (it == null) skippedFiles = true else staged[key] = it
+            }
         }
 
         fun message(row: Row): TLRPC.Message = TLRPC.TL_message().also {

@@ -31,7 +31,11 @@ object PluginFetch : SessionResource {
 
     private const val BODIES_DIR = "fetch"
 
-    private val CREDENTIAL_HEADERS = setOf("authorization", "cookie", "proxy-authorization")
+    private val CREDENTIAL_HEADERS = setOf(
+        "authorization", "cookie", "cookie2", "proxy-authorization", "x-api-key", "api-key",
+        "x-goog-api-key", "x-auth-token", "private-token", "ocp-apim-subscription-key",
+    )
+    private val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
     private val BODY_HEADERS = setOf("content-encoding", "content-language", "content-location", "content-type", "content-length")
 
     private val transfers by lazy {
@@ -218,7 +222,7 @@ object PluginFetch : SessionResource {
             EgressPolicy.screenHop(permissions, url)?.let { return Outcome.Refused(it) }
             val hop = transport.exchange(url, method, headers, payload)
             val location = hop.location
-            if (hop.status !in 300..399 || location == null || spec.redirect == "manual") {
+            if (hop.status !in REDIRECT_STATUSES || location == null || spec.redirect == "manual") {
                 return Outcome.Answer(hop, url)
             }
             hop.close()
@@ -231,9 +235,13 @@ object PluginFetch : SessionResource {
             val next = try {
                 URI(url).resolve(location).toString()
             } catch (e: Exception) {
-                return Outcome.Refused(refuse("invalid-argument", "fetch: the server redirected to '$location'"))
+                return Outcome.Refused(refuse("invalid-argument", "fetch: invalid redirect"))
             }
-            if (hop.status == 303 || (hop.status in 301..302 && method != "GET" && method != "HEAD")) {
+            EgressPolicy.screenHop(permissions, next)?.let { return Outcome.Refused(it) }
+            if (url.startsWith("https:", true) && next.startsWith("http:", true)) {
+                return Outcome.Refused(refuse("network", "fetch: insecure redirect"))
+            }
+            if ((hop.status == 303 && method != "HEAD") || (hop.status in 301..302 && method != "GET" && method != "HEAD")) {
                 method = "GET"
                 payload = null
                 headers = headers.filterKeys { it.lowercase() !in BODY_HEADERS }
