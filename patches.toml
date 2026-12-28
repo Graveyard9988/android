@@ -3647,6 +3647,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-12T15:53:01+02:00"
 message = "Allow the plugin bridge to run without bundled engines."
 
+[patches."plugins/on-device-speech.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-28T09:28:43+03:30"
+message = "Support on-device speech and Gemini Nano for compatible plugins."
+
 [patches."media/system-pip-close.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T14:18:16+02:00"
@@ -4051,8 +4056,3 @@ message = "Send typed comment after forwarded messages when enabled."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:42:23+02:00"
 message = "Show a View Discussion button in place of Mute in linked channels."
-
-[patches."plugins/on-device-speech.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-28T09:28:43+03:30"
-message = "Support on-device speech and Gemini Nano for compatible plugins."
