@@ -1152,6 +1152,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E522 | shared-spring-motion | merged | apply the spring setting to shared animations, controls, gestures after release and media transitions | squashed into `appearance/spring-animations` (2026-12-16) |
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
+| E608 | on-device-speech | active | expose optional local voice transcription hooks to compatible plugins | |
 | E525 | m3-tab-springs | merged | animate the Material 3 tab indicator with separate size and opacity springs | squashed into `appearance/spring-animations` (2026-12-16) |
 | E526 | folder-groups | active | show local folder groups and their subfolders in the chat list and Chats menu | |
 | E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |

@@ -1,28 +1,14 @@
-diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index dd4388d31a..6759561e1a 100644
---- a/TMessagesProj/build.gradle
-+++ b/TMessagesProj/build.gradle
-@@ -85,6 +85,7 @@ dependencies {
-     implementation 'com.stripe:stripe-android:2.0.2'
-     implementation 'com.google.mlkit:language-id:17.0.6'
-     implementation 'com.google.mlkit:translate:17.0.3'
-+    if (!rootProject.ext.inuPluginless) implementation 'com.google.mlkit:genai-prompt:1.0.0'
-     implementation 'com.android.billingclient:billing:8.0.0'
-     implementation 'com.google.code.gson:gson:2.11.0'
-     implementation('com.google.guava:guava:31.1-android') {
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index 00a3e16907..8ce4838354 100644
+index 00a3e16907..3636e7846b 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -125,4 +125,11 @@
+@@ -125,4 +125,9 @@
  
  # Use -keep to explicitly keep any other classes shrinking would remove
  #-dontoptimize
 -#-dontobfuscate
 \ No newline at end of file
 +#-dontobfuscate
-+-keep class com.google.mlkit.genai.prompt.** { *; }
-+-keep class com.google.mlkit.genai.common.** { *; }
 +-keep class com.exteragram.messenger.speech.VoiceRecognitionController { *; }
 +-keep class org.telegram.ui.Components.TranscribeButton {
 +    private static void transcribeLocally(org.telegram.messenger.MessageObject, org.telegram.tgnet.RequestDelegate);

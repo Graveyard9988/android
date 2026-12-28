@@ -3650,7 +3650,7 @@ message = "Allow the plugin bridge to run without bundled engines."
 [patches."plugins/on-device-speech.patch"]
 author = "Codex codex@openai.com"
 date = "2026-12-28T09:28:43+03:30"
-message = "Support on-device speech and Gemini Nano for compatible plugins."
+message = "Expose local transcription hooks for compatible plugins."
 
 [patches."media/system-pip-close.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
