@@ -1,0 +1,51 @@
+name: Check Android plugin host
+on:
+  push:
+    branches: ['lab/ayu-host-*']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+        with:
+          tool-cache: false
+          android: false
+          large-packages: false
+          swap-storage: false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Graveyard9988/engine
+          ref: 675d45aaaca679b73e5d89b39333b451092df837
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name ci
+          cargo entiny lint-patches
+      - run: cargo entiny setup --ci
+      - run: |
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
+          cargo entiny prepare-host --apply --fetch
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-36 build-tools;36.0.0 cmake;3.31.6 ndk;27.2.12479018
+      - working-directory: worktree/TMessagesProj/jni/gram-wallet
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi
+      - working-directory: worktree
+        env:
+          ABI_FILTERS: arm64-v8a
+          INU_BUILD: '100'
+          INU_BUILD_TYPE: beta
+        run: |
+          ./gradlew --no-daemon --max-workers=3 -Dorg.gradle.jvmargs=-Xmx6g :TMessagesProj:compileReleaseJavaWithJavac -Pinu.external.engines=true -Pinu.engine.hostBuild="$GITHUB_SHA" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
