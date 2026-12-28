@@ -963,6 +963,7 @@ object InuConfig {
     @JvmField val LOCAL_MESSAGE_EDIT = flag("local_message_edit")
     @JvmField val AUTO_SAVE_STORIES = flag("auto_save_stories")
     @JvmField val SAVE_DELETED_MESSAGES = flag("save_deleted_messages")
+    @JvmField val KEEP_DELETED_NOTIFICATIONS = flag("keep_deleted_notifications")
     @JvmField val SAVE_DELETED_PRIVATE = flag("save_deleted_private", exportable = false)
     @JvmField val SAVE_DELETED_GROUPS = flag("save_deleted_groups", exportable = false)
     @JvmField val SAVE_DELETED_CHANNELS = flag("save_deleted_channels", exportable = false)
