@@ -78,6 +78,10 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE268 | incognito keyboard | active | optional toggle in Anonymity that asks keyboards supporting incognito mode not to learn typed text across all chats and text fields; off by default |
 | FE269 | anonymous file names | active | optional toggle in Anonymity that replaces original image and video file names with neutral photo.ext / video.ext names when sending them as files, keeping extensions, other documents and explicit custom names intact; off by default |
 | FE270 | hide preview in recent apps | active | optional toggle in Anonymity on Android 13+ that hides app content in the Recents switcher without blocking screenshots or overriding passcode FLAG_SECURE; off by default |
+| FE271 | open unavailable chats | active | optional toggle that opens chats, channels and bots behind a "not available" popup and shows the reason in the profile, leaving age restrictions and server bans unchanged; idea from a plugin by t.me/zokav; off by default |
+| FE272 | copy username as @handle | active | optional toggle that makes tapping a profile username copy @name instead of a t.me link; idea from a plugin by t.me/zokav; off by default |
+| FE273 | quote deleted messages | active | optional toggle that sends a reply to a kept deleted message as a quote and forwards it as a copy; idea from a plugin by t.me/zokav; off by default |
+| FE274 | translation window switcher | active | optional toggle that picks the translator from the title of the translation window and adds a Copy button; idea from a plugin by t.me/zokav; off by default |
 
 ### unlocks & restrictions
 
@@ -1231,6 +1235,10 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E607 | keep-deleted-notifications | active | keep eligible alerts on remote deletion until read or dismissed | |
 | E609 | incognito-keyboard | active | set the no-personalized-learning flag on every text field when the toggle is on | |
 | E610 | anonymous-file-names | active | replace the upload name of photos and videos sent as files when the toggle is on | |
+| E611 | open-unavailable | active | ignore non-sensitive restriction reasons and show them in the profile when the toggle is on | |
+| E612 | copy-username-handle | active | copy a tapped profile username as @name when the toggle is on | |
+| E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
+| E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 
 ### patches: inugram (572)
 

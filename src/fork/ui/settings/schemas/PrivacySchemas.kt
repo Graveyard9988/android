@@ -142,6 +142,7 @@ internal object PrivacySchemas {
             toggle(InuConfig.SUPPRESS_SCREENSHOT_NOTIFICATION, R.string.InuSuppressScreenshotNotification, R.string.InuSuppressScreenshotNotificationInfo, visible = { InuConfig.ALLOW_SCREENSHOTS.value })
             toggle(InuConfig.BYPASS_GIF_RESTRICTIONS, R.string.InuBypassGifRestrictions, R.string.InuBypassGifRestrictionsInfo)
             toggle(InuConfig.DISABLE_SENSITIVE, R.string.InuDisableSensitive, R.string.InuDisableSensitiveInfo)
+            toggle(InuConfig.OPEN_UNAVAILABLE_CHATS, R.string.InuOpenUnavailable, R.string.InuOpenUnavailableInfo)
         }
         section(R.string.InuPremiumUnlock) {
             toggle(

@@ -4076,3 +4076,23 @@ message = "Ask keyboards not to learn typed text when incognito keyboard is on."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T13:58:15+02:00"
 message = "Give photos and videos sent as files a neutral name when anonymous file names are on."
+
+[patches."chat/open-unavailable.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-28T15:00:41+02:00"
+message = "Open unavailable chats and show the restriction reason in the profile when the toggle is on."
+
+[patches."profile/copy-username-handle.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-28T15:00:45+02:00"
+message = "Copy usernames as @handle from the profile when the toggle is on."
+
+[patches."chat/deleted-reply-quote.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-28T15:00:47+02:00"
+message = "Quote kept deleted messages in replies and forward them as copies when the toggle is on."
+
+[patches."translation/sheet-switcher.patch"]
+author = "Oleksii Kulinich entaytion@gmail.com"
+date = "2026-12-28T15:00:49+02:00"
+message = "Switch the translator and copy the result from the translation window when the toggle is on."

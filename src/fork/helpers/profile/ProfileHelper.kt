@@ -26,6 +26,7 @@ import desu.inugram.helpers.plugins.ui.PluginActions
 import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import desu.inugram.helpers.WebAppHelper
+import desu.inugram.helpers.restrictions.OpenUnavailableHelper
 import desu.inugram.helpers.archive.ArchiveExclusionHelper
 import desu.inugram.helpers.archive.ArchiveScope
 import desu.inugram.helpers.chat.BlockedMessagesHelper
@@ -787,7 +788,21 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun getRestrictionsText(user: TLRPC.User?, full: TLRPC.UserFull?): String {
+    fun copyChatHandle(fragment: BaseFragment, chat: TLRPC.Chat?): Boolean {
+        if (!InuConfig.COPY_USERNAME_AS_HANDLE.value) return false
+        val username = ChatObject.getPublicUsername(chat) ?: return false
+        AndroidUtilities.addToClipboard("@$username")
+        BulletinFactory.of(fragment).createCopyBulletin(LocaleController.getString(R.string.UsernameCopied)).show()
+        return true
+    }
+
+    @JvmStatic
+    fun getRestrictionsText(user: TLRPC.User?, full: TLRPC.UserFull?, chat: TLRPC.Chat?): String {
+        val reasons = OpenUnavailableHelper.reasonText(user?.restriction_reason ?: chat?.restriction_reason)
+        return listOf(getLimitsText(user, full), reasons).filter { it.isNotEmpty() }.joinToString("\n")
+    }
+
+    private fun getLimitsText(user: TLRPC.User?, full: TLRPC.UserFull?): String {
         if (!InuConfig.PROFILE_RESTRICTIONS.value || user == null || full == null) return ""
         if (user.self || user.bot || user.deleted || UserObject.isService(user.id)) return ""
         return listOfNotNull(

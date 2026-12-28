@@ -67,6 +67,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.ShowTranslateChatButton),
             ).setChecked(translateController.isChatTranslateEnabled)
         )
+        items.add(mkTwoLineCheckItem(TOGGLE_SHEET_SWITCHER, R.string.InuTranslateSheetSwitcher, R.string.InuTranslateSheetSwitcherInfo, InuConfig.TRANSLATE_SHEET_SWITCHER.value))
         items.add(mkTwoLineCheckItem(TOGGLE_AUTO_TRANSLATE_ALL, R.string.InuAutoTranslateAll, R.string.InuAutoTranslateAllInfo, InuConfig.AUTO_TRANSLATE_ALL.value))
         items.add(mkTwoLineCheckItem(TOGGLE_TRANSLATE_OUTGOING, R.string.InuTranslateOutgoing, R.string.InuTranslateOutgoingInfo, InuConfig.TRANSLATE_OUTGOING.value))
         items.add(mkTwoLineCheckItem(TOGGLE_INSTANT_TRANSLATE_BANNER, R.string.InuInstantTranslateBanner, R.string.InuInstantTranslateBannerInfo, InuConfig.INSTANT_TRANSLATE_BANNER.value))
@@ -167,6 +168,8 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
             OFFLINE -> presentFragment(OfflineLanguagesActivity())
             BUTTON_PROVIDER -> presentFragment(TranslateProviderSettingsActivity())
 
+            TOGGLE_SHEET_SWITCHER -> view.updateSettingsCheck(InuConfig.TRANSLATE_SHEET_SWITCHER.toggle())
+
             TOGGLE_SHOW_TRANSLATE_BUTTON -> {
                 val new = !translateController.isContextTranslateEnabled
                 translateController.isContextTranslateEnabled = new
@@ -234,6 +237,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_TRANSLATE_AUTO_FALLBACK = InuUtils.generateId()
         private val TOGGLE_TRANSLATE_NEW_GOOGLE = InuUtils.generateId()
         private val TOGGLE_SHOW_TRANSLATE_BUTTON = InuUtils.generateId()
+        private val TOGGLE_SHEET_SWITCHER = InuUtils.generateId()
         private val TOGGLE_SHOW_TRANSLATE_CHAT_BUTTON = InuUtils.generateId()
         private val BUTTON_DO_NOT_TRANSLATE = InuUtils.generateId()
         private val BUTTON_TARGET_LANG = InuUtils.generateId()
@@ -275,6 +279,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("translate-on-send", R.string.InuTranslateOnSend, TOGGLE_TRANSLATE_ON_SEND),
                 SearchRegistry.Entry("translate-in-send-preview", R.string.InuTranslateInSendPreview, TOGGLE_TRANSLATE_IN_SEND_PREVIEW),
                 SearchRegistry.Entry("show-translate-button", R.string.ShowTranslateButton, TOGGLE_SHOW_TRANSLATE_BUTTON),
+                SearchRegistry.Entry("translate-sheet-switcher", R.string.InuTranslateSheetSwitcher, TOGGLE_SHEET_SWITCHER),
                 SearchRegistry.Entry("show-translate-chat-button", R.string.ShowTranslateChatButton, TOGGLE_SHOW_TRANSLATE_CHAT_BUTTON),
                 SearchRegistry.Entry("translation-target", R.string.InuTranslationTarget, BUTTON_TARGET_LANG),
                 SearchRegistry.Entry("translation-target-outgoing", R.string.InuTranslationTargetOutgoing, BUTTON_OUTGOING_LANG),

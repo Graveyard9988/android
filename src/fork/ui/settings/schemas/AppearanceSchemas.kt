@@ -45,6 +45,7 @@ internal object AppearanceSchemas {
             )
             toggle(InuConfig.SHOW_PROFILE_REG_DATE, R.string.InuShowProfileRegDate)
             toggle(InuConfig.PROFILE_RESTRICTIONS, R.string.InuShowProfileRestrictions, R.string.InuShowProfileRestrictionsInfo)
+            toggle(InuConfig.COPY_USERNAME_AS_HANDLE, R.string.InuCopyUsernameAsHandle, R.string.InuCopyUsernameAsHandleInfo)
             toggle(InuConfig.PHONE_COUNTRY, R.string.InuPhoneCountry)
             toggle(InuConfig.MEMBER_MESSAGES_MENU, R.string.InuMemberMessagesMenu)
             toggle(InuConfig.OPEN_BY_USER_ID, R.string.InuOpenByUserId, R.string.InuOpenByUserIdInfo)
