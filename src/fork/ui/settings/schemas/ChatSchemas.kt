@@ -272,6 +272,7 @@ internal object ChatSchemas {
                 InuConfig.MENTION_SEPARATOR_FOR_BOTS, R.string.InuMentionSeparatorBots, R.string.InuMentionSeparatorBotsInfo,
                 visible = { InuConfig.MENTION_SEPARATOR.value.isNotEmpty() },
             )
+            toggle(InuConfig.ADVANCED_GLOBAL_SEARCH, R.string.InuAdvancedGlobalSearch, R.string.InuAdvancedGlobalSearchInfo)
             toggle(InuConfig.SEARCH_FROM_GLOBAL, R.string.InuSearchFromGlobal, R.string.InuSearchFromGlobalInfo)
             toggle(InuConfig.SEARCH_JOINED_CHANNELS, R.string.InuSearchJoinedChannels)
             toggle(InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN, R.string.InuSendToDiscussWithoutJoin, R.string.InuSendToDiscussWithoutJoinInfo)

@@ -405,7 +405,7 @@ class SearchFilterHelper(
             )
         }
 
-        private fun serverFilterForTypes(types: Set<FilterItem>): MessagesFilter = when {
+        internal fun serverFilterForTypes(types: Set<FilterItem>): MessagesFilter = when {
             types.size == 1 && FilterItem.LINKS in types -> TLRPC.TL_inputMessagesFilterUrl()
             types.size == 1 && FilterItem.PHOTOS in types -> TLRPC.TL_inputMessagesFilterPhotos()
             types.size == 1 && FilterItem.VIDEOS in types -> TLRPC.TL_inputMessagesFilterVideo()

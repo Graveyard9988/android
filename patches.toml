@@ -4096,3 +4096,8 @@ message = "Quote kept deleted messages in replies and forward them as copies whe
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:49+02:00"
 message = "Switch the translator and copy the result from the translation window when the toggle is on."
+
+[patches."chat/global-message-search.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-28T21:05:42+03:30"
+message = "Apply advanced filters to main message results and page by the raw cursor."
