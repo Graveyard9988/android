@@ -159,6 +159,8 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
     }
 
     override fun onFragmentDestroy() {
+        rows.clear()
+        displayedSnapshot = emptyList()
         if (hasMainTabs) Bulletin.removeDelegate(this)
         super.onFragmentDestroy()
     }
@@ -243,6 +245,11 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         )
 
         val plugins = PluginManager.plugins()
+        if (plugins !== displayedSnapshot) {
+            val pages = (plugins.size + PLUGIN_PAGE_SIZE - 1) / PLUGIN_PAGE_SIZE
+            visiblePluginLimit = minOf(visiblePluginLimit, pages.coerceAtLeast(1) * PLUGIN_PAGE_SIZE)
+            rows.keys.retainAll(plugins.take(visiblePluginLimit).mapTo(HashSet()) { it.id })
+        }
         displayedSnapshot = plugins
         removeAllItem?.visibility = if (plugins.isEmpty()) View.GONE else View.VISIBLE
         // md3 draws a header as its own detached row, so the card already ends there; the classic
@@ -320,7 +327,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         )
         row.setDivider(divider)
         val uitem = if (compact) UItem.asCustom(row, PluginRow.HEIGHT_DP) else UItem.asCustom(row)
-        uitem.id = ITEM_BASE + (plugin.id.hashCode() and 0xffff)
+        uitem.id = row.itemId
         uitem.`object` = plugin
         return uitem
     }
@@ -702,7 +709,6 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
         private const val MENU_REVIEW = 3
         private const val MENU_EXPORT = 4
         private const val MENU_IMPORT = 5
-        private const val ITEM_BASE = 20000
         private const val REQ_LOAD = 31010
 
         @JvmField
@@ -733,6 +739,7 @@ class PluginsActivity(private val hasMainTabs: Boolean = false) : SettingsPageAc
 
 @SuppressLint("ViewConstructor")
 class PluginRow(context: Context, val compact: Boolean) : LinearLayout(context) {
+    val itemId = InuUtils.generateId()
     private val handle: ImageView
     private val icon: BackupImageView
     private val placeholder = PluginManifestIcons.createPlaceholder(context)

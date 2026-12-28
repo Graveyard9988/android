@@ -409,7 +409,9 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         for (section in schema.sections) {
             if (schema.tabs.isNotEmpty() && section.tab != currentTab) continue
             if (section.visible?.invoke() == false) continue
-            val rows = section.rows.filter { it.visible?.invoke() != false }
+            val rows = if (section.rows.any { it.visible != null }) {
+                section.rows.filter { it.visible?.invoke() != false }
+            } else section.rows
             if (rows.isEmpty() && !section.notice) continue
             if (section.headerRes != 0) {
                 items.add(UItem.asHeader(section.id, LocaleController.getString(section.headerRes)))

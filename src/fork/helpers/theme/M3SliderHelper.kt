@@ -110,17 +110,20 @@ object M3SliderHelper {
 
     private fun stateFor(view: View) = states.getOrPut(view) { State() }
 
-    private fun inactiveColor(themed: Int): Int =
-        resolveColor(themed, Theme.key_player_progressBackground, "monet_secondary_container_")
+    private fun inactiveColor(themed: Int): Int = resolveColor(themed, Theme.key_player_progressBackground, false)
 
-    private fun bufferedColor(themed: Int): Int =
-        resolveColor(themed, Theme.key_player_progressCachedBackground, "monet_secondary_", "(a=25)")
+    private fun bufferedColor(themed: Int): Int = resolveColor(themed, Theme.key_player_progressCachedBackground, true)
 
-    private fun resolveColor(themed: Int, key: Int, tokenPrefix: String, modifiers: String = ""): Int {
+    private fun resolveColor(themed: Int, key: Int, buffered: Boolean): Int {
         val theme = Theme.getActiveTheme() ?: return themed
         if (!theme.inu_isMonet() || themed != Theme.getColor(key)) return themed
-        val token = tokenPrefix + (if (theme.inu_isMonetNight()) "dark" else "light") + modifiers
-        val color = MonetHelper.getColor(token)
+        val dark = theme.inu_isMonetNight()
+        val token = if (buffered) {
+            if (dark) "monet_secondary_dark" else "monet_secondary_light"
+        } else {
+            if (dark) "monet_secondary_container_dark" else "monet_secondary_container_light"
+        }
+        val color = MonetHelper.getColor(token, null, if (buffered) 25 else 100)
         return if (color == 0) themed else color
     }
 
@@ -585,7 +588,12 @@ object M3SliderHelper {
         val p2 = dimFromX.coerceIn(p1, r)
         var a = l
 
-        for (b in floatArrayOf(p1, p2, r)) {
+        for (i in 0..2) {
+            val b = when (i) {
+                0 -> p1
+                1 -> p2
+                else -> r
+            }
             if (b - a >= 0.5f) {
                 val dimmed = b <= p1 + 0.01f || a >= p2 - 0.01f
                 trackPaint.color = if (dimmed) Theme.multAlpha(color, DIM_ALPHA) else color

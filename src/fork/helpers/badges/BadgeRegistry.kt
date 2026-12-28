@@ -28,6 +28,10 @@ object BadgeRegistry {
         val emojiId: Long,
     )
 
+    data class Ticket(val number: Int, val since: Long)
+
+    private class Manifest(val holders: Map<Long, Badge>, val tickets: Map<Long, Ticket>)
+
     private const val ENDPOINT = "https://entaytion.is-a.dev/api/entinygram/badges"
 
     private const val KV_MANIFEST = "badges:manifest"
@@ -38,6 +42,9 @@ object BadgeRegistry {
 
     @Volatile
     private var holders: Map<Long, Badge> = emptyMap()
+
+    @Volatile
+    private var tickets: Map<Long, Ticket> = emptyMap()
 
     @Volatile
     private var ownedEmojiIds: Set<Long> = emptySet()
@@ -58,6 +65,8 @@ object BadgeRegistry {
         if (rawId == 0L) return null
         return holders[normalizeId(rawId)]
     }
+
+    fun ticketFor(rawId: Long): Ticket? = tickets[normalizeId(rawId)]
 
     @JvmStatic
     fun hasBadge(rawId: Long): Boolean = badgeFor(rawId) != null
@@ -81,7 +90,7 @@ object BadgeRegistry {
         if (fragment == null) return
         val badge = badgeFor(rawId) ?: return
         if (rawId > 0 && (badge.slug == "supporter" || badge.slug == "supporter-$rawId")) {
-            desu.inugram.ui.settings.SupporterSheet.show(fragment, badge)
+            desu.inugram.ui.settings.SupporterSheet.show(fragment, badge, rawId)
             return
         }
         val title = localizedTitle(badge).ifBlank { LocaleController.getString(org.telegram.messenger.R.string.InuDevBadge) }
@@ -143,9 +152,9 @@ object BadgeRegistry {
             val owned = db?.let { runCatching { InuDatabaseHelper.readKv(it, KV_OWNED_IDS) }.getOrNull() }
             val cachedOwned = buildSet {
                 owned?.split(',')?.mapNotNullTo(this) { it.trim().toLongOrNull() }
-                addAll(emojiIds(cached.orEmpty()))
+                addAll(emojiIds(cached?.holders.orEmpty()))
             }
-            publish(cached.orEmpty(), cachedOwned)
+            publish(cached, cachedOwned)
             Utilities.globalQueue.postRunnable {
                 refresh(storage, cachedBody, etag, cachedOwned)
             }
@@ -156,7 +165,7 @@ object BadgeRegistry {
         val (body, newEtag) = runCatching { fetch(etag) }.getOrNull() ?: return
         if (body == cachedBody && newEtag == etag) return
         val parsed = parse(body) ?: return
-        val owned = cachedOwned + emojiIds(parsed)
+        val owned = cachedOwned + emojiIds(parsed.holders)
 
         publish(parsed, owned)
         storage.storageQueue.postRunnable {
@@ -170,11 +179,14 @@ object BadgeRegistry {
         }
     }
 
-    private fun publish(parsed: Map<Long, Badge>, owned: Set<Long>) {
+    private fun publish(parsed: Manifest?, owned: Set<Long>) {
         AndroidUtilities.runOnUIThread {
-            if (holders == parsed && ownedEmojiIds == owned) return@runOnUIThread
+            val newHolders = parsed?.holders.orEmpty()
+            val newTickets = parsed?.tickets.orEmpty()
+            if (holders == newHolders && tickets == newTickets && ownedEmojiIds == owned) return@runOnUIThread
             ownedEmojiIds = owned
-            holders = parsed
+            holders = newHolders
+            tickets = newTickets
             refreshCached()
         }
     }
@@ -200,7 +212,7 @@ object BadgeRegistry {
         }
     }
 
-    private fun parse(body: String): Map<Long, Badge>? = runCatching {
+    private fun parse(body: String): Manifest? = runCatching {
         val root = JSONObject(body)
         val badgesJson = root.getJSONArray("badges")
         val bySlug = HashMap<String, Badge>(badgesJson.length())
@@ -220,13 +232,16 @@ object BadgeRegistry {
 
         val holdersJson = root.getJSONArray("holders")
         val result = HashMap<Long, Badge>(holdersJson.length())
+        val numbered = HashMap<Long, Ticket>()
         for (i in 0 until holdersJson.length()) {
             val o = holdersJson.getJSONObject(i)
             val id = o.optString("id").toLongOrNull() ?: continue
             val badge = bySlug[o.optString("badge")] ?: continue
             result[normalizeId(id)] = badge
+            val number = o.optInt("number")
+            if (number > 0) numbered[normalizeId(id)] = Ticket(number, o.optLong("since"))
         }
-        if (holdersJson.length() == 0 || result.isNotEmpty()) result else null
+        if (holdersJson.length() == 0 || result.isNotEmpty()) Manifest(result, numbered) else null
     }.getOrNull()
 
     private fun localeStrings(obj: JSONObject?): Map<String, String> {

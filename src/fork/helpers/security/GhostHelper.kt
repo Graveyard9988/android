@@ -134,6 +134,7 @@ object GhostHelper {
 
     fun lockState(option: InuConfig.BoolItem): Int {
         val locks = InuConfig.GHOST_LOCKS.value
+        if (locks.isEmpty()) return OVERRIDE_DEFAULT
         return when {
             option.key in locks -> OVERRIDE_ALWAYS
             "!${option.key}" in locks -> OVERRIDE_NEVER
@@ -282,8 +283,11 @@ object GhostHelper {
     }
 
     @JvmStatic
-    fun getChatOverride(dialogId: Long): ChatOverride =
-        if (dialogId == 0L) DEFAULT_OVERRIDE else overrides()[dialogId] ?: DEFAULT_OVERRIDE
+    fun getChatOverride(dialogId: Long): ChatOverride {
+        if (dialogId == 0L) return DEFAULT_OVERRIDE
+        val overrides = overrides()
+        return if (overrides.isEmpty()) DEFAULT_OVERRIDE else overrides[dialogId] ?: DEFAULT_OVERRIDE
+    }
 
     @JvmStatic
     @JvmOverloads

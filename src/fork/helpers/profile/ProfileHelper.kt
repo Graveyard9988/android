@@ -17,7 +17,6 @@ import android.widget.Toast
 import androidx.collection.LongSparseArray
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
-import androidx.core.view.children
 import desu.inugram.InuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.ActionKey
@@ -109,16 +108,19 @@ object ProfileHelper {
     @JvmStatic
     fun applyMaterialActionsLayout(row: LinearLayout, width: Int) {
         if (!useMaterialProfileActions()) return
-        val actions = row.children.filter { it.visibility != View.GONE }.toList()
+        var count = 0
+        for (i in 0 until row.childCount) if (row.getChildAt(i).visibility != View.GONE) count++
         val gap = AndroidUtilities.dp(7f)
-        val slots = maxOf(4, actions.size)
+        val slots = maxOf(4, count)
         val actionWidth = minOf((width - gap * (slots - 1)) / slots, AndroidUtilities.dp(112f))
-        actions.forEachIndexed { index, action ->
+        for (i in 0 until row.childCount) {
+            val action = row.getChildAt(i)
+            if (action.visibility == View.GONE) continue
             val lp = action.layoutParams as LinearLayout.LayoutParams
             lp.width = actionWidth
             lp.height = LinearLayout.LayoutParams.WRAP_CONTENT
             lp.weight = 0f
-            lp.rightMargin = if (index == actions.lastIndex) 0 else gap
+            lp.rightMargin = if (--count == 0) 0 else gap
         }
     }
 

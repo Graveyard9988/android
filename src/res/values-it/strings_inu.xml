@@ -803,7 +803,9 @@ Sistema: %6$s
     <string name="InuDonateMonobankJar">Barattolo Monobank</string>
     <string name="InuDonateRow">Sostieni il progetto</string>
     <string name="InuDonateRowInfo">Come contribuire e il mio badge</string>
-    <string name="InuSupporterProfile">Questa persona ha sostenuto entinyGram.</string>
+    <string name="InuSupporterNumber">numero</string>
+    <string name="InuSupporterSince">con noi da</string>
+    <string name="InuSupporterCardNote">Grazie per il supporto! entinyGram è gratis per tutti e il badge è un ringraziamento, non funzioni a pagamento.</string>
     <string name="InuSupporterInfo">entinyGram è gratuito per tutti. Il sostegno è volontario e non sblocca funzioni extra.</string>
     <string name="InuSupporterThanks">Ogni donazione sblocca un badge accanto al nome. Raggiungendo 1 USD potrai personalizzarlo per 50 anni.</string>
     <string name="InuSupporterMine">Il mio badge</string>
@@ -856,6 +858,15 @@ Sistema: %6$s
     <string name="InuEventLogShowDiff">Mostra come diff</string>
     <string name="InuExportArchive">Esporta archivio</string>
     <string name="InuExportArchiveEmpty">Niente da esportare</string>
+    <string name="InuImportArchive">Importa archivio</string>
+    <string name="InuImportArchiveDone">Importati %1$d messaggi eliminati e %2$d modifiche</string>
+    <string name="InuImportArchiveNothing">Niente di nuovo da importare</string>
+    <string name="InuImportArchiveOtherAccount">Questo archivio appartiene a un altro account</string>
+    <string name="InuImportArchiveFailed">Questo file non è un archivio di messaggi</string>
+    <string name="InuImportArchiveMedia">Gli allegati si trovano in una cartella separata, di solito Download/AyuGram/Saved Attachments. Selezionala per importare anche quelli.</string>
+    <string name="InuImportArchiveChooseFolder">Scegli cartella</string>
+    <string name="InuImportArchiveTextOnly">Senza file</string>
+    <string name="InuImportArchiveMissing">Allegati non trovati: %1$d</string>
     <string name="InuFasterDownloads">Download più veloci</string>
     <string name="InuStrictDownloads">Verifica rigorosa dei download</string>
     <string name="InuFasterDownloadsSection">Velocità di download</string>
@@ -1194,6 +1205,7 @@ Tocca per personalizzare…</string>
     <string name="InuIosChatsTabFirstFolder">La scheda Chat torna alla prima cartella</string>
     <string name="InuIosChatsTabFirstFolderInfo">Toccare la scheda Chat selezionata torna alla prima cartella prima di scorrere in alto.</string>
     <string name="InuIosInputAppearance">Aspetto (iOS)</string>
+    <string name="InuIosLiquidPress">Pressione liquida</string>
     <string name="InuIosMessageMenu">Menu messaggi in stile iOS</string>
     <string name="InuIosUI">Design iOS</string>
     <string name="InuIosUIHint">Passa lista chat, intestazione, barra di input, menu messaggi e barra inferiore allo stile iOS. Ogni opzione resta separata.</string>
@@ -1455,6 +1467,8 @@ Tocca per personalizzare…</string>
     <string name="InuMessageHidden">Messaggio nascosto</string>
     <string name="InuMessageInput">Barra di inserimento</string>
     <string name="InuMessageMenuBottomGroup">Riga delle azioni rapide</string>
+    <string name="InuMessageMenuCards">Schede a comparsa</string>
+    <string name="InuMessageMenuCardsInfo">Divide il menu del messaggio in schede separate che compaiono con un rimbalzo</string>
     <string name="InuMessageMenuBottomRow">Mostra la riga delle azioni rapide</string>
     <string name="InuMessageMenuBottomRowInfo">Una riga raggiungibile di azioni rapide nel menu del messaggio.</string>
     <string name="InuMessageMenuItems">Voci</string>

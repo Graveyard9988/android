@@ -44,6 +44,9 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE201 | burn message | active | a menu item on your own messages deletes the message for the other side and keeps your copy in the chat whatever the anti-deletion switches say; off by default (2026-12-13) |
 | FE256 | archive quick exclusions | active | per-chat and per-user/bot Delete exclusion and Edit exclusion quick toggles in the chat entinyGram menu and profile overflow menu (Default, Never save, Always save), backed by Where to save; setting Never save for a user or bot excludes them in both DMs and group chats |
 | FE257 | disable local reply to deleted messages | active | optional toggle under Save deleted messages that disables replying and quoting on locally kept deleted messages, clears the reply bar if a target message is deleted while composing, and strips the reply before sending; off by default |
+| FE260 | archive import | active | export the archive as a zip with formatting and media, and restore it, or import the database of AyuGram and related clients, with attachments from their folder |
+| FE261 | liquid press | active | round buttons swell and stretch after the finger while pressed, off by default in the iOS design group - *inspired by iOS Experience* |
+| FE262 | pop-up message menu | active | split the message menu into separate cards that spring into place, off by default - *inspired by the AyuGram menu, issue #272* |
 | FE205 | hidden message details | removed | separate switch retired when the extra rows were merged into FE104 (2026-12-20) |
 | FE203 | profile insights | removed | the profile menu dump duplicated the profile and the photo viewer (2026-12-20) |
 | FE003 | keep removed chats | active | when a group or channel removes or bans you, the chat and its saved messages stay on the device to read. off by default - *inspired by HushTelegram* |
@@ -322,7 +325,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE170 | delete failed proxies action | removed | dropped after the translator audit commit (2026-09-19) |
 | FE188 | android 6 support | active | the default APK requires Android 6.0 or later; plugins still need Android 8 |
 | FE194 | downloadable plugin engines | active | choose inugram for JavaScript or exteraGram for Python in Plugins on ARM64 devices with Android 8 or later. install and update compatible stable engines independently of app builds, manage Python plugins through adb developer mode, download engines from Telegram by default with GitHub as a fallback, verify each download, see Xposed startup errors and keep plugins when removing the engine |
-| FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile |
+| FE195 | supporter badges | active | open support options and manage your badge from About or by tapping a supporter badge in a profile. A supporter's card shows their own number and the month they joined |
 | FE244 | settings and plugin backups | active | share a .entiny archive or save it to Downloads. Review scanner results and choose which JavaScript and exteraGram plugins to install with their settings. Existing plugins are skipped. |
 
 ### debloat & premium noise
@@ -1216,6 +1219,8 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E550 | rich-forward | active | forward rich posts as a copy, media only or an edited rich post | |
 | E551 | hidden-accounts-no-trace | active | hidden accounts stay out of the badge, widgets, system accounts, call invites and login prompts | |
 | E555 | preview-fallback | active | retry the original URL once when a replacement returns no usable preview | |
+| E605 | liquid-press | active | swell and stretch round buttons under the finger, with the header glass following | |
+| E606 | message-menu-cards | active | split the message menu into separate cards that spring into place | |
 
 ### patches: inugram (572)
 
