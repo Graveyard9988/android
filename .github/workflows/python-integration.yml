@@ -49,6 +49,7 @@ jobs:
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
           cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
           cargo entiny prepare-host --apply --fetch
+          sed -i 's/Build.SUPPORTED_64_BIT_ABIS.firstOrNull()/Build.SUPPORTED_64_BIT_ABIS.firstOrNull { it == "arm64-v8a" }/' src/fork/helpers/update/InuExternalRuntime.kt
           python3 - <<'PY'
           from pathlib import Path
           def add(file,start,s):
@@ -86,6 +87,7 @@ jobs:
               fun testStart() {
                   android.util.Log.w("PluginsTest","ABI "+android.os.Build.SUPPORTED_ABIS.joinToString()+" supported "+supported(PluginEngine.EXTERA))
                   InuConfig.PLUGINS_DEV_MODE.value=true
+                  check(supported(PluginEngine.EXTERA))
                   val store=checkNotNull(repository)
                   val offer=store.testOffer()
                   android.util.Log.w("PluginsTest","Verified "+offer.entry.version)
@@ -192,7 +194,9 @@ jobs:
             adb shell svc wifi disable
             adb shell svc data disable
             adb shell monkey -p ua.entaytion.entinygram -c android.intent.category.LAUNCHER 1
-            sleep 135
+            sleep 65
+            adb logcat -d -s PluginsTest
+            sleep 70
             adb logcat -d | grep -Ei "PythonException|FATAL EXCEPTION|UnsatisfiedLinkError|ScannerException|PluginGuard" | tail -30
             adb logcat -b crash -d
             adb logcat -d -s PluginsTest
