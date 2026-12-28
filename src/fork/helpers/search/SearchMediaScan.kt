@@ -2,6 +2,7 @@ package desu.inugram.helpers.search
 
 import android.os.SystemClock
 import android.util.LruCache
+import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MediaDataController
@@ -42,6 +43,7 @@ class SearchMediaScan internal constructor(
             val offsetId: Int,
             val filter: Class<out TLRPC.MessagesFilter>?,
             val serverQuery: String,
+            val optimized: Boolean,
         )
 
         // Sender-only pages use a null filter and can be reused across media selections.
@@ -62,6 +64,7 @@ class SearchMediaScan internal constructor(
     private var peerId = dialogId
     private var offsetId = 0
     private var filterBySender = false
+    private var optimized = false
     private var requestId = 0
     private var pending: Runnable? = null
     private var cancelled = false
@@ -119,6 +122,19 @@ class SearchMediaScan internal constructor(
 
     private fun startPeer() {
         offsetId = 0
+        optimized = InuConfig.SEARCH_SERVER_FILTERS.value && (
+            (sender != null && senderId != 0L && peerId < 0) ||
+                advanced?.afterSec != null || advanced?.beforeSec != null
+            )
+        if (optimized) {
+            filterBySender = sender != null && senderId != 0L && peerId < 0
+            send(filterBySender, ::acceptPage)
+            return
+        }
+        startSeparateFilters()
+    }
+
+    private fun startSeparateFilters() {
         filterBySender = false
         // No sender, or regex/text mode: a single media-filter axis, nothing to compare against.
         if (sender == null || senderId == 0L || peerId > 0) {
@@ -147,8 +163,9 @@ class SearchMediaScan internal constructor(
         val key = PageCache.Key(
             peerId,
             offsetId,
-            if (bySender) null else filter.javaClass,
+            if (bySender && !optimized) null else filter.javaClass,
             serverQuery,
+            optimized,
         )
         val cached = cache.pages.get(key)
         if (cached != null) {
@@ -165,7 +182,12 @@ class SearchMediaScan internal constructor(
             q = serverQuery
             limit = 100
             offset_id = offsetId
-            filter = if (bySender) TLRPC.TL_inputMessagesFilterEmpty() else this@SearchMediaScan.filter
+            filter = if (bySender && !optimized) TLRPC.TL_inputMessagesFilterEmpty() else this@SearchMediaScan.filter
+            if (optimized) {
+                // entiny: server bounds are exclusive, after: includes midnight
+                min_date = advanced?.afterSec?.takeIf { it > 0 }?.minus(1) ?: 0
+                max_date = advanced?.beforeSec?.coerceAtLeast(0) ?: 0
+            }
             if (bySender && sender != null) {
                 from_id = sender
                 flags = flags or 1
@@ -198,6 +220,9 @@ class SearchMediaScan internal constructor(
                         schedule(waitMillis) {
                             send(bySender, onResult)
                         }
+                    } else if (optimized && error.code == 400) {
+                        optimized = false
+                        schedule { startSeparateFilters() }
                     } else {
                         loading = false
                         finished = true
