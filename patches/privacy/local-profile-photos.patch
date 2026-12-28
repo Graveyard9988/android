@@ -25,33 +25,83 @@ index 875f1ffb56..9f14b02a53 100644
                      }
                  } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index d339dc1653..5b4f6022c9 100644
+index d339dc1653..43e98576c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -440,6 +440,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
-         boolean isPremium = false;
-         if (object instanceof TLRPC.User) {
-             TLRPC.User user = (TLRPC.User) object;
-+            if (desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id)) {
-+                setImageBitmap(avatarDrawable);
-+                return;
-+            }
-             isPremium = user.premium;
-             if (user.photo != null) {
-                 strippedBitmap = user.photo.strippedBitmap;
-@@ -580,6 +584,10 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
-         if (parentObject instanceof MessageObject) {
-             currentAccount = ((MessageObject) parentObject).currentAccount;
+@@ -490,7 +490,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
          }
-+        if (imageLocation != null && imageLocation.photoPeer != null && desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, imageLocation.photoPeer.user_id)) {
-+            setImageBitmap(thumb instanceof AvatarDrawable ? thumb : null);
-+            return;
+         if (vectorImageMarkup != null && vectorType != 0) {
+             VectorAvatarThumbDrawable drawable = new VectorAvatarThumbDrawable(vectorImageMarkup, isPremium, vectorType);
+-            setImageBitmap(drawable);
++            setImageBitmap(object instanceof TLRPC.User && desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, ((TLRPC.User) object).id) ? avatarDrawable : drawable);
+         } else {
+             ImageLocation location;
+             String filter;
+@@ -1893,7 +1893,38 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+         return draw(canvas, null);
+     }
+ 
++    private AvatarDrawable inu_localAvatar;
++    private long inu_avatarId;
++    private int inu_avatarAccount, inu_avatarGeneration;
++
++    private AvatarDrawable inu_displayAvatar() {
++        if (currentImageLocation == null || currentImageLocation.photoPeer == null || currentImageLocation.photoPeer.user_id <= 0 ||
++                !desu.inugram.InuConfig.LOCAL_PROFILE_PHOTOS.getValue()) return null;
++        long userId = currentImageLocation.photoPeer.user_id;
++        int generation = desu.inugram.helpers.profile.LocalProfilePhotos.generation();
++        if (inu_avatarId != userId || inu_avatarAccount != currentAccount || inu_avatarGeneration != generation) {
++            inu_avatarAccount = currentAccount;
++            inu_avatarId = userId;
++            inu_avatarGeneration = generation;
++            inu_localAvatar = null;
++            if (desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, userId)) {
++                inu_localAvatar = new AvatarDrawable();
++                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(userId);
++                if (user != null) inu_localAvatar.setInfo(currentAccount, user);
++                else inu_localAvatar.setInfo(userId, "?", null);
++            }
 +        }
-         if (allowLoadingOnAttachedOnly && !attachedToWindow) {
-             if (setImageBackup == null) {
-                 setImageBackup = new SetImageBackup();
++        return inu_localAvatar;
++    }
++
+     public boolean draw(Canvas canvas, BackgroundThreadDrawHolder backgroundThreadDrawHolder) {
++        AvatarDrawable localAvatar = backgroundThreadDrawHolder == null ? inu_displayAvatar() : backgroundThreadDrawHolder.inu_localAvatar;
++        if (localAvatar != null) {
++            if (!isVisible) return false;
++            float alpha = backgroundThreadDrawHolder == null ? overrideAlpha : backgroundThreadDrawHolder.overrideAlpha;
++            drawDrawable(canvas, localAvatar, (int) (alpha * 255), null, 0, 0, backgroundThreadDrawHolder);
++            return true;
++        }
+         boolean result = false;
+         if (gradientBitmap != null && currentImageKey != null) {
+             canvas.save();
+@@ -3336,6 +3367,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+         holder.imageY = imageY;
+         holder.imageW = imageW;
+         holder.imageH = imageH;
++        holder.inu_localAvatar = inu_displayAvatar();
+         holder.overrideAlpha = overrideAlpha;
+         return holder;
+     }
+@@ -3361,6 +3393,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+     }
+ 
+     public static class BackgroundThreadDrawHolder {
++        private AvatarDrawable inu_localAvatar;
+         public boolean animationNotReady;
+         public float overrideAlpha;
+         public long time;
+@@ -3389,6 +3422,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+         private Path roundPath;
+ 
+         public void release() {
++            inu_localAvatar = null;
+             animation = null;
+             lottieDrawable = null;
+             for (int i = 0; i < 4; i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 5ab93d6dfe..4fe23db657 100644
+index 5ab93d6dfe..00270808fd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -4890,7 +4890,7 @@ public class NotificationsController extends BaseController implements Notificat
@@ -59,7 +109,7 @@ index 5ab93d6dfe..4fe23db657 100644
                              }
                          } else if (user != null) {
 -                            if (user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0) {
-+                            if (!desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id) && user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0) {
++                            if (user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(user)) {
                                  photoPath = user.photo.photo_small;
                              }
                          }
@@ -68,7 +118,7 @@ index 5ab93d6dfe..4fe23db657 100644
                      name = LocaleController.formatPluralString("Stories", storyPushMessages.size());
                  }
 -                if (user != null && user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0) {
-+                if (user != null && !desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id) && user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0) {
++                if (user != null && user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(user)) {
                      photoPath = user.photo.photo_small;
                  }
              } else if (!DialogObject.isEncryptedDialog(dialogId)) {
@@ -77,7 +127,7 @@ index 5ab93d6dfe..4fe23db657 100644
                      } else {
                          name = UserObject.getUserName(user);
 -                        if (user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0) {
-+                        if (!desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id) && user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0) {
++                        if (user.photo != null && user.photo.photo_small != null && user.photo.photo_small.volume_id != 0 && user.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(user)) {
                              photoPath = user.photo.photo_small;
                          }
                      }
@@ -86,7 +136,7 @@ index 5ab93d6dfe..4fe23db657 100644
                      if (DialogObject.isUserDialog(did)) {
                          TLRPC.User fwduser = getMessagesController().getUser(did);
 -                        if (fwduser.photo != null && fwduser.photo.photo_small != null && fwduser.photo.photo_small.volume_id != 0 && fwduser.photo.photo_small.local_id != 0) {
-+                        if (!desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, fwduser.id) && fwduser.photo != null && fwduser.photo.photo_small != null && fwduser.photo.photo_small.volume_id != 0 && fwduser.photo.photo_small.local_id != 0) {
++                        if (fwduser.photo != null && fwduser.photo.photo_small != null && fwduser.photo.photo_small.volume_id != 0 && fwduser.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(fwduser)) {
                              photoPath = fwduser.photo.photo_small;
                          }
                      } else {
@@ -95,7 +145,7 @@ index 5ab93d6dfe..4fe23db657 100644
                  }
                  try {
 -                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
-+                    if (sender != null && !desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, sender.id) && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
++                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
                          Person.Builder personBuilder = new Person.Builder().setName(LocaleController.getString(R.string.FromYou));
                          File avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                          loadRoundAvatar(getUserConfig().getClientUserId(), avatar, personBuilder);
@@ -104,7 +154,7 @@ index 5ab93d6dfe..4fe23db657 100644
                                      }
                                  }
 -                                if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
-+                                if (sender != null && !desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, sender.id) && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
++                                if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
                                      avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                  }
                                  desu.inugram.helpers.NotificationDebugHelper.onAvatarResolved(currentAccount, dialogId, "sender" + fromId, sender, avatar);
@@ -113,13 +163,13 @@ index 5ab93d6dfe..4fe23db657 100644
                                  if (uid >= 0) {
                                      TLRPC.User sender = getMessagesController().getUser(uid);
 -                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
-+                                    if (sender != null && !desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, sender.id) && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
++                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
                                          avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                      }
                                  } else {
                                      TLRPC.Chat sender = getMessagesController().getChat(-uid);
 -                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
-+                                    if (sender != null && !desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, sender.id) && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
++                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
                                          avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                      }
                                  }
@@ -128,10 +178,25 @@ index 5ab93d6dfe..4fe23db657 100644
              if (user1 != null) {
                  username = UserObject.getUserName(user1);
 -                if (user1 != null && user1.photo != null && user1.photo.photo_small != null && user1.photo.photo_small.volume_id != 0 && user1.photo.photo_small.local_id != 0) {
-+                if (user1 != null && !desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user1.id) && user1.photo != null && user1.photo.photo_small != null && user1.photo.photo_small.volume_id != 0 && user1.photo.photo_small.local_id != 0) {
++                if (user1 != null && user1.photo != null && user1.photo.photo_small != null && user1.photo.photo_small.volume_id != 0 && user1.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(user1)) {
                      File file = inu_getAvatarFile(user1.photo.photo_small, user1);
                      if (!file.exists()) {
                          file = null;
+@@ -6173,6 +6173,14 @@ public class NotificationsController extends BaseController implements Notificat
+     }
+ 
+     // the system evicts cache files oldest-download-first (noatime), regardless of recent use
++    private boolean inu_showNotificationPhoto(TLRPC.User user) {
++        if (!desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id)) return true;
++        if (desu.inugram.InuConfig.SAVE_USER_INFO.getValue() && desu.inugram.InuConfig.SAVE_CONTACT_PHOTOS.getValue() && user.contact && !user.bot) {
++            inu_getAvatarFile(user.photo.photo_small, user);
++        }
++        return false;
++    }
++
+     private File inu_getAvatarFile(TLRPC.FileLocation location, TLObject owner) {
+         File file = getFileLoader().getPathToAttach(location, true);
+         if (!file.exists()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 index 3635b00799..f9a38807a6 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
@@ -164,7 +229,7 @@ index b5456e312f..a3fcc9d386 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 3bc41be22f..780eb976d8 100644
+index 3bc41be22f..49ed969ab3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -3039,6 +3039,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
@@ -195,13 +260,14 @@ index 3bc41be22f..780eb976d8 100644
          if (listView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING && !ignoreDragging) {
              return;
          }
-@@ -12740,7 +12747,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12740,7 +12747,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (avatar == null) {
                  avatarsViewPager.initIfEmpty(vectorAvatarThumbDrawable, imageLocation, thumbLocation, reload);
              }
 -            if (avatarBig == null) {
-+            if (desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id)) {
-+                allowPullingDown = false;
++            boolean hideLocalPhoto = desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id);
++            if (hideLocalPhoto) allowPullingDown = false;
++            if (hideLocalPhoto && (avatarBig != null || vectorAvatar != null || imageLocation == null)) {
 +                avatarImage.setImageDrawable(avatarDrawable);
 +            } else if (avatarBig == null) {
                  if (vectorAvatar != null) {

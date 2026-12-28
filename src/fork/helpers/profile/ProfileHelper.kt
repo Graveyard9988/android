@@ -258,7 +258,7 @@ object ProfileHelper {
     @JvmStatic
     fun addMenuItems(fragment: BaseFragment, otherItem: ActionBarMenuItem?, currentAccount: Int, dialogId: Long, resourcesProvider: Theme.ResourcesProvider?) {
         if (otherItem == null) return
-        if (InuConfig.LOCAL_PROFILE_PHOTOS.value && dialogId > 0 && canHideMessagesFrom(currentAccount, dialogId)) {
+        if (InuConfig.LOCAL_PROFILE_PHOTOS.value && DialogObject.isUserDialog(dialogId) && canHideMessagesFrom(currentAccount, dialogId)) {
             val label = if (LocalProfilePhotos.hidden(currentAccount, dialogId)) R.string.InuLocalProfilePhotoShow else R.string.InuLocalProfilePhotoHide
             otherItem.addSubItem(ACTION_TOGGLE_LOCAL_PHOTO, R.drawable.msg_photos, LocaleController.getString(label))
         }

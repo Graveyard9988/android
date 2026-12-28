@@ -7,6 +7,11 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
 
 object LocalProfilePhotos {
+    private val revision = java.util.concurrent.atomic.AtomicInteger()
+
+    @JvmStatic
+    fun generation() = revision.get()
+
     private fun prefs(account: Int) = InuPrefs.of("inu_local_profile_photos_$account")
 
     private fun key(account: Int, id: Long): String? {
@@ -28,10 +33,14 @@ object LocalProfilePhotos {
         val edit = prefs.edit()
         if (prefs.getBoolean(key, false)) edit.remove(key) else edit.putBoolean(key, true)
         edit.apply()
+        revision.incrementAndGet()
         NotificationCenter.getInstance(account).postNotificationName(
             NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_AVATAR,
         )
     }
 
-    fun clearAccount(account: Int) = prefs(account).edit().clear().apply()
+    fun clearAccount(account: Int) {
+        prefs(account).edit().clear().apply()
+        revision.incrementAndGet()
+    }
 }
