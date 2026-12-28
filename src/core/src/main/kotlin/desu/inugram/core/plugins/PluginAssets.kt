@@ -22,6 +22,7 @@ object PluginAssetsParser {
     private const val END = "==/InuAssets== */"
     private const val DIRECTIVE = "@asset"
     private val MIME = Regex("""[\w.+-]+/[\w.+-]+""")
+    private val WHITESPACE = Regex("""\s+""")
 
     /** where the footer starts, or the source length when there is none */
     fun findFooter(source: String): Int {
@@ -68,7 +69,7 @@ object PluginAssetsParser {
                 }
                 line.startsWith("$DIRECTIVE ") -> {
                     finish()
-                    val parts = line.split(Regex("""\s+"""))
+                    val parts = line.split(WHITESPACE)
                     if (parts.size != 3) throw PluginAssetsException("expected `$DIRECTIVE <name> <mime>`, got `$line`")
                     val assetName = parts[1]
                     if (assetName.any { it.isISOControl() } || "*/" in assetName) {

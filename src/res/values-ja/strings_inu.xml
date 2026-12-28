@@ -786,7 +786,9 @@
     <string name="InuDonateMonobankJar">Monobank ジャー</string>
     <string name="InuDonateRow">プロジェクトを支援</string>
     <string name="InuDonateRowInfo">支援方法とマイバッジ</string>
-    <string name="InuSupporterProfile">このユーザーは entinyGram を支援しました。</string>
+    <string name="InuSupporterNumber">番号</string>
+    <string name="InuSupporterSince">参加時期</string>
+    <string name="InuSupporterCardNote">ご支援ありがとうございます！entinyGram は誰でも無料です。バッジは有料機能ではなく感謝のしるしです。</string>
     <string name="InuSupporterInfo">entinyGram は誰でも無料で使えます。支援は任意で、追加機能の解放はありません。</string>
     <string name="InuSupporterThanks">寄付すると名前の横にバッジを表示できます。累計1 USD以上で50年間カスタマイズ可能です。</string>
     <string name="InuSupporterMine">マイバッジ</string>
@@ -839,6 +841,15 @@
     <string name="InuEventLogShowDiff">diff として表示</string>
     <string name="InuExportArchive">アーカイブをエクスポート</string>
     <string name="InuExportArchiveEmpty">エクスポートするものがありません</string>
+    <string name="InuImportArchive">アーカイブをインポート</string>
+    <string name="InuImportArchiveDone">削除されたメッセージ%1$d件と編集%2$d件をインポートしました</string>
+    <string name="InuImportArchiveNothing">新しくインポートするものはありません</string>
+    <string name="InuImportArchiveOtherAccount">このアーカイブは別のアカウントのものです</string>
+    <string name="InuImportArchiveFailed">このファイルはメッセージのアーカイブではありません</string>
+    <string name="InuImportArchiveMedia">添付ファイルは別のフォルダ（通常は Download/AyuGram/Saved Attachments）に保存されています。一緒にインポートするには、そのフォルダを選択してください。</string>
+    <string name="InuImportArchiveChooseFolder">フォルダを選択</string>
+    <string name="InuImportArchiveTextOnly">ファイルなし</string>
+    <string name="InuImportArchiveMissing">見つからない添付ファイル: %1$d</string>
     <string name="InuFasterDownloads">ダウンロード高速化</string>
     <string name="InuStrictDownloads">ダウンロードの完了を厳密に確認</string>
     <string name="InuFasterDownloadsSection">ダウンロード速度</string>
@@ -1176,6 +1187,7 @@
     <string name="InuIosChatsTabFirstFolder">「チャット」タブで最初のフォルダに戻る</string>
     <string name="InuIosChatsTabFirstFolderInfo">選択中のチャットタブをタップすると、先頭へスクロールする前に最初のフォルダに戻ります。</string>
     <string name="InuIosInputAppearance">外観（iOS）</string>
+    <string name="InuIosLiquidPress">リキッドプレス</string>
     <string name="InuIosMessageMenu">iOSスタイルのメッセージメニュー</string>
     <string name="InuIosUI">iOS デザイン</string>
     <string name="InuIosUIHint">チャット一覧・ヘッダー・入力欄・メッセージメニュー・下部バーをiOS風に切り替えます。個別設定も可能です。</string>
@@ -1437,6 +1449,8 @@
     <string name="InuMessageHidden">メッセージを非表示にしました</string>
     <string name="InuMessageInput">入力欄</string>
     <string name="InuMessageMenuBottomGroup">クイックアクション行</string>
+    <string name="InuMessageMenuCards">ポップアップカード</string>
+    <string name="InuMessageMenuCardsInfo">メッセージメニューを分割し、弾むように表示します</string>
     <string name="InuMessageMenuBottomRow">クイックアクション行を表示</string>
     <string name="InuMessageMenuBottomRowInfo">メッセージメニュー内の、手の届くクイックアクション行です。</string>
     <string name="InuMessageMenuItems">項目</string>

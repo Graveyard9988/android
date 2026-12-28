@@ -325,16 +325,18 @@ object MonetHelper {
     fun getColor(color: String?): Int = getColor(color, null)
 
     @JvmStatic
-    fun getColor(color: String?, key: String?): Int {
+    fun getColor(color: String?, key: String?): Int = getColor(color, key, 100)
+
+    internal fun getColor(color: String?, key: String?, defaultAlphaPercent: Int): Int {
         try {
             var working = color?.trim { it <= ' ' } ?: ""
-            var alphaPercent = 100
+            var alphaPercent = defaultAlphaPercent
             var saturationPercent = 100
             var lightnessPercent = 100
             var tone = -1
             var chromaPercent = 100
 
-            val match = MODIFIER_REGEX.find(working)
+            val match = if ('(' in working) MODIFIER_REGEX.find(working) else null
             if (match != null) {
                 working = match.groupValues[1].trim()
                 for (part in match.groupValues[2].split(',')) {

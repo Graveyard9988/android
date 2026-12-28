@@ -58,15 +58,14 @@ object TextCleanerHelper {
             try {
                 val matcher = pattern.matcher(text)
                 while (matcher.find()) {
-                    if (matcher.end() > matcher.start()) ranges.add(intArrayOf(matcher.start(), matcher.end()))
+                    if (matcher.end() > matcher.start()) ranges.add(widen(text, matcher.start(), matcher.end()))
                 }
             } catch (_: Exception) {
             }
         }
-        val widened = ranges.map { widen(text, it) }.toMutableList()
-        if (zalgo) ZalgoFilter.ranges(text) { start, end -> widened.add(intArrayOf(start, end)) }
-        if (widened.isEmpty()) return null
-        return mergeRanges(widened)
+        if (zalgo) ZalgoFilter.ranges(text) { start, end -> ranges.add(intArrayOf(start, end)) }
+        if (ranges.isEmpty()) return null
+        return if (ranges.size == 1) ranges else mergeRanges(ranges)
     }
 
     private fun applyCuts(text: String, cut: List<IntArray>): String {
@@ -81,9 +80,9 @@ object TextCleanerHelper {
     }
 
     // entiny: swallow the gap a cut leaves so no double spaces or empty lines stay behind
-    private fun widen(text: String, range: IntArray): IntArray {
-        var s = range[0]
-        var e = range[1]
+    private fun widen(text: String, start: Int, end: Int): IntArray {
+        var s = start
+        var e = end
         while (e < text.length && (text[e] == ' ' || text[e] == '\t')) e++
         val lineStart = s == 0 || text[s - 1] == '\n'
         val lineEnd = e == text.length || text[e] == '\n'
@@ -95,11 +94,12 @@ object TextCleanerHelper {
         return intArrayOf(s, e)
     }
 
-    private fun mergeRanges(ranges: List<IntArray>): List<IntArray> {
+    private fun mergeRanges(ranges: MutableList<IntArray>): List<IntArray> {
+        ranges.sortBy { it[0] }
         val merged = ArrayList<IntArray>()
-        for (r in ranges.sortedBy { it[0] }) {
+        for (r in ranges) {
             val prev = merged.lastOrNull()
-            if (prev != null && r[0] <= prev[1]) prev[1] = maxOf(prev[1], r[1]) else merged.add(intArrayOf(r[0], r[1]))
+            if (prev != null && r[0] <= prev[1]) prev[1] = maxOf(prev[1], r[1]) else merged.add(r)
         }
         return merged
     }

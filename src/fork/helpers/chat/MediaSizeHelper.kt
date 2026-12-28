@@ -46,8 +46,8 @@ object MediaSizeHelper {
         if (!(isPhoto || isVideo) || msg.isGif) return
         if (!image.visible || image.alpha <= 0f) return
         // entiny: self-destruct media is kept when the user enabled keeping it, so its size is worth showing
-        val keptSelfDestruct = msg.needDrawBluredPreview() && SelfDestructHelper.shouldPreserveMedia(msg.dialogId)
-        if (msg.needDrawBluredPreview() && !keptSelfDestruct) return
+        val keptSelfDestruct = msg.needDrawBluredPreview()
+        if (keptSelfDestruct && !SelfDestructHelper.shouldPreserveMedia(msg.dialogId)) return
         if (msg.isRepostPreview || msg.sendPreview || msg.isHiddenSensitive()) return
         if (!keptSelfDestruct && msg.hasMediaSpoilers() && !msg.isMediaSpoilersRevealed) return
         val imgW = image.imageWidth

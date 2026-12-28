@@ -794,7 +794,9 @@
     <string name="InuDonateMonobankJar">Банка Monobank</string>
     <string name="InuDonateRow">Поддержать проект</string>
     <string name="InuDonateRowInfo">Способы поддержки и мой бейдж</string>
-    <string name="InuSupporterProfile">Этот пользователь поддержал entinyGram.</string>
+    <string name="InuSupporterNumber">номер</string>
+    <string name="InuSupporterSince">с нами с</string>
+    <string name="InuSupporterCardNote">Спасибо за поддержку! entinyGram бесплатный для всех, а бейдж — это благодарность, а не платные функции.</string>
     <string name="InuSupporterInfo">entinyGram бесплатен для всех. Поддержка добровольна и не открывает дополнительных функций.</string>
     <string name="InuSupporterThanks">Любой взнос открывает бейдж рядом с именем. При сумме от 1 $ его можно настроить на 50 лет.</string>
     <string name="InuSupporterMine">Мой бейдж</string>
@@ -847,6 +849,15 @@
     <string name="InuEventLogShowDiff">Показать как diff</string>
     <string name="InuExportArchive">Экспортировать архив</string>
     <string name="InuExportArchiveEmpty">Нечего экспортировать</string>
+    <string name="InuImportArchive">Импортировать архив</string>
+    <string name="InuImportArchiveDone">Импортировано удалённых сообщений: %1$d, правок: %2$d</string>
+    <string name="InuImportArchiveNothing">Нового для импорта нет</string>
+    <string name="InuImportArchiveOtherAccount">Этот архив принадлежит другому аккаунту</string>
+    <string name="InuImportArchiveFailed">Этот файл не является архивом сообщений</string>
+    <string name="InuImportArchiveMedia">Вложения лежат в отдельной папке, обычно Download/AyuGram/Saved Attachments. Выберите её, чтобы импортировать и их.</string>
+    <string name="InuImportArchiveChooseFolder">Выбрать папку</string>
+    <string name="InuImportArchiveTextOnly">Без файлов</string>
+    <string name="InuImportArchiveMissing">Не найдено вложений: %1$d</string>
     <string name="InuFasterDownloads">Ускорение скачивания</string>
     <string name="InuStrictDownloads">Строгая проверка полноты загрузок</string>
     <string name="InuFasterDownloadsSection">Скорость загрузки</string>
@@ -1191,6 +1202,7 @@
     <string name="InuIosChatsTabFirstFolder">Вкладка «Чаты» возвращает в первую папку</string>
     <string name="InuIosChatsTabFirstFolderInfo">Нажатие на выбранную вкладку «Чаты» сначала возвращает к первой папке, затем прокручивает вверх.</string>
     <string name="InuIosInputAppearance">Оформление как в iOS</string>
+    <string name="InuIosLiquidPress">Упругое нажатие</string>
     <string name="InuIosMessageMenu">Меню сообщений в стиле iOS</string>
     <string name="InuIosUI">iOS-дизайн</string>
     <string name="InuIosUIHint">Переключает список чатов, шапку, поле ввода, меню сообщений и нижнюю панель в стиль iOS. Всё можно менять отдельно.</string>
@@ -1456,6 +1468,8 @@
     <string name="InuMessageHidden">Сообщение скрыто</string>
     <string name="InuMessageInput">Поле ввода</string>
     <string name="InuMessageMenuBottomGroup">Строка быстрых действий</string>
+    <string name="InuMessageMenuCards">Выпрыгивающие карточки</string>
+    <string name="InuMessageMenuCardsInfo">Меню сообщения делится на отдельные карточки, которые пружинно появляются</string>
     <string name="InuMessageMenuBottomRow">Показывать строку быстрых действий</string>
     <string name="InuMessageMenuBottomRowInfo">Легкодоступная строка быстрых действий в меню сообщения.</string>
     <string name="InuMessageMenuItems">Пункты</string>

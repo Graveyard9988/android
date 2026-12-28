@@ -96,16 +96,17 @@ object RegexFilterHelper {
 
     // entiny: include masked link urls and preview targets so domain filters match markdown links
     private fun extractLinkUrls(message: TLRPC.Message): String? {
-        val urls = LinkedHashSet<String>()
-        message.entities?.forEach { entity ->
+        var urls: LinkedHashSet<String>? = null
+        for (entity in message.entities.orEmpty()) {
             if (entity is TLRPC.TL_messageEntityTextUrl && !entity.url.isNullOrEmpty()) {
+                if (urls == null) urls = LinkedHashSet()
                 urls.add(entity.url)
             }
         }
-        (MessageObject.getMedia(message) as? TLRPC.TL_messageMediaWebPage)?.webpage?.url?.let {
-            if (it.isNotEmpty()) urls.add(it)
-        }
-        return if (urls.isEmpty()) null else urls.joinToString("\n")
+        val target = (MessageObject.getMedia(message) as? TLRPC.TL_messageMediaWebPage)?.webpage?.url
+        if (urls == null) return target?.takeIf { it.isNotEmpty() }
+        if (!target.isNullOrEmpty()) urls.add(target)
+        return urls.joinToString("\n")
     }
 
     private fun extractButtonText(message: TLRPC.Message): String? {
@@ -163,10 +164,14 @@ object RegexFilterHelper {
         ensureLoaded()
         val excludedIds = exclusions!![dialogId].orEmpty()
         val out = ArrayList<Pattern>()
-        for (filter in chatFilters!![dialogId].orEmpty() + globalFilters!!.filter { it.id !in excludedIds }) {
-            if (!filter.enabled || filter.action != ACTION_CLEAN) continue
-            getCompiledPattern(filter)?.let { out.add(it) }
+        fun collect(filters: List<FilterEntry>, excluded: Set<String>) {
+            for (filter in filters) {
+                if (!filter.enabled || filter.action != ACTION_CLEAN || filter.id in excluded) continue
+                getCompiledPattern(filter)?.let { out.add(it) }
+            }
         }
+        collect(chatFilters!![dialogId].orEmpty(), emptySet())
+        collect(globalFilters!!, excludedIds)
         return out
     }
 

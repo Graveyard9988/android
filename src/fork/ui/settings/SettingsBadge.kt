@@ -70,20 +70,20 @@ object SettingsBadge {
         }
         private val padX = AndroidUtilities.dp(6f)
         private val padY = AndroidUtilities.dp(2.5f)
+        private val labelWidth = textPaint.measureText(label)
+        private val metrics = textPaint.fontMetrics
 
         override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: FontMetricsInt?): Int =
-            (textPaint.measureText(label) + padX * 2).toInt() + AndroidUtilities.dp(2f)
+            (labelWidth + padX * 2).toInt() + AndroidUtilities.dp(2f)
 
         override fun draw(canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {
-            val w = textPaint.measureText(label)
-            val fm = textPaint.fontMetrics
             val cy = y + (paint.ascent() + paint.descent()) / 2f
-            val half = (fm.descent - fm.ascent) / 2f + padY
+            val half = (metrics.descent - metrics.ascent) / 2f + padY
             val left = x + AndroidUtilities.dp(1f)
             val r = AndroidUtilities.dp(5f).toFloat()
-            AndroidUtilities.rectTmp.set(left, cy - half, left + w + padX * 2, cy + half)
+            AndroidUtilities.rectTmp.set(left, cy - half, left + labelWidth + padX * 2, cy + half)
             canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, bgPaint)
-            canvas.drawText(label, left + padX, cy - (fm.ascent + fm.descent) / 2f, textPaint)
+            canvas.drawText(label, left + padX, cy - (metrics.ascent + metrics.descent) / 2f, textPaint)
         }
     }
 }

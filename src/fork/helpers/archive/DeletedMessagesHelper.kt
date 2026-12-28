@@ -49,10 +49,14 @@ object DeletedMessagesHelper {
     @JvmStatic
     fun shouldKeepNotification(account: Int, item: MessageObject): Boolean {
         if (!InuConfig.KEEP_DELETED_NOTIFICATIONS.value || !isSaveDeletedEnabled()) return false
-        if (item.isReactionPush || item.isStoryReactionPush || item.messageOwner.out) return false
+        val message = item.messageOwner ?: return false
+        if (item.currentAccount != account || item.isReactionPush || item.isStoryReactionPush || message.out) return false
+        if (item.isStoryPush || item.isStoryMentionPush || item.isLiveStoryPush) return false
+        if (message.ttl > 0 || message.ttl_period > 0 || message.destroyTime > 0) return false
         val dialogId = item.dialogId
-        if (DialogObject.isEncryptedDialog(dialogId) || item.messageOwner.ttl > 0) return false
-        return keepInChat(account, dialogId, item.messageOwner, userInitiated = false)
+        if (dialogId == 0L || DialogObject.isEncryptedDialog(dialogId)) return false
+        if (BurnHelper.isBurned(account, dialogId, message.id) && !shouldSaveForDialog(account, dialogId, message)) return false
+        return keepInChat(account, dialogId, message, userInitiated = false)
     }
 
     private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean = false): Boolean {
@@ -111,6 +115,10 @@ object DeletedMessagesHelper {
     fun isKept(account: Int, dialogId: Long, msgId: Int): Boolean {
         if (BurnHelper.isBurned(account, dialogId, msgId)) return true
         if (!isSaveDeletedEnabled() && !InuConfig.SAVE_TIMED_MESSAGES.value && !InuConfig.SAVE_SELF_DESTRUCT_TEXT.value) return false
+        return isArchived(account, dialogId, msgId)
+    }
+
+    private fun isArchived(account: Int, dialogId: Long, msgId: Int): Boolean {
         ArchiveCache.ensureAccountLoaded(account)
         return ArchiveCache.isKept(account, dialogId, msgId)
     }
@@ -135,7 +143,7 @@ object DeletedMessagesHelper {
         if (BurnHelper.isBurned(msg.currentAccount, msg.getDialogId(), msg.id)) return true
         if (!isSaveDeletedEnabled()) return false
         if (EditHistoryHelper.isHistoryPreview(msg)) return false
-        return isKept(msg.currentAccount, msg.getDialogId(), msg.id)
+        return isArchived(msg.currentAccount, msg.getDialogId(), msg.id)
     }
 
     private fun isReplyBlockEnabled() = InuConfig.DISABLE_DELETED_REPLIES.value && isSaveDeletedEnabled()

@@ -560,11 +560,11 @@ object TranslateHelper {
         if (wp != null) {
             val from = wp.first
             val to = wp.second
-            if (from != null && from != "und") {
+            if (from != null && from != "und" && (list.isEmpty() || list[0].first != from || list[0].second != to)) {
                 list += from to to
             }
         }
-        return list.distinct()
+        return list
     }
 
     private fun hasTimeAddition(msg: MessageObject): Boolean =
@@ -581,7 +581,8 @@ object TranslateHelper {
         if (msg == null || !hasTimeAddition(msg)) return 0
         val pairs = translatedPairs(msg)
         if (pairs.isEmpty()) return AndroidUtilities.dp(11f)
-        return pairs.distinctBy { it.second }.size * (arrowDrawable?.intrinsicWidth ?: 0)
+        val arrows = if (pairs.size == 2 && pairs[0].second != pairs[1].second) 2 else 1
+        return arrows * (arrowDrawable?.intrinsicWidth ?: 0)
     }
 
     @JvmStatic
