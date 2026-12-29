@@ -13,6 +13,7 @@ import desu.inugram.ui.settings.SettingsPageActivity
 import desu.inugram.ui.showInputDialog
 import android.os.Build
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.tl.TL_account
 import org.telegram.ui.ActionBar.AlertDialog
@@ -27,6 +28,11 @@ import org.telegram.ui.Components.UniversalAdapter
 class DeviceSpoofSettingsActivity : SettingsPageActivity() {
 
     private var beforeLogin = false
+    private var verificationId = 0
+
+    private fun canVerify() = !beforeLogin && UserConfig.getInstance(currentAccount).isClientActivated()
+
+    private fun realIdentity() = DeviceIdentity(Build.MANUFACTURER + Build.MODEL, "SDK " + Build.VERSION.SDK_INT, null)
 
     override fun getTitle(): CharSequence = getString(R.string.InuDeviceSpoof)
 
@@ -35,17 +41,22 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(mkTwoLineCheckItem(TOGGLE_SPOOF, R.string.InuDeviceSpoof, R.string.InuDeviceSpoofInfo, InuConfig.DEVICE_SPOOF.value))
         items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofLoginHint)))
-        val real = DeviceIdentity(Build.MANUFACTURER + Build.MODEL, "SDK " + Build.VERSION.SDK_INT, null)
+        val real = realIdentity()
         items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofPresetReal) + ": " + describe(real)))
-        if (!beforeLogin) {
+        if (canVerify()) {
             DeviceIdentityProvider.sessionIdentity(currentAccount, real)?.let {
                 items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofSession) + ": " + describe(it)))
             }
         }
-        if (!InuConfig.DEVICE_SPOOF.value) {
-            if (beforeLogin) items.add(UItem.asButton(BUTTON_APPLY, R.drawable.msg_retry, getString(R.string.InuDeviceSpoofApply)))
-            return
-        }
+        val enabled = InuConfig.DEVICE_SPOOF.value
+        if (enabled) addConfiguration(items, real)
+
+        items.add(UItem.asButton(BUTTON_APPLY, R.drawable.msg_retry, getString(R.string.InuDeviceSpoofApply)))
+        if (canVerify()) items.add(UItem.asButton(BUTTON_VERIFY, R.drawable.msg_info, getString(R.string.InuDeviceSpoofVerify)))
+        if (enabled) items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofWarning)))
+    }
+
+    private fun addConfiguration(items: ArrayList<UItem>, real: DeviceIdentity) {
         items.add(UItem.asButton(BUTTON_PRESET, getString(R.string.InuDeviceSpoofPreset), presetLabel()))
         if (isCustom) {
             items.add(UItem.asButton(BUTTON_MODEL, getString(R.string.InuDeviceSpoofModel), valueOrNotSet(InuConfig.DEVICE_SPOOF_MODEL.value)))
@@ -57,12 +68,9 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asHeader(getString(R.string.InuDeviceSpoofExtras)))
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_TZ, R.string.InuDeviceSpoofHideTz, R.string.InuDeviceSpoofHideTzInfo, InuConfig.DEVICE_SPOOF_HIDE_TZ.value))
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_INSTALLER, R.string.InuDeviceSpoofHideInstaller, R.string.InuDeviceSpoofHideInstallerInfo, InuConfig.DEVICE_SPOOF_HIDE_INSTALLER.value))
-        // entiny: a lone header over a shadow renders as a stray card, so the preview is one captioned shadow instead
+        // A restart picks a new random model, so this launch cannot preview it.
+        if (InuConfig.DEVICE_SPOOF_PRESET.value == DevicePresets.RANDOM_ID) return
         items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofPreview) + ":\n" + describe(DeviceIdentityProvider.resolve(real))))
-
-        items.add(UItem.asButton(BUTTON_APPLY, R.drawable.msg_retry, getString(R.string.InuDeviceSpoofApply)))
-        if (!beforeLogin) items.add(UItem.asButton(BUTTON_VERIFY, R.drawable.msg_info, getString(R.string.InuDeviceSpoofVerify)))
-        items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofWarning)))
     }
 
     private fun presetLabel(): String =
@@ -121,17 +129,22 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
     }
 
     private fun verify() {
-        if (beforeLogin) return
+        if (!canVerify()) return
         val ctx = parentActivity ?: return
-        ConnectionsManager.getInstance(currentAccount).sendRequest(TL_account.getAuthorizations()) { response, error ->
+        val account = currentAccount
+        val userId = UserConfig.getInstance(account).clientUserId
+        val request = ++verificationId
+        ConnectionsManager.getInstance(account).sendRequest(TL_account.getAuthorizations()) { response, error ->
             AndroidUtilities.runOnUIThread {
+                if (request != verificationId || isFinished || parentActivity !== ctx || ctx.isFinishing || ctx.isDestroyed ||
+                    currentAccount != account || !canVerify() || UserConfig.getInstance(account).clientUserId != userId
+                ) return@runOnUIThread
+                val expected = DeviceIdentityProvider.sessionIdentity(account, realIdentity())
                 val current = (response as? TL_account.authorizations)?.authorizations?.firstOrNull { it.current }
-                if (error != null || current == null) {
+                if (error != null || current == null || expected == null) {
                     BulletinFactory.of(this).createErrorBulletin(getString(R.string.InuDeviceSpoofVerifyFailed)).show()
                     return@runOnUIThread
                 }
-                val real = DeviceIdentity(Build.MANUFACTURER + Build.MODEL, "SDK " + Build.VERSION.SDK_INT, null)
-                val expected = DeviceIdentityProvider.resolveFor(currentAccount, real)
                 val matches = current.device_model == expected.deviceModel && current.system_version == expected.systemVersion
                 val verdict = getString(if (matches) R.string.InuDeviceSpoofVerifyMatch else R.string.InuDeviceSpoofVerifyMismatch)
                 val message = LocaleController.formatString(
@@ -190,12 +203,8 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("device-spoof-system", R.string.InuDeviceSpoofSystem, BUTTON_SYSTEM,
                     visible = { InuConfig.DEVICE_SPOOF.value && DevicePresets.find(InuConfig.DEVICE_SPOOF_PRESET.value) == null },
                 ),
-                SearchRegistry.Entry("device-spoof-apply", R.string.InuDeviceSpoofApply, BUTTON_APPLY,
-                    visible = { InuConfig.DEVICE_SPOOF.value },
-                ),
-                SearchRegistry.Entry("device-spoof-verify", R.string.InuDeviceSpoofVerify, BUTTON_VERIFY,
-                    visible = { InuConfig.DEVICE_SPOOF.value },
-                ),
+                SearchRegistry.Entry("device-spoof-apply", R.string.InuDeviceSpoofApply, BUTTON_APPLY),
+                SearchRegistry.Entry("device-spoof-verify", R.string.InuDeviceSpoofVerify, BUTTON_VERIFY),
                 SearchRegistry.Entry("device-spoof-hide-tz", R.string.InuDeviceSpoofHideTz, TOGGLE_HIDE_TZ,
                     visible = { InuConfig.DEVICE_SPOOF.value },
                 ),
