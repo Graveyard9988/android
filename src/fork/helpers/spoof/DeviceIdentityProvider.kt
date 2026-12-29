@@ -90,6 +90,11 @@ object DeviceIdentityProvider {
         )
     }
 
+    fun sessionIdentity(account: Int, real: DeviceIdentity): DeviceIdentity? {
+        val pin = load("pin$account") ?: load("pending$account") ?: return null
+        return DeviceIdentity(pin.model ?: real.deviceModel, pin.system ?: real.systemVersion, pin.app ?: real.appVersion)
+    }
+
     fun resolveFor(account: Int, real: DeviceIdentity): DeviceIdentity {
         val pin = load("pin$account") ?: return resolve(real)
         return DeviceIdentity(pin.model ?: real.deviceModel, pin.system ?: real.systemVersion, pin.app ?: real.appVersion)

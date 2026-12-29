@@ -26,14 +26,24 @@ import org.telegram.ui.Components.UniversalAdapter
 
 class DeviceSpoofSettingsActivity : SettingsPageActivity() {
 
+    private var beforeLogin = false
+
     override fun getTitle(): CharSequence = getString(R.string.InuDeviceSpoof)
 
     private val isCustom: Boolean get() = DevicePresets.find(InuConfig.DEVICE_SPOOF_PRESET.value) == null
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(mkTwoLineCheckItem(TOGGLE_SPOOF, R.string.InuDeviceSpoof, R.string.InuDeviceSpoofInfo, InuConfig.DEVICE_SPOOF.value))
+        items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofLoginHint)))
+        val real = DeviceIdentity(Build.MANUFACTURER + Build.MODEL, "SDK " + Build.VERSION.SDK_INT, null)
+        items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofPresetReal) + ": " + describe(real)))
+        if (!beforeLogin) {
+            DeviceIdentityProvider.sessionIdentity(currentAccount, real)?.let {
+                items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofSession) + ": " + describe(it)))
+            }
+        }
         if (!InuConfig.DEVICE_SPOOF.value) {
-            items.add(UItem.asShadow(null))
+            if (beforeLogin) items.add(UItem.asButton(BUTTON_APPLY, R.drawable.msg_retry, getString(R.string.InuDeviceSpoofApply)))
             return
         }
         items.add(UItem.asButton(BUTTON_PRESET, getString(R.string.InuDeviceSpoofPreset), presetLabel()))
@@ -48,10 +58,10 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_TZ, R.string.InuDeviceSpoofHideTz, R.string.InuDeviceSpoofHideTzInfo, InuConfig.DEVICE_SPOOF_HIDE_TZ.value))
         items.add(mkTwoLineCheckItem(TOGGLE_HIDE_INSTALLER, R.string.InuDeviceSpoofHideInstaller, R.string.InuDeviceSpoofHideInstallerInfo, InuConfig.DEVICE_SPOOF_HIDE_INSTALLER.value))
         // entiny: a lone header over a shadow renders as a stray card, so the preview is one captioned shadow instead
-        items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofPreview) + ":\n" + previewText()))
+        items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofPreview) + ":\n" + describe(DeviceIdentityProvider.resolve(real))))
 
         items.add(UItem.asButton(BUTTON_APPLY, R.drawable.msg_retry, getString(R.string.InuDeviceSpoofApply)))
-        items.add(UItem.asButton(BUTTON_VERIFY, R.drawable.msg_info, getString(R.string.InuDeviceSpoofVerify)))
+        if (!beforeLogin) items.add(UItem.asButton(BUTTON_VERIFY, R.drawable.msg_info, getString(R.string.InuDeviceSpoofVerify)))
         items.add(UItem.asShadow(getString(R.string.InuDeviceSpoofWarning)))
     }
 
@@ -62,11 +72,8 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
     private fun valueOrNotSet(value: String): String =
         value.ifBlank { getString(R.string.InuDeviceSpoofNotSet) }
 
-    private fun previewText(): String {
-        val real = DeviceIdentity(Build.MANUFACTURER + Build.MODEL, "SDK " + Build.VERSION.SDK_INT, null)
-        val effective = DeviceIdentityProvider.resolve(real)
-        return listOfNotNull(effective.deviceModel, effective.systemVersion, effective.appVersion).joinToString(", ")
-    }
+    private fun describe(identity: DeviceIdentity): String =
+        listOfNotNull(identity.deviceModel, identity.systemVersion, identity.appVersion).joinToString(", ")
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
@@ -114,6 +121,7 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
     }
 
     private fun verify() {
+        if (beforeLogin) return
         val ctx = parentActivity ?: return
         ConnectionsManager.getInstance(currentAccount).sendRequest(TL_account.getAuthorizations()) { response, error ->
             AndroidUtilities.runOnUIThread {
@@ -156,6 +164,8 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        fun forLogin() = DeviceSpoofSettingsActivity().apply { beforeLogin = true }
+
         private val TOGGLE_SPOOF = InuUtils.generateId()
         private val BUTTON_PRESET = InuUtils.generateId()
         private val BUTTON_MODEL = InuUtils.generateId()
