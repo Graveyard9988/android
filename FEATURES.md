@@ -1239,7 +1239,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E611 | open-unavailable | active | ignore non-sensitive restriction reasons and show them in the profile when the toggle is on | |
 | E612 | copy-username-handle | active | copy a tapped profile username as @name when the toggle is on | |
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
-| E615 | global-message-search | active | narrow message pages in the main search adapter |
+| E617 | global-message-search | active | narrow message pages in the main search adapter |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 
 ### patches: inugram (572)

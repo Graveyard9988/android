@@ -8,6 +8,7 @@ class GlobalMessageSearch private constructor(
     private val seed: String,
     private val criteria: AdvancedSearchQuery?,
     private val pattern: AdvancedSearchQuery?,
+    private val regexRequested: Boolean,
 ) {
     companion object {
         @JvmStatic
@@ -21,7 +22,7 @@ class GlobalMessageSearch private constructor(
             val criteria = AdvancedSearchQuery.parse(term, false, sensitive)
             val pattern = if (split < 0) null else AdvancedSearchQuery.parse(raw.substring(split + 6).trim(), true, sensitive)
             if (criteria == null && pattern == null && split < 0) return null
-            return GlobalMessageSearch(criteria?.serverQuery ?: term, criteria, pattern)
+            return GlobalMessageSearch(criteria?.serverQuery ?: term, criteria, pattern, split >= 0)
         }
 
         private fun regexStart(text: String): Int {
@@ -34,7 +35,12 @@ class GlobalMessageSearch private constructor(
         }
     }
 
-    fun valid(): Boolean = pattern?.regexError != true && (pattern == null || seed.isNotEmpty() || criteria?.types?.isNotEmpty() == true)
+    fun valid(): Boolean {
+        if (regexRequested && pattern?.regex == null) return false
+        if (!regexRequested || seed.isNotEmpty()) return true
+        val types = criteria?.types ?: return false
+        return SearchFilterHelper.serverFilterForTypes(types) !is TLRPC.TL_inputMessagesFilterEmpty
+    }
 
     fun configure(req: TLRPC.TL_messages_searchGlobal) {
         req.q = seed
