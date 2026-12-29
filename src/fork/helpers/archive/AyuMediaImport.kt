@@ -38,17 +38,20 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>, priva
         val missing = path.isNotEmpty() && (file == null || file.size <= 0 || media == null)
         if (media == null || file == null || file.size <= 0) return Result(media, null, null, missing)
         val extension = name.substringAfterLast('.', "").take(10)
-        val identity = if (bundled) "$name:${file.size}:${file.crc}" else name
+        val identity = identity(name, file)
         return Result(media, "ayu_${Utilities.MD5(identity)}" + if (extension.isEmpty()) "" else ".$extension", file, false)
     }
 
-    private fun idOf(name: String): Long = Utilities.MD5(name).take(15).toLong(16)
+    private fun identity(name: String, file: ImportFile): String =
+        if (bundled) "$name:${file.size}:${file.crc}" else name
+
+    private fun idOf(name: String, file: ImportFile): Long = Utilities.MD5(identity(name, file)).take(15).toLong(16)
 
     private fun photo(name: String, date: Int, file: ImportFile): TLRPC.MessageMedia {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         // entiny: one unreadable file must not end the whole import
         runCatching { file.open().use { BitmapFactory.decodeStream(it, null, bounds) } }.onFailure { FileLog.e(it) }
-        val id = idOf(name)
+        val id = idOf(name, file)
         val size = TLRPC.TL_photoSize().also {
             it.type = "y"
             it.w = bounds.outWidth.takeIf { width -> width > 0 } ?: 500
@@ -74,7 +77,7 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>, priva
 
     private fun document(row: Cursor, name: String, date: Int, file: ImportFile): TLRPC.MessageMedia {
         val document = TLRPC.TL_document()
-        document.id = idOf(name)
+        document.id = idOf(name, file)
         document.dc_id = 1
         document.date = date
         document.size = file.size
