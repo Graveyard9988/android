@@ -1,0 +1,24 @@
+name: Sender compatibility
+on:
+  push:
+    branches: [ci/send-as-device-100]
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: entinyGram/engine
+          path: engine
+          persist-credentials: false
+      - run: |
+          ls -l /dev/kvm
+          df -h .
+          cargo entiny setup --ci
+          cargo entiny prepare-host --apply --fetch
+          ls worktree/TMessagesProj*/google-services.json || true
