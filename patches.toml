@@ -4082,6 +4082,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:41+02:00"
 message = "Open unavailable chats and show the restriction reason in the profile when the toggle is on."
 
+[patches."accounts/multi-account-send-as.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T02:26:44+03:30"
+message = "Offer other eligible accounts in the group sender menu."
+
 [patches."profile/copy-username-handle.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:45+02:00"
@@ -4101,8 +4106,3 @@ message = "Switch the translator and copy the result from the translation window
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-29T11:04:40+02:00"
 message = "Give the delete effect a nonzero bitmap when the removed row has no size."
-
-[patches."accounts/multi-account-send-as.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-30T02:26:44+03:30"
-message = "Offer other eligible accounts in the group sender menu."

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 42035e6ff8..1b39dbbc6e 100644
+index 153345414a..9466af8408 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 @@ -2662,7 +2662,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
@@ -11,7 +11,7 @@ index 42035e6ff8..1b39dbbc6e 100644
  
                      if (fromPeerId == myId) {
                          newMsg.from_id = new TLRPC.TL_peerUser();
-@@ -4681,7 +4681,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4679,7 +4679,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              if (isChannel && chat.has_link && chatFull != null) {
                  linkedToGroup = chatFull.linked_chat_id;
              }

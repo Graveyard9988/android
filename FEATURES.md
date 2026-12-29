@@ -82,7 +82,6 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE272 | copy username as @handle | active | optional toggle that makes tapping a profile username copy @name instead of a t.me link; idea from a plugin by t.me/zokav; off by default |
 | FE273 | quote deleted messages | active | optional toggle that sends a reply to a kept deleted message as a quote and forwards it as a copy; idea from a plugin by t.me/zokav; off by default |
 | FE274 | translation window switcher | active | optional toggle that picks the translator from the title of the translation window and adds a Copy button; idea from a plugin by t.me/zokav; off by default |
-| FE275 | send with another account | active | select another visible member account in the group sender menu, with separate drafts and optional return after delivery |
 
 ### unlocks & restrictions
 
@@ -219,6 +218,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
 | FE228 | Forward Pro bulk replace | active | find literal text across selected messages and captions, review edits before sending |
 | FE115 | forward pro | active | optional share sheet with opt-in destination tabs and confirmed bulk selection (off by default), optional per-account preferences and recent forwarding history, scheduled forwarding, synced and local folders, labeled controls in a custom order, a post share button action, a resizable text and caption editor, sender, link and sound controls, and gear controls for haptic feedback and send notices; switching accounts inside the sheet and the formatting menu in its comment field; returned 2026-12-08, inspired by fox77e's Forward Pro+ |
+| FE277 | send with another account | active | select another visible member account in the group sender menu, with separate drafts and optional return after delivery |
 | FE116 | custom edited and deleted marks | plugin | moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/custom-marks) (2026-11-13) |
 | FE117 | emoji picker in name fields | removed | dropped in the 13.2.1 rebase (2026-11-08) |
 | FE118 | hijri and persian calendar | plugin | calendar systems moved to plugins (2026-10-07) |
@@ -637,6 +637,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | --- | --- | --- | --- | --- |
 | E001 | id-in-profile | active | show peer id in profile |  |
 | E002 | multi-account | active | increase account limit to 8, disable premium enforcement |  |
+| E619 | multi-account-send-as | active | route group sender choices through the selected account and retain channel senders | |
 | E003 | mutual-contact-icon | active | show mutual contact icon in user lists and chat member lists with auto-shifted tags |  |
 | E004 | branding | active | entinyGram branding |  |
 | E005 | translator | active | translation providers, language controls and banner preferences |  |
@@ -1241,7 +1242,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
-| E616 | multi-account-send-as | active | route group sender choices through the selected account and retain channel senders | |
 
 ### patches: inugram (572)
 
