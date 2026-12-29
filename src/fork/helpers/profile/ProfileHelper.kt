@@ -471,7 +471,11 @@ object ProfileHelper {
         if (id >= PluginActions.OPTION_BASE) return dispatchPluginItem(id, otherItem, currentAccount, dialogId)
         // #endif
         when (id) {
-            ACTION_TOGGLE_LOCAL_PHOTO -> LocalProfilePhotos.toggle(currentAccount, dialogId)
+            ACTION_TOGGLE_LOCAL_PHOTO -> {
+                LocalProfilePhotos.toggle(currentAccount, dialogId)
+                val label = if (LocalProfilePhotos.hidden(currentAccount, dialogId)) R.string.InuLocalProfilePhotoShow else R.string.InuLocalProfilePhotoHide
+                (otherItem?.getSubItem(id) as? ActionBarMenuSubItem)?.setText(LocaleController.getString(label))
+            }
             ACTION_TOGGLE_HIDE_WALLPAPER -> ChatHelper.toggleRemoveWallpaper(currentAccount, dialogId)
             ACTION_TOGGLE_HIDE_THEME -> ChatHelper.toggleRemoveTheme(currentAccount, dialogId)
             ACTION_TOGGLE_HIDE_MESSAGES -> {
