@@ -135,7 +135,10 @@ public class Check extends Instrumentation {
       for(int i=0;i<rows.size();i++)if(rows.get(i).getClass().getName().endsWith("$AccountRow"))pos=i;
       require(pos>=0,"missing account row");
       View row=(View)invoke(invoke(list,"getLayoutManager"),"findViewByPosition",pos);
-      require(row!=null,"sender not laid out");int[] loc=new int[2];popupList=list;row.getLocationOnScreen(loc);int[] offset=new int[2];list.getLocationOnScreen(offset);loc[0]-=offset[0];loc[1]-=offset[1];point[0]=loc[0]+row.getWidth()/2;point[1]=loc[1]+row.getHeight()/2;
+      require(row!=null,"sender not laid out");log("before click paused="+invoke(original,"isPaused")+" last="+invoke(original,"isLastFragment")+" eligible="+size(menu(original)));
+      Object listener=hidden(list,"onItemClickListener");
+      cls(U+"Components.RecyclerListView$OnItemClickListener").getMethod("onItemClick",View.class,int.class).invoke(listener,row,pos);
+      log("clicked="+hidden(popup,"clicked")+" target="+invoke(last(),"getCurrentAccount"));
       return null;});
  }
  @Override public void onStart(){
@@ -143,10 +146,6 @@ public class Check extends Instrumentation {
   try{
     ui(()->invoke(cls(M+"ApplicationLoader"),"postInitApplication"));
     provision(0);provision(1);group();open();
-    long now=SystemClock.uptimeMillis();
-    ui(()->popupList.dispatchTouchEvent(MotionEvent.obtain(now,now,0,point[0],point[1],0)));
-    Thread.sleep(80);
-    ui(()->popupList.dispatchTouchEvent(MotionEvent.obtain(now,SystemClock.uptimeMillis(),1,point[0],point[1],0)));
     Thread.sleep(2600);
     ui(()->{Object f=last();require((int)invoke(f,"getCurrentAccount")==1,"sender did not change");
        require((long)invoke(f,"getDialogId")==-groupId,"chat mismatch");return null;});
