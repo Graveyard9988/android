@@ -17,7 +17,7 @@ public class Check extends Instrumentation {
  long groupId;
  Activity app;
  Object original;
- int[] point=new int[2];
+ ViewGroup popupList; int[] point=new int[2];
  @Override public void onCreate(Bundle b){super.onCreate(b); live="live".equals(b.getString("mode"));start();}
  void log(String s){Bundle b=new Bundle();b.putString("stream",s+"\n");sendStatus(0,b);}
  void require(boolean value,String what){if(!value)throw new AssertionError(what);}
@@ -135,7 +135,7 @@ public class Check extends Instrumentation {
       for(int i=0;i<rows.size();i++)if(rows.get(i).getClass().getName().endsWith("$AccountRow"))pos=i;
       require(pos>=0,"missing account row");
       View row=(View)invoke(invoke(list,"getLayoutManager"),"findViewByPosition",pos);
-      require(row!=null,"sender not laid out");int[] loc=new int[2];row.getLocationOnScreen(loc);point[0]=loc[0]+row.getWidth()/2;point[1]=loc[1]+row.getHeight()/2;
+      require(row!=null,"sender not laid out");int[] loc=new int[2];popupList=list;row.getLocationOnScreen(loc);int[] offset=new int[2];list.getLocationOnScreen(offset);loc[0]-=offset[0];loc[1]-=offset[1];point[0]=loc[0]+row.getWidth()/2;point[1]=loc[1]+row.getHeight()/2;
       return null;});
  }
  @Override public void onStart(){
@@ -143,12 +143,26 @@ public class Check extends Instrumentation {
   try{
     ui(()->invoke(cls(M+"ApplicationLoader"),"postInitApplication"));
     provision(0);provision(1);group();open();
-    long now=SystemClock.uptimeMillis();sendPointerSync(MotionEvent.obtain(now,now,0,point[0],point[1],0));sendPointerSync(MotionEvent.obtain(now,SystemClock.uptimeMillis(),1,point[0],point[1],0));
+    long now=SystemClock.uptimeMillis();
+    ui(()->popupList.dispatchTouchEvent(MotionEvent.obtain(now,now,0,point[0],point[1],0)));
+    Thread.sleep(80);
+    ui(()->popupList.dispatchTouchEvent(MotionEvent.obtain(now,SystemClock.uptimeMillis(),1,point[0],point[1],0)));
     Thread.sleep(2600);
     ui(()->{Object f=last();require((int)invoke(f,"getCurrentAccount")==1,"sender did not change");
        require((long)invoke(f,"getDialogId")==-groupId,"chat mismatch");return null;});
     log("PASS popup + target account + group");
-    if(live)verifySend();
+    if(live)verifySend();else{
+      Object f=ui(()->last());
+      ui(()->{Object e=enter(f);invoke(e,"setFieldText","Offline QA");invoke(e,"sendMessage");return null;});
+      Thread.sleep(3200);
+      ui(()->{require(last()==f,"early return");android.util.SparseArray dict=((android.util.SparseArray[])get(f,"messagesDict"))[0];
+        for(int i=0;i<dict.size();i++){Object m=dict.valueAt(i);Object raw=get(m,"messageOwner");
+          if(!"Offline QA".equals(get(raw,"message")))continue;
+          require(get(m,"currentAccount").equals(1)&&get(get(raw,"from_id"),"user_id").equals(get(users[1],"id")),"incorrect queued sender");
+          invoke(cls(H),"acknowledged",f,dict.keyAt(i),m); return null;}
+        throw new AssertionError("no queued message "+dict.size());});
+      Thread.sleep(2000);require((boolean)ui(()->last()==original),"return after simulated ACK");log("PASS queued text identity and simulated ACK return");
+    }
     finish(Activity.RESULT_OK,new Bundle());
   }catch(Throwable e){while(e.getCause()!=null)e=e.getCause();log("FAIL "+e.getClass().getSimpleName()+" "+e.getMessage());for(StackTraceElement x:e.getStackTrace())log(x.toString());finish(Activity.RESULT_CANCELED,new Bundle());}
  }

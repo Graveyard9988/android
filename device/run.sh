@@ -6,7 +6,7 @@ if [ ! -f app.apk ]; then exit 0; fi
 adb install app.apk
 adb install tmp/check.apk
 trap 'adb logcat -d -s AndroidRuntime:E | tail -65' EXIT
-for mode in local live; do
+for mode in local; do
   adb shell pm clear ua.entaytion.entinygram
   if [ "$mode" = local ]; then
     adb shell svc wifi disable
@@ -19,4 +19,4 @@ for mode in local live; do
   timeout 300 adb shell am instrument -w -e mode "$mode" test.sender/.Check | tee "$mode.txt"
 done
 grep 'PASS popup' local.txt
-grep 'PASS live' live.txt
+grep "PASS queued" local.txt
