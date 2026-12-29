@@ -82,6 +82,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE272 | copy username as @handle | active | optional toggle that makes tapping a profile username copy @name instead of a t.me link; idea from a plugin by t.me/zokav; off by default |
 | FE273 | quote deleted messages | active | optional toggle that sends a reply to a kept deleted message as a quote and forwards it as a copy; idea from a plugin by t.me/zokav; off by default |
 | FE274 | translation window switcher | active | optional toggle that picks the translator from the title of the translation window and adds a Copy button; idea from a plugin by t.me/zokav; off by default |
+| FE275 | send with another account | active | select another visible member account in the group sender menu, with separate drafts and optional return after delivery |
 
 ### unlocks & restrictions
 
@@ -1240,6 +1241,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
+| E616 | multi-account-send-as | active | route group sender choices through the selected account and retain channel senders | |
 
 ### patches: inugram (572)
 

@@ -91,6 +91,8 @@ internal object ChatSchemas {
             }
             section(R.string.InuSettingsSectionSending) {
                 toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
+                toggle(InuConfig.MULTI_ACCOUNT_SEND_AS, R.string.InuAccountSendAs, R.string.InuAccountSendAsInfo, onChange = { page, _ -> page.refresh() })
+                toggle(InuConfig.RESTORE_SENDER, R.string.InuRestoreSender, R.string.InuRestoreSenderInfo, visible = { InuConfig.MULTI_ACCOUNT_SEND_AS.value })
                 toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
             }
         }
