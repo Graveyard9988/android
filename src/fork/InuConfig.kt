@@ -321,6 +321,8 @@ object InuConfig {
 
     @JvmField val CLOCK_FORMAT = ClockFormatItem()
     @JvmField val SHOW_SPOILERS_DIRECTLY = flag("show_spoilers_directly")
+    @JvmField val ULTRA_LITE = flag("ultra_lite", exportable = false)
+    @JvmField val ULTRA_LITE_BUTTON = flag("ultra_lite_button")
     @JvmField val HDR_IMAGES = flag("hdr_images", exportable = false)
     @JvmField val TRANSFER_PROGRESS_TEXT = flag("transfer_progress_text")
 

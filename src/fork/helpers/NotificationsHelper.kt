@@ -45,6 +45,7 @@ object NotificationsHelper {
         PluginMessageFilters.awaitVerdicts(listOf(messageObject))
         // #endif
         return BlockedMessagesHelper.shouldHide(messageObject)
+            || desu.inugram.helpers.media.UltraLite.muteMessage(messageObject)
             || ParanoiaHelper.isHidden(messageObject.currentAccount, messageObject.dialogId)
     }
 
