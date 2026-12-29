@@ -1,0 +1,91 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
+index 88aa51eea7..f67d2f6733 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
+@@ -5083,7 +5083,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+                         if (thumbDrawable == null) {
+                             thumbDrawable = ImageLoader.createStripedBitmap(storyItem.media.getDocument().thumbs);
+                         }
+-                        imageReceiver.setImage(null, null, ImageLocation.getForDocument(StoriesController.getStoryVideoDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, thumbDrawable, 0, null, storyItem, 0);
++                        imageReceiver.setImage(null, null, ImageLocation.getForDocument(StoriesController.getPlaybackDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, thumbDrawable, 0, null, storyItem, 0);
+                     } else {
+                         TLRPC.Photo photo = storyItem.media != null ? storyItem.media.photo : null;
+                         if (photo != null && photo.sizes != null) {
+@@ -5792,7 +5792,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+ 
+                 boolean isVideo = storyItem.media != null && MessageObject.isVideoDocument(storyItem.media.getDocument());
+                 if (isVideo) {
+-                    TLRPC.Document document = StoriesController.getStoryVideoDocument(currentAccount, storyItem);
++                    TLRPC.Document document = StoriesController.getPlaybackDocument(currentAccount, storyItem);
+                     if (storyItem.fileReference == 0) {
+                         storyItem.fileReference = FileLoader.getInstance(currentAccount).getFileReference(storyItem);
+                     }
+@@ -5859,7 +5859,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+         } else {
+             if (isVideo) {
+                 TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(storyItem.media.getDocument().thumbs, 1000);
+-                imageReceiver.setImage(ImageLocation.getForDocument(StoriesController.getStoryVideoDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, null, null, null, 0, null, storyItem, 0);
++                imageReceiver.setImage(ImageLocation.getForDocument(StoriesController.getPlaybackDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, null, null, null, 0, null, storyItem, 0);
+             } else {
+                 TLRPC.Photo photo = storyItem.media != null ? storyItem.media.photo : null;
+                 if (photo != null && photo.sizes != null) {
+@@ -6032,7 +6032,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+                 } else if (currentStory.storyItem != null) {
+                     currentStory.storyItem.dialogId = dialogId;
+                     try {
+-                        document = StoriesController.getStoryVideoDocument(currentAccount, currentStory.storyItem);
++                        document = StoriesController.getPlaybackDocument(currentAccount, currentStory.storyItem);
+                         if (currentStory.storyItem.fileReference == 0) {
+                             currentStory.storyItem.fileReference = FileLoader.getInstance(currentAccount).getFileReference(currentStory.storyItem);
+                         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+index 4e9aae1768..1dd991a940 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+@@ -563,6 +563,13 @@ public class StoriesController {
+         sortStoriesRunnable.run();
+     }
+ 
++    static TLRPC.Document getPlaybackDocument(int currentAccount, TL_stories.StoryItem storyItem) {
++        if (desu.inugram.InuConfig.BEST_STORY_PLAYBACK.getValue()) {
++            return storyItem.media.getDocument();
++        }
++        return getStoryVideoDocument(currentAccount, storyItem);
++    }
++
+     // Which version of a story video to load: the original, or its smallest alternative when the
+     // connection can't carry the original. A version that already has data is kept, so preloads aren't wasted.
+     public static TLRPC.Document getStoryVideoDocument(int currentAccount, TL_stories.StoryItem storyItem) {
+@@ -642,7 +649,7 @@ public class StoriesController {
+         storyItem.dialogId = dialogId;
+         if (isVideo) {
+             TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(storyItem.media.getDocument().thumbs, 1000);
+-            FileLoader.getInstance(currentAccount).loadFile(getStoryVideoDocument(currentAccount, storyItem), storyItem, FileLoader.PRIORITY_LOW, 1);
++            FileLoader.getInstance(currentAccount).loadFile(getPlaybackDocument(currentAccount, storyItem), storyItem, FileLoader.PRIORITY_LOW, 1);
+             FileLoader.getInstance(currentAccount).loadFile(ImageLocation.getForDocument(size, storyItem.media.getDocument()), storyItem, "jpg", FileLoader.PRIORITY_LOW, 1);
+         } else {
+             TLRPC.Photo photo = storyItem.media == null ? null : storyItem.media.photo;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java
+index 861cc83ab5..a7f67fe6aa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java
+@@ -1069,7 +1069,7 @@ public class StoryEntry {
+ //                resultWidth = 480;
+ //                resultHeight = 853;
+ //            } else
+-            if (side <= (720 + 1080) / 2) {
++            if (side <= (720 + 1080) / 2 && !desu.inugram.InuConfig.BEST_STORY_POSTS.getValue()) {
+                 resultWidth = 720;
+                 resultHeight = 1280;
+             } else {
+@@ -1274,7 +1274,9 @@ public class StoryEntry {
+                 info.framerate = Math.min(59, params[0][AnimatedFileInfo.PARAM_NUM_FRAMERATE]);
+                 int videoBitrate = MediaController.getVideoBitrate(videoPath);
+                 info.originalBitrate = videoBitrate == -1 ? params[0][AnimatedFileInfo.PARAM_NUM_BITRATE] : videoBitrate;
+-                if (info.originalBitrate < 1_000_000 && (mediaEntities != null && !mediaEntities.isEmpty())) {
++                if (desu.inugram.InuConfig.BEST_STORY_POSTS.getValue()) {
++                    info.bitrate = 3_000_000;
++                } else if (info.originalBitrate < 1_000_000 && (mediaEntities != null && !mediaEntities.isEmpty())) {
+                     info.bitrate = 2_000_000;
+                     info.originalBitrate = -1;
+                 } else if (info.originalBitrate < 500_000) {
