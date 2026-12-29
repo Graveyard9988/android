@@ -254,7 +254,7 @@ object PluginFetch : SessionResource {
                 headers = headers.filterKeys { it.lowercase() !in BODY_HEADERS }
             }
             if (getOrigin(url) != getOrigin(next)) {
-                if (hop.status in 301..302 && method != "GET" && method != "HEAD") {
+                if (payload != null || (method != "GET" && method != "HEAD")) {
                     return Outcome.Refused(refuse("network", "fetch: cross-origin redirect would replay the request"))
                 }
                 headers = headers.filterKeys { it.lowercase() !in CREDENTIAL_HEADERS }
