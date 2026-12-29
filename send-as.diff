@@ -1,0 +1,574 @@
+diff --git a/FEATURES.md b/FEATURES.md
+index f20db09..5a5bb93 100644
+--- a/FEATURES.md
++++ b/FEATURES.md
+@@ -82,6 +82,7 @@ everything entinyGram has or had: features, then every patch. most things are to
+ | FE272 | copy username as @handle | active | optional toggle that makes tapping a profile username copy @name instead of a t.me link; idea from a plugin by t.me/zokav; off by default |
+ | FE273 | quote deleted messages | active | optional toggle that sends a reply to a kept deleted message as a quote and forwards it as a copy; idea from a plugin by t.me/zokav; off by default |
+ | FE274 | translation window switcher | active | optional toggle that picks the translator from the title of the translation window and adds a Copy button; idea from a plugin by t.me/zokav; off by default |
++| FE275 | send with another account | active | select another visible member account in the group sender menu, with separate drafts and optional return after delivery |
+ 
+ ### unlocks & restrictions
+ 
+@@ -1240,6 +1241,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
+ | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
+ | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
+ | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
++| E616 | multi-account-send-as | active | route group sender choices through the selected account and retain channel senders | |
+ 
+ ### patches: inugram (572)
+ 
+diff --git a/patches.toml b/patches.toml
+index 9b75d98..70db0ed 100644
+--- a/patches.toml
++++ b/patches.toml
+@@ -4101,3 +4101,8 @@ message = "Switch the translator and copy the result from the translation window
+ author = "Oleksii Kulinich entaytion@gmail.com"
+ date = "2026-12-29T11:04:40+02:00"
+ message = "Give the delete effect a nonzero bitmap when the removed row has no size."
++
++[patches."accounts/multi-account-send-as.patch"]
++author = "Codex codex@openai.com"
++date = "2026-12-30T02:26:44+03:30"
++message = "Offer other eligible accounts in the group sender menu."
+diff --git a/patches/accounts/multi-account-send-as.patch b/patches/accounts/multi-account-send-as.patch
+new file mode 100644
+index 0000000..388a336
+--- /dev/null
++++ b/patches/accounts/multi-account-send-as.patch
+@@ -0,0 +1,153 @@
++diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++index 42035e6ff8..1b39dbbc6e 100644
++--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++@@ -2662,7 +2662,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
++                     }
++                     newMsg.post = true;
++                 } else {
++-                    long fromPeerId = ChatObject.getSendAsPeerId(chat, getMessagesController().getChatFull(-peer), true);
+++                    long fromPeerId = desu.inugram.helpers.accounts.ChatSenders.sender(currentAccount, chat, getMessagesController().getChatFull(-peer));
++ 
++                     if (fromPeerId == myId) {
++                         newMsg.from_id = new TLRPC.TL_peerUser();
++@@ -4681,7 +4681,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
++             if (isChannel && chat.has_link && chatFull != null) {
++                 linkedToGroup = chatFull.linked_chat_id;
++             }
++-            fromPeer = getMessagesController().getPeer(ChatObject.getSendAsPeerId(chat, chatFull, true));
+++            fromPeer = getMessagesController().getPeer(desu.inugram.helpers.accounts.ChatSenders.sender(currentAccount, chat, chatFull));
++         }
++ 
++         if (BuildConfig.DEBUG_VERSION) {
++diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++index 3908dbc315..c9657944be 100644
++--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++@@ -2110,7 +2110,7 @@ public class ChatActivity extends BaseFragment implements
++ 
++         @Override
++         public TLRPC.TL_channels_sendAsPeers getSendAsPeers() {
++-            return sendAsPeersObj;
+++            return desu.inugram.helpers.accounts.ChatSenders.choices(ChatActivity.this, sendAsPeersObj);
++         }
++ 
++         @Override
++@@ -24587,6 +24587,7 @@ public class ChatActivity extends BaseFragment implements
++             }
++             Integer msgId = (Integer) args[0];
++             MessageObject obj = messagesDict[0].get(msgId);
+++            if (!scheduled) desu.inugram.helpers.accounts.ChatSenders.acknowledged(this, msgId, obj);
++             if (isThreadChat() && pendingSendMessagesDict.size() > 0) {
++                 MessageObject object = pendingSendMessagesDict.get(msgId);
++                 if (object != null) {
++@@ -29863,6 +29864,7 @@ public class ChatActivity extends BaseFragment implements
++     @Override
++     public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
++         super.onTransitionAnimationEnd(isOpen, backward);
+++        if (isOpen && !backward) desu.inugram.helpers.accounts.ChatSenders.opened(this);
++         if (isOpen) {
++             if (backward) {
++                 if (showPinBulletin && pinBulletin != null) {
++diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++index 6d9a13485f..2a1cb1d758 100644
++--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++@@ -6858,7 +6858,8 @@ public class ChatActivityEnterView extends FrameLayout implements
++                     return;
++                 }
++             }
++-            if (delegate.getSendAsPeers() != null) {
+++            final TLRPC.TL_channels_sendAsPeers inu_choices = delegate.getSendAsPeers();
+++            if (inu_choices != null) {
++                 try {
++                     v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
++                 } catch (Exception ignored) {
++@@ -6881,8 +6882,8 @@ public class ChatActivityEnterView extends FrameLayout implements
++                     chatFull = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
++                     defPeer = chatFull != null ? chatFull.default_send_as : null;
++                 }
++-                if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
++-                    defPeer = delegate.getSendAsPeers().peers.get(0).peer;
+++                if (defPeer == null && inu_choices != null && !inu_choices.peers.isEmpty()) {
+++                    defPeer = inu_choices.peers.get(0).peer;
++                 }
++                 final boolean isChannel = ChatObject.isChannelAndNotMegaGroup(controller.getChat(-dialog_id));
++ 
++@@ -6893,7 +6894,7 @@ public class ChatActivityEnterView extends FrameLayout implements
++                     fl = parentFragment.getParentLayout().getOverlayContainerView();
++                 }
++ 
++-                senderSelectPopupWindow = new SenderSelectPopup(getContext(), parentFragment, controller, isChannel, defPeer, delegate.getSendAsPeers(), (recyclerView, senderView, peer) -> {
+++                senderSelectPopupWindow = new SenderSelectPopup(getContext(), parentFragment, controller, isChannel, defPeer, inu_choices, (recyclerView, senderView, peer) -> {
++                     if (senderSelectPopupWindow == null) return;
++                     if (chatFull != null) {
++                         chatFull.default_send_as = peer;
++@@ -16327,11 +16328,12 @@ public class ChatActivityEnterView extends FrameLayout implements
++             TLRPC.ChatFull full = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
++             defPeer = full != null ? full.default_send_as : null;
++         }
++-        if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
++-            defPeer = delegate.getSendAsPeers().peers.get(0).peer;
+++        final TLRPC.TL_channels_sendAsPeers inu_choices = delegate.getSendAsPeers();
+++        if (defPeer == null && inu_choices != null && !inu_choices.peers.isEmpty()) {
+++            defPeer = inu_choices.peers.get(0).peer;
++         }
++         final boolean isVisible = !forceHide && defPeer != null
++-            && (delegate.getSendAsPeers() == null || delegate.getSendAsPeers().peers.size() > 1)
+++            && (inu_choices == null || inu_choices.peers.size() > 1)
++             && !isEditingMessage() && !isRecordingAudioVideo()
++             && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is
++             && (recordedAudioPanel == null || recordedAudioPanel.getVisibility() != View.VISIBLE)
++diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++index b9c0849e25..117cddefcb 100644
++--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++@@ -988,7 +988,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
++         titleTextView.setScrollNonFitText(marquee);
++         titleTextView.setEllipsizeByGradient(!marquee && !isCenteredTitle(), false);
++         titleTextView.setRightDrawableOutside(desu.inugram.helpers.chat.ChatHeaderLayoutHelper.titleRightDrawableOutside(isCenteredTitle(), marquee));
++-        titleTextView.setText(value);
+++        titleTextView.setText(desu.inugram.helpers.accounts.ChatSenders.title(parentFragment, value));
++         rightDrawableIsScam = false;
++         if (scam || fake || spam) {
++             rightDrawableIsScam = true;
++diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
++index a7570bffd0..0781ecd0a9 100644
++--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
+++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
++@@ -173,6 +173,8 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
++             public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
++                 SenderView senderView = (SenderView) holder.itemView;
++                 TLRPC.TL_sendAsPeer peerObj = peers.get(position);
+++                if (desu.inugram.helpers.accounts.ChatSenders.bind(parentFragment, peerObj, senderView)) return;
+++                if (parentFragment != null) senderView.avatar.inu_setAccount(parentFragment.getCurrentAccount());
++                 TLRPC.Peer peer = peerObj.peer;
++                 long peerId = 0;
++ 
++@@ -237,6 +239,10 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
++             if (clicked) {
++                 return;
++             }
+++            if (desu.inugram.helpers.accounts.ChatSenders.select(parentFragment, peerObj, this)) {
+++                clicked = true;
+++                return;
+++            }
++             if (peerObj.premium_required && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {
++                 try {
++                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
++diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
++index c4dda1bcc0..4d80799a61 100644
++--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
+++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
++@@ -27,6 +27,10 @@ public class SimpleAvatarView extends View {
++     private boolean isAvatarHidden;
++     private ValueAnimator animator;
++ 
+++    public void inu_setAccount(int account) {
+++        avatarImage.setCurrentAccount(account);
+++    }
+++
++     public SimpleAvatarView(Context context) {
++         super(context);
++     }
+diff --git a/src/fork/InuConfig.kt b/src/fork/InuConfig.kt
+index a41a738..d7b52c0 100644
+--- a/src/fork/InuConfig.kt
++++ b/src/fork/InuConfig.kt
+@@ -496,6 +496,8 @@ object InuConfig {
+     @JvmField val MEMBER_MESSAGES_MENU = flag("member_messages_menu")
+     @JvmField val HIDE_BOT_SLASH_BOTS = flag("hide_bot_slash_bots")
+     @JvmField val HIDE_BOT_WEBVIEW_INPUT = flag("hide_bot_webview_input")
++    @JvmField val MULTI_ACCOUNT_SEND_AS = flag("multi_account_send_as")
++    @JvmField val RESTORE_SENDER = flag("restore_sender")
+     @JvmField val HIDE_SEND_AS_PICKER = flag("hide_send_as_picker")
+     @JvmField val SEND_TO_DISCUSS_WITHOUT_JOIN = flag("send_to_discuss_without_join")
+     val TYPING_SPOOF_CHATS = strSetFlag("typing_spoof_chats", exportable = false)
+diff --git a/src/fork/helpers/accounts/ChatSenders.kt b/src/fork/helpers/accounts/ChatSenders.kt
+new file mode 100644
+index 0000000..34dc2d6
+--- /dev/null
++++ b/src/fork/helpers/accounts/ChatSenders.kt
+@@ -0,0 +1,200 @@
++package desu.inugram.helpers.accounts
++
++import android.os.Bundle
++import android.text.TextUtils
++import desu.inugram.InuConfig
++import desu.inugram.helpers.dialogs.AccountOrderHelper
++import desu.inugram.helpers.security.ParanoiaHelper
++import desu.inugram.helpers.security.PasscodeHelper
++import org.telegram.messenger.AndroidUtilities
++import org.telegram.messenger.ChatObject
++import org.telegram.messenger.LocaleController
++import org.telegram.messenger.MessageObject
++import org.telegram.messenger.MessagesController
++import org.telegram.messenger.MessagesStorage
++import org.telegram.messenger.R
++import org.telegram.messenger.UserConfig
++import org.telegram.messenger.UserObject
++import org.telegram.tgnet.ConnectionsManager
++import org.telegram.tgnet.TLRPC
++import org.telegram.ui.ChatActivity
++import org.telegram.ui.Components.BulletinFactory
++import org.telegram.ui.Components.Forum.ForumUtilities
++import org.telegram.ui.Components.SenderSelectPopup
++import java.util.WeakHashMap
++
++object ChatSenders {
++    private class AccountRow(val account: Int, val userId: Long) : TLRPC.TL_sendAsPeer() {
++        init {
++            peer = TLRPC.TL_peerUser().apply { user_id = userId }
++        }
++    }
++
++    private class Visit(val userId: Long, val firstId: Int, var reply: MessageObject?)
++    private val visits = WeakHashMap<ChatActivity, Visit>()
++
++    private fun visible(account: Int, dialog: Long): Boolean =
++        UserConfig.getInstance(account).isClientActivated && !PasscodeHelper.isAccountHidden(account) &&
++            !ParanoiaHelper.isHidden(account, dialog)
++
++    private fun eligible(owner: ChatActivity, slot: Int): TLRPC.User? {
++        val dialog = owner.dialogId
++        if (slot == owner.currentAccount || !visible(slot, dialog)) return null
++        val user = UserConfig.getInstance(slot).currentUser ?: return null
++        if (user.bot || user.deleted || ConnectionsManager.getInstance(slot).isTestBackend != owner.connectionsManager.isTestBackend) return null
++        val controller = MessagesController.getInstance(slot)
++        val chat = controller.getChat(-dialog) ?: return null
++        if (chat.min || ChatObject.isNotInChat(chat) || ChatObject.isChannelAndNotMegaGroup(chat) ||
++            ChatObject.isMonoForum(chat) || !ChatObject.canWriteToChat(chat) || !ChatObject.canSendMessages(chat) ||
++            !(ChatObject.canSendPlain(chat) || ChatObject.canSendAnyMedia(chat))) return null
++        if (owner.topicId != 0L) {
++            val topic = controller.topicsController.findTopic(chat.id, owner.topicId) ?: return null
++            if (topic.closed && !ChatObject.canManageTopics(chat)) return null
++        }
++        return user
++    }
++
++    private fun enabled(owner: ChatActivity): Boolean {
++        if (!InuConfig.MULTI_ACCOUNT_SEND_AS.value || owner.chatMode != ChatActivity.MODE_DEFAULT ||
++            owner.dialogId >= 0 || owner.isThreadChat && !owner.isTopic) return false
++        val chat = owner.currentChat ?: return false
++        return !ChatObject.isChannelAndNotMegaGroup(chat) && !ChatObject.isMonoForum(chat) &&
++            visible(owner.currentAccount, owner.dialogId)
++    }
++
++    @JvmStatic
++    fun choices(owner: ChatActivity, original: TLRPC.TL_channels_sendAsPeers?): TLRPC.TL_channels_sendAsPeers? {
++        if (!enabled(owner)) return original
++        val slots = (0 until UserConfig.MAX_ACCOUNT_COUNT).filterTo(ArrayList()) { eligible(owner, it) != null }
++        if (slots.isEmpty()) return original
++        AccountOrderHelper.sort(slots)
++        val menu = TLRPC.TL_channels_sendAsPeers()
++        if (original != null) menu.peers.addAll(original.peers)
++        if (menu.peers.isEmpty()) {
++            menu.peers.add(TLRPC.TL_sendAsPeer().apply {
++                peer = TLRPC.TL_peerUser().apply { user_id = owner.userConfig.clientUserId }
++            })
++        }
++        var position = 1
++        for (slot in slots) {
++            menu.peers.add(position++, AccountRow(slot, UserConfig.getInstance(slot).clientUserId))
++        }
++        return menu
++    }
++
++    @JvmStatic
++    fun bind(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, row: SenderSelectPopup.SenderView): Boolean {
++        if (item !is AccountRow) return false
++        val user = owner?.takeIf(::enabled)?.let { eligible(it, item.account) }?.takeIf { it.id == item.userId }
++        row.title.ellipsize = TextUtils.TruncateAt.END
++        row.title.text = user?.let { UserObject.getUserName(it) }.orEmpty()
++        row.subtitle.text = LocaleController.getString(R.string.InuOtherSender)
++        row.avatar.inu_setAccount(item.account)
++        row.avatar.setAvatar(user)
++        row.avatar.setSelected(false, false)
++        return true
++    }
++
++    private fun unavailable(owner: ChatActivity) {
++        BulletinFactory.of(owner).createErrorBulletin(LocaleController.getString(R.string.InuSenderUnavailable)).show()
++    }
++
++    @JvmStatic
++    fun select(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, popup: SenderSelectPopup): Boolean {
++        if (item !is AccountRow) return false
++        popup.setPauseNotifications(false)
++        popup.dismiss()
++        if (owner == null || !owner.isLastFragment || !enabled(owner)) return true
++        val sourceId = owner.userConfig.clientUserId
++        val dialog = owner.dialogId
++        val topic = owner.topicId
++        val reply = owner.replyMessage
++        val account = item.account
++        fun valid() = owner.isLastFragment && !owner.isPaused && owner.userConfig.clientUserId == sourceId &&
++            enabled(owner) && owner.dialogId == dialog && owner.topicId == topic &&
++            owner.replyMessage === reply && eligible(owner, account)?.id == item.userId
++        fun open(targetReply: MessageObject?) {
++            if (!valid()) return
++            val args = Bundle().apply { putLong("chat_id", -dialog) }
++            val controller = MessagesController.getInstance(account)
++            if (!controller.checkCanOpenChat(args, owner)) return
++            val target = ChatActivity(args)
++            target.setCurrentAccount(account)
++            if (topic != 0L) {
++                ForumUtilities.applyTopic(target, MessagesStorage.TopicKey.of(dialog, topic))
++                if (target.topicId != topic) return unavailable(owner)
++            }
++            visits[target] = Visit(item.userId, UserConfig.getInstance(account).lastSendMessageId, targetReply)
++            if (!owner.presentFragment(target)) visits.remove(target)
++        }
++        if (!valid()) return true
++        if (reply == null) {
++            open(null)
++        } else if (reply.id <= 0 || reply.dialogId != dialog || !ChatObject.isChannel(owner.currentChat) ||
++            owner.replyingQuote != null) {
++            unavailable(owner)
++        } else {
++            val request = TLRPC.TL_channels_getMessages().apply {
++                channel = MessagesController.getInstance(account).getInputChannel(-dialog)
++                id.add(reply.id)
++            }
++            ConnectionsManager.getInstance(account).sendRequest(request) { result, _ ->
++                AndroidUtilities.runOnUIThread {
++                    if (!valid()) return@runOnUIThread
++                    val message = (result as? TLRPC.messages_Messages)?.messages?.firstOrNull()
++                    if (message == null || message is TLRPC.TL_messageEmpty || message.id != reply.id ||
++                        MessageObject.getDialogId(message) != dialog) {
++                        unavailable(owner)
++                    } else {
++                        open(MessageObject(account, message, false, false))
++                    }
++                }
++            }
++        }
++        return true
++    }
++
++    @JvmStatic
++    fun opened(owner: ChatActivity) {
++        val visit = visits[owner] ?: return
++        val reply = visit.reply ?: return
++        visit.reply = null
++        if (owner.userConfig.clientUserId == visit.userId) owner.showFieldPanelForReply(reply)
++    }
++
++    @JvmStatic
++    fun title(owner: ChatActivity?, title: CharSequence?): CharSequence? {
++        if (owner == null || !visits.containsKey(owner) || !enabled(owner)) return title
++        val user = owner.userConfig.currentUser ?: return title
++        return TextUtils.concat(UserObject.getUserName(user), " · ", title ?: "")
++    }
++
++    @JvmStatic
++    fun acknowledged(owner: ChatActivity, oldId: Int, message: MessageObject?) {
++        val visit = visits[owner] ?: return
++        if (!InuConfig.RESTORE_SENDER.value || !enabled(owner) || oldId > visit.firstId ||
++            message == null || message.currentAccount != owner.currentAccount || !message.isOut ||
++            message.dialogId != owner.dialogId || message.topicId != owner.topicId ||
++            owner.userConfig.clientUserId != visit.userId || !owner.isLastFragment || owner.isPaused) return
++        AndroidUtilities.runOnUIThread {
++            if (visits[owner] !== visit || !owner.isLastFragment || owner.isPaused ||
++                !owner.chatActivityEnterView?.fieldText.isNullOrEmpty()) return@runOnUIThread
++            val stack = owner.parentLayout?.fragmentStack ?: return@runOnUIThread
++            val previous = stack.getOrNull(stack.lastIndex - 1) as? ChatActivity ?: return@runOnUIThread
++            if (previous.dialogId == owner.dialogId && previous.topicId == owner.topicId &&
++                visible(previous.currentAccount, previous.dialogId)) {
++                visits.remove(owner)
++                owner.finishFragment()
++            }
++        }
++    }
++
++    @JvmStatic
++    fun sender(account: Int, chat: TLRPC.Chat?, full: TLRPC.ChatFull?): Long {
++        if (InuConfig.MULTI_ACCOUNT_SEND_AS.value && chat?.megagroup == true &&
++            full?.default_send_as == null && chat.admin_rights?.anonymous != true) {
++            return UserConfig.getInstance(account).clientUserId
++        }
++        return ChatObject.getSendAsPeerId(chat, full, true)
++    }
++}
+diff --git a/src/fork/ui/settings/schemas/ChatSchemas.kt b/src/fork/ui/settings/schemas/ChatSchemas.kt
+index 05e7b76..ee511a3 100644
+--- a/src/fork/ui/settings/schemas/ChatSchemas.kt
++++ b/src/fork/ui/settings/schemas/ChatSchemas.kt
+@@ -91,6 +91,8 @@ internal object ChatSchemas {
+             }
+             section(R.string.InuSettingsSectionSending) {
+                 toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
++                toggle(InuConfig.MULTI_ACCOUNT_SEND_AS, R.string.InuAccountSendAs, R.string.InuAccountSendAsInfo, onChange = { page, _ -> page.refresh() })
++                toggle(InuConfig.RESTORE_SENDER, R.string.InuRestoreSender, R.string.InuRestoreSenderInfo, visible = { InuConfig.MULTI_ACCOUNT_SEND_AS.value })
+                 toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
+             }
+         }
+diff --git a/src/res/values-ar/strings_inu.xml b/src/res/values-ar/strings_inu.xml
+index 38a566c..118ab46 100644
+--- a/src/res/values-ar/strings_inu.xml
++++ b/src/res/values-ar/strings_inu.xml
+@@ -2978,4 +2978,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">الرد على رسالة محذوفة محفوظة يرسلها كاقتباس، وإعادة توجيهها ترسل نسخة.</string>
+     <string name="InuTranslateSheetSwitcher">تبديل المترجم</string>
+     <string name="InuTranslateSheetSwitcherInfo">انقر على عنوان نافذة الترجمة لاختيار المترجم. يضيف زر النسخ.</string>
++    <string name="InuAccountSendAs">الإرسال بحساب آخر</string>
++    <string name="InuAccountSendAsInfo">اختر من قائمة المرسل حسابًا آخر ينتمي إلى هذه المجموعة. لكل حساب مسودته الخاصة.</string>
++    <string name="InuRestoreSender">العودة بعد الإرسال</string>
++    <string name="InuRestoreSenderInfo">العودة إلى الحساب السابق بعد تأكيد تيليجرام للإرسال.</string>
++    <string name="InuOtherSender">تبديل الحساب</string>
++    <string name="InuSenderUnavailable">يتعذر التبديل مع هذا الرد. افتح المجموعة بالحساب الآخر ورد من هناك.</string>
+ </resources>
+diff --git a/src/res/values-es/strings_inu.xml b/src/res/values-es/strings_inu.xml
+index 364db03..36c7321 100644
+--- a/src/res/values-es/strings_inu.xml
++++ b/src/res/values-es/strings_inu.xml
+@@ -2979,4 +2979,10 @@ Aunque los concedas, un plugin todavía puede:</string>
+     <string name="InuQuoteDeletedRepliesInfo">Responder a un mensaje eliminado que se conserva lo envía como cita, y reenviarlo envía una copia.</string>
+     <string name="InuTranslateSheetSwitcher">Selector de traductor</string>
+     <string name="InuTranslateSheetSwitcherInfo">Toca el título de la ventana de traducción para elegir el traductor. Añade un botón Copiar.</string>
++    <string name="InuAccountSendAs">Enviar con otra cuenta</string>
++    <string name="InuAccountSendAsInfo">Elige otra cuenta del grupo en el menú de remitentes. Cada cuenta conserva su borrador.</string>
++    <string name="InuRestoreSender">Volver tras enviar</string>
++    <string name="InuRestoreSenderInfo">Vuelve a la cuenta anterior cuando Telegram confirme el envío.</string>
++    <string name="InuOtherSender">Cambiar de cuenta</string>
++    <string name="InuSenderUnavailable">No se puede cambiar con esta respuesta. Abre el grupo con la otra cuenta y responde allí.</string>
+ </resources>
+diff --git a/src/res/values-fa/strings_inu.xml b/src/res/values-fa/strings_inu.xml
+index c4bb6c3..f0bade7 100644
+--- a/src/res/values-fa/strings_inu.xml
++++ b/src/res/values-fa/strings_inu.xml
+@@ -2961,4 +2961,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">پاسخ به پیام حذف‌شدهٔ نگه‌داشته‌شده آن را به‌صورت نقل‌قول می‌فرستد و بازارسال آن یک رونوشت می‌فرستد.</string>
+     <string name="InuTranslateSheetSwitcher">انتخاب مترجم</string>
+     <string name="InuTranslateSheetSwitcherInfo">برای انتخاب مترجم روی عنوان پنجرهٔ ترجمه بزنید. دکمهٔ رونوشت اضافه می‌کند.</string>
++    <string name="InuAccountSendAs">ارسال با حساب دیگر</string>
++    <string name="InuAccountSendAsInfo">از منوی فرستنده، حساب دیگری را که عضو این گروه است انتخاب کنید. پیش‌نویس هر حساب جدا می‌ماند.</string>
++    <string name="InuRestoreSender">بازگشت پس از ارسال</string>
++    <string name="InuRestoreSenderInfo">پس از تأیید ارسال توسط تلگرام، به حساب قبلی برگردید.</string>
++    <string name="InuOtherSender">تغییر حساب</string>
++    <string name="InuSenderUnavailable">تغییر حساب با این پاسخ ممکن نیست. گروه را با حساب دیگر باز کنید و همان‌جا پاسخ دهید.</string>
+ </resources>
+diff --git a/src/res/values-it/strings_inu.xml b/src/res/values-it/strings_inu.xml
+index 6025d3d..23660d0 100644
+--- a/src/res/values-it/strings_inu.xml
++++ b/src/res/values-it/strings_inu.xml
+@@ -2982,4 +2982,10 @@ Anche concedendoli, un plugin può comunque:</string>
+     <string name="InuQuoteDeletedRepliesInfo">Rispondendo a un messaggio eliminato e conservato viene inviato come citazione; inoltrandolo si invia una copia.</string>
+     <string name="InuTranslateSheetSwitcher">Scelta del traduttore</string>
+     <string name="InuTranslateSheetSwitcherInfo">Tocca il titolo della finestra di traduzione per scegliere il traduttore. Aggiunge il pulsante Copia.</string>
++    <string name="InuAccountSendAs">Invia con un altro account</string>
++    <string name="InuAccountSendAsInfo">Scegli un altro account del gruppo dal menu del mittente. Ogni account conserva la propria bozza.</string>
++    <string name="InuRestoreSender">Torna dopo aver inviato</string>
++    <string name="InuRestoreSenderInfo">Torna al profilo precedente quando Telegram conferma l’invio.</string>
++    <string name="InuOtherSender">Cambia account</string>
++    <string name="InuSenderUnavailable">Impossibile cambiare con questa risposta. Apri il gruppo con l’altro account e rispondi lì.</string>
+ </resources>
+diff --git a/src/res/values-ja/strings_inu.xml b/src/res/values-ja/strings_inu.xml
+index 4e2d892..c37c7f6 100644
+--- a/src/res/values-ja/strings_inu.xml
++++ b/src/res/values-ja/strings_inu.xml
+@@ -2946,4 +2946,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">保存された削除済みメッセージに返信すると引用として送信し、転送するとコピーを送信します。</string>
+     <string name="InuTranslateSheetSwitcher">翻訳エンジン切り替え</string>
+     <string name="InuTranslateSheetSwitcherInfo">翻訳ウィンドウのタイトルをタップして翻訳エンジンを選びます。コピーボタンを追加します。</string>
++    <string name="InuAccountSendAs">別のアカウントで送信</string>
++    <string name="InuAccountSendAsInfo">送信者メニューからグループに参加している別のアカウントを選択します。下書きはアカウントごとに保存されます。</string>
++    <string name="InuRestoreSender">送信後に戻る</string>
++    <string name="InuRestoreSenderInfo">Telegram が送信を確認したら元のアカウントに戻ります。</string>
++    <string name="InuOtherSender">アカウント切り替え</string>
++    <string name="InuSenderUnavailable">この返信では切り替えできません。別のアカウントでグループを開いて返信してください。</string>
+ </resources>
+diff --git a/src/res/values-ru/strings_inu.xml b/src/res/values-ru/strings_inu.xml
+index c35085f..dc49eb5 100644
+--- a/src/res/values-ru/strings_inu.xml
++++ b/src/res/values-ru/strings_inu.xml
+@@ -2989,4 +2989,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">Ответ на сохранённое удалённое сообщение отправляет его цитатой, а пересылка отправляет копию.</string>
+     <string name="InuTranslateSheetSwitcher">Выбор переводчика</string>
+     <string name="InuTranslateSheetSwitcherInfo">Нажмите на заголовок окна перевода, чтобы выбрать переводчик. Добавляет кнопку «Копировать».</string>
++    <string name="InuAccountSendAs">Отправка с другого аккаунта</string>
++    <string name="InuAccountSendAsInfo">Выберите другой аккаунт участника группы в меню отправителя. У каждого аккаунта свой черновик.</string>
++    <string name="InuRestoreSender">Вернуться после отправки</string>
++    <string name="InuRestoreSenderInfo">Вернуться к предыдущему аккаунту после подтверждения отправки в Telegram.</string>
++    <string name="InuOtherSender">Сменить аккаунт</string>
++    <string name="InuSenderUnavailable">Нельзя переключиться с этим ответом. Откройте группу с другого аккаунта и ответьте там.</string>
+ </resources>
+diff --git a/src/res/values-tr/strings_inu.xml b/src/res/values-tr/strings_inu.xml
+index df2f8c6..61fd2c3 100644
+--- a/src/res/values-tr/strings_inu.xml
++++ b/src/res/values-tr/strings_inu.xml
+@@ -2955,4 +2955,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">Saklanan silinmiş bir mesaja yanıt vermek onu alıntı olarak, iletmek ise kopya olarak gönderir.</string>
+     <string name="InuTranslateSheetSwitcher">Çevirmen seçici</string>
+     <string name="InuTranslateSheetSwitcherInfo">Çevirmeni seçmek için çeviri penceresinin başlığına dokunun. Kopyala düğmesi ekler.</string>
++    <string name="InuAccountSendAs">Başka hesapla gönder</string>
++    <string name="InuAccountSendAsInfo">Gönderen menüsünden grubun üyesi olan başka bir hesap seçin. Her hesabın taslağı ayrı tutulur.</string>
++    <string name="InuRestoreSender">Gönderdikten sonra geri dön</string>
++    <string name="InuRestoreSenderInfo">Telegram gönderimi onayladığında önceki hesaba geri dön.</string>
++    <string name="InuOtherSender">Hesabı değiştir</string>
++    <string name="InuSenderUnavailable">Bu yanıtla hesap değiştirilemez. Grubu diğer hesapla açıp oradan yanıtlayın.</string>
+ </resources>
+diff --git a/src/res/values-uk/strings_inu.xml b/src/res/values-uk/strings_inu.xml
+index ad10adb..259be9f 100644
+--- a/src/res/values-uk/strings_inu.xml
++++ b/src/res/values-uk/strings_inu.xml
+@@ -2988,4 +2988,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">Відповідь на збережене видалене повідомлення надсилає його цитатою, а пересилання надсилає копію.</string>
+     <string name="InuTranslateSheetSwitcher">Вибір перекладача</string>
+     <string name="InuTranslateSheetSwitcherInfo">Дотик по заголовку вікна перекладу дає вибрати перекладач. Додає кнопку «Копіювати».</string>
++    <string name="InuAccountSendAs">Надсилати з іншого акаунта</string>
++    <string name="InuAccountSendAsInfo">Виберіть у меню відправника інший акаунт учасника групи. Кожен акаунт має власну чернетку.</string>
++    <string name="InuRestoreSender">Повернутися після надсилання</string>
++    <string name="InuRestoreSenderInfo">Повернутися до попереднього акаунта після підтвердження надсилання в Telegram.</string>
++    <string name="InuOtherSender">Змінити акаунт</string>
++    <string name="InuSenderUnavailable">Неможливо перемкнутися з цією відповіддю. Відкрийте групу з іншого акаунта й дайте відповідь там.</string>
+ </resources>
+diff --git a/src/res/values-zh-rCN/strings_inu.xml b/src/res/values-zh-rCN/strings_inu.xml
+index 6347f48..05e8c47 100644
+--- a/src/res/values-zh-rCN/strings_inu.xml
++++ b/src/res/values-zh-rCN/strings_inu.xml
+@@ -2946,4 +2946,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">回复保留下来的已删除消息时以引用形式发送，转发时发送副本。</string>
+     <string name="InuTranslateSheetSwitcher">翻译引擎切换</string>
+     <string name="InuTranslateSheetSwitcherInfo">点按翻译窗口标题选择翻译引擎，并添加复制按钮。</string>
++    <string name="InuAccountSendAs">使用其他账号发送</string>
++    <string name="InuAccountSendAsInfo">在发送者菜单中选择已加入本群的其他账号。各账号单独保留草稿。</string>
++    <string name="InuRestoreSender">发送后返回</string>
++    <string name="InuRestoreSenderInfo">Telegram 确认发送后返回之前的账号。</string>
++    <string name="InuOtherSender">切换账号</string>
++    <string name="InuSenderUnavailable">无法在回复此消息时切换账号。请使用其他账号打开群组并回复。</string>
+ </resources>
+diff --git a/src/res/values/strings_inu.xml b/src/res/values/strings_inu.xml
+index 0003941..23fea44 100644
+--- a/src/res/values/strings_inu.xml
++++ b/src/res/values/strings_inu.xml
+@@ -2958,4 +2958,10 @@
+     <string name="InuQuoteDeletedRepliesInfo">Replying to a kept deleted message sends it as a quote, and forwarding it sends a copy.</string>
+     <string name="InuTranslateSheetSwitcher">Translator switcher</string>
+     <string name="InuTranslateSheetSwitcherInfo">Tap the title of the translation window to pick the translator. Adds a Copy button.</string>
++    <string name="InuAccountSendAs">Send with another account</string>
++    <string name="InuAccountSendAsInfo">Choose another account that belongs to this group in the sender menu. Each account keeps its own draft.</string>
++    <string name="InuRestoreSender">Return after sending</string>
++    <string name="InuRestoreSenderInfo">Go back to the previous account after Telegram confirms delivery.</string>
++    <string name="InuOtherSender">Switch account</string>
++    <string name="InuSenderUnavailable">Cannot switch with this reply. Open the group with the other account and reply there.</string>
+ </resources>
