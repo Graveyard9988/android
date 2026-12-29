@@ -234,11 +234,12 @@ class SearchMediaScan internal constructor(
                         schedule(waitMillis) {
                             send(bySender, onResult)
                         }
-                    } else if (optimized && error.code == 400 && (
-                            key.minDate != 0 || key.maxDate != 0 || requestSender != null &&
-                                (sender == null || requestFilter !is TLRPC.TL_inputMessagesFilterEmpty)
-                        )) {
-                        schedule { startSeparateFilters() }
+                    } else if (optimized && error.code == 400) {
+                        // entiny: a rejected sender can also fail the sender-only probe. Filter it locally instead.
+                        optimized = false
+                        combinedSender = null
+                        filterBySender = false
+                        schedule { send(false, ::acceptPage) }
                     } else {
                         loading = false
                         finished = true
