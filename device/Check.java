@@ -24,7 +24,7 @@ public class Check extends Instrumentation {
  Class<?> cls(String s)throws Exception{return cl.loadClass(s);}
  Object make(String n)throws Exception{return cls(L+n).getConstructor().newInstance();}
  Object get(Object o,String n)throws Exception{return (o instanceof Class?(Class)o:o.getClass()).getField(n).get(o);}
- Object hidden(Object o,String n)throws Exception{Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}
+ Object hidden(Object o,String n)throws Exception{Class<?> k=o.getClass(); Field f; while(true){try{f=k.getDeclaredField(n);break;}catch(NoSuchFieldException e){k=k.getSuperclass();if(k==null)throw e;}}f.setAccessible(true);return f.get(o);}
  void set(Object o,String n,Object value)throws Exception{o.getClass().getField(n).set(o,value);}
  Object invoke(Object o,String name,Object... p)throws Exception{
    Class<?> c=o instanceof Class?(Class)o:o.getClass();
@@ -54,14 +54,15 @@ public class Check extends Instrumentation {
     return val[0];
  }
  Object login(int a)throws Exception{
-    String phone="999662"+(1000+new java.security.SecureRandom().nextInt(9000));
+    String phone="999661"+(1000+new java.security.SecureRandom().nextInt(9000));
     Object req=make("TL_auth_sendCode");
     set(req,"api_id",get(cls(M+"BuildVars"),"APP_ID"));set(req,"api_hash",get(cls(M+"BuildVars"),"APP_HASH"));
     set(req,"phone_number",phone);set(req,"settings",make("TL_codeSettings"));
     Object code=rpc(a,req,true);
+    Object type=get(code,"type");log("Test DC response "+type.getClass().getSimpleName()+" length "+get(type,"length"));
     String hash=(String)get(code,"phone_code_hash");
     Object auth=make("TL_auth_signIn");set(auth,"phone_number",phone);set(auth,"phone_code_hash",hash);
-    set(auth,"flags",1);set(auth,"phone_code","22222");
+    set(auth,"flags",1);set(auth,"phone_code","11111");
     Object res=rpc(a,auth,true);
     require(res.getClass().getSimpleName().equals("TL_auth_authorizationSignUpRequired"),"test number already registered; no existing session used");
     Object signup=make("TL_auth_signUp");set(signup,"phone_number",phone);set(signup,"phone_code_hash",hash);
