@@ -111,7 +111,7 @@ public class Check extends Instrumentation {
     app=startActivitySync(launch);Thread.sleep(3500);
     ui(()->{Bundle args=new Bundle();args.putLong("chat_id",groupId);
        original=cls(U+"ChatActivity").getConstructor(Bundle.class).newInstance(args);
-       invoke(original,"setCurrentAccount",0);invoke(app,"presentFragment",original,false,true);return null;});
+       invoke(original,"setCurrentAccount",0);invoke(app,"presentFragment",original);return null;});
     Thread.sleep(2100);
     ui(()->{require(last()==original,"chat not active");flag("LINKED_CHATS",false);
        flag("MULTI_ACCOUNT_SEND_AS",false);require(menu(original)==null,"not opt in");

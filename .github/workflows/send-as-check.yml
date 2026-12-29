@@ -13,6 +13,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: sender-emulator-apk
+          run-id: 52632203334
+          github-token: ${{ github.token }}
       - run: |
           bash device/build.sh
           sudo chmod 666 /dev/kvm
