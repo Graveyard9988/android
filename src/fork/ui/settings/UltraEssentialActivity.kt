@@ -7,6 +7,7 @@ import desu.inugram.helpers.media.UltraLite
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
@@ -28,8 +29,11 @@ class UltraEssentialActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         val account = currentAccount
+        val user = UserConfig.getInstance(account).clientUserId
+        fun valid() = user != 0L && currentAccount == account && UserConfig.getInstance(account).clientUserId == user
         if (item.id == add) {
             DialogPicker.pick(this) { id ->
+                if (!valid()) return@pick
                 UltraLite.select(account, id, true)
                 listView?.adapter?.update(true)
             }
@@ -38,8 +42,10 @@ class UltraEssentialActivity : SettingsPageActivity() {
         val id = dialogs.getOrNull(item.id - 25000) ?: return
         val options = ItemOptions.makeOptions(this, view)
         options.add(R.drawable.msg_delete, LocaleController.getString(R.string.Remove)) {
-            UltraLite.select(account, id, false)
-            listView?.adapter?.update(true)
+            if (valid()) {
+                UltraLite.select(account, id, false)
+                listView?.adapter?.update(true)
+            }
         }
         options.show()
     }

@@ -17,6 +17,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 object UltraLite {
@@ -32,7 +33,7 @@ object UltraLite {
         val old = ids(account, "essential")
         val id = dialog.toString()
         prefs(account).edit().putStringSet(key(account, "essential"), if (add) old + id else old - id).apply()
-        if (add) resume(account)
+        if (add && dialog < 0 && pending(account, -dialog)) resume(account)
     }
 
     @JvmStatic fun mute(account: Int, dialog: Long) = enabled() && dialog != 0L && dialog != 777000L &&
@@ -49,7 +50,7 @@ object UltraLite {
     private val draining = BooleanArray(UserConfig.MAX_ACCOUNT_COUNT)
 
     @JvmStatic fun hold(account: Int, channel: Long): Boolean {
-        if (!mute(account, -channel)) return false
+        if (channel <= 0L || !enabled() || !UserConfig.isValidAccount(account) || !mute(account, -channel)) return false
         val waiting = ids(account, "waiting")
         val id = channel.toString()
         if (id !in waiting) prefs(account).edit().putStringSet(key(account, "waiting"), waiting + id).apply()
@@ -71,8 +72,8 @@ object UltraLite {
                 retry[account] = true
                 return@postRunnable
             }
-            val channels = ids(account, "waiting").mapNotNull { it.toLongOrNull() }.iterator()
             val user = UserConfig.getInstance(account).clientUserId
+            val channels = ids(account, "waiting").mapNotNull { it.toLongOrNull() }.iterator()
             val controller = MessagesController.getInstance(account)
             draining[account] = true
             fun next() {
@@ -106,7 +107,9 @@ object UltraLite {
         }
         if (!enabled()) {
             restore()
-            val paused = held.keys.toList()
+            val paused = held.mapNotNull { (receiver, keys) ->
+                receiver.takeIf { keys.any { key -> matches(receiver, key) } }
+            }
             presses.clear()
             held.clear()
             paused.forEach { if (it.parentView?.isShown == true) ImageLoader.getInstance().loadImageForImageReceiver(it) }
@@ -115,7 +118,11 @@ object UltraLite {
     }
 
     private val held = WeakHashMap<ImageReceiver, MutableSet<String>>()
-    private val presses = WeakHashMap<View, Pair<Float, Float>>()
+    private class Press(receiver: ImageReceiver, val key: String, val x: Float, val y: Float) {
+        val target = WeakReference(receiver)
+    }
+
+    private val presses = WeakHashMap<View, Press>()
 
     @JvmStatic fun picture(receiver: ImageReceiver, location: ImageLocation, key: String, parent: Any?): Boolean {
         if (!enabled() || receiver.isForceLoding || key.startsWith("q_")) return false
@@ -143,27 +150,43 @@ object UltraLite {
     private fun matches(receiver: ImageReceiver, key: String) =
         key == receiver.imageKey || key == receiver.thumbKey || key == receiver.mediaKey
 
+    private fun hit(root: View, receiver: ImageReceiver, event: MotionEvent, pos: IntArray, rect: Rect): Boolean {
+        val view = receiver.parentView ?: return false
+        if (!view.isShown || view.rootView !== root.rootView || !view.getGlobalVisibleRect(rect)) return false
+        view.rootView.getLocationOnScreen(pos)
+        if (!rect.contains(event.rawX.toInt() - pos[0], event.rawY.toInt() - pos[1])) return false
+        view.getLocationOnScreen(pos)
+        return receiver.isInsideImage(event.rawX - pos[0], event.rawY - pos[1])
+    }
+
     @JvmStatic fun touch(root: View, event: MotionEvent) {
         if (!enabled() || held.isEmpty()) return
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> presses[root] = event.rawX to event.rawY
-            MotionEvent.ACTION_MOVE -> {
-                val start = presses[root] ?: return
-                val slop = ViewConfiguration.get(root.context).scaledTouchSlop
-                if (kotlin.math.abs(start.first - event.rawX) > slop || kotlin.math.abs(start.second - event.rawY) > slop) presses.remove(root)
-            }
-            MotionEvent.ACTION_UP -> {
-                if (presses.remove(root) == null || event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()) return
+            MotionEvent.ACTION_DOWN -> {
+                presses.remove(root)
                 val pos = IntArray(2)
                 val rect = Rect()
-                val target = held.entries.firstOrNull { (receiver, keys) ->
-                    val view = receiver.parentView ?: return@firstOrNull false
-                    if (!view.isShown || view.rootView !== root.rootView || !view.getGlobalVisibleRect(rect)) return@firstOrNull false
-                    view.rootView.getLocationOnScreen(pos)
-                    if (!rect.contains(event.rawX.toInt() - pos[0], event.rawY.toInt() - pos[1])) return@firstOrNull false
-                    view.getLocationOnScreen(pos)
-                    receiver.isInsideImage(event.rawX - pos[0], event.rawY - pos[1]) && keys.any { matches(receiver, it) }
-                }?.key ?: return
+                for ((receiver, keys) in held) {
+                    val key = keys.firstOrNull { matches(receiver, it) } ?: continue
+                    if (!hit(root, receiver, event, pos, rect)) continue
+                    presses[root] = Press(receiver, key, event.rawX, event.rawY)
+                    break
+                }
+            }
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
+                val press = presses[root] ?: return
+                val slop = ViewConfiguration.get(root.context).scaledTouchSlop
+                val dx = press.x - event.rawX
+                val dy = press.y - event.rawY
+                if (dx * dx + dy * dy > slop * slop || event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()) {
+                    presses.remove(root)
+                    return
+                }
+                if (event.actionMasked != MotionEvent.ACTION_UP) return
+                presses.remove(root)
+                val target = press.target.get() ?: return
+                if (held[target]?.contains(press.key) != true || !matches(target, press.key)) return
+                if (!hit(root, target, event, IntArray(2), Rect())) return
                 held.remove(target)
                 val forced = target.isForceLoding
                 target.setForceLoading(true)

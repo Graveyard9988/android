@@ -4062,6 +4062,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T18:15:25+02:00"
 message = "Split the message menu into pop-up cards when enabled."
 
+[patches."network/ultra-lite.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-29T23:34:47+03:30"
+message = "Defer remote pictures, automatic downloads and background channel sync in Ultra Lite mode."
+
 [patches."notifications/keep-deleted-notifications.patch"]
 author = "Codex codex@openai.com"
 date = "2026-12-27T18:53:44+03:30"
@@ -4081,11 +4086,6 @@ message = "Give photos and videos sent as files a neutral name when anonymous fi
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:41+02:00"
 message = "Open unavailable chats and show the restriction reason in the profile when the toggle is on."
-
-[patches."network/ultra-lite.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-29T23:34:47+03:30"
-message = "Defer remote pictures, automatic downloads and background channel sync in Ultra Lite mode."
 
 [patches."profile/copy-username-handle.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
