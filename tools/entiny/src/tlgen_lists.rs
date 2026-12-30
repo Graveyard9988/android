@@ -10,7 +10,7 @@ use std::{
 
 pub struct Generated {
     pub id: i32,
-    pub class: String,
+    pub class: Option<String>,
     pub name: String,
     pub kind: char,
     pub gates: Vec<(String, String, u32)>,
@@ -29,6 +29,7 @@ struct Entry {
     single: bool,
     id: i32,
     renames: HashMap<String, String>,
+    upgrades: Vec<i32>,
 }
 
 const KEYWORDS: &str = "abstract assert boolean break byte case catch char class const continue default do double else \
@@ -71,6 +72,7 @@ fn entries(source: &str) -> Result<Vec<Entry>> {
     let head = Regex::new(r"^(?:open\s+)?(method|constructor)\s+((?:(?:deprecated|open)\s+)*)[\w.]+#([0-9a-f]+)")?;
     let block = Regex::new(r"^(type|enum)\s+[\w.]+\s*\{")?;
     let rename = Regex::new(r"^rename\s+(\w+)\s+(\w+)")?;
+    let upgrade = Regex::new(r"^upgrade\s+[\w.]+#([0-9a-f]+)")?;
     let mut out: Vec<Entry> = Vec::new();
     let mut depth = 0i32;
     let mut in_type = false;
@@ -98,6 +100,7 @@ fn entries(source: &str) -> Result<Vec<Entry>> {
                     single: !in_type,
                     id: u32::from_str_radix(&found[3], 16)? as i32,
                     renames: HashMap::new(),
+                    upgrades: Vec::new(),
                 });
             }
         } else if let Some(found) = rename.captures(line)
@@ -105,6 +108,11 @@ fn entries(source: &str) -> Result<Vec<Entry>> {
             && let Some(entry) = out.last_mut()
         {
             entry.renames.insert(found[1].to_owned(), found[2].to_owned());
+        } else if let Some(found) = upgrade.captures(line)
+            && open
+            && let Some(entry) = out.last_mut()
+        {
+            entry.upgrades.push(u32::from_str_radix(&found[1], 16)? as i32);
         }
         depth += line.matches('{').count() as i32 - line.matches('}').count() as i32;
     }
@@ -161,10 +169,20 @@ pub fn load(worktree: &Path) -> Result<Vec<Generated>> {
                     let field = entry.renames.get(name).cloned().unwrap_or_else(|| java(name));
                     Some((field, gate[1].to_owned(), gate[2].parse().ok()?))
                 })
-                .collect();
+                .collect::<Vec<_>>();
+            // entiny: an old id reads into a private subclass of this class, which serializes the current layout
+            for &id in &entry.upgrades {
+                out.push(Generated {
+                    id,
+                    class: None,
+                    name: found.name.clone(),
+                    kind,
+                    gates: gates.clone(),
+                });
+            }
             out.push(Generated {
                 id: entry.id,
-                class,
+                class: Some(class),
                 name: found.name.clone(),
                 kind,
                 gates,

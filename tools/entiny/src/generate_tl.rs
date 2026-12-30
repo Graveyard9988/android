@@ -1264,7 +1264,9 @@ fn render_table(
         }
     }
     for class in generated {
-        tokens.entry(class.id).or_default().push(format!("g:{}", class.class));
+        if let Some(name) = &class.class {
+            tokens.entry(class.id).or_default().push(format!("g:{name}"));
+        }
     }
     for (id, layout) in flag_table {
         for (name, (word, bit)) in layout {
