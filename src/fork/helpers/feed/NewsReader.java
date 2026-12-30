@@ -198,7 +198,7 @@ public final class NewsReader {
                 Toast.makeText(c, R.string.InuNewsFull, Toast.LENGTH_LONG).show();
                 return;
             }
-            org.telegram.tgnet.TLRPC.Chat chat = MessagesController.getInstance(a).getChat(-m.getDialogId());
+            org.telegram.tlgen.TLGen_Chat chat = MessagesController.getInstance(a).getChat(-m.getDialogId());
             String title = (chat == null ? channel(m) : chat.title) + " · " + new Date(1000L * m.messageOwner.date);
             posts.put(new JSONObject().put("id", id).put("title", title).put("body", body(m)));
             write(a, posts);
