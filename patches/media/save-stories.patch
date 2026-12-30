@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index d880077cc5..f5694410f2 100644
+index ab4f2fdc02..048bcb3e6b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 @@ -791,6 +791,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
@@ -43,9 +43,9 @@ index d880077cc5..f5694410f2 100644
                              return file;
                          }
                      }
-+                    if ((file = fileLoader.getPathToAttach(storyItem.media.getDocument(), true)).exists()) {
++                    if ((file = fileLoader.getPathToAttach(TLMessageMediaHelper.getDocument(storyItem.media), true)).exists()) {
 +                        return file;
 +                    }
-                     return fileLoader.getPathToAttach(storyItem.media.getDocument());
+                     return fileLoader.getPathToAttach(TLMessageMediaHelper.getDocument(storyItem.media));
                  } else if (storyItem.media != null && storyItem.media.photo != null) {
                      TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(storyItem.media.photo.sizes, Integer.MAX_VALUE);

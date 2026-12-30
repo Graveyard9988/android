@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java
-index 86e8f88d22..676b7713b9 100644
+index 4935eaf6fb..196dbbf320 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/AvatarSpan.java
 @@ -59,7 +59,7 @@ public class AvatarSpan extends ReplacementSpan {
@@ -12,18 +12,18 @@ index 86e8f88d22..676b7713b9 100644
             }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
-index 38e560ae30..57678e2717 100644
+index 00e49847c4..9e1d7c88af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
-@@ -43,6 +43,7 @@ import java.util.HashMap;
- class ChatMessageBotButtons {
+@@ -46,6 +46,7 @@ class ChatMessageBotButtons {
+     private static final int COMPACT_KEYBOARD_BOTTOM = 4;
  
      private final ChatMessageCell cell;
 +    private final org.telegram.ui.Components.AnimatedEmojiSpan.InvalidateHolder invalidateHolder;
  
      private Path path = new Path();
      private float[] radii = new float[8];
-@@ -54,6 +55,31 @@ class ChatMessageBotButtons {
+@@ -57,6 +58,31 @@ class ChatMessageBotButtons {
  
      ChatMessageBotButtons(ChatMessageCell cell) {
          this.cell = cell;
@@ -55,7 +55,7 @@ index 38e560ae30..57678e2717 100644
      }
  
      void layoutButtons(MessageObject messageObject, BotInlineKeyboard.Source inlineButtons, int separatorHeight, boolean drawAvatar) {
-@@ -101,6 +127,7 @@ class ChatMessageBotButtons {
+@@ -109,6 +135,7 @@ class ChatMessageBotButtons {
              oldByPosition = null;
          }
          buttonsByData.clear();
@@ -63,7 +63,7 @@ index 38e560ae30..57678e2717 100644
          if (inlineButtons != null) {
              int separatorsHeight = 0;
              for (int row = 0; row < rows; row++) {
-@@ -126,7 +153,9 @@ class ChatMessageBotButtons {
+@@ -134,7 +161,9 @@ class ChatMessageBotButtons {
                      final int iconRes = inlineButton.getIconRes();
                      if (emojiId != 0) {
                          botButton.animatedEmojiDrawable = new AnimatedEmojiDrawable(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell.currentAccount, emojiId);
@@ -75,10 +75,10 @@ index 38e560ae30..57678e2717 100644
                      } else if (iconRes != 0) {
                          botButton.iconDrawable = cell.getResources().getDrawable(iconRes);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index a199883233..3df3b93992 100644
+index d10bf62aed..d77299280d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -5979,6 +5979,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6605,6 +6605,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              getDelegate().getTextSelectionHelper().onChatMessageCellDetached(this);
          }
  
@@ -88,7 +88,7 @@ index a199883233..3df3b93992 100644
          transitionParams.onDetach();
          if (MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
              Theme.getCurrentAudiVisualizerDrawable().setParentView(null);
-@@ -6126,6 +6129,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6752,6 +6755,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (groupMedia != null) {
              groupMedia.onAttachedToWindow();
          }
@@ -99,10 +99,10 @@ index a199883233..3df3b93992 100644
  
          if (currentMessageObject != null && currentMessageObject.type == MessageObject.TYPE_EXTENDED_MEDIA_PREVIEW && unlockLayout != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
-index c06184f02e..8da1f95121 100644
+index b21d909f6e..a1cfa428b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
-@@ -911,6 +911,12 @@ public class ChatMessageTransitionParams {
+@@ -918,6 +918,12 @@ public class ChatMessageTransitionParams {
  
      public void onDetach() {
          wasDraw = false;
@@ -115,7 +115,7 @@ index c06184f02e..8da1f95121 100644
      }
  
      public void resetAnimation() {
-@@ -960,6 +966,8 @@ public class ChatMessageTransitionParams {
+@@ -968,6 +974,8 @@ public class ChatMessageTransitionParams {
          animateOutCaptionLayout = null;
          AnimatedEmojiSpan.release(cell, animateOutAnimateEmoji);
          animateOutAnimateEmoji = null;
@@ -124,7 +124,7 @@ index c06184f02e..8da1f95121 100644
          moveCaption = false;
          animateDrawingTimeAlpha = false;
          transitionBotButtons.clear();
-@@ -1010,6 +1018,7 @@ public class ChatMessageTransitionParams {
+@@ -1018,6 +1026,7 @@ public class ChatMessageTransitionParams {
          cell.reactionsLayoutInBubble.resetAnimation();
          animateTitleLayout = null;
          AnimatedEmojiSpan.release(cell, animateTitleLayoutEmoji);
@@ -133,10 +133,10 @@ index c06184f02e..8da1f95121 100644
  
      public boolean supportChangeAnimation() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 9ce27607ce..54ffe2631a 100644
+index 869d51f991..49aa2d13b1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -6649,12 +6649,23 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6693,12 +6693,23 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              }
          }
  
@@ -151,7 +151,7 @@ index 9ce27607ce..54ffe2631a 100644
 +            }
 +        }
 +
-         private void formatTopicsNames(int currentAccount, MessageObject message, TLRPC.Chat chat) {
+         private void formatTopicsNames(int currentAccount, MessageObject message, TLGen_Chat chat) {
              int messageId = message == null || chat == null ? 0 : message.getId();
              if (lastMessageId == messageId && !isLoadingState) {
                  return;

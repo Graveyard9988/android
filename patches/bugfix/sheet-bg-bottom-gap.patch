@@ -11,10 +11,10 @@ index 27ae1260d8..3438732855 100644
                  if (fullHeight) {
                      if (top + backgroundPaddingTop < AndroidUtilities.statusBarHeight * 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
-index f7812f1e8a..a36b52be00 100644
+index e740525177..de1dcf5c22 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
-@@ -442,7 +442,6 @@ public class PhonebookShareAlert extends BottomSheet {
+@@ -443,7 +443,6 @@ public class PhonebookShareAlert extends BottomSheet {
  
                  if (Build.VERSION.SDK_INT >= 21) {
                      top += AndroidUtilities.statusBarHeight;

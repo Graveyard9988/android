@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 461caa892b..26638cd4f6 100644
+index 1e06a57f99..7ee629f32c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4505,6 +4505,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4497,6 +4497,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          desu.inugram.helpers.chat.CalculatorHelper.apply(sendMessageParams);
@@ -10,20 +10,20 @@ index 461caa892b..26638cd4f6 100644
          String message = sendMessageParams.message;
          sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
          String caption = sendMessageParams.caption;
-@@ -12574,6 +12575,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
-         public ChatActivity.ReplyQuote replyQuote;
-         public SendMessageChatArguments sendMessageChatArguments;
-         public boolean invert_media;
+@@ -12581,6 +12582,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         /** the caption is the media's transcription (voice / round video), with its word timestamps if known */
+         public boolean transcribed;
+         public ArrayList<TLGen_TranscriptionTimestamp> transcription_timestamps;
 +        public boolean inu_mergeTyped;
 +        public long inu_mergeTopic;
          @Deprecated // use SendMessageChatArguments
          public String quick_reply_shortcut;
          @Deprecated // use SendMessageChatArguments
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 339150bd60..38ad0f8ecd 100644
+index 4a05259b08..e8e7942e3f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7892,6 +7892,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8282,6 +8282,14 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
              });
          }
@@ -38,7 +38,7 @@ index 339150bd60..38ad0f8ecd 100644
          desu.inugram.helpers.chat.ChatInputMenuHelper.addPreviewTranslateItem(this, options);
          options.setupSelectors();
          if (sendWhenOnlineButton != null) {
-@@ -12660,6 +12668,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13252,6 +13260,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      setWebPage(null, true);
                      parentFragment.fallbackFieldPanel();
                  }

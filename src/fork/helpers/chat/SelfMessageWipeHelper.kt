@@ -15,6 +15,7 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
 import java.lang.ref.WeakReference
+import org.telegram.tlgen.*
 
 object SelfMessageWipeHelper {
 
@@ -30,10 +31,10 @@ object SelfMessageWipeHelper {
         return scopeForDialog(dialogId, chatForDialog(account, dialogId))
     }
 
-    private fun chatForDialog(account: Int, dialogId: Long): TLRPC.Chat? =
+    private fun chatForDialog(account: Int, dialogId: Long): TLGen_Chat? =
         if (dialogId < 0L) MessagesController.getInstance(account).getChat(-dialogId) else null
 
-    private fun scopeForDialog(dialogId: Long, chat: TLRPC.Chat?): Scope? = when {
+    private fun scopeForDialog(dialogId: Long, chat: TLGen_Chat?): Scope? = when {
         dialogId > 0L -> Scope.CHAT
         chat == null -> null
         !ChatObject.isChannelAndNotMegaGroup(chat) -> Scope.CHAT
@@ -72,7 +73,7 @@ object SelfMessageWipeHelper {
         fun isCurrent(): Boolean = InuHooks.isCurrentSlot(account, generation) &&
             UserConfig.getInstance(account).clientUserId == selfId
 
-        fun accepts(chat: TLRPC.Chat?): Boolean = scopeForDialog(dialogId, chat) == scope
+        fun accepts(chat: TLGen_Chat?): Boolean = scopeForDialog(dialogId, chat) == scope
     }
 
     private fun searchNextPage(
@@ -80,7 +81,7 @@ object SelfMessageWipeHelper {
     ) {
         MessageSearchPager.searchPage(
             target.account, target.dialogId, offsetId, PAGE_SIZE, "SelfMessageWipeHelper",
-            configure = { it.from_id = TLRPC.TL_inputPeerSelf() },
+            configure = { it.from_id = TLGen_InputPeer_inputPeerSelf() },
             onEnd = { if (target.isCurrent() && !target.broadcast) finish(fragmentRef, count) },
         ) { response ->
             if (!target.isCurrent()) return@searchPage
@@ -91,7 +92,7 @@ object SelfMessageWipeHelper {
             for (message in response.messages) {
                 if (message.id <= 0 || offsetId != 0 && message.id >= offsetId) continue
                 if (minId == 0 || message.id < minId) minId = message.id
-                if (message is TLRPC.TL_messageEmpty || message.action is TLRPC.TL_messageActionHistoryClear) continue
+                if (message is TLRPC.TL_messageEmpty || message.action is TLGen_MessageAction_messageActionHistoryClear) continue
                 if (target.broadcast && !canDeleteOwnPost(message, target, chat)) continue
                 ids.add(message.id)
             }
@@ -116,10 +117,10 @@ object SelfMessageWipeHelper {
         }
     }
 
-    private fun canDeleteOwnPost(message: TLRPC.Message, target: Target, chat: TLRPC.Chat?): Boolean =
+    private fun canDeleteOwnPost(message: TLRPC.Message, target: Target, chat: TLGen_Chat?): Boolean =
         message.post && message.action == null &&
-            (message.peer_id as? TLRPC.TL_peerChannel)?.channel_id == -target.dialogId &&
-            (message.from_id as? TLRPC.TL_peerUser)?.user_id == target.selfId &&
+            (message.peer_id as? TLGen_Peer_peerChannel)?.channel_id == -target.dialogId &&
+            (message.from_id as? TLGen_Peer_peerUser)?.user_id == target.selfId &&
             MessageObject.canDeleteMessage(target.account, false, message, chat)
 
     private fun finish(fragmentRef: WeakReference<BaseFragment>, count: Int) {

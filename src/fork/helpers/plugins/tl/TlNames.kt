@@ -1,12 +1,13 @@
 package desu.inugram.helpers.plugins.tl
 
 import desu.inugram.core.plugins.TlTables
+import org.telegram.tlgen.*
 
 /**
  * [TlTables.Table.nameOverrides] supplies schema names where stock's java names differ; a legacy
  * variant sharing a schema name keeps its derived name. In derivation, `foo_` is a namespace only if
  * `foo` is known (`TL_user_old` is not `user.old`), and containers are unreliable:
- * `TL_stars.transferStarGift` belongs to `payments`.
+ * `TLMethod_payments_transferStarGift` belongs to `payments`.
  */
 object TlNames {
     private val LAYER_SUFFIX = Regex("_layer\\d+$")

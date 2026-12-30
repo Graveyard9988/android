@@ -4,7 +4,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 internal object MessageSearchPager {
 
@@ -14,9 +14,9 @@ internal object MessageSearchPager {
         offsetId: Int,
         limit: Int,
         logTag: String,
-        configure: (TLRPC.TL_messages_search) -> Unit,
+        configure: (TLMethod_messages_search) -> Unit,
         onEnd: () -> Unit,
-        onPage: (TLRPC.messages_Messages) -> Unit,
+        onPage: (TLGen_messages_Messages) -> Unit,
     ) {
         val controller = MessagesController.getInstance(account)
         val peer = controller.getInputPeer(dialogId)
@@ -24,16 +24,16 @@ internal object MessageSearchPager {
             onEnd()
             return
         }
-        val req = TLRPC.TL_messages_search()
+        val req = TLMethod_messages_search()
         req.peer = peer
         req.q = ""
-        req.filter = TLRPC.TL_inputMessagesFilterEmpty()
+        req.filter = TLGen_MessagesFilter_inputMessagesFilterEmpty()
         req.offset_id = offsetId
         req.limit = limit
         configure(req)
         ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
-                if (error != null || response !is TLRPC.messages_Messages) {
+                if (error != null || response !is TLGen_messages_Messages) {
                     FileLog.e("$logTag: search failed for $dialogId: ${error?.text}")
                     onEnd()
                     return@runOnUIThread

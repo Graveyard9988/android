@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index ffcb866247..9ce27607ce 100644
+index 9711ebc6d6..869d51f991 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -280,6 +280,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -282,6 +282,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      private boolean visibleOnScreen = true;
      private boolean updateLayout;
      private int inu_previewRev;
@@ -10,7 +10,7 @@ index ffcb866247..9ce27607ce 100644
      private boolean wasDrawnOnline;
  
      public void setMoving(boolean moving) {
-@@ -1034,6 +1035,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -1038,6 +1039,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          attachedToWindow = false;
          reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
          avatarImage.onDetachedFromWindow();
@@ -18,7 +18,7 @@ index ffcb866247..9ce27607ce 100644
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onDetachedFromWindow();
          }
-@@ -1068,6 +1070,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -1072,6 +1074,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      protected void onAttachedToWindow() {
          super.onAttachedToWindow();
          avatarImage.onAttachedToWindow();
@@ -26,7 +26,7 @@ index ffcb866247..9ce27607ce 100644
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onAttachedToWindow();
          }
-@@ -2834,6 +2837,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2844,6 +2847,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
              buttonTop -= dp(isForumCell() ? 10 : 12);
          }
@@ -34,7 +34,7 @@ index ffcb866247..9ce27607ce 100644
          if (isForumCell()) {
              messageTop = dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? 34 : 39);
              for (int i = 0; i < thumbImage.length; ++i) {
-@@ -2848,7 +2852,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2858,7 +2862,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          messageNameString = s;
                      }
                  }
@@ -45,7 +45,7 @@ index ffcb866247..9ce27607ce 100644
              } catch (Exception e) {
                  FileLog.e(e);
              }
-@@ -2921,6 +2927,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2931,6 +2937,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  }
              }
              if (message != null) messageString = desu.inugram.helpers.dialogs.DialogPreviewHelper.spoil(messageString);
@@ -53,7 +53,7 @@ index ffcb866247..9ce27607ce 100644
              if ((useForceThreeLines || SharedConfig.useThreeLinesLayout) && !hasTags() && currentDialogFolderId != 0 && currentDialogFolderDialogsCount > 1) {
                  messageStringFinal = messageNameString;
                  messageNameString = null;
-@@ -4414,6 +4421,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4424,6 +4431,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  canvas.save();
                  canvas.translate(messageNameLeft, messageNameTop);
                  try {
@@ -66,7 +66,7 @@ index ffcb866247..9ce27607ce 100644
                      messageNameLayout.draw(canvas);
                      AnimatedEmojiSpan.drawAnimatedEmojis(canvas, messageNameLayout, animatedEmojiStack2, -.075f, null, 0, 0, 0, 1f, getAdaptiveEmojiColorFilter(1, messageNameLayout.getPaint().getColor()));
                  } catch (Exception e) {
-@@ -4445,6 +4458,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4455,6 +4468,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  if (updateHelper.typingProgres != 1f) {
                      canvas.save();
                      canvas.translate(messageLeft, top);

@@ -30,6 +30,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -491,8 +492,8 @@ class ArchiveCacheActivity(
             }
             val drawable = AvatarDrawable()
             when (peer) {
-                is org.telegram.tgnet.TLRPC.User -> drawable.setInfo(peer)
-                is org.telegram.tgnet.TLRPC.Chat -> drawable.setInfo(peer)
+                is TLGen_User -> drawable.setInfo(peer)
+                is TLGen_Chat -> drawable.setInfo(peer)
                 else -> drawable.setInfo(stat.dialogId, dialogTitle(stat.dialogId), null)
             }
             avatar.setForUserOrChat(peer, drawable)

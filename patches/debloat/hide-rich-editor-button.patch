@@ -1,13 +1,13 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index d73ddf0fae..9381e5df55 100644
+index 4d218d65fe..5a8452d925 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8945,7 +8945,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9337,7 +9337,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
      private void showRichButton(boolean show_) {
          final boolean dictating = dictation != null && dictation.isActive(); // [DICTATION] no expand button during voice-to-text
--        final boolean show = !dictating && (richDraftActive || show_) && parentFragment != null && !parentFragment.isSecretChat() && editingMessageObject == null && MessagesController.getInstance(currentAccount).richEditorAvailable();
-+        final boolean show = !dictating && (richDraftActive || show_) && parentFragment != null && !parentFragment.isSecretChat() && editingMessageObject == null && MessagesController.getInstance(currentAccount).richEditorAvailable() && !desu.inugram.InuConfig.HIDE_RICH_EDITOR_BUTTON.getValue();
+-        final boolean show = !dictating && (richDraftActive || show_) && parentFragment != null && !parentFragment.isSecretChat() && editingMessageObject == null && MessagesController.getInstance(currentAccount).richEditorAvailable()
++        final boolean show = !dictating && (richDraftActive || show_) && parentFragment != null && !parentFragment.isSecretChat() && editingMessageObject == null && MessagesController.getInstance(currentAccount).richEditorAvailable() && !desu.inugram.InuConfig.HIDE_RICH_EDITOR_BUTTON.getValue()
+             && !isAgentModelBarShown(); // [AGENT-MODEL]
  
          if (shownRichButton == show) return;
-         shownRichButton = show;

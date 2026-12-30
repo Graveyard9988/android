@@ -7,22 +7,17 @@ import org.json.JSONObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_account
-import org.telegram.tgnet.tl.TL_aicompose
 import org.telegram.tgnet.tl.TL_bots
 import org.telegram.tgnet.tl.TL_chatlists
-import org.telegram.tgnet.tl.TL_communities
 import org.telegram.tgnet.tl.TL_ephemeral
-import org.telegram.tgnet.tl.TL_forum
-import org.telegram.tgnet.tl.TL_fragment
 import org.telegram.tgnet.tl.TL_iv
 import org.telegram.tgnet.tl.TL_keyboard
-import org.telegram.tgnet.tl.TL_payments
 import org.telegram.tgnet.tl.TL_phone
 import org.telegram.tgnet.tl.TL_stars
 import org.telegram.tgnet.tl.TL_stats
 import org.telegram.tgnet.tl.TL_stories
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.tgnet.tl.legacy.TL_legacy_message
+import org.telegram.tlgen.*
 
 /**
  * Rules mirrored in `engine/inugram/types/common.d.ts`: `flags`/`flags2` are neither exposed nor accepted, cleared
@@ -34,24 +29,19 @@ object TlReflect {
     // fields inherited from TLObject that are runtime bookkeeping, not TL wire data
     private val EXCLUDED_FIELD_NAMES = setOf("networkType", "disableFree")
 
+    // entiny: org.telegram.tlgen classes are not indexed yet, see TODO.md
     private val containerClasses: List<Class<*>> = listOf(
         TLRPC::class.java,
         TL_account::class.java,
-        TL_aicompose::class.java,
         TL_bots::class.java,
         TL_chatlists::class.java,
-        TL_communities::class.java,
         TL_ephemeral::class.java,
-        TL_forum::class.java,
-        TL_fragment::class.java,
         TL_iv::class.java,
         TL_keyboard::class.java,
-        TL_payments::class.java,
         TL_phone::class.java,
         TL_stars::class.java,
         TL_stats::class.java,
         TL_stories::class.java,
-        TL_update::class.java,
         TL_legacy_message::class.java,
     )
 
@@ -111,7 +101,7 @@ object TlReflect {
                 hiddenInTakeover = TlFilter.hidesTakeoverField(cls, name),
                 sealedInTakeover = TlFilter.decidesRedaction(cls, name),
                 redactedInTakeover = TlFilter.canRedactField(cls, name),
-                isDraft = field.type == TLRPC.DraftMessage::class.java,
+                isDraft = field.type == TLGen_DraftMessage::class.java,
                 isInt53 = TlInt53.isInt53(cls, name) && carriesLong(field),
             )
         }

@@ -8,7 +8,7 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesController.DialogFilter
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.Components.FilterTabsView
 import org.telegram.ui.DialogsActivity
 
@@ -57,7 +57,7 @@ class FolderGroupFilter(val group: FolderGroups.Group, val children: List<Dialog
         indexedAccount = account
     }
 
-    override fun includesDialog(accountInstance: AccountInstance, dialogId: Long, d: TLRPC.Dialog, ignoreRead: Boolean): Boolean {
+    override fun includesDialog(accountInstance: AccountInstance, dialogId: Long, d: TLGen_Dialog, ignoreRead: Boolean): Boolean {
         val indexed = indexedAccount == accountInstance.currentAccount
         val match = if (indexed) explicit[dialogId] else null
         if (match != null && !match.locked && match.includesDialog(accountInstance, dialogId, d, ignoreRead)) return true
@@ -69,7 +69,7 @@ class FolderGroupFilter(val group: FolderGroups.Group, val children: List<Dialog
         return false
     }
 
-    override fun alwaysShow(currentAccount: Int, dialog: TLRPC.Dialog?): Boolean {
+    override fun alwaysShow(currentAccount: Int, dialog: TLGen_Dialog?): Boolean {
         if (dialog == null) return false
         val account = AccountInstance.getInstance(currentAccount)
         val did = account.messagesController.getUnreadListDialogId(dialog)
@@ -138,9 +138,9 @@ class FolderGroupTabs private constructor(
         }
         for (i in dialogs.indices) {
             val dialog = dialogs[i]
-            if (dialog !is TLRPC.TL_dialog && dialog !is TLRPC.TL_dialogCommunity) continue
+            if (dialog !is TLGen_Dialog_dialog && dialog !is TLGen_Dialog_dialogCommunity) continue
             if (!controller.isDialogUnreadForList(dialog)) continue
-            if (dialog is TLRPC.TL_dialogCommunity && controller.getChat(-dialog.id)?.collapsed_in_dialogs == false) continue
+            if (dialog is TLGen_Dialog_dialogCommunity && controller.getChat(-dialog.id)?.collapsed_in_dialogs == false) continue
             val did = controller.getUnreadListDialogId(dialog)
             if (FolderHelper.shouldExcludeFromCounter(account, dialog.id, if (did > 0) controller.getUser(did) else null)) continue
             for (j in groups.indices) {

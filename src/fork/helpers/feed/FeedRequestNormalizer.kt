@@ -3,9 +3,7 @@ package desu.inugram.helpers.feed
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_iv
-import org.telegram.tgnet.tl.TL_stars
+import org.telegram.tlgen.*
 
 object FeedRequestNormalizer {
 
@@ -16,76 +14,76 @@ object FeedRequestNormalizer {
         if (controller == null || controller.hasNoSyntheticIds()) return request
 
         when (request) {
-            is TLRPC.TL_messages_sendReaction -> {
+            is TLMethod_messages_sendReaction -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
             }
-            is TLRPC.TL_messages_sendPaidReaction -> {
+            is TLMethod_messages_sendPaidReaction -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
             }
-            is TLRPC.TL_messages_sendVote -> {
+            is TLMethod_messages_sendVote -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
             }
-            is TLRPC.TL_messages_getPollResults -> {
+            is TLMethod_messages_getPollResults -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
             }
-            is TLRPC.TL_messages_getDiscussionMessage -> {
+            is TLMethod_messages_getDiscussionMessage -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
             }
-            is TLRPC.TL_messages_transcribeAudio -> {
+            is TLMethod_messages_transcribeAudio -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.msg_id)
                 if (r.peer != null) request.peer = r.peer
                 request.msg_id = r.id
             }
-            is TL_iv.getRichMessage -> {
+            is TLMethod_messages_getRichMessage -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.id)
                 if (r.peer != null) request.peer = r.peer
                 request.id = r.id
             }
-            is TLRPC.TL_messages_summarizeText -> {
+            is TLMethod_messages_summarizeText -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.id)
                 if (r.peer != null) request.peer = r.peer
                 request.id = r.id
             }
-            is TLRPC.TL_messages_reportReaction -> {
+            is TLMethod_messages_reportReaction -> {
                 val r = resolveSingle(currentAccount, controller, request.peer, request.id)
                 if (r.peer != null) request.peer = r.peer
                 request.id = r.id
             }
-            is TLRPC.TL_messages_getMessagesViews -> {
+            is TLMethod_messages_getMessagesViews -> {
                 resolveList(currentAccount, controller, request.peer, request.id)?.let { request.peer = it }
             }
-            is TLRPC.TL_messages_getMessagesReactions -> {
+            is TLMethod_messages_getMessagesReactions -> {
                 resolveList(currentAccount, controller, request.peer, request.id)?.let { request.peer = it }
             }
-            is TLRPC.TL_messages_getExtendedMedia -> {
+            is TLMethod_messages_getExtendedMedia -> {
                 resolveList(currentAccount, controller, request.peer, request.id)?.let { request.peer = it }
             }
-            is TLRPC.TL_messages_translateText -> {
+            is TLMethod_messages_translateText -> {
                 resolveList(currentAccount, controller, request.peer, request.id)?.let { request.peer = it }
             }
-            is TLRPC.TL_messages_report -> {
+            is TLMethod_messages_report -> {
                 resolveList(currentAccount, controller, request.peer, request.id)?.let { request.peer = it }
             }
-            is TLRPC.TL_messages_forwardMessages -> {
+            is TLMethod_messages_forwardMessages -> {
                 resolveList(currentAccount, controller, request.from_peer, request.id)?.let { request.from_peer = it }
             }
-            is TLRPC.TL_messages_readMessageContents -> {
+            is TLMethod_messages_readMessageContents -> {
                 resolveIdListOnly(controller, request.id)
             }
-            is TLRPC.TL_channels_readMessageContents -> {
+            is TLMethod_channels_readMessageContents -> {
                 resolveChannelList(currentAccount, controller, request.channel, request.id)?.let { request.channel = it }
             }
-            is TLRPC.TL_channels_exportMessageLink -> {
+            is TLMethod_channels_exportMessageLink -> {
                 val currentDialogId = channelDialogId(request.channel)
                 val resolvedDialogId = if (currentDialogId != 0L) currentDialogId else controller.resolveRealDialogId(request.id)
                 if (resolvedDialogId != 0L) {
@@ -96,18 +94,18 @@ object FeedRequestNormalizer {
                     request.id = controller.resolveRealMessageId(resolvedDialogId, request.id)
                 }
             }
-            is TLRPC.TL_payments_getPaymentForm -> normalizeInvoice(currentAccount, controller, request.invoice)
-            is TL_stars.TL_payments_sendStarsForm -> normalizeInvoice(currentAccount, controller, request.invoice)
+            is TLMethod_payments_getPaymentForm -> normalizeInvoice(currentAccount, controller, request.invoice)
+            is TLMethod_payments_sendStarsForm -> normalizeInvoice(currentAccount, controller, request.invoice)
         }
         return request
     }
 
-    private class SingleResult(val peer: TLRPC.InputPeer?, val id: Int)
+    private class SingleResult(val peer: TLGen_InputPeer?, val id: Int)
 
     private fun resolveSingle(
         currentAccount: Int,
         controller: FeedController,
-        peer: TLRPC.InputPeer?,
+        peer: TLGen_InputPeer?,
         id: Int,
     ): SingleResult {
         val currentDialogId = peerDialogId(peer)
@@ -120,9 +118,9 @@ object FeedRequestNormalizer {
     private fun resolveList(
         currentAccount: Int,
         controller: FeedController,
-        peer: TLRPC.InputPeer?,
+        peer: TLGen_InputPeer?,
         ids: ArrayList<Int>?,
-    ): TLRPC.InputPeer? {
+    ): TLGen_InputPeer? {
         if (ids == null || ids.isEmpty()) return null
         val currentDialogId = peerDialogId(peer)
         var resolvedDialogId = currentDialogId
@@ -158,9 +156,9 @@ object FeedRequestNormalizer {
     private fun resolveChannelList(
         currentAccount: Int,
         controller: FeedController,
-        channel: TLRPC.InputChannel?,
+        channel: TLGen_InputChannel?,
         ids: ArrayList<Int>?,
-    ): TLRPC.InputChannel? {
+    ): TLGen_InputChannel? {
         if (ids == null || ids.isEmpty()) return null
         val currentDialogId = channelDialogId(channel)
         var resolvedDialogId = currentDialogId
@@ -184,16 +182,16 @@ object FeedRequestNormalizer {
         return MessagesController.getInputChannel(chat)
     }
 
-    private fun normalizeInvoice(currentAccount: Int, controller: FeedController, invoice: TLRPC.InputInvoice?) {
-        if (invoice !is TLRPC.TL_inputInvoiceMessage) return
+    private fun normalizeInvoice(currentAccount: Int, controller: FeedController, invoice: TLGen_InputInvoice?) {
+        if (invoice !is TLGen_InputInvoice_inputInvoiceMessage) return
         val r = resolveSingle(currentAccount, controller, invoice.peer, invoice.msg_id)
         if (r.peer != null) invoice.peer = r.peer
         invoice.msg_id = r.id
     }
 
-    private fun peerDialogId(peer: TLRPC.InputPeer?): Long =
-        if (peer == null || peer is TLRPC.TL_inputPeerEmpty) 0L else DialogObject.getPeerDialogId(peer)
+    private fun peerDialogId(peer: TLGen_InputPeer?): Long =
+        if (peer == null || peer is TLGen_InputPeer_inputPeerEmpty) 0L else DialogObject.getPeerDialogId(peer)
 
-    private fun channelDialogId(channel: TLRPC.InputChannel?): Long =
+    private fun channelDialogId(channel: TLGen_InputChannel?): Long =
         if (channel == null || channel.channel_id == 0L) 0L else -channel.channel_id
 }

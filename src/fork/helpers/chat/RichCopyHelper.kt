@@ -19,9 +19,11 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.RequestDelegate
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.Theme
@@ -114,7 +116,7 @@ object RichCopyHelper {
     @JvmStatic
     fun sendEdited(
         account: Int,
-        edited: TL_iv.RichMessage,
+        edited: TLGen_RichMessage,
         source: MessageObject,
         peer: Long,
         replyTop: MessageObject?,
@@ -149,18 +151,18 @@ object RichCopyHelper {
         return true
     }
 
-    private fun replyTo(account: Int, threadMsg: MessageObject?, mono: Long): TLRPC.InputReplyTo? {
+    private fun replyTo(account: Int, threadMsg: MessageObject?, mono: Long): TLGen_InputReplyTo? {
         val controller = MessagesController.getInstance(account)
         if (mono != 0L) {
             val monoPeer = controller.getInputPeer(mono)
             if (threadMsg != null) {
-                return TLRPC.TL_inputReplyToMessage().apply {
+                return TLGen_InputReplyTo_inputReplyToMessage().apply {
                     reply_to_msg_id = threadMsg.id
                     monoforum_peer_id = monoPeer
                     flags = flags or 32
                 }
             }
-            return TLRPC.TL_inputReplyToMonoForum().apply { monoforum_peer_id = monoPeer }
+            return TLGen_InputReplyTo_inputReplyToMonoForum().apply { monoforum_peer_id = monoPeer }
         }
         return threadMsg?.let { SendMessagesHelper.getInstance(account).createReplyInput(it.id) }
     }
@@ -168,7 +170,7 @@ object RichCopyHelper {
     @JvmStatic
     fun sendRichCopy(
         account: Int,
-        rich: TL_iv.RichMessage?,
+        rich: TLGen_RichMessage?,
         source: MessageObject,
         peer: Long,
         replyTop: MessageObject?,
@@ -182,7 +184,7 @@ object RichCopyHelper {
     }
 
     internal fun prepareRichCopy(
-        account: Int, rich: TL_iv.RichMessage?, source: MessageObject, peer: Long, replyTop: MessageObject?,
+        account: Int, rich: TLGen_RichMessage?, source: MessageObject, peer: Long, replyTop: MessageObject?,
         notify: Boolean, scheduleDate: Int, mono: Long, repeat: Int, stars: Long,
     ): Runnable? {
         if (rich == null) return null
@@ -232,7 +234,7 @@ object RichCopyHelper {
     @JvmStatic
     fun sendRichAsText(
         account: Int,
-        rich: TL_iv.RichMessage?,
+        rich: TLGen_RichMessage?,
         mediaSource: MessageObject,
         peer: Long,
         replyTop: MessageObject?,
@@ -244,7 +246,7 @@ object RichCopyHelper {
     }
 
     internal fun prepareText(
-        account: Int, rich: TL_iv.RichMessage?, mediaSource: MessageObject, peer: Long, replyTop: MessageObject?,
+        account: Int, rich: TLGen_RichMessage?, mediaSource: MessageObject, peer: Long, replyTop: MessageObject?,
         notify: Boolean, scheduleDate: Int, mono: Long, repeat: Int, stars: Long,
     ): Runnable? {
         val text = RichMessageConvert.toCharSequence(rich)
@@ -277,7 +279,7 @@ object RichCopyHelper {
     }
 
     private fun prepareMedia(
-        account: Int, rich: TL_iv.RichMessage?, source: MessageObject, peer: Long, replyTop: MessageObject?,
+        account: Int, rich: TLGen_RichMessage?, source: MessageObject, peer: Long, replyTop: MessageObject?,
         notify: Boolean, scheduleDate: Int, mono: Long, repeat: Int, stars: Long,
     ): Runnable? {
         val media = collectRichMedia(rich)
@@ -286,7 +288,7 @@ object RichCopyHelper {
         val helper = SendMessagesHelper.getInstance(account)
         val refresh = ArrayList<TLObject>()
         val reply = replyTo(account, replyTop, mono)
-        val request: TLObject = if (media.size == 1) {
+        val request: TLMethod<*> = if (media.size == 1) {
             TLRPC.TL_messages_sendMedia().also {
                 it.peer = inputPeer
                 if (repeat > 0) {
@@ -311,11 +313,11 @@ object RichCopyHelper {
                 }
             }
         } else {
-            TLRPC.TL_messages_sendMultiMedia().also {
+            TLMethod_messages_sendMultiMedia().also {
                 it.peer = inputPeer
                 it.silent = !notify
                 for (item in media) {
-                    it.multi_media.add(TLRPC.TL_inputSingleMedia().also { single ->
+                    it.multi_media.add(TLGen_InputSingleMedia().also { single ->
                         single.media = toInputMedia(item, refresh)
                         single.random_id = helper.nextRandomId
                         single.message = ""
@@ -340,7 +342,7 @@ object RichCopyHelper {
     }
 
     /** sends the request, refreshes stale file references once and calls [fallback] when it still fails */
-    private fun send(account: Int, parent: MessageObject, request: TLObject, inputs: () -> List<TLObject>, fallback: () -> Unit) {
+    private fun send(account: Int, parent: MessageObject, request: TLMethod<*>, inputs: () -> List<TLObject>, fallback: () -> Unit) {
         val generation = InuHooks.slotGeneration(account)
         var fallbackDone = false
         var retried = false
@@ -382,10 +384,10 @@ object RichCopyHelper {
         }
     }
 
-    private fun post(account: Int, request: TLObject, onError: (TLRPC.TL_error?) -> Unit) {
+    private fun post(account: Int, request: TLMethod<*>, onError: (TLRPC.TL_error?) -> Unit) {
         GhostScheduleHelper.prepareRichRequest(account, request)
         ConnectionsManager.getInstance(account).sendRequest(request, RequestDelegate { response, error ->
-            if (error == null && response is TLRPC.Updates) {
+            if (error == null && response is TLGen_Updates) {
                 AndroidUtilities.runOnUIThread {
                     try {
                         MessagesController.getInstance(account).processUpdates(response, false)
@@ -401,7 +403,7 @@ object RichCopyHelper {
 
     private fun toInputMedia(media: Any, refresh: ArrayList<TLObject>): TLRPC.InputMedia {
         if (media is TLRPC.Photo) {
-            val input = TLRPC.TL_inputPhoto().also {
+            val input = TLGen_InputPhoto_inputPhoto().also {
                 it.id = media.id
                 it.access_hash = media.access_hash
                 it.file_reference = media.file_reference ?: ByteArray(0)
@@ -410,7 +412,7 @@ object RichCopyHelper {
             return TLRPC.TL_inputMediaPhoto().also { it.id = input }
         }
         val document = media as TLRPC.Document
-        val input = TLRPC.TL_inputDocument().also {
+        val input = TLGen_InputDocument_inputDocument().also {
             it.id = document.id
             it.access_hash = document.access_hash
             it.file_reference = document.file_reference ?: ByteArray(0)
@@ -420,13 +422,13 @@ object RichCopyHelper {
     }
 
     @JvmStatic
-    fun collectRichMedia(rich: TL_iv.RichMessage?): ArrayList<Any> {
+    fun collectRichMedia(rich: TLGen_RichMessage?): ArrayList<Any> {
         val out = ArrayList<Any>()
         if (rich != null) collectBlocks(rich.blocks, rich, out)
         return out
     }
 
-    private fun collectBlocks(blocks: ArrayList<TL_iv.PageBlock>?, rich: TL_iv.RichMessage, out: ArrayList<Any>) {
+    private fun collectBlocks(blocks: ArrayList<TL_iv.PageBlock>?, rich: TLGen_RichMessage, out: ArrayList<Any>) {
         if (blocks == null) return
         for (block in blocks) {
             var photo = false

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index 0a60742350..38641358ef 100644
+index 02c11d3f83..182395007d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -326,6 +326,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -327,6 +327,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
      private final int[] roundRadius = new int[4];
      private int[] emptyRoundRadius;
      private boolean isRoundRect = true;
@@ -11,16 +11,16 @@ index 0a60742350..38641358ef 100644
      private Object mark;
  
      private Paint roundPaint;
-@@ -425,6 +427,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -426,6 +428,8 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
      }
  
      public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject, boolean animationEnabled, int vectorType, boolean big) {
 +        inu_isAvatarImage = true;
-+        inu_isForumAvatar = object instanceof TLRPC.Chat && ((TLRPC.Chat) object).forum;
++        inu_isForumAvatar = object instanceof TLGen_Chat && ((TLGen_Chat) object).forum;
          if (parentObject == null) {
              parentObject = object;
          }
-@@ -1407,10 +1411,12 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -1440,10 +1444,12 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                          if (isRoundRect && useRoundRadius) {
                              try {
                                  if (canvas != null) {
@@ -35,7 +35,7 @@ index 0a60742350..38641358ef 100644
                                      }
                                  }
                              } catch (Exception e) {
-@@ -1517,7 +1523,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -1550,7 +1556,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                          if (isRoundRect && useRoundRadius) {
                              try {
                                  if (canvas != null) {
@@ -46,7 +46,7 @@ index 0a60742350..38641358ef 100644
                                          if (reactionLastFrame) {
                                              AndroidUtilities.rectTmp.set(roundRect);
                                              AndroidUtilities.rectTmp.inset(-(drawRegion.width() * ReactionLastFrame.LAST_FRAME_SCALE - drawRegion.width()) / 2f, -(drawRegion.height() * ReactionLastFrame.LAST_FRAME_SCALE - drawRegion.height()) / 2f);
-@@ -1526,7 +1534,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -1559,7 +1567,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                              canvas.drawRect(roundRect, roundPaint);
                                          }
                                      } else {
@@ -56,7 +56,7 @@ index 0a60742350..38641358ef 100644
                                  }
                              } catch (Exception e) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
-index 8443859859..27c56d8b5b 100644
+index dbe8c91f5a..915007791f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AvatarDrawable.java
 @@ -647,7 +647,15 @@ public class AvatarDrawable extends Drawable {
@@ -77,7 +77,7 @@ index 8443859859..27c56d8b5b 100644
                  canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);
              } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/FeaturesPageView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/FeaturesPageView.java
-index 8b11a17c50..087e7d33d8 100644
+index ef89e64ad6..d9b6a08e03 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/FeaturesPageView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/FeaturesPageView.java
 @@ -7,6 +7,8 @@ import android.graphics.Bitmap;
@@ -135,10 +135,10 @@ index 8b11a17c50..087e7d33d8 100644
              }
              super.dispatchDraw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 63142d3701..e466d0106f 100644
+index 42535f5fc2..69579b315c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1106,6 +1106,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1110,6 +1110,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  AndroidUtilities.rectTmp.set(inset, inset, thisWidth - inset, thisHeight - inset);
                  clipPath.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);
                  canvas.clipPath(clipPath);
@@ -150,7 +150,7 @@ index 63142d3701..e466d0106f 100644
              }
  
              canvas.save();
-@@ -5880,6 +5885,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5560,6 +5565,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          };
          avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -158,14 +158,14 @@ index 63142d3701..e466d0106f 100644
          avatarImage.getImageReceiver().setAllowDecodeSingleFrame(true);
          avatarImage.setRoundRadiusForExpand(getSmallAvatarRoundRadius());
          avatarImage.setPivotX(0);
-@@ -7234,6 +7240,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6846,6 +6852,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private int getSmallAvatarRoundRadius() {
 +        if (desu.inugram.InuConfig.AVATAR_CORNERS.getValue() < 28.0f) {
 +            boolean isForum = false;
 +            if (chatId != 0) {
-+                TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);
++                TLGen_Chat chatLocal = getMessagesController().getChat(chatId);
 +                isForum = org.telegram.messenger.ChatObject.isForum(chatLocal);
 +            }
 +            return desu.inugram.helpers.theme.AvatarShapeHelper.getAvatarRoundRadiusPx(
@@ -178,10 +178,10 @@ index 63142d3701..e466d0106f 100644
              return 0;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
-index 13b5fc1f19..80ca8a113e 100644
+index da9adcbcc5..9a4b1560a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/ProfileStoriesView.java
-@@ -609,8 +609,9 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
+@@ -610,8 +610,9 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
                  paint.setStrokeWidth(AndroidUtilities.dp(2));
                  paint.setAlpha((int) (255 * segmentsAlpha));
                  boolean isForum = ChatObject.isForum(UserConfig.selectedAccount, dialogId);
@@ -193,7 +193,7 @@ index 13b5fc1f19..80ca8a113e 100644
                      canvas.drawRoundRect(rect2, r, r, paint);
                  } else {
                      canvas.drawCircle(rect2.centerX(), rect2.centerY(), rect2.width() / 2f, paint);
-@@ -902,8 +903,9 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
+@@ -903,8 +904,9 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
  
      private void drawArc(Canvas canvas, RectF oval, float startAngle, float sweepAngle, boolean useCenter, Paint paint) {
          boolean isForum = ChatObject.isForum(UserConfig.selectedAccount, dialogId);
@@ -206,10 +206,10 @@ index 13b5fc1f19..80ca8a113e 100644
                  canvas.drawRoundRect(oval, r, r, paint);
                  return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
-index 55a119229b..cd3c6888dc 100644
+index b3628dce18..60835b7da1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesUtilities.java
-@@ -664,10 +664,12 @@ public class StoriesUtilities {
+@@ -665,10 +665,12 @@ public class StoriesUtilities {
      private static final RectF forumRect = new RectF();
  
      private static void drawCircleInternal(Canvas canvas, View view, AvatarStoryParams params, Paint paint, boolean isForum) {
@@ -224,7 +224,7 @@ index 55a119229b..cd3c6888dc 100644
              return;
          }
          if (params.progressToArc == 0) {
-@@ -683,8 +685,9 @@ public class StoriesUtilities {
+@@ -684,8 +686,9 @@ public class StoriesUtilities {
      private static final Path forumSegmentPath = new Path();
  
      private static void drawSegment(Canvas canvas, RectF rectTmp, Paint paint, float startAngle, float endAngle, AvatarStoryParams params, boolean isForum) {
@@ -237,7 +237,7 @@ index 55a119229b..cd3c6888dc 100644
              float pathAngleStart = -199 + rotateAngle;
              float percentFrom = (startAngle - pathAngleStart) / 360;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
-index 45c7182ac1..c8b0326572 100644
+index fb71392e96..53618584a2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
 @@ -290,7 +290,8 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg

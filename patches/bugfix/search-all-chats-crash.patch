@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-index eaee5eb4fd..a98c3e0219 100644
+index 1ca3c3e6aa..7ca3202dc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -1715,9 +1715,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1716,9 +1716,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  view = messagesEmptyLayout = new EmptyLayout(mContext, resourcesProvider, () -> {
                      currentMessagesFilter = Filter.All;
                      searchResultMessages.clear();

@@ -14,11 +14,11 @@ import desu.inugram.ui.showInputDialog
 import android.os.Build
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.tl.TL_account
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
+import org.telegram.tlgen.*
 import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
@@ -115,9 +115,9 @@ class DeviceSpoofSettingsActivity : SettingsPageActivity() {
 
     private fun verify() {
         val ctx = parentActivity ?: return
-        ConnectionsManager.getInstance(currentAccount).sendRequest(TL_account.getAuthorizations()) { response, error ->
+        ConnectionsManager.getInstance(currentAccount).sendRequest(TLMethod_account_getAuthorizations()) { response, error ->
             AndroidUtilities.runOnUIThread {
-                val current = (response as? TL_account.authorizations)?.authorizations?.firstOrNull { it.current }
+                val current = (response as? TLGen_account_Authorizations)?.authorizations?.firstOrNull { it.current }
                 if (error != null || current == null) {
                     BulletinFactory.of(this).createErrorBulletin(getString(R.string.InuDeviceSpoofVerifyFailed)).show()
                     return@runOnUIThread

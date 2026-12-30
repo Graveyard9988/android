@@ -142,7 +142,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE051 | ios-style design | active | compact bottom bar, compact header pill with adjustable avatar placement, ios input bar with borderless accent buttons and a voice-reactive recording panel, taller chat list rows, message menu as a card over a blurred chat, unread counter on the header back button - *inspired by iOs_pop_up (Gabiitha)* |
 | FE052 | liquid glass controls | active | live preview, separate ios bottom-bar transparency, and a reset for glass settings - *inspired by LiquidGram and Easygram* |
 | FE053 | ios glass details | active | a brief highlight on the selected tab, denser glass behind message actions, and a soft blur under the chat header |
-| FE054 | ios profile | replaced | Telegram 13.4.6's native redesign with entiny icons is available under Profile → New profile design (2026-12-08) |
+| FE054 | ios profile | upstream | Telegram 13.5.0 shows the redesigned profile on high-performance devices by itself, the fork toggle is gone (2026-12-30) |
 | FE055 | ios message menu gestures | active | open the ios-style message menu on long press, with selection moved to a Select item, and slide your finger to an action - *inspired by iOS Message Menu (@nufxa)* |
 | FE056 | themes & chrome | active | standalone amoled, Tele Material You colors for Monet themes, liquid-glass refraction, tint and blur strength, avatar corner radius, action button colors, chat input text size, optional font scaling for messages |
 | FE057 | adjustable backdrop blur behind message menus -… | active | adjustable backdrop blur behind message menus - *inspired by NagramXF* |
@@ -1552,7 +1552,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I305 | video-stream-cancel-restart | active | fix cancelled video downloads restarting forever after streaming |  |
 | I306 | hd-bluetooth-call-audio | active | play call audio as media on Bluetooth to avoid the low-quality HFP profile |  |
 | I307 | video-bubble-progress | active | make the video bubble progress bar follow inline playback |  |
-| I308 | glass-panel-keyboard-tint | active | fix out-of-bubble panel tint jumping when the keyboard opens |  |
+| I308 | glass-panel-keyboard-tint | upstream | fix out-of-bubble panel tint jumping when the keyboard opens | Telegram 13.5.0 ships the fix (2026-12-30) |
 | I309 | bot-stop-without-delete | active | stop the bot instead of deleting the chat from the profile Stop button |  |
 | I310 | long-tap-chip-profile | active | open profile by long tapping a selected user chip |  |
 | I311 | custom-emoji-reaction-litemode | active | respect lite mode for the custom emoji reaction burst |  |
@@ -1633,7 +1633,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I386 | debug-folder-slots | removed | add debug logging for dialog folder slot changes | temporary diagnostics (2026-10-14, 07b945d2e) |
 | I387 | scrim-menu-theme | dropped | respect popup menu themes | gone after a rebase or sync (2026-11-07, 2c78ef9bd) |
 | I388 | background-pending-requests | active | keep tgnet awake for pending requests in background |  |
-| I389 | tgnet-session-reset | active | fix tgnet clock offset and stale requests after session reset |  |
+| I389 | tgnet-session-reset | dropped | fix tgnet clock offset and stale requests after session reset | Telegram 13.5.0 removed the tgnet code it patched (2026-12-30) |
 | I390 | emoji-status-tabs | active | fix emoji status tabs without gifts |  |
 | I391 | case-insensitive-settings-search | active | make settings search case-insensitive |  |
 | I392 | edited-message-date | active | customizable edit date mode (send date vs edit date) |  |
@@ -1700,10 +1700,10 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I453 | slowmode-blocks-media-edit | active | allow adding or replacing message media while slow mode is active |  |
 | I454 | slowmode-edit-record-button | active | fix voice button staying invisible after editing a message during slow mode |  |
 | I455 | suggest-photo-notification | active | fix empty notification for suggested profile photo |  |
-| I456 | tgnet-msg-id-checks | active | check incoming msg_ids like tdlib so requests don't hang after reconnect |  |
+| I456 | tgnet-msg-id-checks | dropped | check incoming msg_ids like tdlib so requests don't hang after reconnect | Telegram 13.5.0 removed the tgnet code it patched (2026-12-30) |
 | I457 | transcribe-icon-stuck | active | fix voice transcribe icon animation getting stuck midway |  |
 | I458 | adaptive-action-bar-shadow | active | reduce action bar shadow |  |
-| I459 | tgnet-msg-id-binary-search | active | look up processed msg_ids with binary search |  |
+| I459 | tgnet-msg-id-binary-search | dropped | look up processed msg_ids with binary search | Telegram 13.5.0 removed the tgnet code it patched (2026-12-30) |
 | I460 | emoji-pager-fake-drag-crash | active | fix crash when emoji panel touch is cancelled during tab strip fake drag |  |
 | I461 | message-preview-open-anim | active | fix height animation when opening reply/forward options |  |
 | I462 | private-reply-multiline | active | show full text of replies to inaccessible chats |  |
@@ -1759,7 +1759,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I512 | paste-image-caption | active | keep input text as caption when pasting an image |  |
 | I513 | network-state-latch | active | re-check network on default network callback so accounts don't stay waiting for network |  |
 | I514 | search-unread-counter | active | fix unread counter alignment in search results |  |
-| I515 | rich-audio-layout | active | rich message audio looks like a regular music message |  |
+| I515 | rich-audio-layout | active | cover art on rich message audio |  |
 | I516 | scrim-double-service | active | fix service panels snapping back after the message menu closes |  |
 | I517 | forward-ripple-hotspot | active | start forward header ripple from the touch point |  |
 | I518 | about-link-collapsed-ripple | active | fix link highlight position in collapsed profile description |  |
@@ -1774,16 +1774,16 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I527 | iv-emoji-loaded | active | fix emoji staying as placeholders in instant view |  |
 | I528 | folder-limit-config | active | use the configured folder limit instead of a hardcoded 10 |  |
 | I529 | hide-profile-balance | active | hide wallet balance chip in profile |  |
-| I530 | compact-sticker-name-status | active | fix emoji status and topic chip position on stickers in compact mode |  |
+| I530 | compact-sticker-name-status | active | keep the topic chip aligned on stickers in compact mode |  |
 | I531 | star-gift-upgrade-peer | active | fix prepaid gift upgrade failing with STARGIFT_PEER_INVALID |  |
 | I532 | tag-editor-compact-mode | active | fix member tag editor preview in compact mode |  |
 | I533 | wallet-engine-source-build | active | build the wallet engine from source as a rust bundle |  |
 | I534 | call-background-rotation-gap | active | fix a gap in the call background after rotation |  |
-| I535 | reconnect-on-foreground | active | restart connection attempts when the app returns from background |  |
+| I535 | reconnect-on-foreground | dropped | restart connection attempts when the app returns from background | Telegram 13.5.0 removed the tgnet code it patched (2026-12-30) |
 | I536 | profile-photo-counter-overlap | active | keep the expanded profile photo counter off the edit button |  |
 | I537 | profile-shared-media-recycle-crash | active | fix a profile crash when shared media reappears before layout |  |
 | I538 | debug-dialogs-list | active | debug helpers for the dialogs list |  |
-| I539 | emoji-comment-button-over-reply | active | keep the comment button of emoji-only posts off the reply panel |  |
+| I539 | emoji-comment-button-over-reply | upstream | keep the comment button of emoji-only posts off the reply panel | Telegram 13.5.0 ships the fix (2026-12-30) |
 | I540 | save-uncached-media | active | save not yet downloaded media to Gallery and Downloads |  |
 | I541 | news-standalone | active | open news as a standalone page from the drawer |  |
 | I542 | news-feed-offthread-messages | active | build news feed messages off the main thread |  |
@@ -1795,7 +1795,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | I548 | news-post-footer | active | reactions bar and comments button under expanded news posts |  |
 | I549 | news-text-action-ripple | active | stop news posts lighting up when a tap does not open them |  |
 | I550 | scheduled-overwrites-history | active | prevent scheduled messages and quick replies from overwriting chat history |  |
-| I551 | vector-long-response | active | decode 64-bit vector RPC responses without truncating values |  |
+| I551 | vector-long-response | upstream | decode 64-bit vector RPC responses without truncating values | Telegram 13.5.0 ships the fix (2026-12-30) |
 | I552 | forum-mark-as-read | active | mark forums with unread topics as read from the chat list |  |
 | I553 | gift-sheet-swipe-dismiss | active | keep the gift sheet gesture active during sideways drift |  |
 | I554 | photo-paint-quality | active | preserve drawing and text quality when sending HD photos |  |

@@ -13,7 +13,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Adapters.DialogsAdapter
 import org.telegram.ui.Cells.DialogCell
@@ -40,7 +40,7 @@ object DialogsM3SectionsHelper {
 
     private fun sectionOf(adapter: DialogsAdapter, i: Int): Int {
         if (i < 0 || i >= adapter.itemCount) return -1
-        val d = adapter.getItem(i) as? TLRPC.Dialog ?: return -1
+        val d = adapter.getItem(i) as? TLGen_Dialog ?: return -1
         return when {
             d.isFolder -> 2
             InuConfig.DIALOGS_M3_SEPARATE_PINNED.value && isPinned(adapter, d) -> 1
@@ -49,7 +49,7 @@ object DialogsM3SectionsHelper {
     }
 
     // entiny: folder tabs keep pins in the filter, not in Dialog.pinned
-    private fun isPinned(adapter: DialogsAdapter, d: TLRPC.Dialog): Boolean {
+    private fun isPinned(adapter: DialogsAdapter, d: TLGen_Dialog): Boolean {
         val type = adapter.dialogsType
         if (type != 7 && type != 8) return d.pinned
         val account = UserConfig.selectedAccount

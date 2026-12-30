@@ -15,12 +15,12 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.voip.VoIPService
-import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import org.telegram.tlgen.*
 
 // entiny: what the server and the call engine know about the running call that the call screen never shows; the other side's own address, which the engine report can carry, is masked, and relay credentials are never printed
 object CallInsights {
@@ -34,7 +34,7 @@ object CallInsights {
     @JvmStatic
     fun mask(text: String): String = IPV6.replace(IPV4.replace(text, "•.•.•.•"), "•:•")
 
-    private fun peerName(account: Int, peer: TLRPC.Peer?): String {
+    private fun peerName(account: Int, peer: TLGen_Peer?): String {
         val id = MessageObject.getPeerId(peer)
         val controller = MessagesController.getInstance(account)
         return if (id > 0) controller.getUser(id)?.let { UserObject.getUserName(it) } ?: id.toString()

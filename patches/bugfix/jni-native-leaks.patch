@@ -22,7 +22,7 @@ index cfd4e0cf0f..ff2800d2d5 100755
      }
      memcpy(buffer->bytes(), buf, length);
 diff --git a/TMessagesProj/jni/audio.c b/TMessagesProj/jni/audio.c
-index 73f1aafbf4..537f55fbe4 100644
+index 5c10c7ade1..b5d823020a 100644
 --- a/TMessagesProj/jni/audio.c
 +++ b/TMessagesProj/jni/audio.c
 @@ -292,6 +292,10 @@ void cleanupRecorder() {
