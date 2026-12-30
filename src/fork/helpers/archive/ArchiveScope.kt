@@ -197,12 +197,12 @@ object ArchiveScope {
         return user(account, id)?.bot == true
     }
 
-    private fun user(account: Int, id: Long): TLRPC.User? {
+    private fun user(account: Int, id: Long): org.telegram.tlgen.TLGen_User? {
         val controller = MessagesController.getInstance(account)
         return controller.getUser(id) ?: stored(account) { it.getUser(id) }?.also { controller.putUser(it, true) }
     }
 
-    internal fun chat(account: Int, id: Long): TLRPC.Chat? {
+    internal fun chat(account: Int, id: Long): org.telegram.tlgen.TLGen_Chat? {
         val controller = MessagesController.getInstance(account)
         return controller.getChat(id) ?: stored(account) { it.getChat(id) }?.also { controller.putChat(it, true) }
     }
