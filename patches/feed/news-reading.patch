@@ -1,12 +1,12 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-index 80fecca127..ddf06633c3 100644
+index 80fecca127..bcb62f8200 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 @@ -494,6 +494,10 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
       * @param overThumbnail the small picture the compact row shows stays up until this one has loaded.
       */
      private static boolean setPicture(BackupImageView view, MessageObject message, int side, boolean byMinSide, String filter, boolean overThumbnail) {
-+        if (desu.inugram.helpers.feed.NewsReader.manual(message.currentAccount)) {
++        if (org.telegram.ui.NewsReader.manual(message.currentAccount)) {
 +            view.getImageReceiver().clearImage();
 +            return false;
 +        }
@@ -17,7 +17,7 @@ index 80fecca127..ddf06633c3 100644
  
      /** Videos play muted in the gallery under the chat's autoplay rule. */
      private boolean canAutoplay(MessageObject message) {
-+        if (desu.inugram.helpers.feed.NewsReader.manual(currentAccount)) return false;
++        if (org.telegram.ui.NewsReader.manual(currentAccount)) return false;
          return message.isVideo() && !message.isRoundVideo() && SharedConfig.isAutoplayVideo() && !message.isHiddenSensitive() && !message.hasMediaSpoilers() && (
              message.mediaExists || message.attachPathExists || message.canStreamVideo() && DownloadController.getInstance(currentAccount).canDownloadMedia(message)
          );
