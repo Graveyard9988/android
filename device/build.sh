@@ -1,4 +1,5 @@
 set -eu
+git apply device/changes.diff
 export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 JAR=$(ls "$ANDROID_HOME"/platforms/*/android.jar|sort -V|tail -1)
 mkdir -p tmp/classes tmp/dex

@@ -27,7 +27,7 @@ public class Check extends Instrumentation {
       check((cfg.getLayoutDirection()==1)==rtl,lang+" config");
       check(!get(c,"About").equals("About"),lang+" missing");
       for(int dp:new int[]{280,380}){
-       for(String key:"About AccountsSection FullWipe FullWipeConfirm BackupImportSheetCancel SettingsWebLinksInfo PluginGrantUnsafeInvokeRaw PluginGrantUnsafeInvokeRawInfo ChatExportMediaProgress ContactChangeLine PrivacyCheckStatusOk".split(" ")){
+       for(String key:"About AccountsSection FullWipe FullWipeConfirm BackupImportSheetCancel SettingsWebLinksInfo PluginGrantUnsafeInvokeRaw PluginGrantUnsafeInvokeRawInfo ChatExportMediaProgress ContactChangeLine PrivacyCheckStatusOk AiAllowInsecure LogsHeapDumpWarning HideSendAsPicker DeleteForBoth GhostPresenceModeInfo".split(" ")){
         String info=lang+" "+scale+" "+dp+" "+key;
         String s=key.equals("ContactChangeLine")?get(c,key,get(c,"ContactFieldFirstName"),"Alice","Bob"):key.equals("ChatExportMediaProgress")?get(c,key,12,345):get(c,key);
         TextView v=new TextView(c);
@@ -38,9 +38,10 @@ public class Check extends Instrumentation {
         Layout layout=v.getLayout();
         check(layout!=null && layout.getLineEnd(layout.getLineCount()-1)==v.length(),info+" clipped");
         for(int i=0;i<layout.getLineCount();i++)check(layout.getLineLeft(i)>=-1 && layout.getLineRight(i)<=w+1,info+" overflow");
+        if (rtl && key.equals("ChatExportMediaProgress") && dp==280 && scale==1f) {String coords="";for(int k=0;k<s.length();k++)coords+=Integer.toHexString(s.charAt(k))+"="+(int)layout.getPrimaryHorizontal(k)+" ";log(lang+" ratio x "+coords);}
         if(rtl && key.equals("SettingsWebLinksInfo"))check(layout.getParagraphDirection(0)==-1,info+" URL first");
         if(key.equals("ChatExportMediaProgress") && rtl) {
-         int slash=s.indexOf('/');check(slash>0 && layout.getPrimaryHorizontal(slash-2)<layout.getPrimaryHorizontal(slash+2),info+" ratio");
+         int slash=s.indexOf('/');check(slash>0 && layout.getPrimaryHorizontal(slash-1)<layout.getPrimaryHorizontal(slash+2),info+" ratio");
         }
         if(key.equals("ContactChangeLine")){
          int a=s.indexOf("Alice"),b=s.indexOf("Bob");
