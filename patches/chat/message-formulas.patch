@@ -1,0 +1,57 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index de09c10033..bfe483f19c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -9175,6 +9175,9 @@ public class MessageObject {
+         }
+ 
+         CharSequence text = messageText;
++        if (type == TYPE_TEXT && !isBotPendingDraft && !isRepostPreview && !hasSingleCode && desu.inugram.InuConfig.MATH_FORMULAS.getValue()) {
++            text = desu.inugram.helpers.chat.FormulaLayout.apply(text, paint.getTextSize(), maxWidth);
++        }
+         try {
+             textLayoutOriginalWidth = maxWidth;
+             textLayout = makeStaticLayout(text, paint, maxWidth, 1f, totalAnimatedEmojiCount >= 4 ? -1 : 0, emojiOnlyCount > 0);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java
+index 8b26f08ec6..031d5900f0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java
+@@ -45,6 +45,15 @@ public final class Latex {
+     }
+     @Nullable
+     public static Latex render(@NonNull String source, float textSizePx, boolean needDepth) {
++        return inu_render(source, textSizePx, needDepth, false);
++    }
++
++    @Nullable
++    public static synchronized Latex inu_renderMessage(String source, float size) {
++        return inu_render(source, size, true, true);
++    }
++
++    private static Latex inu_render(String source, float textSizePx, boolean needDepth, boolean bounded) {
+         if (source == null || source.isEmpty()) {
+             return null;
+         }
+@@ -59,6 +68,7 @@ public final class Latex {
+             if (w <= 0 || h <= 0) {
+                 return null;
+             }
++            if (bounded && (w > 2048 || h > 512 || w * h > 262144)) return null;
+             final Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8);
+             drawable.setBounds(0, 0, w, h);
+             drawable.draw(new Canvas(bm));
+@@ -67,12 +77,12 @@ public final class Latex {
+                 try {
+                     depth = drawable.icon().getIconDepth();
+                 } catch (Throwable e) {
+-                    FileLog.e(e);
++                    if (!bounded) FileLog.e(e);
+                 }
+             }
+             return new Latex(bm, w, h, depth);
+         } catch (Throwable e) {
+-            FileLog.e(e);
++            if (!bounded) FileLog.e(e);
+             return null;
+         }
+     }

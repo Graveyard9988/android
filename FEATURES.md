@@ -213,6 +213,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE110 | text & input fixes | active | better url parsing, separator after mention, keyboard stays up when scrolling a chat with a draft |
 | FE111 | long-press to close the pinned panel | active | until a new pin, or always in this chat |
 | FE112 | return after a pinned jump | active | the down button takes you back to where you were reading after jumping to a pinned message |
+| FE279 | message formulas | active | render inline and display LaTeX locally without rewriting message text |
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | limits stacked marks in messages, captions, names, profiles, previews, stories and notifications without editing the original text |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
@@ -1180,6 +1181,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E600 | collapse-long-messages | active | shorten long messages and captions with an inline Show more link | |
 | E601 | disable-deleted-replies | active | disable local replying and quoting on kept deleted messages, clear the reply bar on live delete, and strip disabled replies before sending | |
 | E602 | voice-auto-download | active | honor automatic media download settings for voice notes in chat, notification previews and next-message preloading | |
+| E623 | message-formulas | active | render supported message formulas in the layout while keeping the original text | |
 | E603 | forward-comment-after | active | send typed comment after forwarded messages in the share sheet and in-chat forward bar when enabled | |
 | E604 | channel-bottom-discuss | active | show a View Discussion button in place of Mute in joined channels with a linked discussion group | |
 | E536 | external-engine-host-build-fixes | merged | apply host.pro in library R8 release builds | custom feed parts moved into `feed/custom-feed` (2026-12-16); squashed into `plugins/external-engines` (2026-12-20) |
