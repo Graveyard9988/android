@@ -1240,6 +1240,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
+| E616 | lifecycle-memory-leaks | active | release closed activities, chats, dialogs, rich message blocks, camera threads and voip listeners held across teardown | |
 
 ### patches: inugram (572)
 

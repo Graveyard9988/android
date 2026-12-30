@@ -4101,3 +4101,8 @@ message = "Switch the translator and copy the result from the translation window
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-29T11:04:40+02:00"
 message = "Give the delete effect a nonzero bitmap when the removed row has no size."
+
+[patches."diagnostics/lifecycle-memory-leaks.patch"]
+author = "KMohZaid 68484509+KMohZaid@users.noreply.github.com"
+date = "2026-12-29T04:51:18Z"
+message = "Release closed screens and isolate asynchronous recording, dialog and archive callbacks."
