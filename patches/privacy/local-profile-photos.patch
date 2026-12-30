@@ -101,7 +101,7 @@ index d339dc1653..43e98576c1 100644
              lottieDrawable = null;
              for (int i = 0; i < 4; i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 5ab93d6dfe..00270808fd 100644
+index 5ab93d6dfe..d3f9c66353 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -4890,7 +4890,7 @@ public class NotificationsController extends BaseController implements Notificat
@@ -158,7 +158,7 @@ index 5ab93d6dfe..00270808fd 100644
                                      avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                  }
                                  desu.inugram.helpers.NotificationDebugHelper.onAvatarResolved(currentAccount, dialogId, "sender" + fromId, sender, avatar);
-@@ -5685,12 +5685,12 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5685,7 +5685,7 @@ public class NotificationsController extends BaseController implements Notificat
                              if (avatar == null && dialogId == UserObject.VERIFY && messageObject.getForwardedFromId() != null) {
                                  if (uid >= 0) {
                                      TLRPC.User sender = getMessagesController().getUser(uid);
@@ -167,12 +167,6 @@ index 5ab93d6dfe..00270808fd 100644
                                          avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                      }
                                  } else {
-                                     TLRPC.Chat sender = getMessagesController().getChat(-uid);
--                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
-+                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
-                                         avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
-                                     }
-                                 }
 @@ -6136,7 +6136,7 @@ public class NotificationsController extends BaseController implements Notificat
              File avatar = null;
              if (user1 != null) {
