@@ -39,6 +39,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.atomic.AtomicBoolean
+import org.telegram.tlgen.*
 
 object ChatExportHelper {
 
@@ -123,14 +124,14 @@ object ChatExportHelper {
             finishWithError(session, null)
             return
         }
-        val req = TLRPC.TL_messages_getHistory()
+        val req = TLMethod_messages_getHistory()
         req.peer = peer
         req.offset_id = session.offsetId
         req.limit = PAGE_SIZE
         ConnectionsManager.getInstance(session.account).sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
                 if (session.aborted || session.finished) return@runOnUIThread
-                if (error != null || response !is TLRPC.messages_Messages || response is TLRPC.TL_messages_messagesNotModified) {
+                if (error != null || response !is TLGen_messages_Messages || response is TLGen_messages_Messages_messagesNotModified) {
                     finishWithError(session, error?.text)
                     return@runOnUIThread
                 }

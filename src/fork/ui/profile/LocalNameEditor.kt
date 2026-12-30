@@ -23,6 +23,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_stars
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
@@ -89,12 +90,12 @@ object LocalNameEditor {
             entry?.orig?.get(f)?.let { return it }
             return when {
                 f == F_ABOUT -> when (val full = LocalNameHelper.cachedFull(account, dialogId)) {
-                    is TLRPC.UserFull -> full.about
-                    is TLRPC.ChatFull -> full.about
+                    is TLGen_UserFull -> full.about
+                    is TLGen_ChatFull -> full.about
                     else -> null
                 }
-                obj is TLRPC.User -> LocalNameHelper.getField(obj, f)
-                obj is TLRPC.Chat -> LocalNameHelper.getField(obj, f)
+                obj is TLGen_User -> LocalNameHelper.getField(obj, f)
+                obj is TLGen_Chat -> LocalNameHelper.getField(obj, f)
                 else -> null
             }.orEmpty()
         }
@@ -129,8 +130,8 @@ object LocalNameEditor {
         val avatarView = BackupImageView(context).apply { setRoundRadius(AndroidUtilities.dp(28f)) }
         val avatarDrawable = AvatarDrawable()
         when (obj) {
-            is TLRPC.User -> avatarDrawable.setInfo(account, obj)
-            is TLRPC.Chat -> avatarDrawable.setInfo(account, obj)
+            is TLGen_User -> avatarDrawable.setInfo(account, obj)
+            is TLGen_Chat -> avatarDrawable.setInfo(account, obj)
         }
         if (obj != null) avatarView.setForUserOrChat(obj, avatarDrawable)
         header.addView(avatarView, LayoutHelper.createLinear(56, 56, Gravity.CENTER_VERTICAL, 24, 4, 12, 4))

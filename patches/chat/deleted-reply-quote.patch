@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 153345414a..42035e6ff8 100644
+index 03d83a0ecf..87a19d6f25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2299,7 +2299,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2298,7 +2298,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  return 0;
              }
              final boolean inu_copy = messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList;
@@ -11,7 +11,7 @@ index 153345414a..42035e6ff8 100644
                  messages = new ArrayList<>(messages);
                  ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
                  if (inu_restricted != null) {
-@@ -4626,7 +4626,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4618,7 +4618,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          }
  
          ArrayList<TLRPC.MessageEntity> inu_replyEntities = entities != null ? entities : new ArrayList<>();
@@ -22,7 +22,7 @@ index 153345414a..42035e6ff8 100644
          if (inu_replyPrefix != null) {
              entities = inu_replyEntities;
              if (message != null) {
-@@ -4634,7 +4636,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4626,7 +4628,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              } else if (caption != null) {
                  caption = inu_replyPrefix + caption;
              }

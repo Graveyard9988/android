@@ -26,10 +26,10 @@ index 4f6aca5ac1..dc9dbcf92a 100644
      private OrientationEventListener orientationEventListener;
      private int lastOrientation = -1;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index e5ef098be8..cff0687422 100644
+index 461a8f89f2..db1c24b192 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1382,6 +1382,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1467,6 +1467,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                      AndroidUtilities.runOnUIThread(videoRecordRunnable, 1000);
                  };
                  AndroidUtilities.lockOrientation(baseFragment.getParentActivity());

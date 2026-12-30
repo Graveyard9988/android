@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 16135c3859..15d4ac7021 100644
+index 658885d09e..32ae784608 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4520,7 +4520,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4512,7 +4512,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (desu.inugram.helpers.chat.MergeMessagesHelper.intercept(currentAccount, sendMessageParams)) return;
          String message = sendMessageParams.message;
          sendMessageParams.scheduleDate = desu.inugram.helpers.security.GhostScheduleHelper.paramsDate(currentAccount, sendMessageParams);
@@ -12,7 +12,7 @@ index 16135c3859..15d4ac7021 100644
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
          VideoEditedInfo videoEditedInfo = sendMessageParams.videoEditedInfo;
-@@ -4538,7 +4539,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4530,7 +4531,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          TLRPC.TL_messageMediaWebPage mediaWebPage = sendMessageParams.mediaWebPage;
          boolean searchLinks = sendMessageParams.searchLinks;
          MessageObject retryMessageObject = sendMessageParams.retryMessageObject;
@@ -21,7 +21,7 @@ index 16135c3859..15d4ac7021 100644
          TLRPC.ReplyMarkup replyMarkup = sendMessageParams.replyMarkup;
          HashMap<String, String> params = sendMessageParams.params;
          boolean notify = sendMessageParams.notify;
-@@ -5425,6 +5426,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5421,6 +5422,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  reply = null;
              }
              newMsgObj = new MessageObject(currentAccount, newMsg, reply, true, true);
@@ -29,7 +29,7 @@ index 16135c3859..15d4ac7021 100644
              newMsgObj.sendAnimationData = sendAnimationData;
              newMsgObj.wasJustSent = true;
              newMsgObj.sentHighQuality = sendMessageParams.sendingHighQuality;
-@@ -8094,6 +8096,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8091,6 +8093,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                              newMsgObj.errorAllowedPriceStars = 0;
                              newMsgObj.errorNewPriceStars = 0;
                              getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
@@ -37,7 +37,7 @@ index 16135c3859..15d4ac7021 100644
                              getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer2, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, grouped_id, existFlags, currentSchedule);
                              getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                  int mode = finalCurrentSchedule ? ChatActivity.MODE_SCHEDULED : 0;
-@@ -8658,6 +8661,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8655,6 +8658,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  });
                              } else {
                                  getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByServer, oldId, newMsgObj.id, newMsgObj, newMsgObj.dialog_id, 0L, existFlags, scheduled);
@@ -46,10 +46,10 @@ index 16135c3859..15d4ac7021 100644
                                  getMessagesStorage().getStorageQueue().postRunnable(() -> {
                                      int mode = scheduled ? ChatActivity.MODE_SCHEDULED : 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 80b5dc79a0..26e71a7198 100644
+index 60c3761945..d18f4dec93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13783,6 +13783,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -13883,6 +13883,9 @@ public class ChatActivity extends BaseFragment implements
                          editingMessageObject.messageOwner.invert_media = invertMedia;
                      }
                      if (button == 8 || button == 7 || button == 4 && !chatAttachAlert.getPhotoLayout().getSelectedPhotos().isEmpty()) {
@@ -59,7 +59,7 @@ index 80b5dc79a0..26e71a7198 100644
                          if (chatAttachAlert != null && button != 8) {
                              chatAttachAlert.dismiss(true);
                          }
-@@ -13824,6 +13827,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13924,6 +13927,7 @@ public class ChatActivity extends BaseFragment implements
                                      info.livePhotoTimestampUs = photoEntry.livePhotoTimestampUs;
                                      info.caption = photoEntry.caption != null ? photoEntry.caption.toString() : null;
                                      info.entities = photoEntry.entities;
@@ -68,12 +68,12 @@ index 80b5dc79a0..26e71a7198 100644
                                      info.ttl = photoEntry.ttl;
                                      info.videoEditedInfo = photoEntry.editedInfo;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index ce0f646305..a77a66e1ba 100644
+index dc3122e855..5e4f45081e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -254,6 +254,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -255,6 +255,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
      private int pollAllowedLayouts;
-     public Utilities.Callback2<String, TLRPC.InputDocument> customStickerHandler;
+     public Utilities.Callback2<String, TLGen_InputDocument> customStickerHandler;
      private int currentLimit;
 +
 +    private int inu_captionLimit() {
@@ -82,7 +82,7 @@ index ce0f646305..a77a66e1ba 100644
      private int codepointCount;
  
      public boolean canOpenPreview = false;
-@@ -3236,7 +3240,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -3237,7 +3241,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  codepointCount = Character.codePointCount(editable, 0, editable.length());
                  animatorCaptionNotEmpty.setValue(codepointCount > 0, true);
                  boolean sendButtonEnabledLocal = true;
@@ -91,7 +91,7 @@ index ce0f646305..a77a66e1ba 100644
                      if (beforeLimit < -9999) {
                          beforeLimit = -9999;
                      }
-@@ -3393,7 +3397,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -3394,7 +3398,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  codepointCount = Character.codePointCount(editable, 0, editable.length());
                  animatorCaptionNotEmpty.setValue(codepointCount > 0, true);
                  boolean sendButtonEnabledLocal = true;
@@ -100,7 +100,7 @@ index ce0f646305..a77a66e1ba 100644
                      if (beforeLimit < -9999) {
                          beforeLimit = -9999;
                      }
-@@ -3429,7 +3433,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -3430,7 +3434,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                      writeButton.invalidate();
                  }
  
@@ -109,7 +109,7 @@ index ce0f646305..a77a66e1ba 100644
                      captionLimitBulletinShown = true;
                      showCaptionLimitBulletin(parentFragment);
                  }
-@@ -3572,7 +3576,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -3573,7 +3577,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              onWriteButtonPressed();
          });
          writeButton.setOnLongClickListener(view -> {
@@ -118,7 +118,7 @@ index ce0f646305..a77a66e1ba 100644
                  return false;
              }
              ChatActivity chatActivity = null;
-@@ -3607,7 +3611,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -3608,7 +3612,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              messageSendPreview.setSendButton(writeButton, false, v -> {
                  final long effectId = messageSendPreview != null ? messageSendPreview.getSelectedEffect() : 0;
                  writeButton.setEffect(ChatAttachAlert.this.effectId = effectId);
@@ -127,7 +127,7 @@ index ce0f646305..a77a66e1ba 100644
                      AndroidUtilities.shakeView(captionLimitView);
                      AndroidUtilities.shakeView(topCaptionLimitView);
                      try {
-@@ -4264,7 +4268,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -4265,7 +4269,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              }
          }
  
@@ -136,7 +136,7 @@ index ce0f646305..a77a66e1ba 100644
              AndroidUtilities.shakeView(captionLimitView);
              AndroidUtilities.shakeView(topCaptionLimitView);
              try {
-@@ -4326,7 +4330,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -4327,7 +4331,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      // External pickers keep the text being edited as the caption, without this sheet's send-time limit check
      public boolean checkEditingCaptionLimit() {
@@ -146,10 +146,10 @@ index ce0f646305..a77a66e1ba 100644
          }
          if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 123f63cd08..b4dfb74cd5 100644
+index f291b3d317..ec503c0c9f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7042,6 +7042,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7060,6 +7060,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  canvas.restore();
              }
  
@@ -161,7 +161,7 @@ index 123f63cd08..b4dfb74cd5 100644
              @Override
              protected boolean captionLimitToast() {
                  if (limitBulletin != null && Bulletin.getVisibleBulletin() == limitBulletin) {
-@@ -7210,6 +7215,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7228,6 +7233,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  canvas.restore();
              }
  

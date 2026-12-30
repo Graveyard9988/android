@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 270eaca6cc..cf26597caa 100644
+index bc5e451303..c588974a32 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -783,25 +783,6 @@
+@@ -784,25 +784,6 @@
  
          <meta-data android:name="com.google.android.gms.wallet.api.enabled" android:value="true" />
  
@@ -30,10 +30,10 @@ index 270eaca6cc..cf26597caa 100644
          <meta-data android:name="android.max_aspect" android:value="2.5" />
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java b/TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java
 deleted file mode 100644
-index f171f2c56d..0000000000
+index 07b00a3d85..0000000000
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/car/HomeScreen.java
 +++ /dev/null
-@@ -1,430 +0,0 @@
+@@ -1,431 +0,0 @@
 -package org.telegram.messenger.car;
 -
 -import android.graphics.Bitmap;
@@ -86,6 +86,7 @@ index f171f2c56d..0000000000
 -import org.telegram.messenger.UserConfig;
 -import org.telegram.messenger.UserObject;
 -import org.telegram.tgnet.TLRPC;
+-import org.telegram.tlgen.*;
 -
 -import java.io.File;
 -import java.util.ArrayList;
@@ -228,8 +229,8 @@ index f171f2c56d..0000000000
 -        AccountInstance ai = AccountInstance.getInstance(currentAccount);
 -        MessagesController mc = ai.getMessagesController();
 -
--        TLRPC.User user = null;
--        TLRPC.Chat chat = null;
+-        TLGen_User user = null;
+-        TLGen_Chat chat = null;
 -        String title;
 -        boolean isGroup = false;
 -        if (DialogObject.isUserDialog(dialogId)) {
@@ -249,7 +250,7 @@ index f171f2c56d..0000000000
 -        IconCompat icon = loadAvatarIcon(user, chat);
 -        if (icon != null) convPersonBuilder.setIcon(icon);
 -
--        TLRPC.User self = UserConfig.getInstance(currentAccount).getCurrentUser();
+-        TLGen_User self = UserConfig.getInstance(currentAccount).getCurrentUser();
 -        Person.Builder selfBuilder = new Person.Builder()
 -                .setName(LocaleController.getString(R.string.FromYou))
 -                .setKey("self_" + UserConfig.getInstance(currentAccount).clientUserId);
@@ -283,7 +284,7 @@ index f171f2c56d..0000000000
 -        return cb.build();
 -    }
 -
--    private CarMessage buildCarMessage(MessageObject mo, long dialogId, boolean isGroup, TLRPC.User user, TLRPC.Chat chat) {
+-    private CarMessage buildCarMessage(MessageObject mo, long dialogId, boolean isGroup, TLGen_User user, TLGen_Chat chat) {
 -        String[] senderName = new String[1];
 -        boolean[] preview = new boolean[1];
 -        String body;
@@ -340,7 +341,7 @@ index f171f2c56d..0000000000
 -            String title;
 -            TLRPC.FileLocation avatarLoc = null;
 -            if (DialogObject.isUserDialog(dialogId)) {
--                TLRPC.User u = session.getMusicUser(dialogId);
+-                TLGen_User u = session.getMusicUser(dialogId);
 -                if (u == null) continue;
 -                if (UserObject.isUserSelf(u)) {
 -                    title = LocaleController.getString(R.string.SavedMessages);
@@ -351,7 +352,7 @@ index f171f2c56d..0000000000
 -                    }
 -                }
 -            } else {
--                TLRPC.Chat c = session.getMusicChat(-dialogId);
+-                TLGen_Chat c = session.getMusicChat(-dialogId);
 -                if (c == null) continue;
 -                title = c.title != null ? c.title : "";
 -                if (c.photo != null && !(c.photo.photo_small instanceof TLRPC.TL_fileLocationUnavailable)) {
@@ -386,7 +387,7 @@ index f171f2c56d..0000000000
 -        return new CarIcon.Builder(IconCompat.createWithResource(getCarContext(), resId)).build();
 -    }
 -
--    private IconCompat loadAvatarIcon(TLRPC.User user, TLRPC.Chat chat) {
+-    private IconCompat loadAvatarIcon(TLGen_User user, TLGen_Chat chat) {
 -        TLRPC.FileLocation fileLocation = null;
 -        if (user != null && user.photo != null) {
 -            fileLocation = user.photo.photo_small;
@@ -396,7 +397,7 @@ index f171f2c56d..0000000000
 -        return iconFromAvatar(fileLocation);
 -    }
 -
--    private IconCompat loadUserAvatarIcon(TLRPC.User user) {
+-    private IconCompat loadUserAvatarIcon(TLGen_User user) {
 -        if (user == null || user.photo == null) return null;
 -        return iconFromAvatar(user.photo.photo_small);
 -    }

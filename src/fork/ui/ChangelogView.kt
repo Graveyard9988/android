@@ -10,6 +10,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.Theme
 
 @SuppressLint("ViewConstructor")
@@ -87,7 +88,7 @@ class ChangelogView(
             val results = arrayOfNulls<List<String>>(chunks.size)
             var pending = chunks.size
             chunks.forEachIndexed { index, chunk ->
-                val req = TLRPC.TL_messages_translateText().apply {
+                val req = TLMethod_messages_translateText().apply {
                     flags = flags or 2
                     to_lang = language
                 }
@@ -98,7 +99,7 @@ class ChangelogView(
                 }
                 ConnectionsManager.getInstance(account).sendRequest(req) { res, _ ->
                     AndroidUtilities.runOnUIThread {
-                        results[index] = (res as? TLRPC.TL_messages_translateResult)?.result
+                        results[index] = (res as? TLGen_messages_TranslatedText)?.result
                             ?.map { it.text.orEmpty() }
                             ?.takeIf { it.size == chunk.size && it.none(String::isEmpty) }
                         if (--pending > 0) return@runOnUIThread

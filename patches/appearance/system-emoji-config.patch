@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 36a054a150..6ca02c733f 100644
+index 146d70ca8a..8a0d67f113 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -613,7 +613,7 @@ public class SharedConfig {
+@@ -628,7 +628,7 @@ public class SharedConfig {
              bubbleRadius = preferences.getInt("bubbleRadius", 17);
              ivFontSize = preferences.getInt("iv_font_size", fontSize);
              allowBigEmoji = preferences.getBoolean("allowBigEmoji", true);
@@ -10,4 +10,4 @@ index 36a054a150..6ca02c733f 100644
 +            useSystemEmoji = desu.inugram.InuConfig.USE_SYSTEM_EMOJI.getValue();
              useSystemBoldFont = preferences.getBoolean("useSystemBoldFont", false);
              forceForumTabs = preferences.getBoolean("forceForumTabs", false);
-             profileNewDesign = preferences.getBoolean("profileNewDesign", false);
+             frameMetricsEnabled = preferences.getBoolean("frameMetricsEnabled", false);

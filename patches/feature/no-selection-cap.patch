@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index f4740233aa..b786b81c40 100644
+index 930fff5140..ff3c5b65e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7433,6 +7433,15 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7461,6 +7461,15 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
@@ -19,13 +19,13 @@ index f4740233aa..b786b81c40 100644
          final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
          final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b035fc1e14..12e5718e0e 100644
+index 092fd5b133..d7f3d882d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1835,11 +1835,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1843,11 +1843,7 @@ public class ChatActivity extends BaseFragment implements
                          return;
                      }
-                     if (messageObject.contentType == 0) {
+                     if (messageObject.contentType == ChatItemType.MESSAGE) {
 -                        if (selected && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100) {
 -                            limitReached = true;
 -                        } else {
@@ -35,7 +35,7 @@ index b035fc1e14..12e5718e0e 100644
                          RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                          if (holder != null && holder.itemView instanceof ChatMessageCell) {
                              processRowSelect(holder.itemView, false, x, y);
-@@ -20612,14 +20608,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -20962,14 +20958,6 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
              } else {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index dc437c0212..674ee8b8a2 100644
+index f01092a80a..313040c89c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -2602,7 +2602,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2682,7 +2682,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_UP) {
              int x = (int) getEventX(event);
              int y = (int) getEventY(event);
@@ -11,16 +11,16 @@ index dc437c0212..674ee8b8a2 100644
                  y -= textY;
                  for (int a = 0; a < currentMessageObject.textLayoutBlocks.size(); a++) {
                      MessageObject.TextLayoutBlock block = currentMessageObject.textLayoutBlocks.get(a);
-@@ -2682,7 +2682,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2765,7 +2765,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      y -= block.textYOffset(captionLayout.textLayoutBlocks, transitionParams);
  
                      if (block.compactCode) {
--                        final boolean hit = block.isCompactCopyHit(x - (block.isRtl() ? captionLayout.textXOffset : 0), y - block.padTop, getCompactRight() - captionX);
+-                        final boolean hit = block.isCompactCopyHit(x - (block.isRtl() ? captionLayout.textXOffset : 0), y - block.padTop, getCompactTextRight() - captionX);
 +                        final boolean hit = block.isCompactCopyHit(x - (block.isRtl() ? captionLayout.textXOffset : 0), y - block.padTop, getCompactCaptionWidth());
                          if (hit || pressedCopyCode == block) {
                              if (event.getAction() == MotionEvent.ACTION_UP) {
                                  if (hit && block == pressedCopyCode && delegate != null) {
-@@ -2841,14 +2841,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2924,14 +2924,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_UP) {
              int x = (int) getEventX(event);
              int y = (int) getEventY(event);
@@ -42,9 +42,9 @@ index dc437c0212..674ee8b8a2 100644
                          }
                          block.collapsedBounce.setPressed(event.getAction() == MotionEvent.ACTION_DOWN);
                          break;
-@@ -2897,6 +2901,22 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-     boolean touchedByExpanation;
-     boolean touchedByCaption;
+@@ -3078,6 +3082,22 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         invalidate();
+     }
  
 +    private ChatMessageCell findCaptionDrawingCell() {
 +        if (currentMessagesGroup == null || currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_LEFT) != 0 || !(getParent() instanceof ViewGroup)) {
@@ -65,17 +65,17 @@ index dc437c0212..674ee8b8a2 100644
      private boolean checkGameMotionEvent(MotionEvent event) {
          if (!hasGamePreview) {
              return false;
-@@ -14218,7 +14238,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15031,7 +15051,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              right -= dp(10 + (currentMessageObject.isOutOwner() && !mediaBackground && !drawPinnedBottom ? 6 : 0)) + getExtraTextX();
              if (isCompactIn()) {
-                 // no bubble: quotes and code reach the page's 16dp edge, not the edge of the media above a caption
--                right = getCompactRight();
-+                right = caption ? textX + getCompactCaptionWidth() : getCompactRight();
+                 // no bubble: quotes and code reach the page's 12dp edge, not the edge of the media above a caption
+-                right = getCompactTextRight();
++                right = caption ? textX + getCompactCaptionWidth() : getCompactTextRight();
              }
              final float maxWidth = right - textX;
              int restore = Integer.MIN_VALUE;
-@@ -21607,7 +21627,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
- 
+@@ -22520,7 +22540,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         }
          int restore = Integer.MIN_VALUE;
          if (renderingAlpha != 1.0f) {
 -            rect.set(captionX, captionY, captionX + captionLayout.textWidth, captionY + captionLayout.textHeight(transitionParams));
@@ -83,19 +83,21 @@ index dc437c0212..674ee8b8a2 100644
              restore = canvas.saveLayerAlpha(rect, (int) (255 * renderingAlpha), Canvas.ALL_SAVE_FLAG);
          }
          if (isRoundVideo && transitionParams.animateDrawBackground) {
-@@ -21621,7 +21641,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-             }
+@@ -22535,11 +22555,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          } else if (transitionParams.animateBackgroundBoundsInner && currentBackgroundDrawable != null && currentMessagesGroup == null || transitionParams.animateMediaAbove && currentMessagesGroup == null) {
              int bottomoffset = (drawCommentButton && commentButtonRect != null ? commentButtonRect.height() : 0) + (reactionsLayoutInBubble != null && !reactionsLayoutInBubble.isSmall ? (int) Math.max(0, reactionsLayoutInBubble.height - reactionsLayoutInBubble.totalHeight + reactionsLayoutInBubble.getCurrentTotalHeight(transitionParams.animateChangeProgress)) : 0);
--            if (currentMessageObject.isOutOwner() && !mediaBackground && !pinnedBottom) {
-+            if (isCompactLayout()) {
+             if (isCompactLayout()) {
+-                // no bubble: the caption spans the chat, wider than the media's background
+-                canvas.clipRect(
+-                        0, getBackgroundDrawableTop() + transitionParams.deltaTop + dp(4),
+-                        getMeasuredWidth(), getBackgroundDrawableBottom() + transitionParams.deltaBottom - dp(4) - bottomoffset
+-                );
 +                canvas.clipRect(0, 0, getMeasuredWidth(), getBackgroundDrawableBottom() + transitionParams.deltaBottom - dp(4) - bottomoffset);
-+            } else if (currentMessageObject.isOutOwner() && !mediaBackground && !pinnedBottom) {
+             } else if (currentMessageObject.isOutOwner() && !mediaBackground && !pinnedBottom) {
                  canvas.clipRect(
                          getBackgroundDrawableLeft() + transitionParams.deltaLeft + dp(4), getBackgroundDrawableTop() + transitionParams.deltaTop + dp(4),
-                         getBackgroundDrawableRight() + transitionParams.deltaRight - dp(10), getBackgroundDrawableBottom() + transitionParams.deltaBottom - dp(4) - bottomoffset
-@@ -24506,7 +24528,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-         canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, compactScrimPaint);
+@@ -25582,7 +25598,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         canvas.drawRect(AndroidUtilities.rectTmp, compactScrimPaint);
      }
  
 -    boolean isCompactLayout() {
@@ -103,7 +105,7 @@ index dc437c0212..674ee8b8a2 100644
          return isCompactIn();
      }
  
-@@ -24524,6 +24546,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -25605,6 +25621,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return isSideMenuEnabled ? dp(ChatActivity.SIDE_MENU_WIDTH) : 0;
      }
  
@@ -112,13 +114,13 @@ index dc437c0212..674ee8b8a2 100644
 +    }
 +
      int getCompactLeft() {
-         return dp(MessageObject.COMPACT_IN_HORIZONTAL_PADDING);
+         return dp(MessageObject.COMPACT_IN_HORIZONTAL_PADDING) + getCompactAvatarColumnWidth() + getCompactWideInset();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 03ee1138c6..c7e7f5823a 100644
+index 991575c73a..1ef925790f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5928,7 +5928,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5880,7 +5880,7 @@ public class ChatActivity extends BaseFragment implements
                          float canvasOffsetY = cell.getY() + cell.getPaddingTop();
                          canvas.save();
                          MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
@@ -127,7 +129,7 @@ index 03ee1138c6..c7e7f5823a 100644
                              float x = cell.getNonAnimationTranslationX(true);
                              float l = (groupedMessages.transitionParams.left + x + groupedMessages.transitionParams.offsetLeft);
                              float t = (groupedMessages.transitionParams.top + groupedMessages.transitionParams.offsetTop);
-@@ -5970,7 +5970,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5926,7 +5926,7 @@ public class ChatActivity extends BaseFragment implements
                          float canvasOffsetY = cell.getY() + cell.getPaddingTop();
                          canvas.save();
                          MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
@@ -136,7 +138,7 @@ index 03ee1138c6..c7e7f5823a 100644
                              float x = cell.getNonAnimationTranslationX(true);
                              float l = (groupedMessages.transitionParams.left + x + groupedMessages.transitionParams.offsetLeft);
                              float t = (groupedMessages.transitionParams.top + groupedMessages.transitionParams.offsetTop);
-@@ -6355,7 +6355,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6313,7 +6313,7 @@ public class ChatActivity extends BaseFragment implements
  
                  boolean result;
                  if (!skipDraw) {

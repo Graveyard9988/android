@@ -14,17 +14,17 @@ import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.Locale
+import org.telegram.tlgen.*
 
 // entiny: channel list layout ported from exteraless (https://github.com/exteraless/exteraless)
 class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
 
-    private val channels = ArrayList<TLRPC.Chat>()
+    private val channels = ArrayList<TLGen_Chat>()
     private var otherItem: ActionBarMenuItem? = null
     private var query: String? = null
     private var searching = false
@@ -194,7 +194,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
             presentFragment(FeedCategoryEditActivity(category.id))
             return
         }
-        val chat = item.`object` as? TLRPC.Chat
+        val chat = item.`object` as? TLGen_Chat
         when {
             item.id == MODE_TELEGRAM_NEWS -> selectFeedMode(InuConfig.FeedModeItem.TELEGRAM_NEWS)
             item.id == MODE_CUSTOM_FEED -> selectFeedMode(InuConfig.FeedModeItem.CUSTOM)

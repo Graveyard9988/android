@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8a3a93c6b1..02168821a2 100644
+index ef6d3e1b46..5538cb66c1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11916,6 +11916,31 @@ public class ChatActivity extends BaseFragment implements
+@@ -11998,6 +11998,31 @@ public class ChatActivity extends BaseFragment implements
                  fallbackFieldPanel();
              }
  
@@ -35,10 +35,10 @@ index 8a3a93c6b1..02168821a2 100644
              protected void onFullDismiss(boolean canShowKeyboard) {
                  if (messagePreviewParams != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-index e2c53ae259..0fb0a8c59e 100644
+index 71a00c0710..40164fadd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-@@ -1155,6 +1155,19 @@ public class MessagePreviewView extends FrameLayout {
+@@ -1156,6 +1156,19 @@ public class MessagePreviewView extends FrameLayout {
                  applyChanges.setOnClickListener(v -> dismiss(true));
                  menu.addView(applyChanges, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
  
@@ -58,7 +58,7 @@ index e2c53ae259..0fb0a8c59e 100644
                  ActionBarMenuSubItem deleteLink = new ActionBarMenuSubItem(context, true, false, true, resourcesProvider);
                  deleteLink.setTextAndIcon(LocaleController.getString(R.string.DoNotLinkPreview), R.drawable.msg_delete);
                  deleteLink.setColorKeys(Theme.key_text_RedBold, Theme.key_text_RedRegular);
-@@ -2043,6 +2056,10 @@ public class MessagePreviewView extends FrameLayout {
+@@ -2044,6 +2057,10 @@ public class MessagePreviewView extends FrameLayout {
  
      }
  

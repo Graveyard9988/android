@@ -37,6 +37,8 @@ import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.TopicsFragment
 import java.io.File
+import org.telegram.tgnet.TLMethod
+import org.telegram.tlgen.*
 
 object Md3PlayerActions {
     private val pendingProfileSaves = HashSet<Long>()
@@ -243,9 +245,9 @@ object Md3PlayerActions {
         val account = messageObject.currentAccount
         val document = messageObject.document ?: return
         val documentId = document.id
-        val req = TLRPC.TL_account_saveMusic()
+        val req = TLMethod_account_saveMusic()
         req.unsave = !save
-        req.id = TLRPC.TL_inputDocument()
+        req.id = TLGen_InputDocument_inputDocument()
         req.id.id = documentId
         req.id.access_hash = document.access_hash
         req.id.file_reference = document.file_reference ?: ByteArray(0)
@@ -287,17 +289,17 @@ object Md3PlayerActions {
     private fun refetch(messageObject: MessageObject, callback: (MessageObject?) -> Unit) {
         val account = messageObject.currentAccount
         val msgId = messageObject.id
-        val request: TLObject = if (messageObject.dialogId >= 0) {
-            TLRPC.TL_messages_getMessages().apply { id.add(msgId) }
+        val request: TLMethod<*> = if (messageObject.dialogId >= 0) {
+            TLMethod_messages_getMessages().apply { id.add(MessagesController.getInputMessage(msgId)) }
         } else {
-            TLRPC.TL_channels_getMessages().apply {
+            TLMethod_channels_getMessages().apply {
                 channel = MessagesController.getInstance(account).getInputChannel(-messageObject.dialogId)
-                id.add(msgId)
+                id.add(MessagesController.getInputMessage(msgId))
             }
         }
         ConnectionsManager.getInstance(account).sendRequest(request) { res, _ ->
             var fresh: MessageObject? = null
-            if (res is TLRPC.messages_Messages) {
+            if (res is TLGen_messages_Messages) {
                 for (m in res.messages) {
                     if (m.id == msgId) {
                         fresh = MessageObject(account, m, false, true)

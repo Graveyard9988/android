@@ -202,6 +202,46 @@ object ArchiveStore {
     }
 
     // entiny: files collects key to path, the position of a key is its name inside the exported zip
+    internal fun writeAyu(archive: Archive, file: java.io.File, files: LinkedHashMap<String, String>): Int {
+        val names = HashMap<String, String>()
+        var count = 0
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.beginTransaction()
+            try {
+                val output = AyuExport(db, archive.userId)
+                for (edit in listOf(false, true)) {
+                    val table = if (edit) "entiny_edits" else "entiny_deleted"
+                    val blobs = if (edit) "entities, media" else "message"
+                    val sql = "SELECT dialog_id, msg_id, date, text, from_id, file_key, $FILE_PATH, $blobs " +
+                        "FROM $table $FILE_JOIN WHERE ${archive.own} ORDER BY date ASC"
+                    archive.db.queryFinalized(sql).useCursor { c ->
+                        while (c.next()) {
+                            val path = if (c.isNull(5) || c.isNull(6)) null else c.stringValue(6)
+                            val entry = if (path == null || !java.io.File(path).isFile) null else {
+                                val key = c.stringValue(5)
+                                names.getOrPut(key) { AyuExport.attachment(files.size, path).also { files[key] = path } }
+                            }
+                            val message = if (edit) null else readMessageBlob(c, 7)
+                            val entities = if (!edit) message?.entities else readTl(c, 7) {
+                                TLRPC.TL_textWithEntities.TLdeserialize(it, it.readInt32(false), false)?.entities
+                            }
+                            val media = if (!edit) message?.media else readTl(c, 8) {
+                                TLRPC.MessageMedia.TLdeserialize(it, it.readInt32(false), false)
+                            }
+                            output.insert(edit, c.longValue(0), c.intValue(1), c.intValue(2), c.stringValue(3).orEmpty(),
+                                c.longValue(4), entry, message, entities, media)
+                            count++
+                        }
+                    }
+                }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+        return count
+    }
+
     fun writeArchiveJson(archive: Archive, out: java.io.Writer, files: LinkedHashMap<String, String>): Int {
         var count = 0
         val names = HashMap<String, String>()

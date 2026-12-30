@@ -16,6 +16,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 import org.telegram.tgnet.SerializedData
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.Vector
 
@@ -128,7 +129,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
     /** null unless [request] is answered with a vector */
     private fun createEmptyVector(request: TLObject): TLObject? =
         // stock keeps no response type to look up, so it parses a vector of zero items
-        request.deserializeResponse(SerializedData(ByteArray(4)), Vector.constructor, false)?.takeIf { getVectorItems(it) != null }
+        (request as? TLMethod<*>)?.deserializeResponseT(SerializedData(ByteArray(4)), Vector.constructor, false)?.takeIf { getVectorItems(it) != null }
 
     /** a plugin answering [request] with its own array, or with a list read off another object */
     fun constructVectorResponse(request: TLObject, decoded: PluginWire.Value): TLObject? {

@@ -11,10 +11,10 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ChatActivity
 import java.lang.ref.WeakReference
+import org.telegram.tlgen.*
 
 object PollPreview {
     private val pending = mutableSetOf<Pair<Int, Long>>()
@@ -23,7 +23,7 @@ object PollPreview {
     fun isBusy(message: MessageObject): Boolean =
         pending.isNotEmpty() && (message.currentAccount to message.pollId) in pending
 
-    private fun eligible(poll: TLRPC.Poll, account: Int): Boolean =
+    private fun eligible(poll: TLGen_Poll, account: Int): Boolean =
         !poll.closed && !poll.quiz && !poll.revoting_disabled &&
             !poll.hide_results_until_close && poll.answers.isNotEmpty() &&
             (poll.close_date == 0 || poll.close_date.toLong() - ConnectionsManager.getInstance(account).currentTime > 60)
@@ -37,11 +37,11 @@ object PollPreview {
             SendMessagesHelper.getInstance(message.currentAccount).isSendingVote(message) == null
     }
 
-    private fun TLRPC.Updates.pollUpdate(id: Long) =
-        (updates.asSequence() + sequenceOf(update)).filterIsInstance<TL_update.TL_updateMessagePoll>()
+    private fun TLGen_Updates.pollUpdate(id: Long) =
+        (updates.asSequence() + sequenceOf(update)).filterIsInstance<TLGen_Update_updateMessagePoll>()
             .lastOrNull { it.poll_id == id }
 
-    private fun summary(poll: TLRPC.Poll, data: TLRPC.PollResults, temporary: ByteArray? = null): String? {
+    private fun summary(poll: TLGen_Poll, data: TLGen_PollResults, temporary: ByteArray? = null): String? {
         if (data.results.size != poll.answers.size) return null
         if (data.total_voters > 0 && data.results.none { it.voters > 0 }) return null
         val lines = poll.answers.mapIndexed { index, answer ->
@@ -67,14 +67,14 @@ object PollPreview {
         val key = account to pollId
         val controller = MessagesController.getInstance(account)
         val network = ConnectionsManager.getInstance(account)
-        val request = TLRPC.TL_messages_getPollResults().apply {
+        val request = TLMethod_messages_getPollResults().apply {
             peer = controller.getInputPeer(message.dialogId)
             msg_id = message.id
             poll_hash = 0L
         }
         pending.add(key)
         network.sendRequest(request, { response, _ ->
-            val fresh = (response as? TLRPC.Updates)?.pollUpdate(pollId)
+            val fresh = (response as? TLGen_Updates)?.pollUpdate(pollId)
             AndroidUtilities.runOnUIThread {
                 pending.remove(key)
                 val chat = owner.get() ?: return@runOnUIThread
@@ -114,7 +114,7 @@ object PollPreview {
         })
     }
 
-    private fun temporaryVote(owner: WeakReference<ChatActivity>, message: MessageObject, poll: TLRPC.Poll, option: ByteArray) {
+    private fun temporaryVote(owner: WeakReference<ChatActivity>, message: MessageObject, poll: TLGen_Poll, option: ByteArray) {
         val account = message.currentAccount
         val key = account to poll.id
         val parent = owner.get()?.parentActivity ?: return
@@ -137,12 +137,12 @@ object PollPreview {
         val controller = MessagesController.getInstance(account)
         val peerInput = controller.getInputPeer(message.dialogId)
         val messageId = message.id
-        fun request() = TLRPC.TL_messages_sendVote().apply {
+        fun request() = TLMethod_messages_sendVote().apply {
             peer = peerInput
             msg_id = messageId
         }
         network.sendRequest(request().apply { options.add(option) }, { response, _ ->
-            val vote = response as? TLRPC.Updates
+            val vote = response as? TLGen_Updates
             if (vote == null) {
                 AndroidUtilities.runOnUIThread {
                     finish()
@@ -151,7 +151,7 @@ object PollPreview {
                 return@sendRequest
             }
             network.sendRequest(request(), { reply, _ ->
-                val withdrawal = reply as? TLRPC.Updates
+                val withdrawal = reply as? TLGen_Updates
                 val finalResults = withdrawal?.pollUpdate(poll.id)?.results
                 val counts = vote.pollUpdate(poll.id)?.results?.let { summary(poll, it, option) }
                 if (withdrawal != null) controller.processUpdates(withdrawal, false)

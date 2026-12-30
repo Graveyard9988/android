@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 66a884734e..96ef4cc75e 100644
+index 38c2d4c273..4e29c93879 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4620,6 +4620,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4612,6 +4612,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return;
          }
  
@@ -15,10 +15,10 @@ index 66a884734e..96ef4cc75e 100644
          String inu_replyPrefix = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.restrictedReplyPrefix(currentAccount, replyQuote, peer, inu_replyEntities);
          if (inu_replyPrefix != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9bf198846c..b287acb5af 100644
+index 14c9cf8dc3..836f237cb9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3648,6 +3648,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -3650,6 +3650,9 @@ public class ChatActivity extends BaseFragment implements
              if (chatActivity != null && chatActivity.getDialogId() == UserObject.VERIFY) {
                  return false;
              }
@@ -28,7 +28,7 @@ index 9bf198846c..b287acb5af 100644
              final boolean noforwards = !desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() && (
                  chatActivity != null && chatActivity.isPeerNoForwards() ||
                  selectedView != null && selectedView.getMessageObject() != null && selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards
-@@ -5355,6 +5358,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -5316,6 +5319,11 @@ public class ChatActivity extends BaseFragment implements
                          }
                          slidingView = view;
                          MessageObject message = getSlidingMessageObject();
@@ -40,7 +40,7 @@ index 9bf198846c..b287acb5af 100644
                          boolean allowReplyOnOpenTopic = canSendMessageToTopic(message);
                          if (
                              chatMode != 0 && chatMode != MODE_QUICK_REPLIES && chatMode != MODE_SUGGESTIONS && (chatMode != MODE_SAVED || threadMessageId != getUserConfig().getClientUserId()) ||
-@@ -16209,11 +16217,25 @@ public class ChatActivity extends BaseFragment implements
+@@ -16313,11 +16321,25 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void showFieldPanelForReply(MessageObject messageObjectToReply) {
@@ -66,7 +66,7 @@ index 9bf198846c..b287acb5af 100644
          showFieldPanel(true, messageObjectToReply, null, null, null, true, 0, quote, false, 0, true);
      }
  
-@@ -28769,6 +28791,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -29186,6 +29208,11 @@ public class ChatActivity extends BaseFragment implements
              replyingQuote = null;
              fallbackFieldPanel();
          }
@@ -78,7 +78,7 @@ index 9bf198846c..b287acb5af 100644
  
          boolean updated = false;
          LongSparseArray<MessageObject.GroupedMessages> newGroups = null;
-@@ -36432,6 +36459,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36836,6 +36863,9 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_REPLY: {

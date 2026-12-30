@@ -30,6 +30,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+import org.telegram.tlgen.*
 
 object LinkPreviewSpoilerHelper {
     private class State {
@@ -406,7 +407,7 @@ object LinkPreviewSpoilerHelper {
 
     private fun isLinkCoveredBySpoiler(msg: MessageObject): Boolean {
         val media = MessageObject.getMedia(msg.messageOwner)
-        val webpage = media?.webpage as? TLRPC.TL_webPage ?: return false
+        val webpage = media?.webpage as? TLGen_WebPage_webPage ?: return false
         val entities = msg.messageOwner?.entities ?: return false
         val text = msg.messageOwner?.message ?: return false
         var spoilers: ArrayList<TLRPC.TL_messageEntitySpoiler>? = null

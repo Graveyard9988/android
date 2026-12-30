@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 5349cffa70..d5387d534e 100644
+index 14d5d0b6be..aaa65dd426 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -2315,9 +2315,6 @@ public class FileLoadOperation {
+@@ -2338,9 +2338,6 @@ public class FileLoadOperation {
          if (BuildVars.LOGS_ENABLED && FULL_LOGS) {
              FileLog.d(fileName + " startDownloadRequest");
          }

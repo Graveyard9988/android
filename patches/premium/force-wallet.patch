@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java
-index 8dcfba0453..1f5e5495ac 100644
+index e79e46f654..f28a6a9844 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java
-@@ -205,7 +205,7 @@ public class AppGlobalConfig {
+@@ -209,7 +209,7 @@ public class AppGlobalConfig {
      public final ConfigBoolean walletAvailable = new ConfigBoolean() {
          @Override
          public boolean get() {

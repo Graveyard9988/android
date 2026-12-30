@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index ebc6ae65fd..55a699abf7 100644
+index 04f146c75e..cb920249d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -920,7 +920,7 @@ public class MediaDataController extends BaseController {
+@@ -917,7 +917,7 @@ public class MediaDataController extends BaseController {
          }
          int limit = desu.inugram.InuConfig.SHOW_ALL_RECENT_STICKERS.getValue() ? arrayList.size() : 20;
          ArrayList<TLRPC.Document> result = new ArrayList<>(arrayList.subList(0, Math.min(arrayList.size(), limit)));
@@ -30,10 +30,10 @@ index 4642573cc4..86739d23e9 100644
          textView.setOnClickListener(listener);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-index e820d96a52..05894a8f89 100644
+index 1225c5b2e6..742336ec35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -165,6 +165,7 @@ import java.util.List;
+@@ -166,6 +166,7 @@ import java.util.List;
  import java.util.Map;
  import java.util.Objects;
  
@@ -41,7 +41,7 @@ index e820d96a52..05894a8f89 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  import me.vkryl.core.BitwiseUtils;
-@@ -7067,6 +7068,11 @@ public class EmojiView extends FrameLayout implements
+@@ -6807,6 +6808,11 @@ public class EmojiView extends FrameLayout implements
                              ((ChatActivity) fragment).openAttachMenuForCreatingSticker();
                          }
                      });
@@ -53,7 +53,7 @@ index e820d96a52..05894a8f89 100644
  
                      final ImageView icon = new ImageView(context);
                      icon.setImageResource(R.drawable.menu_sticker_add);
-@@ -7161,6 +7167,17 @@ public class EmojiView extends FrameLayout implements
+@@ -6901,6 +6907,17 @@ public class EmojiView extends FrameLayout implements
                              }
                          } else if (object == recentStickers) {
                              cell.setText(getString(R.string.RecentStickers), R.drawable.msg_close, getString(R.string.ClearRecentStickersAlertTitle));

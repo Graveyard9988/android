@@ -9,9 +9,11 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 internal object GhostLocalReadHelper {
 
@@ -107,8 +109,8 @@ internal object GhostLocalReadHelper {
         }
     }
 
-    fun preserveDialogRead(account: Int, dialog: TLRPC.Dialog?) {
-        if (dialog == null || dialog.id == 0L || dialog is TLRPC.TL_dialogFolder || DialogObject.isEncryptedDialog(dialog.id) ||
+    fun preserveDialogRead(account: Int, dialog: TLGen_Dialog?) {
+        if (dialog == null || dialog.id == 0L || dialog is TLGen_Dialog_dialogFolder || DialogObject.isEncryptedDialog(dialog.id) ||
             !InuConfig.GHOST_MARK_READ_LOCALLY.value) return
         val r = loadLocalRead(account, dialog.id, 0L) ?: return
         if (dialog.read_inbox_max_id >= r.localMax) return
@@ -142,7 +144,7 @@ internal object GhostLocalReadHelper {
         return if (unread <= 0) 0 else minOf(mentions, unread)
     }
 
-    fun effectiveMentions(dialog: TLRPC.Dialog?, account: Int): Int {
+    fun effectiveMentions(dialog: TLGen_Dialog?, account: Int): Int {
         if (dialog == null) return 0
         val mentions = dialog.unread_mentions_count
         if (mentions <= 0 || !InuConfig.GHOST_HIDE_SEEN_MENTIONS.value || !GhostHelper.shouldSuppressRead(dialog.id, account)) return mentions
@@ -152,7 +154,7 @@ internal object GhostLocalReadHelper {
     fun effectiveMentions(topic: TLRPC.TL_forumTopic?): Int =
         if (topic == null) 0 else effectiveMentions(topic.unread_count, topic.unread_mentions_count)
 
-    fun onLocalRead(account: Int, dialog: TLRPC.Dialog) {
+    fun onLocalRead(account: Int, dialog: TLGen_Dialog) {
         if (dialog.unread_mentions_count > 0 && effectiveMentions(dialog, account) == 0) {
             dialog.unread_mentions_count = 0
             NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateMentionsCount, dialog.id, 0L, 0)
@@ -181,15 +183,15 @@ internal object GhostLocalReadHelper {
         }
 
         val chat = if (DialogObject.isChatDialog(dialogId)) controller.getChat(-dialogId) else null
-        val req: TLObject = if (chat != null && ChatObject.isChannel(chat)) {
+        val req: TLMethod<*> = if (chat != null && ChatObject.isChannel(chat)) {
             val inputChannel = controller.getInputChannel(-dialogId) ?: return false
-            TLRPC.TL_channels_readHistory().apply {
+            TLMethod_channels_readHistory().apply {
                 channel = inputChannel
                 max_id = effectiveMaxId
             }
         } else {
             val inputPeer = controller.getInputPeer(dialogId) ?: return false
-            TLRPC.TL_messages_readHistory().apply {
+            TLMethod_messages_readHistory().apply {
                 peer = inputPeer
                 max_id = effectiveMaxId
             }
@@ -198,7 +200,7 @@ internal object GhostLocalReadHelper {
         GhostInterceptor.allowRequest(req)
         try {
             ConnectionsManager.getInstance(account).sendRequest(req) { response, error ->
-                if (error == null && response != null && response !is TLRPC.TL_boolFalse) {
+                if (error == null && response != null && !TLGen_Bool.boolFalse.`is`(response)) {
                     AndroidUtilities.runOnUIThread {
                         if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                         val previous = localReadBypass.get()

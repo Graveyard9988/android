@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-index 371ba83bbe..60898599b0 100644
+index aa3e3eee50..f8c94df032 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -325,6 +325,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -326,6 +326,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          searchAdapterHelper.setDelegate(new SearchAdapterHelper.SearchAdapterHelperDelegate() {
              @Override
              public void onDataSetChanged(int searchId) {
@@ -10,7 +10,7 @@ index 371ba83bbe..60898599b0 100644
                  waitingResponseCount--;
                  lastGlobalSearchId = searchId;
                  if (lastLocalSearchId != searchId) {
-@@ -382,6 +383,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -383,6 +384,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
      }
  
      public void loadMoreSearchMessages() {
@@ -18,7 +18,7 @@ index 371ba83bbe..60898599b0 100644
          if (reqForumId != 0 && reqId != 0) {
              return;
          }
-@@ -524,6 +526,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -525,6 +527,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          notifyDataSetChanged();
      }
  
@@ -29,7 +29,7 @@ index 371ba83bbe..60898599b0 100644
      private void searchMessagesInternal(final String query, int searchId) {
          if (needMessagesSearch == 0 || TextUtils.isEmpty(lastMessagesSearchString) && TextUtils.isEmpty(query)) {
              return;
-@@ -536,7 +542,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -537,7 +543,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              filteredRecentQuery = null;
              searchResultMessages.clear();
              searchForumResultMessages.clear();
@@ -39,10 +39,10 @@ index 371ba83bbe..60898599b0 100644
              lastMessagesSearchString = null;
              lastMessagesSearchFilterFlags = 0;
              searchWas = false;
-@@ -563,12 +570,31 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -564,12 +571,31 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          req.limit = 20;
          req.q = query;
-         req.filter = new TLRPC.TL_inputMessagesFilterEmpty();
+         req.filter = new TLGen_MessagesFilter_inputMessagesFilterEmpty();
 +        final desu.inugram.helpers.search.GlobalMessageSearch advanced = inu_advancedSearch;
 +        if (advanced != null) {
 +            if (!advanced.valid()) {
@@ -72,9 +72,9 @@ index 371ba83bbe..60898599b0 100644
              MessageObject lastMessage = searchResultMessages.get(searchResultMessages.size() - 1);
              req.offset_id = lastMessage.getId();
              req.offset_rate = nextSearchRate;
-@@ -579,10 +605,15 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -580,10 +606,15 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              req.offset_id = 0;
-             req.offset_peer = new TLRPC.TL_inputPeerEmpty();
+             req.offset_peer = new TLGen_InputPeer_inputPeerEmpty();
          }
 +        if (req.offset_id == 0 || advanced == null) {
 +            inu_rawOffset = inu_emptyPages = 0;
@@ -88,7 +88,7 @@ index 371ba83bbe..60898599b0 100644
          reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
              final ArrayList<MessageObject> messageObjects = new ArrayList<>();
              if (error == null) {
-@@ -601,7 +632,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -602,7 +633,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                      TLRPC.Message message = res.messages.get(a);
                      MessageObject messageObject = new MessageObject(currentAccount, message, usersMap, chatsMap, false, true);
                      messageObjects.add(messageObject);
@@ -97,7 +97,7 @@ index 371ba83bbe..60898599b0 100644
                  }
              }
              HashSet<Pair<Boolean, Long>> dialogIdsToGetMaxRead = new HashSet<>();
-@@ -618,8 +649,18 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -619,8 +650,18 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  }
              }
              Runnable done = () -> {
@@ -117,8 +117,8 @@ index 371ba83bbe..60898599b0 100644
 +                    }
                      if (error == null) {
                          currentMessagesQuery = query;
-                         TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
-@@ -630,6 +671,12 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                         TLGen_messages_Messages res = (TLGen_messages_Messages) response;
+@@ -631,6 +672,12 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                              searchResultMessages.clear();
                          }
                          nextSearchRate = res.next_rate;
@@ -131,7 +131,7 @@ index 371ba83bbe..60898599b0 100644
                          for (int a = 0; a < res.messages.size(); a++) {
                              TLRPC.Message message = res.messages.get(a);
                              long did = MessageObject.getDialogId(message);
-@@ -639,6 +686,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -640,6 +687,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                                  continue;
                              }
                              MessageObject msg = messageObjects.get(a);
@@ -139,7 +139,7 @@ index 371ba83bbe..60898599b0 100644
                              if (!searchForumResultMessages.isEmpty()) {
                                  boolean foundDuplicate = false;
                                  for (int i = 0; i < searchForumResultMessages.size(); ++i) {
-@@ -662,6 +710,23 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -663,6 +711,23 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                          }
                          searchWas = true;
                          messagesSearchEndReached = res.messages.size() != 20;
@@ -163,7 +163,7 @@ index 371ba83bbe..60898599b0 100644
                          if (searchId > 0) {
                              lastMessagesSearchId = searchId;
                              if (lastLocalSearchId != searchId) {
-@@ -685,10 +750,21 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -686,10 +751,21 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                          notifyDataSetChanged();
                      }
                  }
@@ -187,7 +187,7 @@ index 371ba83bbe..60898599b0 100644
              } else {
                  MessagesStorage.getInstance(currentAccount).getStorageQueue().postRunnable(() -> {
                      MessagesController messagesController = MessagesController.getInstance(currentAccount);
-@@ -699,7 +775,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -700,7 +776,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                          final int dialog_read_max = MessagesStorage.getInstance(currentAccount).getDialogReadMaxSync(out, did);
                          read_max.put(did, dialog_read_max);
                      }
@@ -196,9 +196,9 @@ index 371ba83bbe..60898599b0 100644
                  });
              }
          }, ConnectionsManager.RequestFlagFailOnServerErrors);
-@@ -1008,10 +1084,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1009,10 +1085,10 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
  
-     private void updateSearchResults(final ArrayList<Object> result, final ArrayList<CharSequence> names, final ArrayList<TLRPC.User> encUsers,  final ArrayList<ContactsController.Contact> contacts, final int searchId) {
+     private void updateSearchResults(final ArrayList<Object> result, final ArrayList<CharSequence> names, final ArrayList<TLGen_User> encUsers,  final ArrayList<ContactsController.Contact> contacts, final int searchId) {
          AndroidUtilities.runOnUIThread(() -> {
 -            waitingResponseCount--;
              if (searchId != lastSearchId) {
@@ -208,7 +208,7 @@ index 371ba83bbe..60898599b0 100644
              lastLocalSearchId = searchId;
              if (lastGlobalSearchId != searchId) {
                  searchAdapterHelper.clear();
-@@ -1134,6 +1210,22 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1135,6 +1211,22 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              inu_topAction = action;
              notifyDataSetChanged();
          });
@@ -231,16 +231,16 @@ index 371ba83bbe..60898599b0 100644
          filterRecent(query);
          if (!TextUtils.equals(sponsoredQuery, query)) {
              sponsoredQuery = query;
-@@ -1144,6 +1236,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1145,6 +1237,8 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              }
              if (query == null || query.length() < 4 || desu.inugram.InuConfig.HIDE_SPONSORED_MESSAGES.getValue() || (UserConfig.getInstance(currentAccount).isPremium() && MessagesController.getInstance(currentAccount).isSponsoredDisabled())) {
                  sponsoredQuery = null;
 +            } else if (advancedMessages) {
 +                sponsoredQuery = null;
              } else {
-                 final TLRPC.TL_contacts_getSponsoredPeers req = new TLRPC.TL_contacts_getSponsoredPeers();
+                 final TLMethod_contacts_getSponsoredPeers req = new TLMethod_contacts_getSponsoredPeers();
                  req.q = sponsoredQuery = query;
-@@ -1247,7 +1341,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1248,7 +1342,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              }
  
              String hashtag = null, hashtagUsername = null;
@@ -249,7 +249,7 @@ index 371ba83bbe..60898599b0 100644
                  String tquery = query.trim();
                  if (tquery.length() > 1 && (tquery.charAt(0) == '#' || tquery.charAt(0) == '$')) {
                      int atIndex = tquery.indexOf('@');
-@@ -1279,7 +1373,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1280,7 +1374,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                      if (searchId != lastSearchId) {
                          return;
                      }
@@ -258,7 +258,7 @@ index 371ba83bbe..60898599b0 100644
                          searchAdapterHelper.queryServerSearch(
                              query,
                              true,
-@@ -1294,7 +1388,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1295,7 +1389,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                              delegate != null ? delegate.getSearchForumDialogId() : 0
                          );
                      } else {

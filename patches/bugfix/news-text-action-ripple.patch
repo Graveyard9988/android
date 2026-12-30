@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-index 0d0cb77b63..6af6dabe54 100644
+index 306ef81150..80fecca127 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -1932,6 +1932,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
+@@ -1983,6 +1983,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
          for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  
@@ -39,10 +39,10 @@ index 12b0ff9b5f..78006cb520 100644
          linkDown = false;
          target = TARGET_NONE;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 9751214504..000ea52732 100644
+index 3c694f2b6c..5e80b7d089 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -3551,7 +3551,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3609,7 +3609,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
          // The gallery scrolls sideways; touching it must not light the row up.
          @Override protected boolean canHighlightChildAt(View child, float x, float y) {

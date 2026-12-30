@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">上报 UTC，而不是真实时区。</string>
     <string name="InuDeviceSpoofInfo">更改此应用在“设置 → 设备”中的显示方式。</string>
     <string name="InuDeviceSpoofInvalid">值无效。请使用不含换行的纯文本（最多 %1$d 个字符）。</string>
+    <string name="InuDeviceSpoofLoginHint">请在登录前选择设备信息。在请求验证码或使用其他登录方式之前，请应用更改并重启应用。现有会话将保留已保存的信息。</string>
     <string name="InuDeviceSpoofModel">设备型号</string>
     <string name="InuDeviceSpoofNotSet">未更改</string>
     <string name="InuDeviceSpoofPreset">设备</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">每次启动随机</string>
     <string name="InuDeviceSpoofPresetReal">真实设备</string>
     <string name="InuDeviceSpoofPreview">显示效果</string>
+    <string name="InuDeviceSpoofSession">已保存的会话信息</string>
     <string name="InuDeviceSpoofSystem">系统版本</string>
     <string name="InuDeviceSpoofVerify">查看 Telegram 看到的内容</string>
     <string name="InuDeviceSpoofVerifyFailed">无法加载会话。</string>
-    <string name="InuDeviceSpoofVerifyMatch">与当前设置一致。</string>
-    <string name="InuDeviceSpoofVerifyMismatch">暂不一致。请先重启应用；服务器可能保留了此会话创建时的名称。</string>
+    <string name="InuDeviceSpoofVerifyMatch">设备型号和系统版本与保存的会话信息一致。</string>
+    <string name="InuDeviceSpoofVerifyMismatch">设备型号或系统版本与保存的会话信息不一致。</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram 看到此会话的信息：\n设备：%1$s\n系统：%2$s\n应用：%3$s %4$s\n\n预期：\n设备：%5$s\n系统：%6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">仅更改应用上报的设备信息。IP、活动记录、应用签名与认证仍为真实信息，Telegram 仍可识别非官方客户端。可能违反服务条款。重启后生效。</string>
     <string name="InuDialogAvatarOpensProfile">点击头像打开资料</string>
@@ -1199,7 +1201,6 @@
     <string name="InuMessageMenuTriggerBoth">点按或长按</string>
     <string name="InuMessageMenuSwipe">滑动选择</string>
     <string name="InuMessageMenuSwipeInfo">将手指滑到某个操作上，松开即可执行</string>
-    <string name="InuNewProfileDesign">新版个人资料设计</string>
     <string name="InuProfileDates">群组和频道日期</string>
     <string name="InuProfileUpgraded">升级为超级群组: %s</string>
     <string name="InuProfileEarliest">最早可见消息: %s</string>
@@ -2334,6 +2335,7 @@
     <string name="InuAdvancedGlobalSearch">在主搜索中使用高级消息搜索</string>
     <string name="InuAdvancedGlobalSearchInfo">使用 from:、type:、ext:、after:、before:、引号或 -关键词。以 case: 开头可区分大小写。在搜索词后添加 regex:，例如 report regex:202[56]。筛选条件仅应用于 Telegram 返回的结果。</string>
     <string name="InuSearchFromGlobal">全局选择发送者</string>
+    <string name="InuSearchServerFilters">在聊天中搜索时由服务器合并发送者、媒体和日期筛选条件</string>
     <string name="InuSearchJoinedChannels">在频道搜索中显示已加入的频道</string>
     <string name="InuSearchFromGlobalInfo">按发送者筛选聊天搜索时，除聊天成员外也包含全局匹配的用户</string>
     <string name="InuSearchOpenLink">打开 %1$s</string>

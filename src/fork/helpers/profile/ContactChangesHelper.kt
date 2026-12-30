@@ -21,6 +21,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 
@@ -32,9 +33,9 @@ object ContactChangesHelper {
     const val FIELD_PHOTO = "photo"
 
     @JvmStatic
-    fun onUserChanged(account: Int, old: TLRPC.User?, new: TLRPC.User) {
+    fun onUserChanged(account: Int, old: TLGen_User?, new: TLGen_User) {
         if (!new.bot && !new.deleted && !new.self) desu.inugram.helpers.security.SavedLastSeen.record(account, new.id, new.status)
-        if (!InuConfig.SAVE_USER_INFO.value || old == null || old === new || old is TLRPC.TL_userEmpty || new is TLRPC.TL_userEmpty) return
+        if (!InuConfig.SAVE_USER_INFO.value || old == null || old === new || old is TLGen_User_userEmpty || new is TLGen_User_userEmpty) return
         val date = (System.currentTimeMillis() / 1000L).toInt()
         val changes = ArrayList<Triple<String, String?, String?>>()
         if (old.first_name.orEmpty() != new.first_name.orEmpty()) changes.add(Triple(FIELD_FIRST_NAME, old.first_name, new.first_name))
@@ -48,7 +49,7 @@ object ContactChangesHelper {
     }
 
     @JvmStatic
-    fun onFullUserChanged(account: Int, userId: Long, old: TLRPC.UserFull?, new: TLRPC.UserFull?) {
+    fun onFullUserChanged(account: Int, userId: Long, old: TLGen_UserFull?, new: TLGen_UserFull?) {
         if (!InuConfig.SAVE_USER_INFO.value || old == null || new == null) return
         if (old.about.orEmpty() == new.about.orEmpty()) return
         val date = (System.currentTimeMillis() / 1000L).toInt()

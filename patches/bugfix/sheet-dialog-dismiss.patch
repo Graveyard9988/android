@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-index 8a30663f93..c0445b30ca 100644
+index d017754a22..9b9fb8ddb8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -128,6 +128,9 @@ public abstract class BaseFragment {
+@@ -131,6 +131,9 @@ public abstract class BaseFragment {
  
          public boolean onAttachedBackPressed();
          public boolean showDialog(Dialog dialog);
@@ -12,7 +12,7 @@ index 8a30663f93..c0445b30ca 100644
  
          public void setKeyboardHeightFromParent(int keyboardHeight);
  
-@@ -992,7 +995,7 @@ public abstract class BaseFragment {
+@@ -1052,7 +1055,7 @@ public abstract class BaseFragment {
          if (sheetsStack != null) {
              for (int i = sheetsStack.size() - 1; i >= 0; --i) {
                  if (sheetsStack.get(i).isShown()) {
@@ -22,10 +22,10 @@ index 8a30663f93..c0445b30ca 100644
                      }
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-index c27b9a8ac0..8baaec32d7 100644
+index 78b432ba46..1689ee676a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-@@ -207,11 +207,19 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
+@@ -208,11 +208,19 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
  
      @Override
      public boolean showDialog(Dialog dialog) {
@@ -46,10 +46,10 @@ index c27b9a8ac0..8baaec32d7 100644
                  iconTextureView.setDialogVisible(false);
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index cdea1292ec..436e697364 100644
+index 6e16c99723..29c8497a45 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -1898,9 +1898,17 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1899,9 +1899,17 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
  
      @Override
      public boolean showDialog(Dialog dialog) {
