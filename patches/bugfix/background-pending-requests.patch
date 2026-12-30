@@ -1,9 +1,9 @@
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-index ee20e22b35..42fcf2fa67 100644
+index 9d360dc1d6..c9b6eddd2c 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -264,10 +264,11 @@ void ConnectionsManager::select() {
-                 }
+@@ -198,10 +198,11 @@ void ConnectionsManager::select() {
+                 break;
              }
          }
 +        bool keepForGeneric = inu_backgroundPauseTime != 0 && llabs(now - inu_backgroundPauseTime) < INU_CONNECTION_BACKGROUND_PENDING_KEEP_TIME;
@@ -15,7 +15,7 @@ index ee20e22b35..42fcf2fa67 100644
                      dontSleep = true;
                      break;
                  }
-@@ -276,7 +277,7 @@ void ConnectionsManager::select() {
+@@ -210,7 +211,7 @@ void ConnectionsManager::select() {
          if (!dontSleep) {
              for (auto & iter : requestsQueue) {
                  Request *request = iter.get();
@@ -24,16 +24,16 @@ index ee20e22b35..42fcf2fa67 100644
                      dontSleep = true;
                      break;
                  }
-@@ -296,7 +297,7 @@ void ConnectionsManager::select() {
+@@ -225,7 +226,7 @@ void ConnectionsManager::select() {
              return;
          } else {
              lastPauseTime = now;
--            if (LOGS_ENABLED) DEBUG_D("don't sleep because of salt, upload or download request");
-+            if (LOGS_ENABLED) DEBUG_D("don't sleep because of salt, upload, download or pending generic request");
+-            if (LOGS_ENABLED) DEBUG_D("don't sleep because of a recent, upload or download request");
++            if (LOGS_ENABLED) DEBUG_D("don't sleep because of a recent, upload, download or pending generic request");
          }
      }
      if (networkPaused) {
-@@ -4074,6 +4075,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
+@@ -1803,6 +1804,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
          } else {
              lastPauseTime = 0;
              lastMonotonicPauseTime = 0;
@@ -41,36 +41,36 @@ index ee20e22b35..42fcf2fa67 100644
              lastSystemPauseTime = 0;
              networkPaused = false;
              if (LOGS_ENABLED) DEBUG_D("wakeup network account%u", instanceNum);
-@@ -4100,7 +4102,7 @@ void ConnectionsManager::pauseNetwork() {
+@@ -1818,7 +1820,7 @@ void ConnectionsManager::pauseNetwork() {
      if (lastPauseTime != 0) {
          return;
      }
 -    lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
 +    inu_backgroundPauseTime = lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
      lastSystemPauseTime = getCurrentTime();
-     if (engineMode) {
-         scheduleTask([&] {
+     scheduleTask([&] {
+         engineSetOnline(false);
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-index 53e3f9dab7..cfcba180db 100644
+index d44f7c7bc0..84ed31f9b1 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -225,6 +225,7 @@ private:
+@@ -178,6 +178,7 @@ private:
      int32_t nextSleepTimeout = CONNECTION_BACKGROUND_KEEP_TIME;
      int64_t lastPauseTime = 0;
      int64_t lastMonotonicPauseTime = 0;
 +    int64_t inu_backgroundPauseTime = 0;
      int32_t lastSystemPauseTime = 0;
      ConnectionState connectionState = ConnectionStateConnecting;
-     std::unique_ptr<ByteArray> movingAuthorization;
+     std::map<int32_t, std::vector<int32_t>> requestsByGuids;
 diff --git a/TMessagesProj/jni/tgnet/Defines.h b/TMessagesProj/jni/tgnet/Defines.h
-index 2b6dbeaf6d..233a4b0966 100644
+index c23142c90f..22ccb588ab 100644
 --- a/TMessagesProj/jni/tgnet/Defines.h
 +++ b/TMessagesProj/jni/tgnet/Defines.h
-@@ -28,6 +28,7 @@
- #define DOWNLOAD_CONNECTIONS_COUNT 8
- #define UPLOAD_CONNECTIONS_COUNT 8
+@@ -21,6 +21,7 @@
+ #define DEFAULT_DATACENTER_ID INT_MAX
+ #define DC_UPDATE_TIME 60 * 60
  #define CONNECTION_BACKGROUND_KEEP_TIME 10000
 +#define INU_CONNECTION_BACKGROUND_PENDING_KEEP_TIME 120000
  #define MAX_ACCOUNT_COUNT 16
- #define USE_DELEGATE_HOST_RESOLVE
  
+ #define USE_IPV4_ONLY 0

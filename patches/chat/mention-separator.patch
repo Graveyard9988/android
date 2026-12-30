@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8d16eada8a..f6cfe22b43 100644
+index 1238aa55ba..608d52bb10 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -386,6 +386,7 @@ import me.vkryl.core.reference.ReferenceList;
@@ -10,7 +10,7 @@ index 8d16eada8a..f6cfe22b43 100644
  
  @SuppressWarnings("unchecked")
  public class ChatActivity extends BaseFragment implements
-@@ -7626,7 +7627,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7585,7 +7586,7 @@ public class ChatActivity extends BaseFragment implements
                  } else {
                      String username = ChatObject.getPublicUsername(chat);
                      if (username != null) {
@@ -18,8 +18,8 @@ index 8d16eada8a..f6cfe22b43 100644
 +                        chatActivityEnterView.replaceWithText(start, len, "@" + username + MentionHelper.separator(null), false);
                      }
                  }
-             } else if (object instanceof TLRPC.User) {
-@@ -7635,11 +7636,13 @@ public class ChatActivity extends BaseFragment implements
+             } else if (object instanceof TLGen_User) {
+@@ -7594,11 +7595,13 @@ public class ChatActivity extends BaseFragment implements
                      searchUserMessages(user, null);
                  } else {
                      if (UserObject.getPublicUsername(user) != null) {
@@ -36,7 +36,7 @@ index 8d16eada8a..f6cfe22b43 100644
                          chatActivityEnterView.replaceWithText(start, len, spannable, false);
                      }
                  }
-@@ -42096,7 +42099,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -42548,7 +42551,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  String username = ChatObject.getPublicUsername(chat);
                  if (username != null) {
@@ -45,7 +45,7 @@ index 8d16eada8a..f6cfe22b43 100644
                  } else {
                      return;
                  }
-@@ -42122,11 +42125,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -42574,11 +42577,12 @@ public class ChatActivity extends BaseFragment implements
                  }
                  String username = UserObject.getPublicUsername(user);
                  if (username != null) {

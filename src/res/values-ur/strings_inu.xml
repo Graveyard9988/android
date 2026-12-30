@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">اپنے ریئل ٹائم زون کے بجائے UTC کی اطلاع دیں۔</string>
     <string name="InuDeviceSpoofInfo">سیٹنگز ← ڈیوائسز میں اس ایپ کے ظاہر ہونے کا طریقہ تبدیل کریں۔</string>
     <string name="InuDeviceSpoofInvalid">غلط قدر لائن بریک کے بغیر سادہ متن استعمال کریں (%1$d حروف تک)۔</string>
+    <string name="InuDeviceSpoofLoginHint">سائن ان سے پہلے آلے کی تفصیلات منتخب کریں۔ کوڈ منگوانے یا سائن ان کا دوسرا طریقہ استعمال کرنے سے پہلے تبدیلیاں لاگو کر کے ایپ دوبارہ شروع کریں۔ موجودہ سیشنز کی محفوظ تفصیلات برقرار رہیں گی۔</string>
     <string name="InuDeviceSpoofModel">ڈیوائس ماڈل</string>
     <string name="InuDeviceSpoofNotSet">تبدیل نہیں ہوا</string>
     <string name="InuDeviceSpoofPreset">ڈیوائس</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">ہر لانچ پر بے ترتیب</string>
     <string name="InuDeviceSpoofPresetReal">اصلی ڈیوائس</string>
     <string name="InuDeviceSpoofPreview">یہ کیسا نظر آئے گا</string>
+    <string name="InuDeviceSpoofSession">سیشن کی محفوظ تفصیلات</string>
     <string name="InuDeviceSpoofSystem">سسٹم ورژن</string>
     <string name="InuDeviceSpoofVerify">چیک کریں کہ ٹیلیگرام کیا دیکھتا ہے</string>
     <string name="InuDeviceSpoofVerifyFailed">آپ کے سیشنز لوڈ نہیں ہو سکے۔</string>
-    <string name="InuDeviceSpoofVerifyMatch">آپ کی ترتیبات سے میل کھاتا ہے۔</string>
-    <string name="InuDeviceSpoofVerifyMismatch">ابھی تک میل نہیں کھاتا۔ پہلے ایپ کو دوبارہ شروع کریں؛ سرور اس وقت سے نام رکھ سکتا ہے جب یہ سیشن بنایا گیا تھا۔</string>
+    <string name="InuDeviceSpoofVerifyMatch">آلے کا ماڈل اور سسٹم کا ورژن اس سیشن سے مطابقت رکھتے ہیں۔</string>
+    <string name="InuDeviceSpoofVerifyMismatch">آلے کا ماڈل یا سسٹم کا ورژن سیشن کی محفوظ تفصیلات سے مختلف ہے۔</string>
     <string name="InuDeviceSpoofVerifyResult">ٹیلیگرام اس سیشن کے لیے دیکھتا ہے:\nڈیوائس: %1$s\nسسٹم: %2$s\nایپ: %3$s %4$s\n\nمتوقع:\nڈیوائس: %5$s\nسسٹم: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">صرف خود اطلاع شدہ ڈیوائس کی تفصیلات کو تبدیل کرتا ہے۔ آپ کا IP، سرگرمی، ایپ کے دستخط اور تصدیق اصلی رہتی ہے، لہذا ٹیلیگرام اب بھی کسی غیر سرکاری کلائنٹ کا پتہ لگا سکتا ہے۔ ToS کی خلاف ورزی ہو سکتی ہے۔ دوبارہ شروع کرنے کے بعد لاگو ہوتا ہے۔</string>
     <string name="InuDialogAvatarOpensProfile">پروفائل کھولنے کے لیے اوتار کو تھپتھپائیں</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">تھپتھپائیں یا دیر تک دبائیں</string>
     <string name="InuMessageMenuSwipe">چننے کے لیے سوائپ کریں</string>
     <string name="InuMessageMenuSwipeInfo">اپنی انگلی کو کسی ایکشن پر سلائیڈ کریں اور اسے چلانے کے لیے اٹھا لیں</string>
-    <string name="InuNewProfileDesign">نیا پروفائل ڈیزائن</string>
     <string name="InuProfileDates">گروپ اور چینل کی تاریخیں</string>
     <string name="InuProfileUpgraded">سپر گروپ میں اپ گریڈ کیا گیا: %s</string>
     <string name="InuProfileEarliest">سب سے پہلے دکھائی دینے والا پیغام: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d ٹریک</string>
     <string name="InuMd3PlayerTracks_other">%1$d ٹریکس</string>
     <string name="InuMd3PlayerUpNext">اگلا</string>
+    <string name="InuMathFormulas">پیغامات میں LaTeX کے فارمولے دکھائیں</string>
     <string name="InuMediaAndCalls">میڈیا اور کالز</string>
     <string name="InuMediaSaving">محفوظ کرنا اور شیئر کرنا</string>
     <string name="InuMediaSpoilerLabel">سپوئلر</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">محفوظ چیٹس</string>
     <string name="InuRestrictedFeatures">پابندیاں بائی پاس</string>
     <string name="InuRootSystem">سسٹم</string>
+    <string name="InuRoundPortraitBlur">ویڈیو پیغام کا پس منظر دھندلا کریں</string>
+    <string name="InuRoundStudioLight">ویڈیو پیغامات کے لیے اسٹوڈیو لائٹنگ</string>
     <string name="InuRoundAudioBitrate">گول آڈیو بٹریٹ</string>
     <string name="InuRoundAudioSource">گول آڈیو ماخذ</string>
     <string name="InuRoundAudioSourceCamcorder">کیمکارڈر</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">ویڈیوز</string>
     <string name="InuSearchFilterVoice">آواز</string>
     <string name="InuSearchFromGlobal">عالمی سطح پر صارف سے چنیں</string>
+    <string name="InuSearchServerFilters">چیٹ میں تلاش کے دوران سرور پر بھیجنے والے، میڈیا اور تاریخ کے فلٹرز ایک ساتھ لگائیں</string>
     <string name="InuSearchJoinedChannels">چینلز کی تلاش میں شامل ہونے والے چینلز کو شامل کریں</string>
     <string name="InuSearchFromGlobalInfo">بھیجنے والے کے ذریعے چیٹ کی تلاش کو فلٹر کرتے وقت، عالمی سطح پر مماثل صارفین کو بھی شامل کریں — نہ صرف چیٹ کے اراکین</string>
     <string name="InuSearchOpenLink">%1$s کھولیں</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">سنو فلیکس</string>
     <string name="InuSortAlbumsBySize">سائز کے لحاظ سے البمز ترتیب دیں</string>
     <string name="InuSortAlbumsBySizeInfo">اٹیچمنٹ مینو میں البمز کو رجعت کے بجائے تصویر کی گنتی سے ترتیب دیا جاتا ہے</string>
+    <string name="InuSplitConversation">چیٹس اسپلٹ اسکرین میں کھولیں</string>
     <string name="InuSpoilerExtendToLineEnd">بگاڑنے والوں کو لائن اینڈ تک بڑھائیں</string>
     <string name="InuSpoilerExtendToLineEndInfo">اسپائلر بلاکس کو لائن کے کنارے تک پھیلا دیتا ہے جب متن اس سے کچھ کم ختم ہوتا ہے</string>
     <string name="InuSpoilers">بگاڑنے والے</string>

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 4a646c9bb6..ce0f646305 100644
+index a9c542b3f4..dc3122e855 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8421,6 +8421,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8422,6 +8422,10 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          private int linksButton;
          private int richButton;
          private int buttonsCount;
@@ -13,7 +13,7 @@ index 4a646c9bb6..ce0f646305 100644
  
          public ButtonsAdapter(Context context) {
              mContext = context;
-@@ -8647,80 +8651,80 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8648,80 +8652,80 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              moneyButton = -1;
  
              if (isPollAttach) {
@@ -81,8 +81,8 @@ index 4a646c9bb6..ce0f646305 100644
                      }
                  }
              } else {
-                 TLRPC.User user = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentUser() : null;
-                 TLRPC.Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
+                 TLGen_User user = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentUser() : null;
+                 TLGen_Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
                  final boolean paidUser = user != null && ((ChatActivity) baseFragment).getMessagesController().getSendPaidMessagesStars(user.id) > 0;
 -                galleryButton = buttonsCount++;
 -                if (desu.inugram.helpers.chat.AttachCameraHelper.hasCameraTab(ChatAttachAlert.this)) inu_cameraButton = buttonsCount++;
@@ -125,19 +125,19 @@ index 4a646c9bb6..ce0f646305 100644
  
                  if ((photosEnabled || videosEnabled) && !paidUser && (chat == null || !ChatObject.isMonoForum(chat))) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index cff0687422..9ca032171c 100644
+index db1c24b192..316511034d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -863,7 +863,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -931,7 +931,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          gridView.getFastScroll().setOutlineProvider(ViewOutlineProvider.BOUNDS);
          gridView.getFastScroll().setClipToOutline(true);
          gridView.getFastScroll().topOffset = parentAlert.getHeaderRowHeight(); // + parentAlert.getSafeInsetTop();
 -        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, needCamera && !inu_cameraOutsideGrid));
 +        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, needCamera && !inu_cameraOutsideGrid && !desu.inugram.helpers.chat.AttachHideHelper.isHidden("preview")));
-         // a fast-scroll jump replaces every visible cell in one layout: the pool has to hold a screenful,
-         // otherwise the default 5 make the rest be created anew on each frame of the drag
-         gridView.getRecycledViewPool().setMaxRecycledViews(0, 64);
-@@ -1333,6 +1333,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+         gridView.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+             @Override
+             public void onChildViewAttachedToWindow(@NonNull View view) {
+@@ -1418,6 +1418,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
          shutterButton = new ShutterButton(context);
          cameraPanel.addView(shutterButton, LayoutHelper.createFrame(84, 84, Gravity.CENTER));

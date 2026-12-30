@@ -19,6 +19,7 @@ import org.telegram.messenger.SendMessagesHelper.SendingMediaInfo
 import org.telegram.messenger.Utilities
 import org.telegram.messenger.VideoEditedInfo
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 internal object PluginComposeMedia {
     private const val CREATED_TTL_MILLIS = 10 * 60_000L
@@ -77,12 +78,12 @@ internal object PluginComposeMedia {
         dialogId: Long,
         text: String,
         entities: List<TLRPC.MessageEntity>?,
-        replyTo: TLRPC.InputReplyTo?,
+        replyTo: TLGen_InputReplyTo?,
         notify: Boolean,
         scheduleDate: Int,
     ): JSONObject {
         val controller = MessagesController.getInstance(account)
-        val reply = replyTo as? TLRPC.TL_inputReplyToMessage
+        val reply = replyTo as? TLGen_InputReplyTo_inputReplyToMessage
         val quoted = !reply?.quote_text.isNullOrEmpty()
         val replied = reply?.takeIf { it.reply_to_msg_id != it.top_msg_id || quoted }?.let {
             val peer = it.reply_to_peer_id?.let { peer -> PeerSpecs.toMarkedPeerId(controller, PluginRpc.getDialogId(account, peer)) }
@@ -134,7 +135,7 @@ internal object PluginComposeMedia {
                 ),
             )
             photo != null -> TLRPC.TL_inputMediaPhoto().apply {
-                id = TLRPC.TL_inputPhoto().apply {
+                id = TLGen_InputPhoto_inputPhoto().apply {
                     id = photo.id
                     access_hash = photo.access_hash
                     file_reference = photo.file_reference ?: EMPTY_BYTES
@@ -142,7 +143,7 @@ internal object PluginComposeMedia {
                 spoiler = params.hasMediaSpoilers
             }
             document != null -> TLRPC.TL_inputMediaDocument().apply {
-                id = TLRPC.TL_inputDocument().apply {
+                id = TLGen_InputDocument_inputDocument().apply {
                     id = document.id
                     access_hash = document.access_hash
                     file_reference = document.file_reference ?: EMPTY_BYTES
@@ -174,7 +175,7 @@ internal object PluginComposeMedia {
         return listOf(TlJson.toJson(media, PluginCompose.POLICY))
     }
 
-    private fun createGeoPoint(geo: TLRPC.GeoPoint?): TLRPC.InputGeoPoint = TLRPC.TL_inputGeoPoint().apply {
+    private fun createGeoPoint(geo: TLGen_GeoPoint?): TLGen_InputGeoPoint = TLGen_InputGeoPoint_inputGeoPoint().apply {
         lat = geo?.lat ?: 0.0
         _long = geo?._long ?: 0.0
     }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5f8c7f5ed3..be5eeb9ab5 100644
+index 1f430464d9..70fe5aa055 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -31981,7 +31981,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32403,7 +32403,7 @@ public class ChatActivity extends BaseFragment implements
              getMessagesController().cancelTyping(0, dialog_id, threadMessageId);
          }
          if (chatMode == 0 || chatMode == MODE_SAVED) {

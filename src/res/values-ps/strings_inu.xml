@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">د خپل ریښتیني وخت زون پرځای UTC راپور کړئ.</string>
     <string name="InuDeviceSpoofInfo">د دې اپلیکیشن څرنګوالی په ترتیباتو ← وسایلو کې بدل کړئ.</string>
     <string name="InuDeviceSpoofInvalid">ناسم ارزښت. ساده متن د کرښې وقفې پرته وکاروئ (تر %1$d حروف پورې).</string>
+    <string name="InuDeviceSpoofLoginHint">تر ننوتلو مخکې د وسیلې معلومات وټاکئ. د کوډ غوښتلو یا د ننوتلو د بلې لارې کارولو مخکې بدلونونه پلي کړئ او اپ بیا چالان کړئ. د شته ناستو خوندي شوي معلومات پر خپل حال پاتې کېږي.</string>
     <string name="InuDeviceSpoofModel">د وسیله ماډل</string>
     <string name="InuDeviceSpoofNotSet">نه بدل شوی</string>
     <string name="InuDeviceSpoofPreset">وسیله</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">په هر لانچ کې تصادفي</string>
     <string name="InuDeviceSpoofPresetReal">اصلي وسیله</string>
     <string name="InuDeviceSpoofPreview">دا به څنګه ښکاري</string>
+    <string name="InuDeviceSpoofSession">د ناستې خوندي شوي معلومات</string>
     <string name="InuDeviceSpoofSystem">د سیسټم نسخه</string>
     <string name="InuDeviceSpoofVerify">وګورئ چې ټیلیګرام څه ګوري</string>
     <string name="InuDeviceSpoofVerifyFailed">ستاسو سیشنونه نشي پورته کولی.</string>
-    <string name="InuDeviceSpoofVerifyMatch">ستاسو د ترتیباتو سره سمون لري.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">تر اوسه سره سمون نه خوري. لومړی اپلیکیشن بیا پیل کړئ؛ سرور کولی شي نوم له هغه وخت څخه وساتي چې دا ناسته جوړه شوې وه.</string>
+    <string name="InuDeviceSpoofVerifyMatch">د وسیلې ماډل او د سیسټم نسخه له دې ناستې سره سمون لري.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">د وسیلې ماډل یا د سیسټم نسخه د ناستې له خوندي شویو معلوماتو سره توپیر لري.</string>
     <string name="InuDeviceSpoofVerifyResult">ټیلیګرام د دې غونډې لپاره ګوري:\nوسیله: %1$s\nسیسټم: %2$s\nاپلیکیشن: %3$s %4$s\n\nتمه کیده:\nوسیله: %5$s\nسیسټم: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">یوازې د ځان راپور شوي وسیلې توضیحات بدلوي. ستاسو IP، فعالیت، د اپلیکیشن لاسلیک او تصدیق حقیقي پاتې کیږي، نو ټیلیګرام لاهم کولی شي غیر رسمي پیرودونکي ومومي. کیدای شي د ToS څخه سرغړونه وکړي. د بیا پیل کولو وروسته تطبیق کیږي.</string>
     <string name="InuDialogAvatarOpensProfile">د پروفایل خلاصولو لپاره اوتار ټایپ کړئ</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">ټپ کړئ یا اوږد فشار ورکړئ</string>
     <string name="InuMessageMenuSwipe">د غوره کولو لپاره تیر کړئ</string>
     <string name="InuMessageMenuSwipeInfo">خپله ګوته یو عمل ته واړوئ او د چلولو لپاره یې پورته کړئ</string>
-    <string name="InuNewProfileDesign">د نوي پروفایل ډیزاین</string>
     <string name="InuProfileDates">ګروپ او چینل نیټې</string>
     <string name="InuProfileUpgraded">سوپر ګروپ ته لوړ شوی: %s</string>
     <string name="InuProfileEarliest">تر ټولو لومړی لیدل شوی پیغام: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d ټریک</string>
     <string name="InuMd3PlayerTracks_other">%1$d ټریکونه</string>
     <string name="InuMd3PlayerUpNext">بل پورته</string>
+    <string name="InuMathFormulas">په پیغامونو کې د LaTeX فورمولونه وښایئ</string>
     <string name="InuMediaAndCalls">رسنۍ او تلیفونونه</string>
     <string name="InuMediaSaving">خوندي کول او شریکول</string>
     <string name="InuMediaSpoilerLabel">سپوئلر</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">خوندي شوي چټونه</string>
     <string name="InuRestrictedFeatures">محدودیتونه له پامه غورځول</string>
     <string name="InuRootSystem">سیسټم</string>
+    <string name="InuRoundPortraitBlur">د ویډیويي پیغام شالید تت کړئ</string>
+    <string name="InuRoundStudioLight">د ویډیويي پیغامونو لپاره د سټوډیو رڼا</string>
     <string name="InuRoundAudioBitrate">ګردي آډیو بټریټ</string>
     <string name="InuRoundAudioSource">ګردي آډیو سرچینه</string>
     <string name="InuRoundAudioSourceCamcorder">کیمکارډر</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">ویډیوګانې</string>
     <string name="InuSearchFilterVoice">غږ</string>
     <string name="InuSearchFromGlobal">په نړیواله کچه د کارونکي څخه غوره کړئ</string>
+    <string name="InuSearchServerFilters">په چټ کې د لټون پر مهال په سرور کې د لېږونکي، رسنیو او نېټې چاڼګرونه یوځای وکاروئ</string>
     <string name="InuSearchJoinedChannels">د چینلونو لټون کې یوځای شوي چینلونه شامل کړئ</string>
     <string name="InuSearchFromGlobalInfo">کله چې د لیږونکي لخوا د چیٹ لټون فلټر کول، په ټوله نړۍ کې سره سمون لرونکي کاروونکي هم شامل کړئ - نه یوازې د چیٹ غړي</string>
     <string name="InuSearchOpenLink">%1$s خلاص کړئ</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">واوره</string>
     <string name="InuSortAlbumsBySize">البومونه د اندازې له مخې ترتیب کړئ</string>
     <string name="InuSortAlbumsBySizeInfo">په ضمیمه مینو کې البومونه د بیاکتنې پرځای د عکس شمیرې لخوا ترتیب شوي</string>
+    <string name="InuSplitConversation">چټونه په وېشل شوې پرده کې پرانیزئ</string>
     <string name="InuSpoilerExtendToLineEnd">د لاین پای ته سپویلرز پراخ کړئ</string>
     <string name="InuSpoilerExtendToLineEndInfo">د لیکې څنډې ته سپوائلر بلاکونه غځوي کله چې متن د هغې لنډ پای ته رسي</string>
     <string name="InuSpoilers">سپویلرز</string>

@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Hakyky wagt zolagyňyzyň ýerine UTC habar beriň.</string>
     <string name="InuDeviceSpoofInfo">Sazlamalar → Enjamlarda bu programmanyň nähili görünýändigini üýtgediň.</string>
     <string name="InuDeviceSpoofInvalid">Nädogry baha Çyzyksyz ýönekeý teksti ulanyň (%1$d nyşana çenli).</string>
+    <string name="InuDeviceSpoofLoginHint">Hasaba girmezden öň enjam maglumatlaryny saýlaň. Kod soramazdan ýa-da başga giriş usulyny ulanmazdan öň üýtgetmeleri ulanyň we programmany täzeden başladyň. Bar bolan sessiýalaryň saklanan maglumatlary üýtgemez.</string>
     <string name="InuDeviceSpoofModel">Enjam modeli</string>
     <string name="InuDeviceSpoofNotSet">Üýtgedilmedi</string>
     <string name="InuDeviceSpoofPreset">Enjam</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Her başlangyçda tötänleýin</string>
     <string name="InuDeviceSpoofPresetReal">Hakyky enjam</string>
     <string name="InuDeviceSpoofPreview">Görnüşi</string>
+    <string name="InuDeviceSpoofSession">Sessiýanyň saklanan maglumatlary</string>
     <string name="InuDeviceSpoofSystem">Ulgam wersiýasy</string>
     <string name="InuDeviceSpoofVerify">Telegramyň görýän zatlaryny barlaň</string>
     <string name="InuDeviceSpoofVerifyFailed">Sessiýalaryňyzy ýükläp bilmedim</string>
-    <string name="InuDeviceSpoofVerifyMatch">Sazlamalaryňyza gabat gelýär.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Entek gabat gelenok Ilki bilen programmany täzeden açyň; serwer adyny bu sessiýa döredilen wagtyndan saklap biler.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Enjamyň modeli we ulgamyň wersiýasy bu sessiýa gabat gelýär.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Enjamyň modeli ýa-da ulgamyň wersiýasy sessiýanyň saklanan maglumatlaryndan tapawutlanýar.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram bu sessiýany görýär:\nEnjam: %1$s\nUlgam: %2$s\nProgramma: %3$s %4$s\n\nGaraşylýan:\nEnjam: %5$s\nUlgam: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Diňe öz-özüne habar berlen enjam jikme-jikliklerini üýtgedýär. IP, işjeňligiňiz, programma goluňyz we attestasiýaňyz hakyky bolup galýar, şonuň üçin Telegram resmi däl müşderini tapyp biler. ToS-ny bozup biler. Täzeden başlandan soň ulanylýar.</string>
     <string name="InuDialogAvatarOpensProfile">Profil açmak üçin awatara basyň</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Tapyň ýa-da uzyn basyň</string>
     <string name="InuMessageMenuSwipe">Saýlamak üçin süpüriň</string>
     <string name="InuMessageMenuSwipeInfo">Barmagyňyzy herekete süýşüriň we işletmek üçin galdyryň</string>
-    <string name="InuNewProfileDesign">Täze profil dizaýny</string>
     <string name="InuProfileDates">Topar we kanal seneleri</string>
     <string name="InuProfileUpgraded">Topar toparyna täzelendi: %s</string>
     <string name="InuProfileEarliest">Iň göze görünýän habar: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d ýol</string>
     <string name="InuMd3PlayerTracks_other">%1$d ýol</string>
     <string name="InuMd3PlayerUpNext">Indiki</string>
+    <string name="InuMathFormulas">Habarlarda LaTeX formulalaryny görkez</string>
     <string name="InuMediaAndCalls">Mediýa we jaňlar</string>
     <string name="InuMediaSaving">Tygşytlamak we paýlaşmak</string>
     <string name="InuMediaSpoilerLabel">Taşlaýjy</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Goragly söhbetdeşlikler</string>
     <string name="InuRestrictedFeatures">Çäklendirmeler</string>
     <string name="InuRootSystem">Ulgam</string>
+    <string name="InuRoundPortraitBlur">Wideo habarynyň arka fonuny bulaşdyr</string>
+    <string name="InuRoundStudioLight">Wideo habarlary üçin studiýa yşygy</string>
     <string name="InuRoundAudioBitrate">Tegelek ses bitrate</string>
     <string name="InuRoundAudioSource">Tegelek ses çeşmesi</string>
     <string name="InuRoundAudioSourceCamcorder">Kamera</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Wideo</string>
     <string name="InuSearchFilterVoice">Ses</string>
     <string name="InuSearchFromGlobal">Global derejede ulanyjydan saýlaň</string>
+    <string name="InuSearchServerFilters">Söhbetde gözleg geçirilende iberiji, media we sene süzgüçlerini serwerde birleşdir</string>
     <string name="InuSearchJoinedChannels">Kanal gözlegine goşulan kanallary goşuň</string>
     <string name="InuSearchFromGlobalInfo">Iberiji tarapyndan söhbet gözlegini filtrläniňizde, diňe söhbet agzalary däl-de, dünýä derejesinde gabat gelýän ulanyjylary hem goşuň</string>
     <string name="InuSearchOpenLink">%1$s açyň</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">Gar garlary</string>
     <string name="InuSortAlbumsBySize">Albomlary ululygyna görä tertipläň</string>
     <string name="InuSortAlbumsBySizeInfo">Goşundy menýusynda ýerleşýän albomlar ýygylygyň ýerine surat sanamagy bilen sargyt edilýär</string>
+    <string name="InuSplitConversation">Söhbetleri bölünen ekranda aç</string>
     <string name="InuSpoilerExtendToLineEnd">Talaňçylary setiriň ahyryna çenli uzadyň</string>
     <string name="InuSpoilerExtendToLineEndInfo">Tekst gysga wagtyň içinde gutarsa, gyryjy bloklary setiriň gyrasyna uzadýar</string>
     <string name="InuSpoilers">Talaňçylar</string>

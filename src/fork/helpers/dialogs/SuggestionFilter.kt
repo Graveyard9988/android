@@ -4,8 +4,7 @@ import desu.inugram.InuConfig
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
-import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_stories
+import org.telegram.tlgen.*
 
 object SuggestionFilter {
     private val hiddenByFlag: Map<String, InuConfig.BoolItem> = mapOf(
@@ -22,7 +21,7 @@ object SuggestionFilter {
     )
 
     @JvmStatic
-    fun filterPromoData(res: TLRPC.TL_help_promoData) {
+    fun filterPromoData(res: TLGen_help_PromoData_promoData) {
         res.pending_suggestions.removeAll { hiddenByFlag[it]?.value == true }
         if (InuConfig.HIDE_SUGGESTION_CUSTOM.value) {
             res.custom_pending_suggestion = null
@@ -48,7 +47,7 @@ object SuggestionFilter {
 
     // entiny: the insert filter misses entries added before the channel was known as unjoined
     @JvmStatic
-    fun pruneStories(account: Int, list: ArrayList<TL_stories.PeerStories>) {
+    fun pruneStories(account: Int, list: ArrayList<TLGen_PeerStories>) {
         if (!InuConfig.HIDE_PROXY_SPONSOR_CHAT.value) return
         list.removeAll { hidesStoriesOf(account, DialogObject.getPeerDialogId(it.peer)) }
     }

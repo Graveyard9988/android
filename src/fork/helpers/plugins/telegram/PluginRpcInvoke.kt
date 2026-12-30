@@ -18,7 +18,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.*
 
 internal object PluginRpcInvoke {
     private const val RAW_GRANT = "unsafe.invokeRaw"
@@ -156,14 +156,14 @@ internal object PluginRpcInvoke {
 
     private fun applyInvokeResult(session: PluginSession, account: Int, request: TLObject, response: TLObject) {
         try {
-            val updates = if (response is TLRPC.Updates) copyUpdates(response) else createAffectedUpdates(request, response) ?: return
+            val updates = if (response is TLGen_Updates) copyUpdates(response) else createAffectedUpdates(request, response) ?: return
             MessagesController.getInstance(account).processUpdates(updates, false)
         } catch (e: Throwable) {
             session.log.e("rpc", "applying the updates an invoke returned failed", e)
         }
     }
 
-    private fun copyUpdates(response: TLRPC.Updates): TLRPC.Updates {
+    private fun copyUpdates(response: TLGen_Updates): TLGen_Updates {
         val data = InuUtils.CleanSerializedData(response.objectSize)
         val bytes = try {
             response.serializeToStream(data)
@@ -173,42 +173,42 @@ internal object PluginRpcInvoke {
         }
         val stream = SerializedData(bytes)
         return try {
-            TLRPC.Updates.TLdeserialize(stream, stream.readInt32(false), false)
+            TLGen_Updates.TLdeserialize(stream, stream.readInt32(false), false)
         } finally {
             stream.cleanup()
         }
     }
 
-    private fun createAffectedUpdates(request: TLObject, response: TLObject): TLRPC.Updates? {
-        val update: TLRPC.Update = when {
-            request is TLRPC.TL_messages_deleteMessages && response is TLRPC.TL_messages_affectedMessages ->
-                TL_update.TL_updateDeleteMessages().apply {
+    private fun createAffectedUpdates(request: TLObject, response: TLObject): TLGen_Updates? {
+        val update: TLGen_Update = when {
+            request is TLMethod_messages_deleteMessages && response is TLGen_messages_AffectedMessages ->
+                TLGen_Update_updateDeleteMessages().apply {
                     messages = ArrayList(request.id)
                     pts = response.pts
                     pts_count = response.pts_count
                 }
-            request is TLRPC.TL_channels_deleteMessages && response is TLRPC.TL_messages_affectedMessages ->
-                TL_update.TL_updateDeleteChannelMessages().apply {
+            request is TLMethod_channels_deleteMessages && response is TLGen_messages_AffectedMessages ->
+                TLGen_Update_updateDeleteChannelMessages().apply {
                     channel_id = request.channel.channel_id
                     messages = ArrayList(request.id)
                     pts = response.pts
                     pts_count = response.pts_count
                 }
-            request is TLRPC.TL_messages_readMessageContents && response is TLRPC.TL_messages_affectedMessages ->
-                TL_update.TL_updateReadMessagesContents().apply {
+            request is TLMethod_messages_readMessageContents && response is TLGen_messages_AffectedMessages ->
+                TLGen_Update_updateReadMessagesContents().apply {
                     messages = ArrayList(request.id)
                     pts = response.pts
                     pts_count = response.pts_count
                 }
-            request is TLRPC.TL_messages_deletePhoneCallHistory && response is TLRPC.TL_messages_affectedFoundMessages ->
-                TL_update.TL_updateDeleteMessages().apply {
+            request is TLMethod_messages_deletePhoneCallHistory && response is TLGen_messages_AffectedFoundMessages ->
+                TLGen_Update_updateDeleteMessages().apply {
                     messages = ArrayList(response.messages)
                     pts = response.pts
                     pts_count = response.pts_count
                 }
             else -> return null
         }
-        return TLRPC.TL_updates().apply { updates.add(update) }
+        return TLGen_Updates_updates().apply { updates.add(update) }
     }
 
     private fun invokeAccountOrRefusal(prefix: String, slot: Int, startedOn: Int): Int {
@@ -249,7 +249,7 @@ internal object PluginRpcInvoke {
     private fun encodeTakeoutFinished(response: TLObject?, error: TLRPC.TL_error?): String {
         PluginRpc.releaseUnowned(response)
         if (error != null) return encodeRpcError(error)
-        return PluginWire.encodeBool(response is TLRPC.TL_boolTrue)
+        return PluginWire.encodeBool(TLGen_Bool.boolTrue.`is`(response))
     }
 
     fun decodeFailureWire(prefix: String, e: Exception): String {

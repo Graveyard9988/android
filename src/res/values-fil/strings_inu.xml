@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Iulat ang UTC sa halip na ang iyong real time zone.</string>
     <string name="InuDeviceSpoofInfo">Baguhin kung paano lumalabas ang app na ito sa Mga Setting → Mga Device.</string>
     <string name="InuDeviceSpoofInvalid">Di-wastong halaga. Gumamit ng plain text nang walang mga line break (hanggang %1$d character).</string>
+    <string name="InuDeviceSpoofLoginHint">Piliin ang mga detalye ng device bago mag-sign in. Ilapat ang mga pagbabago at i-restart ang app bago humiling ng code o gumamit ng ibang paraan ng pag-sign in. Mananatili ang naka-save na detalye ng mga kasalukuyang session.</string>
     <string name="InuDeviceSpoofModel">Modelo ng device</string>
     <string name="InuDeviceSpoofNotSet">Hindi nagbago</string>
     <string name="InuDeviceSpoofPreset">Aparato</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Random sa bawat paglulunsad</string>
     <string name="InuDeviceSpoofPresetReal">Tunay na device</string>
     <string name="InuDeviceSpoofPreview">Paano ito magiging hitsura</string>
+    <string name="InuDeviceSpoofSession">Naka-save na detalye ng session</string>
     <string name="InuDeviceSpoofSystem">Bersyon ng system</string>
     <string name="InuDeviceSpoofVerify">Suriin kung ano ang nakikita ng Telegram</string>
     <string name="InuDeviceSpoofVerifyFailed">Hindi ma-load ang iyong mga session.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Tumutugma sa iyong mga setting.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Hindi pa tumutugma. I-restart muna ang app; maaaring panatilihin ng server ang pangalan mula noong ginawa ang session na ito.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Tugma ang modelo ng device at bersyon ng system sa session na ito.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Iba ang modelo ng device o bersyon ng system sa naka-save na detalye ng session.</string>
     <string name="InuDeviceSpoofVerifyResult">Nakikita ng Telegram para sa session na ito:\nDevice: %1$s\nSystem: %2$s\nApp: %3$s %4$s\n\nInaasahan:\nDevice: %5$s\nSystem: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Binabago lamang ang mga detalye ng sariling naiulat na device. Ang iyong IP, aktibidad, lagda ng app at pagpapatotoo ay mananatiling totoo, kaya maaari pa ring matukoy ng Telegram ang isang hindi opisyal na kliyente. Maaaring lumabag sa ToS. Nalalapat pagkatapos i-restart.</string>
     <string name="InuDialogAvatarOpensProfile">I-tap ang avatar para buksan ang profile</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Tapikin o pindutin nang matagal</string>
     <string name="InuMessageMenuSwipe">Mag-swipe para pumili</string>
     <string name="InuMessageMenuSwipeInfo">I-slide ang iyong daliri sa isang aksyon at iangat para patakbuhin ito</string>
-    <string name="InuNewProfileDesign">Bagong disenyo ng profile</string>
     <string name="InuProfileDates">Mga petsa ng pangkat at channel</string>
     <string name="InuProfileUpgraded">Na-upgrade sa supergroup: %s</string>
     <string name="InuProfileEarliest">Pinakaunang nakikitang mensahe: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d tugtugin</string>
     <string name="InuMd3PlayerTracks_other">%1$d track</string>
     <string name="InuMd3PlayerUpNext">Sa susunod</string>
+    <string name="InuMathFormulas">Ipakita ang mga pormulang LaTeX sa mga mensahe</string>
     <string name="InuMediaAndCalls">Media at mga tawag</string>
     <string name="InuMediaSaving">Nagse-save at nagbabahagi</string>
     <string name="InuMediaSpoilerLabel">Nakatagong nilalaman</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Mga protektadong chat</string>
     <string name="InuRestrictedFeatures">Bypass ng mga paghihigpit</string>
     <string name="InuRootSystem">Sistema</string>
+    <string name="InuRoundPortraitBlur">Palabuin ang background ng video message</string>
+    <string name="InuRoundStudioLight">Ilaw na pang-studio para sa mga video message</string>
     <string name="InuRoundAudioBitrate">Bilog na audio bitrate</string>
     <string name="InuRoundAudioSource">Pinagmulan ng tunog sa bilog na bidyo</string>
     <string name="InuRoundAudioSourceCamcorder">Kamera ng bidyo</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Mga video</string>
     <string name="InuSearchFilterVoice">Boses</string>
     <string name="InuSearchFromGlobal">Pumili mula sa user sa buong mundo</string>
+    <string name="InuSearchServerFilters">Pagsamahin sa server ang mga filter ng nagpadala, media at petsa kapag naghahanap sa chat</string>
     <string name="InuSearchJoinedChannels">Isama ang mga sinalihang channel sa paghahanap sa Mga Channel</string>
     <string name="InuSearchFromGlobalInfo">Kapag nag-filter ng paghahanap ng chat ayon sa nagpadala, isama rin ang mga user na tumugma sa buong mundo — hindi lang mga miyembro ng chat</string>
     <string name="InuSearchOpenLink">Buksan ang %1$s</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">Mga snowflake</string>
     <string name="InuSortAlbumsBySize">Pagbukud-bukurin ang mga album ayon sa laki</string>
     <string name="InuSortAlbumsBySizeInfo">Ang mga album sa menu ng attachment ay inayos ayon sa bilang ng larawan sa halip na kabago-bago</string>
+    <string name="InuSplitConversation">Buksan ang mga chat sa split screen</string>
     <string name="InuSpoilerExtendToLineEnd">I-extend ang mga spoiler hanggang sa dulo ng linya</string>
     <string name="InuSpoilerExtendToLineEndInfo">Iniuunat ang mga bloke ng spoiler sa gilid ng linya kapag ang teksto ay nagtatapos sa maikling panahon nito</string>
     <string name="InuSpoilers">Mga Spoiler</string>

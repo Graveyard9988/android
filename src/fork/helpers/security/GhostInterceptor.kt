@@ -9,18 +9,15 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.RequestDelegateTimestamp
+import org.telegram.tgnet.TLEnumObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_account
 import org.telegram.tgnet.tl.TL_ephemeral
-import org.telegram.tgnet.tl.TL_feed
-import org.telegram.tgnet.tl.TL_phone
-import org.telegram.tgnet.tl.TL_stories
-import org.telegram.tgnet.tl.TL_update
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import org.telegram.tlgen.*
 
 internal object GhostInterceptor {
 
@@ -40,91 +37,88 @@ internal object GhostInterceptor {
 
     // entiny: O(1) class dispatch so high-volume requests like upload/download chunks exit without instanceof chains or locks
     private val REQUEST_KINDS: HashMap<Class<*>, RequestKind> = HashMap<Class<*>, RequestKind>(96).apply {
-        put(TLRPC.TL_messages_setTyping::class.java, RequestKind.TYPING)
-        put(TLRPC.TL_messages_setEncryptedTyping::class.java, RequestKind.TYPING)
+        put(TLMethod_messages_setTyping::class.java, RequestKind.TYPING)
+        put(TLMethod_messages_setEncryptedTyping::class.java, RequestKind.TYPING)
 
-        put(TLRPC.TL_messages_reportReadMetrics::class.java, RequestKind.FEED_METRICS)
-        put(TLRPC.TL_messages_reportFeedEvents::class.java, RequestKind.FEED_EVENTS)
+        put(TLMethod_messages_reportReadMetrics::class.java, RequestKind.FEED_METRICS)
+        put(TLMethod_messages_reportFeedEvents::class.java, RequestKind.FEED_EVENTS)
 
-        put(TL_feed.TL_feed_readFeed::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_channels_readHistory::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readHistory::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readEncryptedHistory::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readDiscussion::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readMentions::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readSavedHistory::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readReactions::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_readPollVotes::class.java, RequestKind.READ_RECEIPT)
-        put(TLRPC.TL_messages_markDialogUnread::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_feed_readFeed::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_channels_readHistory::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readHistory::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readEncryptedHistory::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readDiscussion::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readMentions::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readSavedHistory::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readReactions::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_readPollVotes::class.java, RequestKind.READ_RECEIPT)
+        put(TLMethod_messages_markDialogUnread::class.java, RequestKind.READ_RECEIPT)
 
-        put(TLRPC.TL_messages_readMessageContents::class.java, RequestKind.READ_CONTENTS)
-        put(TLRPC.TL_channels_readMessageContents::class.java, RequestKind.READ_CONTENTS)
+        put(TLMethod_messages_readMessageContents::class.java, RequestKind.READ_CONTENTS)
+        put(TLMethod_channels_readMessageContents::class.java, RequestKind.READ_CONTENTS)
 
-        put(TL_stories.TL_stories_readStories::class.java, RequestKind.STORY_READ)
-        put(TL_stories.TL_stories_incrementStoryViews::class.java, RequestKind.STORY_READ)
+        put(TLMethod_stories_readStories::class.java, RequestKind.STORY_READ)
+        put(TLMethod_stories_incrementStoryViews::class.java, RequestKind.STORY_READ)
 
-        put(TLRPC.TL_messages_getMessagesViews::class.java, RequestKind.POST_VIEW)
+        put(TLMethod_messages_getMessagesViews::class.java, RequestKind.POST_VIEW)
 
-        put(TL_phone.receivedCall::class.java, RequestKind.RECEIVED_CALL)
-        put(TL_account.updateStatus::class.java, RequestKind.UPDATE_STATUS)
+        put(TLMethod_phone_receivedCall::class.java, RequestKind.RECEIVED_CALL)
+        put(TLMethod_account_updateStatus::class.java, RequestKind.UPDATE_STATUS)
 
         put(TLRPC.TL_messages_sendMessage::class.java, RequestKind.MESSAGE_SEND)
         put(TLRPC.TL_messages_sendMedia::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendMultiMedia::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendMultiMedia_layer199::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_forwardMessages::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendInlineBotResult::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendInlineBotResult_layer199::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendQuickReplyMessages::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendScheduledMessages::class.java, RequestKind.MESSAGE_SEND)
-        put(TL_ephemeral.TL_sendMessage::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendEncrypted::class.java, RequestKind.MESSAGE_SEND)
-        put(TLRPC.TL_messages_sendEncryptedFile::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_sendMultiMedia::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_forwardMessages::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_sendInlineBotResult::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_sendQuickReplyMessages::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_sendScheduledMessages::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_ephemeral_sendMessage::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_sendEncrypted::class.java, RequestKind.MESSAGE_SEND)
+        put(TLMethod_messages_sendEncryptedFile::class.java, RequestKind.MESSAGE_SEND)
 
-        put(TLRPC.TL_messages_sendReaction::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_sendPaidReaction::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_sendVote::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_addPollAnswer::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_deletePollAnswer::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_toggleTodoCompleted::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_sendScreenshotNotification::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_sendEncryptedService::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_editMessage::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_editMessage_layer226::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendReaction::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendPaidReaction::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendVote::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_addPollAnswer::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_deletePollAnswer::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_toggleTodoCompleted::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendScreenshotNotification::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendEncryptedService::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_editMessage::class.java, RequestKind.ACTIVITY)
         put(TL_ephemeral.TL_editMessage::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_startBot::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_sendBotRequestedPeer::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_sendWebViewData::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_getBotCallbackAnswer::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_updatePinnedMessage::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_createChat::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_channels_createChannel::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_deleteMessages::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_channels_deleteMessages::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_messages_deleteHistory::class.java, RequestKind.ACTIVITY)
-        put(TLRPC.TL_channels_deleteHistory::class.java, RequestKind.ACTIVITY)
-        put(TL_feed.TL_feed_likePost::class.java, RequestKind.ACTIVITY)
-        put(TL_feed.TL_feed_dislikePost::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.requestCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.acceptCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.confirmCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.discardCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.createGroupCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.createConferenceCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.joinGroupCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.joinGroupCallPresentation::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.leaveGroupCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.discardGroupCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.declineConferenceCallInvite::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.sendGroupCallMessage::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.sendGroupCallEncryptedMessage::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.editGroupCallParticipant::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.inviteToGroupCall::class.java, RequestKind.ACTIVITY)
-        put(TL_phone.inviteConferenceCallParticipant::class.java, RequestKind.ACTIVITY)
-        put(TL_stories.TL_stories_sendStory::class.java, RequestKind.ACTIVITY)
-        put(TL_stories.TL_stories_editStory::class.java, RequestKind.ACTIVITY)
-        put(TL_stories.TL_stories_deleteStories::class.java, RequestKind.ACTIVITY)
-        put(TL_stories.TL_stories_sendReaction::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_startBot::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendBotRequestedPeer::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_sendWebViewData::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_getBotCallbackAnswer::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_updatePinnedMessage::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_createChat::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_channels_createChannel::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_deleteMessages::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_channels_deleteMessages::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_messages_deleteHistory::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_channels_deleteHistory::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_feed_likePost::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_feed_dislikePost::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_requestCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_acceptCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_confirmCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_discardCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_createGroupCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_createConferenceCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_joinGroupCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_joinGroupCallPresentation::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_leaveGroupCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_discardGroupCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_declineConferenceCallInvite::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_sendGroupCallMessage::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_sendGroupCallEncryptedMessage::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_editGroupCallParticipant::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_inviteToGroupCall::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_phone_inviteConferenceCallParticipant::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_stories_sendStory::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_stories_editStory::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_stories_deleteStories::class.java, RequestKind.ACTIVITY)
+        put(TLMethod_stories_sendReaction::class.java, RequestKind.ACTIVITY)
     }
 
     private class PendingRead(val dialogId: Long, @Volatile var maxId: Int = 0)
@@ -204,21 +198,21 @@ internal object GhostInterceptor {
         when (request) {
             is TLRPC.TL_messages_sendMessage -> request.silent = true
             is TLRPC.TL_messages_sendMedia -> request.silent = true
-            is TLRPC.TL_messages_sendMultiMedia -> request.silent = true
-            is TLRPC.TL_messages_sendInlineBotResult -> request.silent = true
-            is TLRPC.TL_messages_forwardMessages -> request.silent = true
-            is TLRPC.TL_messages_sendEncrypted -> request.silent = true
-            is TLRPC.TL_messages_sendEncryptedFile -> request.silent = true
+            is TLMethod_messages_sendMultiMedia -> request.silent = true
+            is TLMethod_messages_sendInlineBotResult -> request.silent = true
+            is TLMethod_messages_forwardMessages -> request.silent = true
+            is TLMethod_messages_sendEncrypted -> request.silent = true
+            is TLMethod_messages_sendEncryptedFile -> request.silent = true
         }
     }
 
     private fun isScheduled(request: TLObject): Boolean = when (request) {
         is TLRPC.TL_messages_sendMessage -> request.schedule_date != 0
         is TLRPC.TL_messages_sendMedia -> request.schedule_date != 0
-        is TLRPC.TL_messages_sendMultiMedia -> request.schedule_date != 0
-        is TLRPC.TL_messages_forwardMessages -> request.schedule_date != 0
-        is TLRPC.TL_messages_sendInlineBotResult -> request.schedule_date != 0
-        is TLRPC.TL_messages_editMessage -> request.schedule_date != 0
+        is TLMethod_messages_sendMultiMedia -> request.schedule_date != 0
+        is TLMethod_messages_forwardMessages -> request.schedule_date != 0
+        is TLMethod_messages_sendInlineBotResult -> request.schedule_date != 0
+        is TLMethod_messages_editMessage -> request.schedule_date != 0
         else -> false
     }
 
@@ -230,7 +224,7 @@ internal object GhostInterceptor {
     private fun completeAccepted(onComplete: RequestDelegate?, onCompleteTimestamp: RequestDelegateTimestamp?) {
         if (onComplete == null && onCompleteTimestamp == null) return
         Utilities.stageQueue.postRunnable {
-            val accepted = TLRPC.TL_boolTrue()
+            val accepted = TLEnumObject(TLGen_Bool.boolTrue)
             if (onComplete != null) onComplete.run(accepted, null)
             else onCompleteTimestamp?.run(accepted, null, 0L)
         }
@@ -275,7 +269,7 @@ internal object GhostInterceptor {
         return when (kind) {
             RequestKind.TYPING -> {
                 val dialogId = extractDialogId(request)
-                val speaking = request is TLRPC.TL_messages_setTyping && request.action is TLRPC.TL_speakingInGroupCallAction
+                val speaking = request is TLMethod_messages_setTyping && request.action is TLGen_SendMessageAction_speakingInGroupCallAction
                 val suppress = if (speaking) {
                     GhostHelper.shouldHideLive(dialogId, account)
                 } else {
@@ -296,7 +290,7 @@ internal object GhostInterceptor {
             }
 
             RequestKind.FEED_EVENTS -> {
-                val events = (request as TLRPC.TL_messages_reportFeedEvents).events
+                val events = (request as TLMethod_messages_reportFeedEvents).events
                 if (events.isEmpty()) return false
                 events.removeAll { GhostHelper.shouldSuppress(peerDialogId(it.peer), SuppressKind.READ, account) }
                 if (events.isEmpty()) {
@@ -309,9 +303,9 @@ internal object GhostInterceptor {
             RequestKind.READ_RECEIPT -> {
                 val dialogId = extractDialogId(request)
                 if (GhostHelper.shouldSuppress(dialogId, SuppressKind.READ, account)) {
-                    if (request is TLRPC.TL_messages_markDialogUnread ||
-                        request is TLRPC.TL_messages_readReactions ||
-                        request is TLRPC.TL_messages_readPollVotes
+                    if (request is TLMethod_messages_markDialogUnread ||
+                        request is TLMethod_messages_readReactions ||
+                        request is TLMethod_messages_readPollVotes
                     ) {
                         completeSuppressed(onComplete, onCompleteTimestamp)
                     }
@@ -324,10 +318,10 @@ internal object GhostInterceptor {
 
             RequestKind.READ_CONTENTS -> {
                 val dialogId = extractDialogId(request)
-                val ids = if (request is TLRPC.TL_messages_readMessageContents) {
+                val ids = if (request is TLMethod_messages_readMessageContents) {
                     request.id
                 } else {
-                    (request as TLRPC.TL_channels_readMessageContents).id
+                    (request as TLMethod_channels_readMessageContents).id
                 }
                 if (filterContentReads(account, dialogId, ids)) {
                     completeSuppressed(onComplete, onCompleteTimestamp)
@@ -349,7 +343,7 @@ internal object GhostInterceptor {
             }
 
             RequestKind.POST_VIEW -> {
-                val req = request as TLRPC.TL_messages_getMessagesViews
+                val req = request as TLMethod_messages_getMessagesViews
                 if (GhostHelper.shouldSuppress(peerDialogId(req.peer), SuppressKind.POST_VIEW, account)) {
                     req.increment = false
                 }
@@ -368,7 +362,7 @@ internal object GhostInterceptor {
             }
 
             RequestKind.UPDATE_STATUS -> {
-                val req = request as TL_account.updateStatus
+                val req = request as TLMethod_account_updateStatus
                 if (GhostHelper.shouldSuppress(0L, SuppressKind.ONLINE, account)) {
                     req.offline = true
                 } else if (!req.offline && GhostPresence.isDelayedMode()) {
@@ -413,7 +407,7 @@ internal object GhostInterceptor {
     fun onResponse(request: TLObject, account: Int, error: TLRPC.TL_error?, response: TLObject?) {
         if (REQUEST_KINDS[request.javaClass] == null) return
         val tracked = trackedRequests.remove(request) ?: return
-        if (error != null || response == null || response is TLRPC.TL_boolFalse ||
+        if (error != null || response == null || TLGen_Bool.boolFalse.`is`(response) ||
             !InuHooks.isCurrentSlot(account, tracked.generation)) return
         val pending = tracked.pendingRead
         if (pending != null) {
@@ -437,14 +431,14 @@ internal object GhostInterceptor {
     }
 
     private fun extractSentMessageId(response: TLObject): Int = when (response) {
-        is TLRPC.TL_updateShortSentMessage -> response.id.coerceAtLeast(0)
-        is TLRPC.Updates -> {
+        is TLGen_Updates_updateShortSentMessage -> response.id.coerceAtLeast(0)
+        is TLGen_Updates -> {
             var maxId = 0
             for (update in response.updates) {
                 val id = when (update) {
-                    is TL_update.TL_updateMessageID -> update.id
-                    is TL_update.TL_updateNewMessage -> update.message?.id ?: 0
-                    is TL_update.TL_updateNewChannelMessage -> update.message?.id ?: 0
+                    is TLGen_Update_updateMessageID -> update.id
+                    is TLGen_Update_updateNewMessage -> update.message?.id ?: 0
+                    is TLGen_Update_updateNewChannelMessage -> update.message?.id ?: 0
                     else -> 0
                 }
                 if (id > maxId) maxId = id
@@ -454,38 +448,38 @@ internal object GhostInterceptor {
         else -> 0
     }
 
-    private fun peerDialogId(peer: TLRPC.InputPeer?): Long = peer?.let(DialogObject::getPeerDialogId) ?: 0L
-    private fun encryptedDialogId(peer: TLRPC.TL_inputEncryptedChat?): Long = peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
-    private fun channelDialogId(channel: TLRPC.InputChannel?): Long = (channel?.channel_id ?: 0L).let { if (it != 0L) -it else 0L }
+    private fun peerDialogId(peer: TLGen_InputPeer?): Long = peer?.let(DialogObject::getPeerDialogId) ?: 0L
+    private fun encryptedDialogId(peer: TLGen_InputEncryptedChat?): Long = peer?.let { DialogObject.makeEncryptedDialogId(it.chat_id.toLong()) } ?: 0L
+    private fun channelDialogId(channel: TLGen_InputChannel?): Long = (channel?.channel_id ?: 0L).let { if (it != 0L) -it else 0L }
 
     private fun extractDialogId(request: TLObject): Long = when (request) {
-        is TLRPC.TL_messages_setTyping -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_reportReadMetrics -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_readHistory -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_readMentions -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_readDiscussion -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_readReactions -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_readPollVotes -> peerDialogId(request.peer)
+        is TLMethod_messages_setTyping -> peerDialogId(request.peer)
+        is TLMethod_messages_reportReadMetrics -> peerDialogId(request.peer)
+        is TLMethod_messages_readHistory -> peerDialogId(request.peer)
+        is TLMethod_messages_readMentions -> peerDialogId(request.peer)
+        is TLMethod_messages_readDiscussion -> peerDialogId(request.peer)
+        is TLMethod_messages_readReactions -> peerDialogId(request.peer)
+        is TLMethod_messages_readPollVotes -> peerDialogId(request.peer)
         is TLRPC.TL_messages_sendMessage -> peerDialogId(request.peer)
         is TLRPC.TL_messages_sendMedia -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_sendMultiMedia -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_sendInlineBotResult -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_forwardMessages -> peerDialogId(request.to_peer)
-        is TLRPC.TL_messages_sendQuickReplyMessages -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_sendScheduledMessages -> peerDialogId(request.peer)
-        is TL_ephemeral.TL_sendMessage -> peerDialogId(request.peer)
-        is TL_stories.TL_stories_readStories -> peerDialogId(request.peer)
-        is TL_stories.TL_stories_incrementStoryViews -> peerDialogId(request.peer)
-        is TLRPC.TL_messages_readSavedHistory -> peerDialogId(request.parent_peer).takeIf { it != 0L } ?: peerDialogId(request.peer)
-        is TLRPC.TL_messages_markDialogUnread -> peerDialogId(request.parentPeer).takeIf { it != 0L }
-            ?: peerDialogId((request.peer as? TLRPC.TL_inputDialogPeer)?.peer)
-        is TLRPC.TL_channels_readHistory -> channelDialogId(request.channel)
-        is TLRPC.TL_channels_readMessageContents -> channelDialogId(request.channel)
-        is TLRPC.TL_messages_readMessageContents -> readContentDialogs.remove(request) ?: 0L
-        is TLRPC.TL_messages_setEncryptedTyping -> encryptedDialogId(request.peer)
-        is TLRPC.TL_messages_readEncryptedHistory -> encryptedDialogId(request.peer)
-        is TLRPC.TL_messages_sendEncrypted -> encryptedDialogId(request.peer)
-        is TLRPC.TL_messages_sendEncryptedFile -> encryptedDialogId(request.peer)
+        is TLMethod_messages_sendMultiMedia -> peerDialogId(request.peer)
+        is TLMethod_messages_sendInlineBotResult -> peerDialogId(request.peer)
+        is TLMethod_messages_forwardMessages -> peerDialogId(request.to_peer)
+        is TLMethod_messages_sendQuickReplyMessages -> peerDialogId(request.peer)
+        is TLMethod_messages_sendScheduledMessages -> peerDialogId(request.peer)
+        is TLMethod_ephemeral_sendMessage -> peerDialogId(request.peer)
+        is TLMethod_stories_readStories -> peerDialogId(request.peer)
+        is TLMethod_stories_incrementStoryViews -> peerDialogId(request.peer)
+        is TLMethod_messages_readSavedHistory -> peerDialogId(request.parent_peer).takeIf { it != 0L } ?: peerDialogId(request.peer)
+        is TLMethod_messages_markDialogUnread -> peerDialogId(request.parent_peer).takeIf { it != 0L }
+            ?: peerDialogId((request.peer as? TLGen_InputDialogPeer_inputDialogPeer)?.peer)
+        is TLMethod_channels_readHistory -> channelDialogId(request.channel)
+        is TLMethod_channels_readMessageContents -> channelDialogId(request.channel)
+        is TLMethod_messages_readMessageContents -> readContentDialogs.remove(request) ?: 0L
+        is TLMethod_messages_setEncryptedTyping -> encryptedDialogId(request.peer)
+        is TLMethod_messages_readEncryptedHistory -> encryptedDialogId(request.peer)
+        is TLMethod_messages_sendEncrypted -> encryptedDialogId(request.peer)
+        is TLMethod_messages_sendEncryptedFile -> encryptedDialogId(request.peer)
         else -> 0L
     }
 }

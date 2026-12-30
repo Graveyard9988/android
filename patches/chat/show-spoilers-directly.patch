@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 6fb6b2f7a9..486e886fba 100644
+index da49cef9fe..37b138e25d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -653,6 +653,14 @@ public class MessageObject {
+@@ -663,6 +663,14 @@ public class MessageObject {
      }
  
      public boolean hasMediaSpoilers() {
@@ -18,10 +18,10 @@ index 6fb6b2f7a9..486e886fba 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-index e541876a80..00990df422 100644
+index 2e4ef82470..753ae86f8e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-@@ -630,12 +630,18 @@ public class SpoilerEffect extends Drawable {
+@@ -627,12 +627,18 @@ public class SpoilerEffect extends Drawable {
       * @param spoilers     Spoilers list to populate
       */
      public static void addSpoilers(@Nullable View v, Layout textLayout, @Nullable Stack<SpoilerEffect> spoilersPool, List<SpoilerEffect> spoilers) {

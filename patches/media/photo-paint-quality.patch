@@ -13,10 +13,10 @@ index 6db6ee637a..87d99c232a 100644
                          entity.width = entity.width * w / canvasBitmap.getWidth() * scale * stateScale;
                          entity.height = entity.height * h / canvasBitmap.getHeight() * scale * stateScale;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index d11c69d437..508fa0dc29 100644
+index cf117c9022..ab9daed805 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -11840,14 +11840,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11860,14 +11860,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      new File(entry.fullPaintPath).delete();
                  }
              }

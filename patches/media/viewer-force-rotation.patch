@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index ca69a0a2f7..d11c69d437 100644
+index 9fd7c0a461..cf117c9022 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -9258,6 +9258,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9278,6 +9278,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              PipInstance.destroyPhotoViewer();
          }
          openedFullScreenVideo = false;
@@ -10,7 +10,7 @@ index ca69a0a2f7..d11c69d437 100644
          PipInstance = Instance;
          Instance = null;
          switchingInlineMode = true;
-@@ -9685,6 +9686,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9705,6 +9706,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
              wm.addView(windowView, windowLayoutParams);
              onShowView();
@@ -18,7 +18,7 @@ index ca69a0a2f7..d11c69d437 100644
              if (currentPlaceObject != null && !currentPlaceObject.keepImageReceiverVisible) {
                  currentPlaceObject.imageReceiver.setVisible(false, false);
              }
-@@ -17887,6 +17889,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17923,6 +17925,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              containerView.setFocusable(false);
              wm.addView(windowView, windowLayoutParams);
              onShowView();
@@ -26,7 +26,7 @@ index ca69a0a2f7..d11c69d437 100644
  
              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                  final OnBackInvokedDispatcher dispatcher = windowView.findOnBackInvokedDispatcher();
-@@ -18639,6 +18642,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18675,6 +18678,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              fullscreenedByButton = 0;
              wasRotated = false;
          }

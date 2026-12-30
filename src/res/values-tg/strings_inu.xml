@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Ба ҷои минтақаи вақти воқеии худ дар бораи UTC гузориш диҳед.</string>
     <string name="InuDeviceSpoofInfo">Тағир додани намуди ин барнома дар Танзимот → Дастгоҳҳо.</string>
     <string name="InuDeviceSpoofInvalid">Арзиши нодуруст. Матни оддиро бидуни танаффусҳои сатр истифода баред (то %1$d аломат).</string>
+    <string name="InuDeviceSpoofLoginHint">Пеш аз воридшавӣ маълумоти дастгоҳро интихоб кунед. Пеш аз дархости рамз ё истифодаи роҳи дигари воридшавӣ тағйиротро татбиқ карда, барномаро аз нав оғоз кунед. Маълумоти сабтшудаи ҷаласаҳои мавҷуда бетағйир мемонад.</string>
     <string name="InuDeviceSpoofModel">Модели дастгоҳ</string>
     <string name="InuDeviceSpoofNotSet">Тағйир дода нашудааст</string>
     <string name="InuDeviceSpoofPreset">Дастгоҳ</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Дар ҳар як оғоз тасодуфӣ</string>
     <string name="InuDeviceSpoofPresetReal">Дастгоҳи воқеӣ</string>
     <string name="InuDeviceSpoofPreview">Он чӣ гуна хоҳад буд</string>
+    <string name="InuDeviceSpoofSession">Маълумоти сабтшудаи ҷаласа</string>
     <string name="InuDeviceSpoofSystem">Версияи система</string>
     <string name="InuDeviceSpoofVerify">Санҷед, ки Telegram чӣ мебинад</string>
     <string name="InuDeviceSpoofVerifyFailed">Сеансҳои шуморо бор карда натавонистанд.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Ба танзимоти шумо мувофиқат мекунад.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Ҳанӯз мувофиқат намекунад. Аввал барномаро бозоғоз намоед; сервер метавонад номро аз замони таъсиси ин сессия нигоҳ дорад.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Модели дастгоҳ ва версияи низом ба ин ҷаласа мувофиқанд.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Модели дастгоҳ ё версияи низом аз маълумоти сабтшудаи ҷаласа фарқ мекунад.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram барои ин сессия мебинад:\nДастгоҳ: %1$s\nСистема: %2$s\nБарнома: %3$s %4$s\n\nИнтизорӣ:\nДастгоҳ: %5$s\nСистема: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Танҳо тафсилоти дастгоҳи худ хабардоршударо тағир медиҳад. IP, фаъолият, имзои барнома ва аттестатсияи шумо воқеӣ боқӣ мемонад, то Telegram то ҳол метавонад муштарии ғайрирасмиро ошкор кунад. Метавонад ToS-ро вайрон кунад. Пас аз бозоғозӣ татбиқ мешавад.</string>
     <string name="InuDialogAvatarOpensProfile">Барои кушодани профил аватарро клик кунед</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Клик кунед ё дароз пахш кунед</string>
     <string name="InuMessageMenuSwipe">Барои интихоб лағжед</string>
     <string name="InuMessageMenuSwipeInfo">Ангуштони худро ба ягон амал лағжонед ва барои иҷро кардани он бардоред</string>
-    <string name="InuNewProfileDesign">Тарҳрезии профили нав</string>
     <string name="InuProfileDates">Санаи гурӯҳ ва канал</string>
     <string name="InuProfileUpgraded">Ба супергурӯҳ такмил дода шуд: %s</string>
     <string name="InuProfileEarliest">Аввалин паёми намоён: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d суруд</string>
     <string name="InuMd3PlayerTracks_other">%1$d суруд</string>
     <string name="InuMd3PlayerUpNext">Ба боло</string>
+    <string name="InuMathFormulas">Намоиши формулаҳои LaTeX дар паёмҳо</string>
     <string name="InuMediaAndCalls">ВАО ва зангҳо</string>
     <string name="InuMediaSaving">Захира ва мубодила</string>
     <string name="InuMediaSpoilerLabel">Спойлер</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Чатҳои муҳофизатшуда</string>
     <string name="InuRestrictedFeatures">Маҳдудиятҳо аз байн мераванд</string>
     <string name="InuRootSystem">Система</string>
+    <string name="InuRoundPortraitBlur">Хира кардани пасманзари паёми видеоӣ</string>
+    <string name="InuRoundStudioLight">Рӯшноии студиявӣ барои паёмҳои видеоӣ</string>
     <string name="InuRoundAudioBitrate">Суръати даврии аудио</string>
     <string name="InuRoundAudioSource">Сарчашмаи аудиои мудаввар</string>
     <string name="InuRoundAudioSourceCamcorder">Видеокамера</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Видеоҳо</string>
     <string name="InuSearchFilterVoice">Овоз</string>
     <string name="InuSearchFromGlobal">Аз корбар дар саросари ҷаҳон интихоб кунед</string>
+    <string name="InuSearchServerFilters">Ҳангоми ҷустуҷӯ дар суҳбат полоякҳои фиристанда, расона ва санаро дар сервер якҷо истифода баред</string>
     <string name="InuSearchJoinedChannels">Каналҳои ҳамроҳшударо ба ҷустуҷӯи каналҳо дохил кунед</string>
     <string name="InuSearchFromGlobalInfo">Ҳангоми филтр кардани ҷустуҷӯи чат аз рӯи ирсолкунанда, инчунин корбарони дар саросари ҷаҳон мувофиқро дохил кунед - на танҳо аъзои чат</string>
     <string name="InuSearchOpenLink">%1$s кушоед</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">Барфпораҳо</string>
     <string name="InuSortAlbumsBySize">Албомҳоро аз рӯи андоза ҷудо кунед</string>
     <string name="InuSortAlbumsBySizeInfo">Албомҳо дар менюи замима аз рӯи шумораи аксҳо ба ҷои навтарин фармоиш дода мешаванд</string>
+    <string name="InuSplitConversation">Кушодани суҳбатҳо дар экрани тақсимшуда</string>
     <string name="InuSpoilerExtendToLineEnd">Спойлерҳоро то охири сатр дароз кунед</string>
     <string name="InuSpoilerExtendToLineEndInfo">Блокҳои спойлерро ба канори сатр дароз мекунад, вақте ки матн каме аз он тамом мешавад</string>
     <string name="InuSpoilers">Спойлерҳо</string>

@@ -672,6 +672,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Informa UTC en lugar de la zona horaria real.</string>
     <string name="InuDeviceSpoofInfo">Cambia cómo aparece esta app en Ajustes → Dispositivos.</string>
     <string name="InuDeviceSpoofInvalid">Valor no válido. Usa texto sin saltos de línea (hasta %1$d caracteres).</string>
+    <string name="InuDeviceSpoofLoginHint">Elige los datos del dispositivo antes de iniciar sesión. Aplica los cambios y reinicia antes de solicitar un código o usar otro método de acceso. Las sesiones actuales conservan sus datos.</string>
     <string name="InuDeviceSpoofModel">Modelo del dispositivo</string>
     <string name="InuDeviceSpoofNotSet">Sin cambios</string>
     <string name="InuDeviceSpoofPreset">Dispositivo</string>
@@ -679,11 +680,12 @@
     <string name="InuDeviceSpoofPresetRandom">Aleatorio en cada inicio</string>
     <string name="InuDeviceSpoofPresetReal">Dispositivo real</string>
     <string name="InuDeviceSpoofPreview">Así se verá</string>
+    <string name="InuDeviceSpoofSession">Datos guardados de la sesión</string>
     <string name="InuDeviceSpoofSystem">Versión del sistema</string>
     <string name="InuDeviceSpoofVerify">Comprobar lo que ve Telegram</string>
     <string name="InuDeviceSpoofVerifyFailed">No se pudieron cargar las sesiones.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Coincide con los ajustes configurados.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Aún no coincide. Reinicia la app primero; el servidor puede conservar el nombre de cuando se creó esta sesión.</string>
+    <string name="InuDeviceSpoofVerifyMatch">El modelo y la versión del sistema coinciden con los datos guardados de esta sesión.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">El modelo o la versión del sistema difieren de los datos guardados de esta sesión.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram ve en esta sesión:
 Dispositivo: %1$s
 Sistema: %2$s
@@ -1217,7 +1219,6 @@ Toca para personalizar…</string>
     <string name="InuMessageMenuTriggerBoth">Toque o pulsación larga</string>
     <string name="InuMessageMenuSwipe">Elegir deslizando</string>
     <string name="InuMessageMenuSwipeInfo">Desliza el dedo hasta una acción y suéltalo para ejecutarla</string>
-    <string name="InuNewProfileDesign">Nuevo diseño del perfil</string>
     <string name="InuProfileDates">Fechas del grupo y del canal</string>
     <string name="InuProfileUpgraded">Conversión a supergrupo: %s</string>
     <string name="InuProfileEarliest">Mensaje visible más antiguo: %s</string>
@@ -1426,6 +1427,7 @@ Toca para personalizar…</string>
     <string name="InuMd3PlayerTracks_one">%1$d pista</string>
     <string name="InuMd3PlayerTracks_other">%1$d pistas</string>
     <string name="InuMd3PlayerUpNext">A continuación</string>
+    <string name="InuMathFormulas">Mostrar fórmulas LaTeX en mensajes</string>
     <string name="InuMediaAndCalls">Multimedia y llamadas</string>
     <string name="InuMediaSaving">Guardar y compartir</string>
     <string name="InuMediaSpoilerLabel">Contenido oculto</string>
@@ -2292,6 +2294,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuRestrictedContentMode">Chats protegidos</string>
     <string name="InuRestrictedFeatures">Omitir restricciones</string>
     <string name="InuRootSystem">Sistema</string>
+    <string name="InuRoundPortraitBlur">Desenfocar el fondo del videomensaje</string>
+    <string name="InuRoundStudioLight">Iluminación de estudio para videomensajes</string>
     <string name="InuRoundAudioBitrate">Tasa de bits del audio redondo</string>
     <string name="InuRoundAudioSource">Fuente de audio redondo</string>
     <string name="InuRoundAudioSourceCamcorder">Videocámara</string>
@@ -2366,6 +2370,7 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSearchFilterVideos">Vídeos</string>
     <string name="InuSearchFilterVoice">Voz</string>
     <string name="InuSearchFromGlobal">Elegir remitente globalmente</string>
+    <string name="InuSearchServerFilters">Combinar filtros de remitente, contenido y fecha en el servidor al buscar en el chat</string>
     <string name="InuSearchJoinedChannels">Incluir canales seguidos en la búsqueda de canales</string>
     <string name="InuSearchFromGlobalInfo">Al filtrar la búsqueda por remitente, incluye usuarios coincidentes globalmente</string>
     <string name="InuSearchOpenLink">Abrir %1$s</string>
@@ -2468,6 +2473,7 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSnowflakes">Copos de nieve</string>
     <string name="InuSortAlbumsBySize">Ordenar álbumes por tamaño</string>
     <string name="InuSortAlbumsBySizeInfo">Los álbumes en el menú de adjuntos se ordenan por número de fotos en lugar de fecha</string>
+    <string name="InuSplitConversation">Abrir chats en pantalla dividida</string>
     <string name="InuSpoilerExtendToLineEnd">Extender spoilers hasta el final de la línea</string>
     <string name="InuSpoilerExtendToLineEndInfo">Estira los bloques de spoiler hasta el borde de la línea cuando el texto termina justo antes</string>
     <string name="InuSpoilers">Contenido oculto</string>

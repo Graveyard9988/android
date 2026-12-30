@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 5642841de4..cc698549b4 100644
+index 292a2b45d0..915df52618 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -11066,6 +11066,15 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -10546,6 +10546,15 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
          public ChatUsersAdapter(Context context) {
              mContext = context;
@@ -19,10 +19,10 @@ index 5642841de4..cc698549b4 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 4dfa295085..6555c2a9a4 100644
+index a4bbd12d63..7fb367e941 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4993,10 +4993,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4651,10 +4651,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  ReportBottomSheet.openChat(ProfileActivity.this, getDialogId());
              } else if (position >= membersStartRow && position < membersEndRow) {
                  TLRPC.ChatParticipant participant;
@@ -36,7 +36,7 @@ index 4dfa295085..6555c2a9a4 100644
                  }
                  onMemberClick(participant, false, view);
              } else if (position == addMemberRow) {
-@@ -5543,8 +5543,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5204,8 +5204,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      return true;
                  } else if (position >= membersStartRow && position < membersEndRow) {
                      final TLRPC.ChatParticipant participant;

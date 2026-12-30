@@ -1,8 +1,8 @@
 diff --git a/.gitmodules b/.gitmodules
-index 772776e3ca..7262b4c1f4 100644
+index 67f3b97548..4414457ea9 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -84,3 +84,6 @@
+@@ -78,3 +78,6 @@
  [submodule "TMessagesProj/jni/mtproto-engine"]
  	path = TMessagesProj/jni/mtproto-engine
  	url = https://github.com/TelegramMessenger/mtproto-engine.git
@@ -10,7 +10,7 @@ index 772776e3ca..7262b4c1f4 100644
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 1bbc8b86b7..54e3a9350a 100644
+index 739bb947e2..7608352b37 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -47,6 +47,8 @@ configurations.all {
@@ -31,7 +31,7 @@ index 1bbc8b86b7..54e3a9350a 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -119,11 +121,73 @@ dependencies {
+@@ -121,11 +123,73 @@ dependencies {
      api project(':TMessagesProj_Modules:jlatexmath')
      api project(':TMessagesProj_Modules:webrtc')
  
@@ -106,7 +106,7 @@ index 1bbc8b86b7..54e3a9350a 100644
  }
  
  android {
-@@ -131,10 +195,13 @@ android {
+@@ -133,10 +197,13 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
@@ -120,7 +120,7 @@ index 1bbc8b86b7..54e3a9350a 100644
          }
      }
  
-@@ -151,22 +218,26 @@ android {
+@@ -153,22 +220,26 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
@@ -151,7 +151,7 @@ index 1bbc8b86b7..54e3a9350a 100644
              }
          }
      }
-@@ -177,64 +248,13 @@ android {
+@@ -179,64 +250,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -220,7 +220,7 @@ index 1bbc8b86b7..54e3a9350a 100644
          }
  
          release {
-@@ -242,12 +262,13 @@ android {
+@@ -244,12 +264,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -237,7 +237,7 @@ index 1bbc8b86b7..54e3a9350a 100644
          }
      }
  
-@@ -265,7 +286,6 @@ def getProps(String propName) {
+@@ -267,7 +288,6 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -245,7 +245,7 @@ index 1bbc8b86b7..54e3a9350a 100644
  
  task checkVisibility {
      doFirst {
-@@ -287,4 +307,10 @@ task checkVisibility {
+@@ -289,4 +309,10 @@ task checkVisibility {
      }
  }
  
@@ -258,10 +258,10 @@ index 1bbc8b86b7..54e3a9350a 100644
 +    }
 +}
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index b2964458d6..4b1113f632 100644
+index e8cdf6a8e4..d736f67c3f 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -94,6 +94,21 @@
+@@ -96,6 +96,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -285,7 +285,7 @@ index b2964458d6..4b1113f632 100644
  #-dontobfuscate
 \ No newline at end of file
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index b5f91ded8c..9ecb2661f5 100644
+index 635c982429..fe30485b6c 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -60,6 +60,7 @@
@@ -296,7 +296,7 @@ index b5f91ded8c..9ecb2661f5 100644
      <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
-@@ -636,6 +637,12 @@
+@@ -637,6 +638,12 @@
  
          <receiver android:name=".NotificationDismissReceiver" android:exported="false"/>
  
@@ -342,10 +342,10 @@ index c4a36329a6..2e3d23daf9 100644
      // works only on official app ids, disable on your forks
      public static boolean SUPPORTS_PASSKEYS = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 56b762ca4e..3e39d7d594 100644
+index 3efcf9c365..3a3cd2dd6f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1102,7 +1102,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1017,7 +1017,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }
@@ -355,7 +355,7 @@ index 56b762ca4e..3e39d7d594 100644
                  NetworkInterface networkInterface;
                  Enumeration<NetworkInterface> networkInterfaces = NetworkInterface.getNetworkInterfaces();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-index 1e7fbc0afa..3a653bc898 100644
+index 70ad82b006..4262902b7a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 @@ -82,14 +82,12 @@ import com.google.android.gms.wallet.PaymentDataRequest;
@@ -374,7 +374,7 @@ index 1e7fbc0afa..3a653bc898 100644
  
  import org.json.JSONArray;
  import org.json.JSONException;
-@@ -2984,7 +2982,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -2985,7 +2983,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                              put("parameters", new JSONObject() {{
                                  put("gateway", "stripe");
                                  put("stripe:publishableKey", providerApiKey);
@@ -383,7 +383,7 @@ index 1e7fbc0afa..3a653bc898 100644
                              }});
                          }
                      }});
-@@ -3419,7 +3417,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3420,7 +3418,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                                  cardName = "Android Pay";
                              }
                          } else {
@@ -392,7 +392,7 @@ index 1e7fbc0afa..3a653bc898 100644
                              paymentJson = String.format(Locale.US, "{\"type\":\"%1$s\", \"id\":\"%2$s\"}", t.getType(), t.getId());
                              Card card = t.getCard();
                              cardName = card.getBrand() + " *" + card.getLast4();
-@@ -3908,16 +3906,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3909,16 +3907,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
              month = null;
              year = null;
          }
@@ -416,7 +416,7 @@ index 1e7fbc0afa..3a653bc898 100644
          cardName = card.getBrand() + " *" + card.getLast4();
  
          boolean skipDateCheck = false;
-@@ -3934,7 +3932,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3935,7 +3933,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          if (!card.validateNumber()) {
              shakeField(FIELD_CARD);
              return false;
@@ -425,7 +425,7 @@ index 1e7fbc0afa..3a653bc898 100644
              shakeField(FIELD_EXPIRE_DATE);
              return false;
          } else if (need_card_name && inputFields[FIELD_CARDNAME].length() == 0) {
-@@ -3953,8 +3951,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3954,8 +3952,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          showEditDoneProgress(true, true);
          try {
              if ("stripe".equals(paymentForm.native_provider)) {
@@ -437,10 +437,10 @@ index 1e7fbc0afa..3a653bc898 100644
                                  if (canceled) {
                                      return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 6c90195786..50fc571aa2 100644
+index 9bd4995bf5..5b1c14b779 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1016,29 +1016,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1039,29 +1039,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
      }
  
      public String getVersionName() {
@@ -471,6 +471,18 @@ index 6c90195786..50fc571aa2 100644
      }
  
      @Override
+diff --git a/TMessagesProj/src/main/tlgen/classes.tlgen b/TMessagesProj/src/main/tlgen/classes.tlgen
+index 913dc00f49..3bc9d39070 100644
+--- a/TMessagesProj/src/main/tlgen/classes.tlgen
++++ b/TMessagesProj/src/main/tlgen/classes.tlgen
+@@ -2712,6 +2712,7 @@ type help.AppConfig {
+ 
+ type help.AppUpdate {
+     constructor help.appUpdate#ccbbce30 {
++        public flags
+         manual document, url, sticker
+     }
+ 
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
 index 730e45cce9..e3a25450fc 100644
 --- a/TMessagesProj_App/build.gradle
@@ -749,10 +761,10 @@ index 0000000000..61e10e51eb
 @@ -0,0 +1 @@
 +Subproject commit 61e10e51eb99dca00dd873f48c28a674dd2b4c4c
 diff --git a/build.gradle b/build.gradle
-index 73df999d88..f09a6f7b14 100644
+index 30093990c4..5e08711ce5 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -33,4 +33,19 @@ subprojects {
+@@ -36,4 +36,19 @@ subprojects {
              }
          }
      }
@@ -816,7 +828,7 @@ index 3a211e473d..7fb7045261 100644
                      output.outputFileName.set(telegramApp.apkName)
                  }
 diff --git a/gradle.properties b/gradle.properties
-index bc4d48b39e..6267ce4143 100644
+index 45d980023d..34cae488c3 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -25,7 +25,7 @@ org.gradle.daemon=true

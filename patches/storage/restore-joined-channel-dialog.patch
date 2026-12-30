@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ef3918ec68..563c02c6b5 100644
+index 07d1597f4f..454499a08d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1490,19 +1490,17 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1492,19 +1492,17 @@ public class MessagesController extends BaseController implements NotificationCe
                  return 0;
              }
          }
@@ -20,7 +20,7 @@ index ef3918ec68..563c02c6b5 100644
 +        return inu_compareUnpinnedDialogs(dialog1, dialog2);
      };
  
-+    private int inu_compareUnpinnedDialogs(TLRPC.Dialog a, TLRPC.Dialog b) {
++    private int inu_compareUnpinnedDialogs(TLGen_Dialog a, TLGen_Dialog b) {
 +        int unread = desu.inugram.helpers.dialogs.UnreadFirstHelper.compare(this, a, b);
 +        if (unread != 0) return unread;
 +        MediaDataController media = getMediaDataController();
@@ -28,10 +28,10 @@ index ef3918ec68..563c02c6b5 100644
 +                DialogObject.getLastMessageOrDraftDate(a, media.getDraft(a.id, 0)));
 +    }
 +
-     public void sortDialogsList(ArrayList<TLRPC.Dialog> dialogs) {
+     public void sortDialogsList(ArrayList<TLGen_Dialog> dialogs) {
          if (dialogs == null) {
              return;
-@@ -1528,17 +1526,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1530,17 +1528,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  return 0;
              }
          }
@@ -50,10 +50,10 @@ index ef3918ec68..563c02c6b5 100644
      };
  
      private Comparator<CommunityPeerDialog> communityPeerDialogComparator = (peer1, peer2) -> {
-@@ -4375,8 +4363,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4405,8 +4393,14 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
-             TLRPC.Dialog dialog = dialogs_dict.get(did);
+             TLGen_Dialog dialog = dialogs_dict.get(did);
 -            if (dialog != null && dialog.top_message == msgId) {
 +            int sentDate = args[2] instanceof TLRPC.Message ? ((TLRPC.Message) args[2]).date : 0;
 +            if (dialog != null && (dialog.top_message == msgId ||
@@ -66,7 +66,7 @@ index ef3918ec68..563c02c6b5 100644
                  getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
              }
              if (DialogObject.isChatDialog(did)) {
-@@ -5774,6 +5768,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5804,6 +5798,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              getMessagesStorage().setDialogViewThreadAsMessages(dialogId, res.full_chat.view_forum_as_messages);
                          }
                      }
@@ -74,33 +74,33 @@ index ef3918ec68..563c02c6b5 100644
                  });
              } else {
                  AndroidUtilities.runOnUIThread(() -> {
-@@ -11003,6 +10998,16 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11092,6 +11087,16 @@ public class MessagesController extends BaseController implements NotificationCe
          getNotificationsController().deleteAllNotificationChannels();
      }
  
 +    public boolean inu_loadMissingJoinedChannelDialog(long channelId) {
-+        TLRPC.Dialog dialog = dialogs_dict.get(-channelId);
++        TLGen_Dialog dialog = dialogs_dict.get(-channelId);
 +        if ((dialog != null && dialog.folder_id != -1) || deletingDialogs.indexOfKey(-channelId) >= 0) return false;
-+        TLRPC.Chat chat = getChat(channelId);
-+        if (!(chat instanceof TLRPC.TL_channel) || chat.min || chat.in_news || chat.access_hash == 0 ||
++        TLGen_Chat chat = getChat(channelId);
++        if (!(chat instanceof TLGen_Chat_channel) || chat.min || chat.in_news || chat.access_hash == 0 ||
 +                ChatObject.isNotInChat(chat) || ChatObject.isMonoForum(chat)) return false;
 +        loadUnknownDialog(getInputPeer(-channelId), 0);
 +        return true;
 +    }
 +
-     protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
+     protected void loadUnknownDialog(final TLGen_InputPeer peer, long taskId) {
          if (peer == null) {
              return;
-@@ -11962,7 +11967,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12069,7 +12074,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      long key = new_dialogs_dict.keyAt(a);
-                     TLRPC.Dialog value = new_dialogs_dict.valueAt(a);
-                     TLRPC.Dialog currentDialog = dialogs_dict.get(key);
+                     TLGen_Dialog value = new_dialogs_dict.valueAt(a);
+                     TLGen_Dialog currentDialog = dialogs_dict.get(key);
 -                    if (migrate && currentDialog != null) {
 +                    if (currentDialog != null && (migrate || !isCacheLoad && currentDialog.folder_id == -1)) {
                          currentDialog.folder_id = value.folder_id;
                      }
                      if (migrate && lastDialogDate != 0 && value.last_message_date < lastDialogDate) {
-@@ -12051,8 +12056,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12158,8 +12163,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                      getTranslateController().checkDialogMessageSure(key);
                                  }
                              }
@@ -110,10 +110,10 @@ index ef3918ec68..563c02c6b5 100644
                              dialogs_dict.put(key, value);
                              dialogMessage.put(key, newMsgs);
                              if (oldMsgs != null) {
-@@ -12559,6 +12563,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12666,6 +12670,10 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
-                     TLRPC.Dialog value = new_dialogs_dict.valueAt(a);
-                     TLRPC.Dialog currentDialog = dialogs_dict.get(key);
+                     TLGen_Dialog value = new_dialogs_dict.valueAt(a);
+                     TLGen_Dialog currentDialog = dialogs_dict.get(key);
 +                    if (fromCache && currentDialog != null && DialogObject.isChatDialog(key)) {
 +                        if (value.folder_id == -1) value.folder_id = currentDialog.folder_id;
 +                        else if (currentDialog.folder_id == -1) currentDialog.folder_id = value.folder_id;
@@ -121,15 +121,15 @@ index ef3918ec68..563c02c6b5 100644
                      ArrayList<MessageObject> newMsgs = new_dialogMessage.get(value.id);
                      if (currentDialog == null) {
                          if (BuildVars.LOGS_ENABLED) {
-@@ -14677,6 +14685,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14784,6 +14792,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  AndroidUtilities.runOnUIThread(() -> loadFullChat(chatId, 0, true), 1000);
              }
-             if (isChannel && inputUser instanceof TLRPC.TL_inputUserSelf) {
+             if (isChannel && inputUser instanceof TLGen_InputUser_inputUserSelf) {
 +                if (!forNews && hasJoinMessage) getMessagesStorage().inu_listJoinedChannelDialog(-chatId);
                  AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.channelNewsUpdated, chatId));
                  getMessagesStorage().updateDialogsWithDeletedMessages(-chatId, chatId, new ArrayList<>(), null);
              }
-@@ -15483,6 +15492,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15596,6 +15605,7 @@ public class MessagesController extends BaseController implements NotificationCe
              channelPts = channelsPts.get(channelId);
              if (channelPts != 0) {
                  AndroidUtilities.runOnUIThread(() -> {
@@ -137,7 +137,7 @@ index ef3918ec68..563c02c6b5 100644
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  return;
-@@ -16497,6 +16507,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16613,6 +16623,7 @@ public class MessagesController extends BaseController implements NotificationCe
          pushMessages.add(obj);
  
          getMessagesStorage().putMessages(messagesArr, true, true, false, 0, 0, 0);
@@ -145,16 +145,16 @@ index ef3918ec68..563c02c6b5 100644
  
          AndroidUtilities.runOnUIThread(() -> {
              updateInterfaceWithMessages(-chatId, pushMessages, 0);
-@@ -19294,6 +19305,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19403,6 +19414,8 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (chat != null) {
-                             if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
+                             if (dialog == null && chat instanceof TLGen_Chat_channel && !chat.left) {
                                  Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
 +                            } else if (dialog != null && dialog.folder_id == -1 && !ChatObject.isNotInChat(chat)) {
 +                                inu_loadMissingJoinedChannelDialog(update.channel_id);
                              } else if (ChatObject.isNotInChat(chat) && dialog != null && !isNewsOnlyDialog(dialog.id) && (promoDialog == null || promoDialog.id != dialog.id) && !desu.inugram.helpers.archive.KeepRemovedChats.keep(currentAccount, chat)) {
                                  deleteDialog(dialog.id, 0);
                              }
-@@ -21152,6 +21165,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21302,6 +21315,11 @@ public class MessagesController extends BaseController implements NotificationCe
          }
  
          boolean changed = false;
@@ -165,8 +165,8 @@ index ef3918ec68..563c02c6b5 100644
 +        }
  
          if (dialog == null) {
-             TLRPC.Chat chat = getChat(channelId);
-@@ -21217,6 +21235,7 @@ public class MessagesController extends BaseController implements NotificationCe
+             TLGen_Chat chat = getChat(channelId);
+@@ -21367,6 +21385,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              });
          } else {
@@ -174,7 +174,7 @@ index ef3918ec68..563c02c6b5 100644
              if ((dialog.top_message > 0 && lastMessage.getId() > 0 && lastMessage.getId() > dialog.top_message) ||
                      (dialog.top_message < 0 && lastMessage.getId() < 0 && lastMessage.getId() < dialog.top_message) ||
                      dialogMessage.indexOfKey(dialogId) < 0 || dialog.top_message < 0 || dialog.last_message_date <= lastMessage.messageOwner.date) {
-@@ -21511,6 +21530,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21661,6 +21680,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (chatsDict == null && ApplicationLoader.mainInterfacePaused) {
              return;
          }
@@ -183,10 +183,10 @@ index ef3918ec68..563c02c6b5 100644
          dialogsCanAddUsers.clear();
          dialogsMyGroups.clear();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index cd7f275cd3..2014abd8ed 100644
+index 75e4db9d76..4fe1dc43e7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18968,6 +18968,21 @@ public class MessagesStorage extends BaseController {
+@@ -19276,6 +19276,21 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -205,10 +205,10 @@ index cd7f275cd3..2014abd8ed 100644
 +        });
 +    }
 +
-     public void updateDialogData(TLRPC.Dialog dialog) {
+     public void updateDialogData(TLGen_Dialog dialog) {
          if (dialog == null) {
              return;
-@@ -19068,6 +19083,7 @@ public class MessagesStorage extends BaseController {
+@@ -19376,6 +19391,7 @@ public class MessagesStorage extends BaseController {
                          cursor.dispose();
                          cursor = null;
                          if (mid < 0) {
@@ -217,10 +217,10 @@ index cd7f275cd3..2014abd8ed 100644
                          }
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index efa9b9b487..d913d5d16d 100644
+index 9dd010d17b..a7e6edb36a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2911,6 +2911,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2910,6 +2910,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                              updateMediaPaths(msgObj1, message, message.id, null, true, message.params);
                                              int existFlags = msgObj1.getMediaExistanceFlags();
                                              newMsgObj1.id = message.id;
@@ -228,7 +228,7 @@ index efa9b9b487..d913d5d16d 100644
                                              sentCount++;
  
                                              if (scheduled != currentSchedule) {
-@@ -8054,6 +8055,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8051,6 +8052,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  }
                                  existFlags = msgObj.getMediaExistanceFlags();
                                  newMsgObj.id = message.id;
@@ -236,7 +236,7 @@ index efa9b9b487..d913d5d16d 100644
                                  newMsgObj.quick_reply_shortcut_id = message.quick_reply_shortcut_id;
                                  if (newMsgObj.quick_reply_shortcut_id != 0) {
                                      newMsgObj.flags |= 1073741824;
-@@ -8605,6 +8607,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8602,6 +8604,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  updateMediaPaths(msgObj, message, message.id, originalPath, false, params);
                                  existFlags = msgObj.getMediaExistanceFlags();
                                  newMsgObj.id = message.id;
@@ -245,10 +245,10 @@ index efa9b9b487..d913d5d16d 100644
                                  isSentError = true;
                                  existFlags = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b1e3f79ef9..92e30cddcd 100644
+index 6ffb2e7491..6623ea6a91 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18151,11 +18151,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -18446,11 +18446,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean inu_showNewsChannelButton() {
@@ -262,7 +262,7 @@ index b1e3f79ef9..92e30cddcd 100644
      }
  
      // MARK: [NEWS-ADD-CHATS]
-@@ -18381,6 +18381,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18715,6 +18715,7 @@ public class ChatActivity extends BaseFragment implements
                          currentChat = chat;
                      }
                      if (leave) getMessagesController().deleteDialog(-channelId, 3);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0e22ff9d18..fab8d9d68f 100644
+index da107c7214..43cec95994 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -13180,7 +13180,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -13951,7 +13951,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          }
          if (documentAttachType == DOCUMENT_ATTACH_TYPE_GIF && !isCompactMode()) {
              if (drawPhotoImage && !currentMessageObject.isRepostPreview && !currentMessageObject.isSponsored() && photoImage.getVisible() && !hasGamePreview && !currentMessageObject.needDrawBluredPreview() && !currentMessageObject.preview && !isSmallImage && !currentMessageObject.isSponsored() && !desu.inugram.helpers.chat.LinkPreviewSpoilerHelper.shouldHideMediaOverlays(this)) {
@@ -11,7 +11,7 @@ index 0e22ff9d18..fab8d9d68f 100644
                  Theme.chat_msgMediaMenuDrawable.setAlpha((int) (oldAlpha * controlsAlpha));
                  setDrawableBounds(Theme.chat_msgMediaMenuDrawable, otherX = (int) (photoImage.getImageX() + photoImage.getImageWidth() - dp(14)), otherY = (int) (photoImage.getImageY() + dp(8.1f)));
                  Theme.chat_msgMediaMenuDrawable.draw(canvas);
-@@ -22932,7 +22932,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24032,7 +24032,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (photoImage.getVisible() && !currentMessageObject.isRepostPreview) {
                  if (!currentMessageObject.needDrawBluredPreview() && !currentMessageObject.isSponsored() && !currentMessageObject.isRepostPreview && !currentMessageObject.preview && !isSmallImage) {
                      if (documentAttachType == DOCUMENT_ATTACH_TYPE_VIDEO && !isCompactMode()) {
@@ -21,7 +21,7 @@ index 0e22ff9d18..fab8d9d68f 100644
                              Theme.chat_msgMediaMenuDrawable.setAlpha((int) (oldAlpha * controlsAlpha * (1.0f - checkBoxAnimationProgress)));
                          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-index 086a9803a4..36b9d6c7ad 100644
+index d08892bb4d..934ff3d8ec 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 @@ -1084,7 +1084,7 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
@@ -34,10 +34,10 @@ index 086a9803a4..36b9d6c7ad 100644
                          ThemeBind.drawableColorFilter(this, drawable, Theme.key_actionBarActionModeDefaultIcon, PorterDuff.Mode.SRC_IN);
                          if (visible) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 610fda12e7..9567f51575 100644
+index eb6f11b38e..27980f6f3b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14251,9 +14251,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14256,9 +14256,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      @Override
      public void onFactorChangeFinished(int id, float finalFactor, FactorAnimator callee) {
          if (id == ANIMATOR_ID_SPEED_BUTTON_VISIBLE && speedItem != null) {
@@ -51,7 +51,7 @@ index 610fda12e7..9567f51575 100644
                  if (SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW) {
                      TLRPC.TL_help_premiumPromo premiumPromo = MediaDataController.getInstance(currentAccount).getPremiumPromo();
                      String typeString = PremiumPreviewFragment.featureTypeToServerString(PremiumPreviewFragment.PREMIUM_FEATURE_DOWNLOAD_SPEED);
-@@ -14270,9 +14272,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14275,9 +14277,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          }
                      }
                  }

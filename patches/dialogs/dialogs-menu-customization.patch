@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index f7b0575eb5..3fce99e97e 100644
+index 2d9047239f..2afaebb1d4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -278,6 +278,7 @@ import java.io.File;
+@@ -276,6 +276,7 @@ import java.io.File;
  import java.util.ArrayList;
  import java.util.Arrays;
  import java.util.Collections;
@@ -10,7 +10,7 @@ index f7b0575eb5..3fce99e97e 100644
  import java.util.HashSet;
  import java.util.List;
  import java.util.concurrent.ConcurrentHashMap;
-@@ -286,6 +287,7 @@ import desu.inugram.InuHooks;
+@@ -284,6 +285,7 @@ import desu.inugram.InuHooks;
  import desu.inugram.helpers.dialogs.DialogsFabHelper;
  import desu.inugram.helpers.dialogs.FolderHelper;
  import desu.inugram.helpers.dialogs.MainTabsHelper;
@@ -18,7 +18,7 @@ index f7b0575eb5..3fce99e97e 100644
  import desu.inugram.helpers.theme.NonIslandHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -13958,69 +13960,64 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13963,69 +13965,64 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          } else {
              isCurrentThemeDark = Theme.isCurrentThemeDark();
          }
@@ -128,9 +128,9 @@ index f7b0575eb5..3fce99e97e 100644
 -            });
 +            }));
          } else {
-             TLRPC.TL_attachMenuBots menuBots = MediaDataController.getInstance(UserConfig.selectedAccount).getAttachMenuBots();
+             TLGen_AttachMenuBots_attachMenuBots menuBots = MediaDataController.getInstance(UserConfig.selectedAccount).getAttachMenuBots();
              if (launchActivity != null && menuBots != null && menuBots.bots != null && !menuBots.bots.isEmpty()) {
-@@ -14047,12 +14044,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14052,12 +14049,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
          }
@@ -143,7 +143,7 @@ index f7b0575eb5..3fce99e97e 100644
          if (proxyMenuSubItem != null) {
              ThemeBind.textColor(proxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
              proxyMenuSubItem.setOnClickListener(v -> {
-@@ -14069,14 +14060,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14074,14 +14065,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      || getMessagesController().blockedCountry && !SharedConfig.proxyList.isEmpty();
  
              if (proxyVisible) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 149c9b91db..2fff4056cb 100644
+index ee103cb097..65ccf01f1a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -5056,6 +5056,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5048,6 +5048,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      newMsg.from_id.channel_id = sendToPeer.channel_id;
                  } else if (fromPeer != null) {
                      newMsg.from_id = fromPeer;

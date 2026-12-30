@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Ripoti UTC badala ya saa za eneo lako.</string>
     <string name="InuDeviceSpoofInfo">Badilisha jinsi programu hii inavyoonekana katika Mipangilio → Vifaa.</string>
     <string name="InuDeviceSpoofInvalid">Thamani batili. Tumia maandishi wazi bila kukatika kwa mistari (hadi vibambo %1$d).</string>
+    <string name="InuDeviceSpoofLoginHint">Chagua maelezo ya kifaa kabla ya kuingia. Tekeleza mabadiliko na uanzishe programu upya kabla ya kuomba msimbo au kutumia njia nyingine ya kuingia. Vipindi vilivyopo vitahifadhi maelezo yake ya awali.</string>
     <string name="InuDeviceSpoofModel">Muundo wa kifaa</string>
     <string name="InuDeviceSpoofNotSet">Haijabadilishwa</string>
     <string name="InuDeviceSpoofPreset">Kifaa</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Nasibu kwa kila uzinduzi</string>
     <string name="InuDeviceSpoofPresetReal">Kifaa halisi</string>
     <string name="InuDeviceSpoofPreview">Jinsi itaonekana</string>
+    <string name="InuDeviceSpoofSession">Maelezo ya kipindi yaliyohifadhiwa</string>
     <string name="InuDeviceSpoofSystem">Toleo la mfumo</string>
     <string name="InuDeviceSpoofVerify">Angalia kile Telegraph inaona</string>
     <string name="InuDeviceSpoofVerifyFailed">Haikuweza kupakia vipindi vyako.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Inalingana na mipangilio yako.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Bado hailingani. Anzisha tena programu kwanza; seva inaweza kuweka jina kutoka wakati kipindi hiki kiliundwa.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Muundo wa kifaa na toleo la mfumo vinalingana na kipindi hiki.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Muundo wa kifaa au toleo la mfumo linatofautiana na maelezo ya kipindi yaliyohifadhiwa.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegramu inaona kwa kipindi hiki:\nKifaa: %1$s\nMfumo: %2$s\nProgramu: %3$s %4$s\n\nInatarajiwa:\nKifaa: %5$s\nMfumo: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Hubadilisha tu maelezo ya kifaa kilichoripotiwa kibinafsi. IP yako, shughuli, sahihi ya programu na uthibitisho hubaki kuwa halisi, ili Telegramu bado iweze kutambua mteja usio rasmi. Inaweza kukiuka Sheria na Masharti. Inatumika baada ya kuanzisha upya.</string>
     <string name="InuDialogAvatarOpensProfile">Gusa avatar ili kufungua wasifu</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Gonga au bonyeza kwa muda mrefu</string>
     <string name="InuMessageMenuSwipe">Telezesha kidole ili kuchagua</string>
     <string name="InuMessageMenuSwipeInfo">Telezesha kidole chako kwa kitendo na inua ili kukiendesha</string>
-    <string name="InuNewProfileDesign">Muundo mpya wa wasifu</string>
     <string name="InuProfileDates">Tarehe za kikundi na kituo</string>
     <string name="InuProfileUpgraded">Imeboreshwa hadi kundi kuu: %s</string>
     <string name="InuProfileEarliest">Ujumbe wa kwanza unaoonekana: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">Njia ya %1$d</string>
     <string name="InuMd3PlayerTracks_other">Nyimbo %1$d</string>
     <string name="InuMd3PlayerUpNext">Inayofuata</string>
+    <string name="InuMathFormulas">Onyesha fomula za LaTeX katika ujumbe</string>
     <string name="InuMediaAndCalls">Vyombo vya habari na simu</string>
     <string name="InuMediaSaving">Kuhifadhi na kushiriki</string>
     <string name="InuMediaSpoilerLabel">Mharibifu</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Soga zilizolindwa</string>
     <string name="InuRestrictedFeatures">Vizuizi hupita</string>
     <string name="InuRootSystem">Mfumo</string>
+    <string name="InuRoundPortraitBlur">Tia ukungu mandharinyuma ya ujumbe wa video</string>
+    <string name="InuRoundStudioLight">Mwangaza wa studio kwa ujumbe wa video</string>
     <string name="InuRoundAudioBitrate">Kasi ya sauti ya pande zote</string>
     <string name="InuRoundAudioSource">Chanzo cha sauti cha pande zote</string>
     <string name="InuRoundAudioSourceCamcorder">Kamkoda</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Video</string>
     <string name="InuSearchFilterVoice">Sauti</string>
     <string name="InuSearchFromGlobal">Chagua kutoka kwa mtumiaji duniani kote</string>
+    <string name="InuSearchServerFilters">Unganisha vichujio vya mtumaji, midia na tarehe kwenye seva unapotafuta katika gumzo</string>
     <string name="InuSearchJoinedChannels">Jumuisha vituo vilivyounganishwa katika utafutaji wa Vituo</string>
     <string name="InuSearchFromGlobalInfo">Unapochuja utafutaji wa gumzo na mtumaji, jumuisha pia watumiaji wanaolingana ulimwenguni - sio wanachama wa gumzo pekee</string>
     <string name="InuSearchOpenLink">Fungua %1$s</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">Vipande vya theluji</string>
     <string name="InuSortAlbumsBySize">Panga albamu kwa ukubwa</string>
     <string name="InuSortAlbumsBySizeInfo">Albamu katika menyu ya viambatisho hupangwa kwa idadi ya picha badala ya hivi karibuni</string>
+    <string name="InuSplitConversation">Fungua gumzo kwenye skrini iliyogawanywa</string>
     <string name="InuSpoilerExtendToLineEnd">Panua viharibifu hadi mwisho wa mstari</string>
     <string name="InuSpoilerExtendToLineEndInfo">Hunyoosha viharibifu kwenye ukingo wa mstari wakati maandishi yanaisha fupi tu</string>
     <string name="InuSpoilers">Waharibifu</string>

@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">আপনার রিয়েল টাইম জোনের পরিবর্তে UTC রিপোর্ট করুন।</string>
     <string name="InuDeviceSpoofInfo">সেটিংস → ডিভাইসে এই অ্যাপটি কীভাবে প্রদর্শিত হবে তা পরিবর্তন করুন।</string>
     <string name="InuDeviceSpoofInvalid">অবৈধ মান। লাইন ব্রেক ছাড়া প্লেইন টেক্সট ব্যবহার করুন (%1$d অক্ষর পর্যন্ত)।</string>
+    <string name="InuDeviceSpoofLoginHint">লগইন করার আগে ডিভাইসের তথ্য বেছে নিন। কোড চাওয়ার বা অন্যভাবে লগইন করার আগে পরিবর্তন প্রয়োগ করে অ্যাপটি আবার চালু করুন। আগের সেশনগুলোর সংরক্ষিত তথ্য অপরিবর্তিত থাকবে।</string>
     <string name="InuDeviceSpoofModel">ডিভাইস মডেল</string>
     <string name="InuDeviceSpoofNotSet">পরিবর্তন হয়নি</string>
     <string name="InuDeviceSpoofPreset">ডিভাইস</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">প্রতিটি লঞ্চে এলোমেলো</string>
     <string name="InuDeviceSpoofPresetReal">বাস্তব ডিভাইস</string>
     <string name="InuDeviceSpoofPreview">দেখতে কেমন হবে</string>
+    <string name="InuDeviceSpoofSession">সেশনের সংরক্ষিত তথ্য</string>
     <string name="InuDeviceSpoofSystem">সিস্টেম সংস্করণ</string>
     <string name="InuDeviceSpoofVerify">টেলিগ্রাম কি দেখে তা পরীক্ষা করুন</string>
     <string name="InuDeviceSpoofVerifyFailed">আপনার সেশন লোড করা যায়নি.</string>
-    <string name="InuDeviceSpoofVerifyMatch">আপনার সেটিংস মেলে।</string>
-    <string name="InuDeviceSpoofVerifyMismatch">এখনো মেলে না। প্রথমে অ্যাপ রিস্টার্ট করুন; এই সেশনটি তৈরি হওয়ার সময় থেকে সার্ভার নাম রাখতে পারে।</string>
+    <string name="InuDeviceSpoofVerifyMatch">ডিভাইসের মডেল ও সিস্টেমের সংস্করণ এই সেশনের সঙ্গে মেলে।</string>
+    <string name="InuDeviceSpoofVerifyMismatch">ডিভাইসের মডেল বা সিস্টেমের সংস্করণ সেশনের সংরক্ষিত তথ্যের সঙ্গে মেলে না।</string>
     <string name="InuDeviceSpoofVerifyResult">টেলিগ্রাম এই সেশনের জন্য দেখে:\nডিভাইস: %1$s\nসিস্টেম: %2$s\nঅ্যাপ: %3$s %4$s\n\nপ্রত্যাশিত:\nডিভাইস: %5$s\nসিস্টেম: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">শুধুমাত্র স্ব-প্রতিবেদিত ডিভাইসের বিবরণ পরিবর্তন করে। আপনার আইপি, অ্যাক্টিভিটি, অ্যাপের স্বাক্ষর এবং প্রত্যয়ন বাস্তব থাকবে, তাই টেলিগ্রাম এখনও একটি অনানুষ্ঠানিক ক্লায়েন্ট সনাক্ত করতে পারে। ToS লঙ্ঘন করতে পারে। পুনরায় চালু করার পরে প্রযোজ্য।</string>
     <string name="InuDialogAvatarOpensProfile">প্রোফাইল খুলতে অবতারে ট্যাপ করুন</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">আলতো চাপুন বা দীর্ঘ প্রেস করুন</string>
     <string name="InuMessageMenuSwipe">বাছাই করতে সোয়াইপ করুন</string>
     <string name="InuMessageMenuSwipeInfo">আপনার আঙুলটি একটি অ্যাকশনে স্লাইড করুন এবং এটি চালানোর জন্য উত্তোলন করুন</string>
-    <string name="InuNewProfileDesign">নতুন প্রোফাইল ডিজাইন</string>
     <string name="InuProfileDates">গ্রুপ এবং চ্যানেল তারিখ</string>
     <string name="InuProfileUpgraded">সুপারগ্রুপে আপগ্রেড করা হয়েছে: %s</string>
     <string name="InuProfileEarliest">প্রথম দৃশ্যমান বার্তা: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d ট্র্যাক</string>
     <string name="InuMd3PlayerTracks_other">%1$d ট্র্যাক</string>
     <string name="InuMd3PlayerUpNext">পরবর্তী আপ</string>
+    <string name="InuMathFormulas">বার্তায় LaTeX সূত্র দেখান</string>
     <string name="InuMediaAndCalls">মিডিয়া এবং কল</string>
     <string name="InuMediaSaving">সংরক্ষণ এবং ভাগ করা</string>
     <string name="InuMediaSpoilerLabel">স্পয়লার</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">সুরক্ষিত চ্যাট</string>
     <string name="InuRestrictedFeatures">সীমাবদ্ধতা বাইপাস</string>
     <string name="InuRootSystem">সিস্টেম</string>
+    <string name="InuRoundPortraitBlur">ভিডিও বার্তার পটভূমি ঝাপসা করুন</string>
+    <string name="InuRoundStudioLight">ভিডিও বার্তার জন্য স্টুডিও আলো</string>
     <string name="InuRoundAudioBitrate">বৃত্তাকার অডিও বিটরেট</string>
     <string name="InuRoundAudioSource">বৃত্তাকার অডিও উৎস</string>
     <string name="InuRoundAudioSourceCamcorder">ক্যামকর্ডার</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">ভিডিও</string>
     <string name="InuSearchFilterVoice">ভয়েস</string>
     <string name="InuSearchFromGlobal">বিশ্বব্যাপী ব্যবহারকারীর কাছ থেকে চয়ন করুন</string>
+    <string name="InuSearchServerFilters">চ্যাটে খোঁজার সময় সার্ভারে প্রেরক, মিডিয়া ও তারিখের ফিল্টার একসঙ্গে ব্যবহার করুন</string>
     <string name="InuSearchJoinedChannels">চ্যানেল অনুসন্ধানে যোগদান করা চ্যানেলগুলিকে অন্তর্ভুক্ত করুন৷</string>
     <string name="InuSearchFromGlobalInfo">প্রেরকের দ্বারা চ্যাট অনুসন্ধান ফিল্টার করার সময়, বিশ্বব্যাপী মিলে যাওয়া ব্যবহারকারীদেরও অন্তর্ভুক্ত করুন — শুধু চ্যাট সদস্যদের নয়</string>
     <string name="InuSearchOpenLink">%1$s খুলুন</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">স্নোফ্লেক্স</string>
     <string name="InuSortAlbumsBySize">আকার অনুযায়ী অ্যালবাম সাজান</string>
     <string name="InuSortAlbumsBySizeInfo">অ্যাটাচমেন্ট মেনুতে থাকা অ্যালবামগুলিকে রিসেন্সির পরিবর্তে ফটো কাউন্ট দ্বারা অর্ডার করা হয়৷</string>
+    <string name="InuSplitConversation">বিভক্ত স্ক্রিনে চ্যাট খুলুন</string>
     <string name="InuSpoilerExtendToLineEnd">স্পয়লারগুলিকে লাইনের শেষ পর্যন্ত প্রসারিত করুন</string>
     <string name="InuSpoilerExtendToLineEndInfo">স্পয়লার ব্লকগুলিকে লাইনের প্রান্তে প্রসারিত করে যখন টেক্সটটি এর সামান্য কম হয়</string>
     <string name="InuSpoilers">স্পয়লার</string>

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e26b4a8afa..547371555d 100644
+index b80c75565f..834a040c28 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7703,7 +7703,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -7662,7 +7662,7 @@ public class ChatActivity extends BaseFragment implements
              }
          });
          mentionContainer.getListView().setOnItemLongClickListener((view, position) -> {
@@ -11,14 +11,14 @@ index e26b4a8afa..547371555d 100644
                  return false;
              }
              if (position == 0 || mentionContainer.getAdapter().isBannedInline()) {
-@@ -7711,6 +7711,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -7670,6 +7670,14 @@ public class ChatActivity extends BaseFragment implements
              }
              position--;
              Object object = mentionContainer.getAdapter().getItem(position);
-+            if (object instanceof TLRPC.User) {
++            if (object instanceof TLGen_User) {
 +                int start = mentionContainer.getAdapter().getResultStartPosition();
 +                int len = mentionContainer.getAdapter().getResultLength();
-+                return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLRPC.User) object, start, len);
++                return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLGen_User) object, start, len);
 +            }
 +            if (!mentionContainer.getAdapter().isLongClickEnabled()) {
 +                return false;

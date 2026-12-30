@@ -4,13 +4,13 @@ import android.net.Uri
 import desu.inugram.InuConfig
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.Utilities
-import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
 import org.telegram.ui.ArticleViewer
 import org.telegram.ui.web.BotWebViewContainer
 import org.telegram.ui.web.WebInstantView
 import java.util.WeakHashMap
 import java.util.function.BooleanSupplier
+import org.telegram.tlgen.*
 
 object LocalInstantView {
     private val attempted = WeakHashMap<BotWebViewContainer.MyWebView, Boolean>()
@@ -22,7 +22,7 @@ object LocalInstantView {
 
     @JvmStatic
     fun offer(layout: ArticleViewer.PageLayout, web: BotWebViewContainer.MyWebView?, url: String?,
-              active: BooleanSupplier, open: Utilities.Callback<TLRPC.WebPage>) {
+              active: BooleanSupplier, open: Utilities.Callback<TLGen_WebPage>) {
         if (!InuConfig.AUTO_INSTANT_VIEW.value || web == null || url.isNullOrBlank() || web in attempted) return
         val uri = Uri.parse(url)
         val host = uri.host?.lowercase()?.trimEnd('.') ?: return

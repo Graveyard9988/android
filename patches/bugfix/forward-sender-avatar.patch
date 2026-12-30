@@ -1,20 +1,20 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index ea0ea964f7..7a2e90192e 100644
+index 74bb3bc62a..cb090dbba2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -2158,7 +2158,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2238,7 +2238,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      } else if (currentChat != null) {
                          int id;
-                         TLRPC.Chat chat = currentChat;
+                         TLGen_Chat chat = currentChat;
 -                        if (currentMessageObject.messageOwner.fwd_from != null) {
 +                        if (currentMessageObject.messageOwner.fwd_from != null && (currentMessageObject.getFromChatId() != -currentChat.id || DialogObject.getPeerDialogId(currentMessageObject.messageOwner.fwd_from.from_id) == -currentChat.id)) {
                              if (chat == null && (currentMessageObject.messageOwner.fwd_from.flags & 16) != 0) {
                                  id = currentMessageObject.messageOwner.fwd_from.saved_from_msg_id;
                              } else {
-@@ -4696,7 +4696,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -5284,7 +5284,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              } else if (currentChat != null) {
                                  int id;
-                                 TLRPC.Chat chat = currentChat;
+                                 TLGen_Chat chat = currentChat;
 -                                if (currentMessageObject.messageOwner.fwd_from != null) {
 +                                if (currentMessageObject.messageOwner.fwd_from != null && (currentMessageObject.getFromChatId() != -currentChat.id || DialogObject.getPeerDialogId(currentMessageObject.messageOwner.fwd_from.from_id) == -currentChat.id)) {
                                      if ((currentMessageObject.messageOwner.fwd_from.flags & 16) != 0) {

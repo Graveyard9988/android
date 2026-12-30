@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Báo cáo UTC thay vì múi giờ thực của bạn.</string>
     <string name="InuDeviceSpoofInfo">Thay đổi cách ứng dụng này xuất hiện trong Cài đặt → Thiết bị.</string>
     <string name="InuDeviceSpoofInvalid">Giá trị không hợp lệ. Sử dụng văn bản thuần túy không ngắt dòng (tối đa %1$d ký tự).</string>
+    <string name="InuDeviceSpoofLoginHint">Chọn thông tin thiết bị trước khi đăng nhập. Áp dụng thay đổi và khởi động lại ứng dụng trước khi yêu cầu mã hoặc dùng cách đăng nhập khác. Các phiên hiện có vẫn giữ thông tin đã lưu.</string>
     <string name="InuDeviceSpoofModel">Mẫu thiết bị</string>
     <string name="InuDeviceSpoofNotSet">Không thay đổi</string>
     <string name="InuDeviceSpoofPreset">Thiết bị</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Ngẫu nhiên trong mỗi lần ra mắt</string>
     <string name="InuDeviceSpoofPresetReal">Thiết bị thật</string>
     <string name="InuDeviceSpoofPreview">Nó sẽ trông như thế nào</string>
+    <string name="InuDeviceSpoofSession">Thông tin phiên đã lưu</string>
     <string name="InuDeviceSpoofSystem">Phiên bản hệ thống</string>
     <string name="InuDeviceSpoofVerify">Kiểm tra xem Telegram thấy gì</string>
     <string name="InuDeviceSpoofVerifyFailed">Không thể tải phiên của bạn.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Phù hợp với cài đặt của bạn.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Vẫn chưa khớp. Khởi động lại ứng dụng trước; máy chủ có thể giữ tên từ khi phiên này được tạo.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Mẫu thiết bị và phiên bản hệ thống khớp với phiên này.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Mẫu thiết bị hoặc phiên bản hệ thống khác với thông tin phiên đã lưu.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram thấy phiên này:\nThiết bị: %1$s\nHệ thống: %2$s\nỨng dụng: %3$s %4$s\n\nDự kiến:\nThiết bị: %5$s\nHệ thống: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Chỉ thay đổi chi tiết thiết bị tự báo cáo. IP, hoạt động, chữ ký ứng dụng và chứng thực của bạn luôn có thật, vì vậy Telegram vẫn có thể phát hiện ứng dụng khách không chính thức. Có thể vi phạm ToS. Áp dụng sau khi khởi động lại.</string>
     <string name="InuDialogAvatarOpensProfile">Nhấn vào hình đại diện để mở hồ sơ</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Nhấn hoặc nhấn lâu</string>
     <string name="InuMessageMenuSwipe">Vuốt để chọn</string>
     <string name="InuMessageMenuSwipeInfo">Trượt ngón tay của bạn đến một hành động và nhấc lên để chạy nó</string>
-    <string name="InuNewProfileDesign">Thiết kế hồ sơ mới</string>
     <string name="InuProfileDates">Ngày của nhóm và kênh</string>
     <string name="InuProfileUpgraded">Đã nâng cấp lên siêu nhóm: %s</string>
     <string name="InuProfileEarliest">Tin nhắn hiển thị sớm nhất: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">theo dõi %1$d</string>
     <string name="InuMd3PlayerTracks_other">%1$d bài hát</string>
     <string name="InuMd3PlayerUpNext">Tiếp theo</string>
+    <string name="InuMathFormulas">Hiển thị công thức LaTeX trong tin nhắn</string>
     <string name="InuMediaAndCalls">Phương tiện và cuộc gọi</string>
     <string name="InuMediaSaving">Lưu và chia sẻ</string>
     <string name="InuMediaSpoilerLabel">tiết lộ nội dung</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Cuộc trò chuyện được bảo vệ</string>
     <string name="InuRestrictedFeatures">Bỏ qua hạn chế</string>
     <string name="InuRootSystem">Hệ thống</string>
+    <string name="InuRoundPortraitBlur">Làm mờ nền tin nhắn video</string>
+    <string name="InuRoundStudioLight">Ánh sáng phòng thu cho tin nhắn video</string>
     <string name="InuRoundAudioBitrate">Tốc độ bit âm thanh tròn</string>
     <string name="InuRoundAudioSource">Nguồn âm thanh tròn</string>
     <string name="InuRoundAudioSourceCamcorder">Máy quay phim</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Video</string>
     <string name="InuSearchFilterVoice">Giọng nói</string>
     <string name="InuSearchFromGlobal">Chọn từ người dùng trên toàn cầu</string>
+    <string name="InuSearchServerFilters">Kết hợp bộ lọc người gửi, nội dung đa phương tiện và ngày trên máy chủ khi tìm trong cuộc trò chuyện</string>
     <string name="InuSearchJoinedChannels">Bao gồm các kênh đã tham gia trong tìm kiếm Kênh</string>
     <string name="InuSearchFromGlobalInfo">Khi lọc tìm kiếm trò chuyện theo người gửi, cũng bao gồm cả những người dùng phù hợp trên toàn cầu — không chỉ các thành viên trò chuyện</string>
     <string name="InuSearchOpenLink">Mở %1$s</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">bông tuyết</string>
     <string name="InuSortAlbumsBySize">Sắp xếp album theo kích thước</string>
     <string name="InuSortAlbumsBySizeInfo">Album trong menu đính kèm được sắp xếp theo số lượng ảnh thay vì lần chụp gần đây</string>
+    <string name="InuSplitConversation">Mở các cuộc trò chuyện ở chế độ chia đôi màn hình</string>
     <string name="InuSpoilerExtendToLineEnd">Mở rộng spoilers đến cuối dòng</string>
     <string name="InuSpoilerExtendToLineEndInfo">Kéo dài các khối spoiler đến cạnh của dòng khi văn bản kết thúc ngay trước nó</string>
     <string name="InuSpoilers">tiết lộ nội dung</string>

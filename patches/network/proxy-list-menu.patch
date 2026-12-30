@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-index 6ca02c733f..990a8f6286 100644
+index 8a0d67f113..f4c79b6356 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1473,7 +1473,7 @@ public class SharedConfig {
+@@ -1490,7 +1490,7 @@ public class SharedConfig {
  
      public static void saveProxyList() {
          List<ProxyInfo> infoToSerialize = new ArrayList<>(proxyList);

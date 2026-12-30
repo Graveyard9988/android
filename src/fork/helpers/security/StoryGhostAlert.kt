@@ -9,6 +9,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.tl.TL_stories
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Stories.StoriesController
 import org.telegram.ui.Stories.StoryViewer
@@ -25,7 +26,7 @@ object StoryGhostAlert {
         peerIds: ArrayList<Long>?,
         position: Int,
         storiesList: StoriesController.StoriesList?,
-        userStories: TL_stories.PeerStories?,
+        userStories: TLGen_PeerStories?,
         placeProvider: StoryViewer.PlaceProvider?,
         reversed: Boolean,
     ): Boolean {

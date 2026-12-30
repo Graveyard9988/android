@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">لەبری ناوچەی کاتی ڕاستەقینەی خۆت ڕاپۆرتی UTC بکە.</string>
     <string name="InuDeviceSpoofInfo">چۆنیەتی دەرکەوتنی ئەم ئەپە لە ڕێکخستنەکان ← ئامێرەکان بگۆڕە.</string>
     <string name="InuDeviceSpoofInvalid">بەهای نادروست. دەقی سادە بەبێ دێڕ شکاندن بەکاربهێنە (تا %1$d پیت).</string>
+    <string name="InuDeviceSpoofLoginHint">پێش چوونەژوورەوە زانیارییەکانی ئامێر هەڵبژێرە. پێش داواکردنی کۆد یان بەکارهێنانی ڕێگایەکی تری چوونەژوورەوە، گۆڕانکارییەکان جێبەجێ بکە و ئەپەکە دووبارە دەست پێ بکەرەوە. دانیشتنەکانی ئێستا زانیارییە پاشەکەوتکراوەکانیان دەپارێزن.</string>
     <string name="InuDeviceSpoofModel">مۆدێلی ئامێر</string>
     <string name="InuDeviceSpoofNotSet">نەگۆڕاوە</string>
     <string name="InuDeviceSpoofPreset">ئامێر</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">بە شێوەیەکی هەڕەمەکی لەسەر هەر هەڵدانی</string>
     <string name="InuDeviceSpoofPresetReal">ئامێری ڕاستەقینە</string>
     <string name="InuDeviceSpoofPreview">چۆن دەبێت</string>
+    <string name="InuDeviceSpoofSession">زانیارییە پاشەکەوتکراوەکانی دانیشتن</string>
     <string name="InuDeviceSpoofSystem">وەشانی سیستەم</string>
     <string name="InuDeviceSpoofVerify">بزانە تێلێگرام چی دەبینێت</string>
     <string name="InuDeviceSpoofVerifyFailed">نەتوانرا دانیشتنەکانت باربکات.</string>
-    <string name="InuDeviceSpoofVerifyMatch">لەگەڵ ڕێکخستنەکانتدا دەگونجێت.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">هێشتا ناگونجێت. سەرەتا ئەپەکە دووبارە دابمەزرێنەرەوە؛ لەوانەیە سێرڤەر ناوەکە لە کاتێکەوە بهێڵێتەوە کە ئەم دانیشتنە دروست کراوە.</string>
+    <string name="InuDeviceSpoofVerifyMatch">مۆدێلی ئامێر و وەشانی سیستەم لەگەڵ ئەم دانیشتنە دەگونجێن.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">مۆدێلی ئامێر یان وەشانی سیستەم لە زانیارییە پاشەکەوتکراوەکانی دانیشتن جیاوازە.</string>
     <string name="InuDeviceSpoofVerifyResult">تێلێگرام بۆ ئەم دانیشتنە دەبینێت:\nئامێر: %1$s\nسیستەم: %2$s\nئەپ: %3$s %4$s\n\nچاوەڕوان دەکرێت:\nئامێر: %5$s\nسیستەم: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">تەنها وردەکارییەکانی ئامێرە خۆڕاپۆرتکراوەکان دەگۆڕێت. ئایپی و چالاکییەکانت و واژۆی ئەپەکەت و ئیسپاتکردنەکەت بە شێوەیەکی ڕاستەقینە دەمێنێتەوە، بۆیە تێلێگرام هێشتا دەتوانێت مشتەرییەکی نافەرمی دەستنیشان بکات. لەوانەیە پێشێلی ToS بکات. دوای دووبارە دەستپێکردنەوە کاردەکات.</string>
     <string name="InuDialogAvatarOpensProfile">بۆ کردنەوەی پڕۆفایلی پەنجە بنێ بە avatar</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">پەنجە بنێ یان درێژ فشار بدە</string>
     <string name="InuMessageMenuSwipe">بۆ هەڵبژاردن سوایپ بکە</string>
     <string name="InuMessageMenuSwipeInfo">پەنجەت بخەرە سەر کردارێک و بەرزی بکەرەوە بۆ ئەوەی ڕابکەیت</string>
-    <string name="InuNewProfileDesign">دیزاینی پڕۆفایلی نوێ</string>
     <string name="InuProfileDates">بەرواری گروپ و کەناڵەکان</string>
     <string name="InuProfileUpgraded">بەرزکراوەتەوە بۆ سوپەرگروپ: %s</string>
     <string name="InuProfileEarliest">زووترین پەیامی بینراو: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d تراکی</string>
     <string name="InuMd3PlayerTracks_other">%1$d تراک</string>
     <string name="InuMd3PlayerUpNext">لە داهاتوودا</string>
+    <string name="InuMathFormulas">هاوکێشەکانی LaTeX لە پەیامەکاندا پیشان بدە</string>
     <string name="InuMediaAndCalls">میدیا و پەیوەندی</string>
     <string name="InuMediaSaving">پاشەکەوتکردن و هاوبەشکردن</string>
     <string name="InuMediaSpoilerLabel">سپۆیلەر</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">چاتی پارێزراو</string>
     <string name="InuRestrictedFeatures">سنووردارکردنەکان بای پاس</string>
     <string name="InuRootSystem">سیستەم</string>
+    <string name="InuRoundPortraitBlur">پاشبنەمای پەیامی ڤیدیۆیی تەمومژاوی بکە</string>
+    <string name="InuRoundStudioLight">ڕووناکیی ستۆدیۆ بۆ پەیامە ڤیدیۆییەکان</string>
     <string name="InuRoundAudioBitrate">ڕێژەی بیتی دەنگی دەوری</string>
     <string name="InuRoundAudioSource">سەرچاوەی دەنگی دەوری</string>
     <string name="InuRoundAudioSourceCamcorder">کامێرا</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">ڤیدیۆ</string>
     <string name="InuSearchFilterVoice">دەنگ</string>
     <string name="InuSearchFromGlobal">لە بەکارهێنەرەوە هەڵبژێرە بە شێوەیەکی جیهانی</string>
+    <string name="InuSearchServerFilters">لە گەڕانی گفتوگۆدا پاڵێوەرەکانی نێرەر و میدیا و بەروار لەسەر ڕاژەکار پێکەوە بەکاربهێنە</string>
     <string name="InuSearchJoinedChannels">کەناڵە بەشداربووەکان لە گەڕانی کەناڵەکاندا بخەرە ناوەوە</string>
     <string name="InuSearchFromGlobalInfo">لە کاتی فلتەرکردنی گەڕانی چات بەپێی نێرەر، هەروەها بەکارهێنەرانی هاوتاکراو لە ئاستی جیهانیدا بخەرە ناوەوە — نەک تەنها ئەندامانی چات</string>
     <string name="InuSearchOpenLink">کراوە بێت %1$s</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">دەنکە بەفر</string>
     <string name="InuSortAlbumsBySize">ئەلبوومەکان بەپێی قەبارە ڕیز بکە</string>
     <string name="InuSortAlbumsBySizeInfo">ئەلبوومەکانی ناو مینیوی هاوپێچەکان بەپێی ژمارەی وێنەکان لە جیاتی نوێبوونەوە ڕێکدەخرێن</string>
+    <string name="InuSplitConversation">گفتوگۆکان لە شاشەی دابەشکراودا بکەرەوە</string>
     <string name="InuSpoilerExtendToLineEnd">درێژکردنەوەی سپۆیلەرەکان بۆ کۆتایی هێڵ</string>
     <string name="InuSpoilerExtendToLineEndInfo">بلۆکی سپۆیلەر درێژ دەکاتەوە بۆ لێواری هێڵەکە کاتێک دەقەکە تەنها بە کورتی کۆتایی دێت</string>
     <string name="InuSpoilers">سپۆیلەرەکان</string>

@@ -4,9 +4,10 @@ import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.tl.TL_iv
 import java.lang.reflect.Modifier
+import org.telegram.tlgen.*
 
 // entiny: <gN> wraps a formatted run and <xN/> stands for an object with no text of its own
-class RichComposeSegments private constructor(val message: TL_iv.RichMessage) {
+class RichComposeSegments private constructor(val message: TLGen_RichMessage) {
     private class Segment(val source: String, val nodes: List<TL_iv.RichText>, val set: (TL_iv.RichText) -> Unit)
 
     private val segments = ArrayList<Segment>()
@@ -127,11 +128,11 @@ class RichComposeSegments private constructor(val message: TL_iv.RichMessage) {
         private val OBJECT = Regex("<x\\d+/>")
 
         // entiny: works on a copy, the editor shows the original next to the result
-        fun of(source: TL_iv.RichMessage): RichComposeSegments? {
+        fun of(source: TLGen_RichMessage): RichComposeSegments? {
             val data = SerializedData(source.objectSize)
             source.serializeToStream(data)
             val input = SerializedData(data.toByteArray())
-            val copy = TL_iv.RichMessage.TLdeserialize(input, input.readInt32(false), false)
+            val copy = TLGen_RichMessage.TLdeserialize(input, input.readInt32(false), false)
             data.cleanup()
             input.cleanup()
             if (copy == null) return null

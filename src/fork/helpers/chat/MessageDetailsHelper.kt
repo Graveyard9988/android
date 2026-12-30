@@ -24,6 +24,7 @@ import java.io.File
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import org.telegram.tlgen.*
 
 object MessageDetailsHelper {
 
@@ -39,7 +40,7 @@ object MessageDetailsHelper {
         val itemId: Int = -1,
         val ownerId: Long = 0L,
         val mimeType: String? = null,
-        val inputStickerSet: TLRPC.InputStickerSet? = null,
+        val inputStickerSet: TLGen_InputStickerSet? = null,
     )
 
     private class FileProbe(
@@ -156,7 +157,7 @@ object MessageDetailsHelper {
 
     private fun stickerPackLabel(
         account: Int,
-        inputStickerSet: TLRPC.InputStickerSet,
+        inputStickerSet: TLGen_InputStickerSet,
         doc: TLRPC.Document?,
     ): String? {
         val pack = MediaDataController.getInstance(account).getStickerSet(inputStickerSet, null, false) ?: return null
@@ -199,7 +200,7 @@ object MessageDetailsHelper {
 
         val media = MessageObject.getMedia(owner)
         val doc = media?.webpage?.document ?: media?.document
-        var inputStickerSet: TLRPC.InputStickerSet? = null
+        var inputStickerSet: TLGen_InputStickerSet? = null
         var associatedEmoji: String? = null
         var isAdaptiveTextColor = false
         var isCustomEmoji = false
@@ -642,7 +643,7 @@ object MessageDetailsHelper {
         }
     }
 
-    private fun extractServiceMiddleItems(account: Int, items: MutableList<DetailItem>, action: TLRPC.MessageAction) {
+    private fun extractServiceMiddleItems(account: Int, items: MutableList<DetailItem>, action: TLGen_MessageAction) {
         items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailServiceAction), action.javaClass.simpleName, R.drawable.msg_settings))
         readField(action, "title")?.toString()?.takeIf { it.isNotEmpty() }?.let {
             items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailServiceTitle), it, R.drawable.msg_edit))

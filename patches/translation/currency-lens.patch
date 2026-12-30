@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 7de4e7455b..a12652dc9d 100644
+index 3a234fb597..603a02ebef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7882,6 +7882,7 @@ public class MessageObject {
+@@ -7895,6 +7895,7 @@ public class MessageObject {
                  }
                  addUrlsByPattern(isOutOwner(), linkDescription, false, hashtagsType, 0, false);
              }
@@ -10,7 +10,7 @@ index 7de4e7455b..a12652dc9d 100644
          }
      }
  
-@@ -8301,6 +8302,14 @@ public class MessageObject {
+@@ -8420,6 +8421,14 @@ public class MessageObject {
      }
  
      public boolean addEntitiesToText(CharSequence text, boolean photoViewer, boolean useManualParse) {
@@ -26,10 +26,10 @@ index 7de4e7455b..a12652dc9d 100644
              return false;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5d3bf1a41d..705728bd24 100644
+index 4dfe148441..9c4473d865 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -39329,6 +39329,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -39775,6 +39775,15 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void didPressMessageUrl(CharacterStyle url, boolean longPress, MessageObject messageObject, ChatMessageCell cell) {
@@ -45,7 +45,7 @@ index 5d3bf1a41d..705728bd24 100644
          if (url == null || getParentActivity() == null) {
              return;
          }
-@@ -43542,7 +43551,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43994,7 +44003,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void didPressUrl(ChatMessageCell cell, final CharacterStyle url, boolean longPress) {

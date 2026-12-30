@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Нақты уақыт белдеуінің орнына UTC туралы хабарлаңыз.</string>
     <string name="InuDeviceSpoofInfo">Бұл қолданбаның пайда болу жолын \"Параметрлер → Құрылғылар\" бөлімінен өзгертіңіз.</string>
     <string name="InuDeviceSpoofInvalid">Мән жарамсыз. Қарапайым мәтінді жол үзіліссіз пайдаланыңыз (%1$d таңбаға дейін).</string>
+    <string name="InuDeviceSpoofLoginHint">Кірмес бұрын құрылғы деректерін таңдаңыз. Код сұрамас бұрын немесе басқа кіру әдісін қолданбас бұрын өзгерістерді қолданып, қолданбаны қайта іске қосыңыз. Бар сеанстардың сақталған деректері өзгермейді.</string>
     <string name="InuDeviceSpoofModel">Құрылғы үлгісі</string>
     <string name="InuDeviceSpoofNotSet">Өзгермеген</string>
     <string name="InuDeviceSpoofPreset">Құрылғы</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Әрбір іске қосу кезінде кездейсоқ</string>
     <string name="InuDeviceSpoofPresetReal">Нағыз құрылғы</string>
     <string name="InuDeviceSpoofPreview">Ол қалай көрінеді</string>
+    <string name="InuDeviceSpoofSession">Сақталған сеанс деректері</string>
     <string name="InuDeviceSpoofSystem">Жүйе нұсқасы</string>
     <string name="InuDeviceSpoofVerify">Telegram не көретінін тексеріңіз</string>
     <string name="InuDeviceSpoofVerifyFailed">Сеанстар жүктелмеді.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Параметрлеріңізге сәйкес келеді.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Әлі сәйкес келмейді. Алдымен қолданбаны қайта іске қосыңыз; сервер осы сеанс жасалған кездегі атауды сақтай алады.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Құрылғы үлгісі мен жүйе нұсқасы осы сеансқа сәйкес келеді.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Құрылғы үлгісі немесе жүйе нұсқасы сақталған сеанс деректерінен өзгеше.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram осы сессия үшін мыналарды көреді:\nҚұрылғы: %1$s\nЖүйе: %2$s\nҚолданба: %3$s %4$s\n\nКүтілетін:\nҚұрылғы: %5$s\nЖүйе: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Тек өзі хабарлаған құрылғы мәліметтерін өзгертеді. IP, әрекет, қолданба қолтаңбасы және аттестация шынайы болып қалады, сондықтан Telegram әлі де бейресми клиентті анықтай алады. ToS бұзуы мүмкін. Қайта іске қосқаннан кейін қолданылады.</string>
     <string name="InuDialogAvatarOpensProfile">Профильді ашу үшін аватарды түртіңіз</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Түртіңіз немесе ұзақ басыңыз</string>
     <string name="InuMessageMenuSwipe">Таңдау үшін сырғытыңыз</string>
     <string name="InuMessageMenuSwipeInfo">Саусағыңызды әрекетке сырғытыңыз және оны іске қосу үшін көтеріңіз</string>
-    <string name="InuNewProfileDesign">Жаңа профиль дизайны</string>
     <string name="InuProfileDates">Топ және арна күндері</string>
     <string name="InuProfileUpgraded">Супертопқа жаңартылды: %s</string>
     <string name="InuProfileEarliest">Ең ерте көрінетін хабарлама: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d трек</string>
     <string name="InuMd3PlayerTracks_other">%1$d трек</string>
     <string name="InuMd3PlayerUpNext">Келесі</string>
+    <string name="InuMathFormulas">Хабарларда LaTeX формулаларын көрсету</string>
     <string name="InuMediaAndCalls">БАҚ және қоңыраулар</string>
     <string name="InuMediaSaving">Сақтау және бөлісу</string>
     <string name="InuMediaSpoilerLabel">Спойлер</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Қорғалған чаттар</string>
     <string name="InuRestrictedFeatures">Шектеулер айналып өтеді</string>
     <string name="InuRootSystem">Жүйе</string>
+    <string name="InuRoundPortraitBlur">Бейнехабардың фонын бұлыңғырлау</string>
+    <string name="InuRoundStudioLight">Бейнехабарларға арналған студиялық жарық</string>
     <string name="InuRoundAudioBitrate">Дөңгелек аудио бит жылдамдығы</string>
     <string name="InuRoundAudioSource">Дөңгелек аудио көзі</string>
     <string name="InuRoundAudioSourceCamcorder">Бейнекамера</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Бейнелер</string>
     <string name="InuSearchFilterVoice">Дауыс</string>
     <string name="InuSearchFromGlobal">Жаһандық пайдаланушыдан таңдаңыз</string>
+    <string name="InuSearchServerFilters">Чаттан іздеу кезінде жіберуші, медиа және күн сүзгілерін серверде біріктіру</string>
     <string name="InuSearchJoinedChannels">Арналарды іздеуге қосылған арналарды қосыңыз</string>
     <string name="InuSearchFromGlobalInfo">Жіберуші бойынша чатты іздеуді сүзу кезінде тек чат мүшелерін ғана емес, ғаламдық деңгейде сәйкес келетін пайдаланушыларды да қосыңыз</string>
     <string name="InuSearchOpenLink">%1$s ашыңыз</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">Снежинкалар</string>
     <string name="InuSortAlbumsBySize">Альбомдарды өлшемі бойынша сұрыптаңыз</string>
     <string name="InuSortAlbumsBySizeInfo">Тіркеме мәзіріндегі альбомдар соңғы емес, фотосуреттер саны бойынша реттелген</string>
+    <string name="InuSplitConversation">Чаттарды бөлінген экранда ашу</string>
     <string name="InuSpoilerExtendToLineEnd">Спойлерлерді жолдың соңына дейін кеңейтіңіз</string>
     <string name="InuSpoilerExtendToLineEndInfo">Мәтін қысқа мерзімде аяқталса, спойлер блоктарын жолдың шетіне дейін созады</string>
     <string name="InuSpoilers">Спойлер</string>

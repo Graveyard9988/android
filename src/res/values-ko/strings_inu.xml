@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">실시간 시간대 대신 UTC를 보고하세요.</string>
     <string name="InuDeviceSpoofInfo">설정 → 기기에서 이 앱이 표시되는 방식을 변경하세요.</string>
     <string name="InuDeviceSpoofInvalid">값이 잘못되었습니다. 줄바꿈 없이 일반 텍스트를 사용하세요(최대 %1$d자).</string>
+    <string name="InuDeviceSpoofLoginHint">로그인 전에 기기 정보를 선택하세요. 코드를 요청하거나 다른 로그인 방법을 사용하기 전에 변경 사항을 적용하고 앱을 다시 시작하세요. 기존 세션에 저장된 정보는 유지됩니다.</string>
     <string name="InuDeviceSpoofModel">장치 모델</string>
     <string name="InuDeviceSpoofNotSet">변경되지 않음</string>
     <string name="InuDeviceSpoofPreset">장치</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">출시될 때마다 무작위로</string>
     <string name="InuDeviceSpoofPresetReal">실제 장치</string>
     <string name="InuDeviceSpoofPreview">어떻게 보일 것인가</string>
+    <string name="InuDeviceSpoofSession">저장된 세션 정보</string>
     <string name="InuDeviceSpoofSystem">시스템 버전</string>
     <string name="InuDeviceSpoofVerify">텔레그램이 보는 내용을 확인하세요</string>
     <string name="InuDeviceSpoofVerifyFailed">세션을 로드할 수 없습니다.</string>
-    <string name="InuDeviceSpoofVerifyMatch">귀하의 설정과 일치합니다.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">아직 일치하지 않습니다. 먼저 앱을 다시 시작하세요. 서버는 이 세션이 생성되었을 때의 이름을 유지할 수 있습니다.</string>
+    <string name="InuDeviceSpoofVerifyMatch">기기 모델과 시스템 버전이 이 세션과 일치합니다.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">기기 모델 또는 시스템 버전이 저장된 세션 정보와 다릅니다.</string>
     <string name="InuDeviceSpoofVerifyResult">텔레그램은 이 세션에 대해 다음을 확인합니다:\n장치: %1$s\n시스템: %2$s\n앱: %3$s %4$s\n\n예상:\n장치: %5$s\n시스템: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">자체 보고된 장치 세부 정보만 변경합니다. 귀하의 IP, 활동, 앱 서명 및 증명은 실제 상태로 유지되므로 Telegram은 계속해서 비공식 클라이언트를 탐지할 수 있습니다. ToS를 위반할 수 있습니다. 재시작 후 적용됩니다.</string>
     <string name="InuDialogAvatarOpensProfile">프로필을 열려면 아바타를 탭하세요.</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">탭하거나 길게 누르기</string>
     <string name="InuMessageMenuSwipe">스와이프하여 선택</string>
     <string name="InuMessageMenuSwipeInfo">손가락을 동작으로 밀었다가 떼면 실행됩니다.</string>
-    <string name="InuNewProfileDesign">새로운 프로필 디자인</string>
     <string name="InuProfileDates">그룹 및 채널 날짜</string>
     <string name="InuProfileUpgraded">슈퍼그룹으로 업그레이드됨: %s</string>
     <string name="InuProfileEarliest">가장 먼저 표시되는 메시지: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d 트랙</string>
     <string name="InuMd3PlayerTracks_other">%1$d 트랙</string>
     <string name="InuMd3PlayerUpNext">다음</string>
+    <string name="InuMathFormulas">메시지에 LaTeX 수식 표시</string>
     <string name="InuMediaAndCalls">미디어 및 통화</string>
     <string name="InuMediaSaving">저장 및 공유</string>
     <string name="InuMediaSpoilerLabel">스포일러</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">보호된 채팅</string>
     <string name="InuRestrictedFeatures">제한 우회</string>
     <string name="InuRootSystem">시스템</string>
+    <string name="InuRoundPortraitBlur">동영상 메시지 배경 흐리게 처리</string>
+    <string name="InuRoundStudioLight">동영상 메시지용 스튜디오 조명</string>
     <string name="InuRoundAudioBitrate">라운드 오디오 비트 전송률</string>
     <string name="InuRoundAudioSource">라운드 오디오 소스</string>
     <string name="InuRoundAudioSourceCamcorder">캠코더</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">비디오</string>
     <string name="InuSearchFilterVoice">음성</string>
     <string name="InuSearchFromGlobal">전 세계적으로 사용자로부터 선택</string>
+    <string name="InuSearchServerFilters">채팅 검색 시 서버에서 보낸 사람, 미디어 및 날짜 필터 함께 적용</string>
     <string name="InuSearchJoinedChannels">채널 검색에 가입한 채널 포함</string>
     <string name="InuSearchFromGlobalInfo">보낸 사람별로 채팅 검색을 필터링할 때 채팅 회원뿐만 아니라 전 세계적으로 일치하는 사용자도 포함합니다.</string>
     <string name="InuSearchOpenLink">%1$s 열기</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">눈송이</string>
     <string name="InuSortAlbumsBySize">크기별로 앨범 정렬</string>
     <string name="InuSortAlbumsBySizeInfo">첨부파일 메뉴의 앨범은 최신순이 아닌 사진 개수순으로 정렬됩니다.</string>
+    <string name="InuSplitConversation">분할 화면에서 채팅 열기</string>
     <string name="InuSpoilerExtendToLineEnd">스포일러를 라인 끝까지 확장</string>
     <string name="InuSpoilerExtendToLineEndInfo">텍스트가 줄 바로 앞에서 끝나는 경우 스포일러 블록을 줄 가장자리까지 늘립니다.</string>
     <string name="InuSpoilers">스포일러</string>

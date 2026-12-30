@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 61d9696969..b3c4210335 100644
+index 510951ef23..767516b227 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2113,9 +2113,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2123,9 +2123,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                          }
                                          messageString = AndroidUtilities.replaceNewLines(messageString);
                                      }
@@ -13,7 +13,7 @@ index 61d9696969..b3c4210335 100644
                                      checkMessage = false;
                                      SpannableStringBuilder builder = (SpannableStringBuilder) messageString;
                                      builder.insert(0, " ");
-@@ -3160,14 +3158,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3170,14 +3168,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          }
      }
  
@@ -31,20 +31,20 @@ index 61d9696969..b3c4210335 100644
      }
  
      int topMessageTopicStartIndex;
-@@ -6097,7 +6094,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6136,7 +6133,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  stringBuilder = SpannableStringBuilder.valueOf(mess);
              }
              if (applyThumbs) {
 -                applyThumbs(stringBuilder);
 +                stringBuilder = applyThumbs(stringBuilder);
              }
-         } else if (captionMessage != null && captionMessage.caption != null) {
+         } else if (captionMessage != null && (captionMessage.caption != null || captionMessage.hasSavedTranscription())) {
              MessageObject message = captionMessage;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c10d4adee7..ed94e980e0 100644
+index be0de83766..da448740cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -12944,7 +12944,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13044,7 +13044,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          final float paddingBottom;
@@ -53,7 +53,7 @@ index c10d4adee7..ed94e980e0 100644
              paddingBottom = AndroidUtilities.navigationBarHeight;
          } else {
              paddingBottom = blurredViewBottomOffset + dp(NonIslandHelper.chatElements() ? 3 : 9 + 7)
-@@ -47614,7 +47614,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48106,7 +48106,7 @@ public class ChatActivity extends BaseFragment implements
                  removeTag.setColorKeys(Theme.key_color_red, Theme.key_color_red);
                  popupLayout.addView(removeTag);
                  scrimPopupContainerLayout.addView(popupLayout);
@@ -62,7 +62,7 @@ index c10d4adee7..ed94e980e0 100644
                  final boolean canDeleteReactions = ChatObject.canUserDoAdminAction(currentChat, ChatObject.ACTION_DELETE_MESSAGES)
                      && (reaction.count > 1 || !reaction.chosen);
  
-@@ -48804,7 +48804,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49297,7 +49297,7 @@ public class ChatActivity extends BaseFragment implements
              parentChatActivity.checkUi_messagesSearchListPadding();
          }
  

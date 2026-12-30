@@ -12,6 +12,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLObject
+import org.telegram.tlgen.*
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
@@ -110,8 +111,8 @@ class TypingSpoofQuickListSettingsActivity : SettingsPageActivity() {
     }
 
     private fun dialogName(dialogId: Long): String = when (val obj = dialogObject(dialogId)) {
-        is org.telegram.tgnet.TLRPC.User -> UserObject.getUserName(obj)
-        is org.telegram.tgnet.TLRPC.Chat -> obj.title ?: "ID $dialogId"
+        is TLGen_User -> UserObject.getUserName(obj)
+        is TLGen_Chat -> obj.title ?: "ID $dialogId"
         else -> "ID $dialogId"
     }
 

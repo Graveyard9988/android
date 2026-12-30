@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index ee9e575452..ae33cce298 100644
+index 32c1d05bdf..8549fd8847 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -2135,6 +2135,8 @@ public class LocaleController {
+@@ -2136,6 +2136,8 @@ public class LocaleController {
      }
  
      public static String formatDateChat(long date, boolean checkYear) {
@@ -11,7 +11,7 @@ index ee9e575452..ae33cce298 100644
          try {
              Calendar calendar = Calendar.getInstance();
              calendar.setTimeInMillis(System.currentTimeMillis());
-@@ -2156,6 +2158,8 @@ public class LocaleController {
+@@ -2157,6 +2159,8 @@ public class LocaleController {
          return formatSmallDateChat(date, false);
      }
      public static String formatSmallDateChat(long date, boolean full) {

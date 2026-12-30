@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index d764a6c006..2e47114257 100644
+index cd9f08cd3d..e99a036fb7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -1617,6 +1617,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1491,6 +1491,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      private boolean maybeStartTracking;
      private int startedTrackingX;
      private int startedTrackingY;
@@ -10,7 +10,7 @@ index d764a6c006..2e47114257 100644
      private VelocityTracker velocityTracker;
  
      protected boolean isActionModeShowed;
-@@ -5569,7 +5570,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5075,7 +5076,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          maybeStartTracking = false;
          startedTracking = true;
          onTabScroll(true);
@@ -19,7 +19,7 @@ index d764a6c006..2e47114257 100644
          setHeaderEnabled(false);
          scrollSlidingTextTabStrip.setEnabled(false);
          mediaPages[1].selectedType = id;
-@@ -5696,11 +5697,57 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5204,11 +5205,57 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
      private boolean disableScrolling;
  
@@ -36,7 +36,7 @@ index d764a6c006..2e47114257 100644
              return false;
          }
 +        if (ev != null && ev.getAction() == MotionEvent.ACTION_DOWN && tabsAnimationInProgress
-+                && !isInPinchToZoomTouchMode
++                && !isGridZooming()
 +                && (profileActivity.getParentLayout() == null || !profileActivity.getParentLayout().checkTransitionAnimation())
 +                && ev.getY() >= pagesTabsTop + dp(48 + 42)) {
 +            if (velocityTracker == null) {
@@ -75,10 +75,10 @@ index d764a6c006..2e47114257 100644
 +            getParent().requestDisallowInterceptTouchEvent(true);
 +            return true;
 +        }
-         if (profileActivity.getParentLayout() != null && !profileActivity.getParentLayout().checkTransitionAnimation() && !checkTabsAnimationInProgress() && !isInPinchToZoomTouchMode) {
+         if (profileActivity.getParentLayout() != null && !profileActivity.getParentLayout().checkTransitionAnimation() && !checkTabsAnimationInProgress() && !isGridZooming()) {
              if (ev != null) {
                  if (velocityTracker == null) {
-@@ -5713,13 +5760,14 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5221,13 +5268,14 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                  }
              }
              if (ev != null && ev.getAction() == MotionEvent.ACTION_DOWN && !startedTracking && !maybeStartTracking && ev.getY() >= pagesTabsTop + dp(48 + 42)) {
@@ -94,7 +94,7 @@ index d764a6c006..2e47114257 100644
                  int dy = Math.abs((int) ev.getY() - startedTrackingY);
                  if (startedTracking && (animatingForward && dx > 0 || !animatingForward && dx < 0)) {
                      if (!prepareForMoving(ev, dx < 0)) {
-@@ -5730,6 +5778,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5238,6 +5286,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                          mediaPages[1].setTranslationX(animatingForward ? mediaPages[0].getMeasuredWidth() : -mediaPages[0].getMeasuredWidth());
                          selectTabWithId(mediaPages[1].selectedType, 0);
                          onTabProgress(getTabProgress());
@@ -105,7 +105,7 @@ index d764a6c006..2e47114257 100644
                      }
                  }
                  if (maybeStartTracking && !startedTracking) {
-@@ -5795,7 +5847,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5304,7 +5356,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          if (startedTracking) {
              float x = mediaPages[0].getX();
              tabsAnimation = new AnimatorSet();

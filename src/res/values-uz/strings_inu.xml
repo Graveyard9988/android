@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Haqiqiy vaqt mintaqangiz o\'rniga UTC haqida xabar bering.</string>
     <string name="InuDeviceSpoofInfo">Ushbu ilova qanday koʻrinishini Sozlamalar → Qurilmalar orqali oʻzgartiring.</string>
     <string name="InuDeviceSpoofInvalid">Qiymat noto‘g‘ri. Oddiy matndan qatorlarsiz foydalaning (%1$d belgigacha).</string>
+    <string name="InuDeviceSpoofLoginHint">Kirishdan oldin qurilma maʼlumotlarini tanlang. Kod soʻrash yoki boshqa kirish usulidan foydalanishdan oldin oʻzgarishlarni qoʻllang va ilovani qayta ishga tushiring. Mavjud seanslarning saqlangan maʼlumotlari oʻzgarmaydi.</string>
     <string name="InuDeviceSpoofModel">Qurilma modeli</string>
     <string name="InuDeviceSpoofNotSet">O\'zgartirilmagan</string>
     <string name="InuDeviceSpoofPreset">Qurilma</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Har bir ishga tushirishda tasodifiy</string>
     <string name="InuDeviceSpoofPresetReal">Haqiqiy qurilma</string>
     <string name="InuDeviceSpoofPreview">Qanday ko\'rinadi</string>
+    <string name="InuDeviceSpoofSession">Saqlangan seans maʼlumotlari</string>
     <string name="InuDeviceSpoofSystem">Tizim versiyasi</string>
     <string name="InuDeviceSpoofVerify">Telegram nimani ko\'rayotganini tekshiring</string>
     <string name="InuDeviceSpoofVerifyFailed">Seanslaringizni yuklab bo‘lmadi.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Sozlamalaringizga mos keladi.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Hali mos kelmaydi. Avval dasturni qayta ishga tushiring; server ushbu seans yaratilgan paytdagi nomni saqlab qolishi mumkin.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Qurilma modeli va tizim versiyasi bu seansga mos.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Qurilma modeli yoki tizim versiyasi saqlangan seans maʼlumotlaridan farq qiladi.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram ushbu sessiya uchun quyidagilarni ko\'radi:\nQurilma: %1$s\nTizim: %2$s\nIlova: %3$s %4$s\n\nKutilayotgan:\nQurilma: %5$s\nTizim: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Faqat o\'z-o\'zidan xabar qilingan qurilma tafsilotlarini o\'zgartiradi. Sizning IP, faoliyatingiz, ilova imzosi va sertifikatingiz haqiqiy bo\'lib qoladi, shuning uchun Telegram norasmiy mijozni aniqlay oladi. ToSni buzishi mumkin. Qayta ishga tushirilgandan keyin amal qiladi.</string>
     <string name="InuDialogAvatarOpensProfile">Profilni ochish uchun avatarga teging</string>
@@ -1203,7 +1205,6 @@
     <string name="InuMessageMenuTriggerBoth">Bosing yoki uzoq bosing</string>
     <string name="InuMessageMenuSwipe">Tanlash uchun suring</string>
     <string name="InuMessageMenuSwipeInfo">Barmog\'ingizni harakatga suring va uni bajarish uchun ko\'taring</string>
-    <string name="InuNewProfileDesign">Yangi profil dizayni</string>
     <string name="InuProfileDates">Guruh va kanal sanalari</string>
     <string name="InuProfileUpgraded">Superguruhga yangilandi: %s</string>
     <string name="InuProfileEarliest">Eng birinchi ko\'rinadigan xabar: %s</string>
@@ -1412,6 +1413,7 @@
     <string name="InuMd3PlayerTracks_one">%1$d trek</string>
     <string name="InuMd3PlayerTracks_other">%1$d trek</string>
     <string name="InuMd3PlayerUpNext">Keyingi</string>
+    <string name="InuMathFormulas">Xabarlarda LaTeX formulalarini koʻrsatish</string>
     <string name="InuMediaAndCalls">Media va qo\'ng\'iroqlar</string>
     <string name="InuMediaSaving">Saqlash va almashish</string>
     <string name="InuMediaSpoilerLabel">Spoyler</string>
@@ -2266,6 +2268,8 @@
     <string name="InuRestrictedContentMode">Himoyalangan chatlar</string>
     <string name="InuRestrictedFeatures">Cheklovlar chetlab o\'tadi</string>
     <string name="InuRootSystem">Tizim</string>
+    <string name="InuRoundPortraitBlur">Video xabar fonini xiralashtirish</string>
+    <string name="InuRoundStudioLight">Video xabarlar uchun studiya yoritishi</string>
     <string name="InuRoundAudioBitrate">Dumaloq audio bit tezligi</string>
     <string name="InuRoundAudioSource">Dumaloq audio manbai</string>
     <string name="InuRoundAudioSourceCamcorder">Videokamera</string>
@@ -2340,6 +2344,7 @@
     <string name="InuSearchFilterVideos">Videolar</string>
     <string name="InuSearchFilterVoice">Ovoz</string>
     <string name="InuSearchFromGlobal">Global miqyosda foydalanuvchidan tanlang</string>
+    <string name="InuSearchServerFilters">Chatda qidirishda yuboruvchi, media va sana filtrlarini serverda birlashtirish</string>
     <string name="InuSearchJoinedChannels">Kanallar qidiruviga qoʻshilgan kanallarni qoʻshing</string>
     <string name="InuSearchFromGlobalInfo">Suhbat qidiruvini jo‘natuvchi bo‘yicha filtrlashda nafaqat chat a’zolarini emas, balki global miqyosda mos keladigan foydalanuvchilarni ham kiriting</string>
     <string name="InuSearchOpenLink">%1$s-ni oching</string>
@@ -2442,6 +2447,7 @@
     <string name="InuSnowflakes">Qor parchalari</string>
     <string name="InuSortAlbumsBySize">Albomlarni hajmi bo\'yicha tartiblang</string>
     <string name="InuSortAlbumsBySizeInfo">Qo\'shimchalar menyusidagi albomlar yangilik o\'rniga suratlar soni bo\'yicha tartiblangan</string>
+    <string name="InuSplitConversation">Chatlarni boʻlingan ekranda ochish</string>
     <string name="InuSpoilerExtendToLineEnd">Spoilerlarni chiziq oxirigacha kengaytiring</string>
     <string name="InuSpoilerExtendToLineEndInfo">Matn qisqa muddatda tugasa, spoyler bloklarini chiziq chetiga cho‘zadi</string>
     <string name="InuSpoilers">Spoylerlar</string>
