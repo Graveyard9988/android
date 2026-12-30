@@ -190,7 +190,7 @@ index ca896b2107..38177d5a03 100755
  # Produce final static-library objects directly. Avoid post-build strip/objcopy,
  # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index d736f67c3f..9caa4781cf 100644
+index b76cc40165..a50b0858cc 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
 @@ -1,4 +1,4 @@
@@ -219,7 +219,7 @@ index d736f67c3f..9caa4781cf 100644
  -keep class org.telegram.messenger.time.* { *; }
  -keep class org.telegram.messenger.video.* { *; }
  -keep class org.telegram.messenger.voip.* { *; }
-@@ -104,9 +108,19 @@
+@@ -106,9 +110,19 @@
  -dontwarn javax.naming.**
  -dontwarn org.bouncycastle.cert.**
  -dontwarn org.bouncycastle.openssl.**

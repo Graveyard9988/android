@@ -1,7 +1,7 @@
 package desu.inugram.helpers.plugins.tl
 
 import desu.inugram.core.plugins.TlTables
-import org.telegram.tlgen.*
+import org.telegram.tgnet.TLObject
 
 /**
  * [TlTables.Table.nameOverrides] supplies schema names where stock's java names differ; a legacy
@@ -14,7 +14,16 @@ object TlNames {
 
     fun isLayerVariant(className: String): Boolean = LAYER_SUFFIX.containsMatchIn(className)
 
+    private val generatedNames = java.util.concurrent.ConcurrentHashMap<Class<*>, String>()
+
     fun classNameToTlName(cls: Class<*>): String {
+        // generated classes state their own schema name, and are not nested in a container to derive one from
+        if (cls.name.startsWith(TlReflect.GENERATED_PACKAGE)) {
+            return generatedNames.getOrPut(cls) {
+                val instance = cls.getDeclaredConstructor().also { it.isAccessible = true }.newInstance()
+                (instance as TLObject).name
+            }
+        }
         val container = cls.enclosingClass?.simpleName ?: ""
         val stripped = cls.simpleName.replace(LAYER_SUFFIX, "")
         val table = TlTables.table

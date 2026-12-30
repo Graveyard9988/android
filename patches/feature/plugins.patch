@@ -22,6 +22,19 @@ index 5778f952db..bef4223f0c 100644
  extern "C" JNIEXPORT jint JNICALL Java_org_telegram_ui_Components_AnimatedFileNative_nGetVideoFrame(JNIEnv *env, jclass clazz, jlong ptr, jobject bitmap, jintArray data, jboolean preview, jfloat start_time, jfloat end_time, jboolean loop) {
      if (ptr == 0) {
          return 0;
+diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
+index d736f67c3f..b76cc40165 100644
+--- a/TMessagesProj/proguard-rules.pro
++++ b/TMessagesProj/proguard-rules.pro
+@@ -90,6 +90,8 @@
+ -keep class org.telegram.tgnet.** { *; }
+ # Generated classes of all TL methods: the MTProto log writes the fields by their names, the method itself by getName()
+ -keepclassmembers,allowshrinking class org.telegram.tlgen.** { !static <fields>; }
++# entiny: plugins reach the generated classes by reflection
++-keep class org.telegram.tlgen.** { *; }
+ 
+ # JLatexMath: macro/atom classes are loaded reflectively by Class.forName
+ -keep class org.scilab.forge.jlatexmath.** { *; }
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
 index d63027620d..a077bf0676 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
