@@ -22,9 +22,9 @@ class SearchMediaScan internal constructor(
     @JvmField val dialogId: Long,
     private val mergeDialogId: Long,
     private val threadId: Long,
-    private val sender: TLRPC.InputPeer?,
+    private val sender: org.telegram.tlgen.TLGen_InputPeer?,
     private val senderId: Long,
-    private val filter: TLRPC.MessagesFilter,
+    private val filter: org.telegram.tlgen.TLGen_MessagesFilter,
     private val types: Set<SearchFilterHelper.FilterItem>,
     private val reaction: ReactionsLayoutInBubble.VisibleReaction?,
     private val jumpToMessage: Boolean,
@@ -40,13 +40,13 @@ class SearchMediaScan internal constructor(
         data class Key(
             val peerId: Long,
             val offsetId: Int,
-            val filter: Class<out TLRPC.MessagesFilter>?,
+            val filter: Class<out org.telegram.tlgen.TLGen_MessagesFilter>?,
             val serverQuery: String,
         )
 
         // Sender-only pages use a null filter and can be reused across media selections.
         // Each page contains at most 100 raw messages; eviction only causes a refetch.
-        val pages = LruCache<Key, TLRPC.messages_Messages>(20)
+        val pages = LruCache<Key, org.telegram.tlgen.TLGen_messages_Messages>(20)
         var nextRequestAt = 0L
     }
 
@@ -129,8 +129,8 @@ class SearchMediaScan internal constructor(
         send(true) { bySender ->
             schedule {
                 send(false) { byMedia ->
-                    val senderCount = if (bySender is TLRPC.TL_messages_messages) bySender.messages.size else bySender.count
-                    val mediaCount = if (byMedia is TLRPC.TL_messages_messages) byMedia.messages.size else byMedia.count
+                    val senderCount = if (bySender is org.telegram.tlgen.TLGen_messages_Messages_messages) bySender.messages.size else bySender.count
+                    val mediaCount = if (byMedia is org.telegram.tlgen.TLGen_messages_Messages_messages) byMedia.messages.size else byMedia.count
                     filterBySender = senderCount < mediaCount
                     if (filterBySender) {
                         acceptPage(bySender)
@@ -142,7 +142,7 @@ class SearchMediaScan internal constructor(
         }
     }
 
-    private fun send(bySender: Boolean, onResult: (TLRPC.messages_Messages) -> Unit) {
+    private fun send(bySender: Boolean, onResult: (org.telegram.tlgen.TLGen_messages_Messages) -> Unit) {
         val serverQuery = advanced?.serverQuery ?: query
         val key = PageCache.Key(
             peerId,
@@ -160,12 +160,12 @@ class SearchMediaScan internal constructor(
             schedule(delay) { send(bySender, onResult) }
             return
         }
-        val req = TLRPC.TL_messages_search().apply {
+        val req = org.telegram.tlgen.TLMethod_messages_search().apply {
             peer = MessagesController.getInstance(account).getInputPeer(peerId)
             q = serverQuery
             limit = 100
             offset_id = offsetId
-            filter = if (bySender) TLRPC.TL_inputMessagesFilterEmpty() else this@SearchMediaScan.filter
+            filter = if (bySender) org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterEmpty() else this@SearchMediaScan.filter
             if (bySender && sender != null) {
                 from_id = sender
                 flags = flags or 1
@@ -205,14 +205,14 @@ class SearchMediaScan internal constructor(
                     }
                     return@runOnUIThread
                 }
-                val page = response as TLRPC.messages_Messages
+                val page = response as org.telegram.tlgen.TLGen_messages_Messages
                 cache.pages.put(key, page)
                 onResult(page)
             }
         }, ConnectionsManager.RequestFlagFailOnServerErrors)
     }
 
-    private fun acceptPage(response: TLRPC.messages_Messages) {
+    private fun acceptPage(response: org.telegram.tlgen.TLGen_messages_Messages) {
         val messages = response.messages
         if (messages.isEmpty()) {
             if (peerId == dialogId && mergeDialogId != 0L) {
@@ -240,7 +240,7 @@ class SearchMediaScan internal constructor(
         val highlightWords = !trimmedQuery.startsWith("#") && !trimmedQuery.startsWith("$")
         for (message in messages) {
             if (offsetId != 0 && message.id >= offsetId) continue
-            if (message is TLRPC.TL_messageEmpty || message.action is TLRPC.TL_messageActionHistoryClear) continue
+            if (message is TLRPC.TL_messageEmpty || message.action is org.telegram.tlgen.TLGen_MessageAction_messageActionHistoryClear) continue
             if (message is TLRPC.TL_messageService) continue
             if (senderId != 0L && MessageObject.getFromChatId(message) != senderId) continue
             if (advanced != null && !advanced.matchesSender(account, message)) continue

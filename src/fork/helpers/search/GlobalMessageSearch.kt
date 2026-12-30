@@ -39,10 +39,10 @@ class GlobalMessageSearch private constructor(
         if (regexRequested && pattern?.regex == null) return false
         if (!regexRequested || seed.isNotEmpty()) return true
         val types = criteria?.types ?: return false
-        return SearchFilterHelper.serverFilterForTypes(types) !is TLRPC.TL_inputMessagesFilterEmpty
+        return SearchFilterHelper.serverFilterForTypes(types) !is org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterEmpty
     }
 
-    fun configure(req: TLRPC.TL_messages_searchGlobal) {
+    fun configure(req: org.telegram.tlgen.TLMethod_messages_searchGlobal) {
         req.q = seed
         val rules = criteria ?: return
         req.filter = SearchFilterHelper.serverFilterForTypes(rules.types)
