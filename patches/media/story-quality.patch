@@ -1,19 +1,19 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index 88aa51eea7..f67d2f6733 100644
+index 3813b76..06d35cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 @@ -5083,7 +5083,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                          if (thumbDrawable == null) {
-                             thumbDrawable = ImageLoader.createStripedBitmap(storyItem.media.getDocument().thumbs);
+                             thumbDrawable = ImageLoader.createStripedBitmap(TLMessageMediaHelper.getDocument(storyItem.media).thumbs);
                          }
--                        imageReceiver.setImage(null, null, ImageLocation.getForDocument(StoriesController.getStoryVideoDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, thumbDrawable, 0, null, storyItem, 0);
-+                        imageReceiver.setImage(null, null, ImageLocation.getForDocument(StoriesController.getPlaybackDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, thumbDrawable, 0, null, storyItem, 0);
+-                        imageReceiver.setImage(null, null, ImageLocation.getForDocument(StoriesController.getStoryVideoDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, TLMessageMediaHelper.getDocument(storyItem.media)), filter, thumbDrawable, 0, null, storyItem, 0);
++                        imageReceiver.setImage(null, null, ImageLocation.getForDocument(StoriesController.getPlaybackDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, TLMessageMediaHelper.getDocument(storyItem.media)), filter, thumbDrawable, 0, null, storyItem, 0);
                      } else {
                          TLRPC.Photo photo = storyItem.media != null ? storyItem.media.photo : null;
                          if (photo != null && photo.sizes != null) {
 @@ -5792,7 +5792,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
  
-                 boolean isVideo = storyItem.media != null && MessageObject.isVideoDocument(storyItem.media.getDocument());
+                 boolean isVideo = storyItem.media != null && MessageObject.isVideoDocument(TLMessageMediaHelper.getDocument(storyItem.media));
                  if (isVideo) {
 -                    TLRPC.Document document = StoriesController.getStoryVideoDocument(currentAccount, storyItem);
 +                    TLRPC.Document document = StoriesController.getPlaybackDocument(currentAccount, storyItem);
@@ -23,9 +23,9 @@ index 88aa51eea7..f67d2f6733 100644
 @@ -5859,7 +5859,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
          } else {
              if (isVideo) {
-                 TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(storyItem.media.getDocument().thumbs, 1000);
--                imageReceiver.setImage(ImageLocation.getForDocument(StoriesController.getStoryVideoDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, null, null, null, 0, null, storyItem, 0);
-+                imageReceiver.setImage(ImageLocation.getForDocument(StoriesController.getPlaybackDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, storyItem.media.getDocument()), filter, null, null, null, 0, null, storyItem, 0);
+                 TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(TLMessageMediaHelper.getDocument(storyItem.media).thumbs, 1000);
+-                imageReceiver.setImage(ImageLocation.getForDocument(StoriesController.getStoryVideoDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, TLMessageMediaHelper.getDocument(storyItem.media)), filter, null, null, null, 0, null, storyItem, 0);
++                imageReceiver.setImage(ImageLocation.getForDocument(StoriesController.getPlaybackDocument(currentAccount, storyItem)), filter + "_pframe", ImageLocation.getForDocument(size, TLMessageMediaHelper.getDocument(storyItem.media)), filter, null, null, null, 0, null, storyItem, 0);
              } else {
                  TLRPC.Photo photo = storyItem.media != null ? storyItem.media.photo : null;
                  if (photo != null && photo.sizes != null) {
@@ -39,17 +39,17 @@ index 88aa51eea7..f67d2f6733 100644
                              currentStory.storyItem.fileReference = FileLoader.getInstance(currentAccount).getFileReference(currentStory.storyItem);
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 4e9aae1768..c6bcee3abb 100644
+index a568d85..6b56d67 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -563,6 +563,27 @@ public class StoriesController {
+@@ -560,6 +560,27 @@ public class StoriesController {
          sortStoriesRunnable.run();
      }
  
 +    static TLRPC.Document getPlaybackDocument(int currentAccount, TL_stories.StoryItem storyItem) {
 +        if (desu.inugram.InuConfig.BEST_STORY_PLAYBACK.getValue()) {
-+            TLRPC.Document preferred = storyItem.media.getDocument();
-+            if (preferred != null && !storyItem.media.alt_documents.isEmpty()
++            TLRPC.Document preferred = TLMessageMediaHelper.getDocument(storyItem.media);
++            if (preferred != null && storyItem.media.alt_documents != null && !storyItem.media.alt_documents.isEmpty()
 +                    && ConnectionsManager.getInstance(currentAccount).getConnectionState() == ConnectionsManager.ConnectionStateWaitingForNetwork
 +                    && !isFullyCached(currentAccount, preferred)) {
 +                TLRPC.Document cached = null;
@@ -70,16 +70,16 @@ index 4e9aae1768..c6bcee3abb 100644
      // Which version of a story video to load: the original, or its smallest alternative when the
      // connection can't carry the original. A version that already has data is kept, so preloads aren't wasted.
      public static TLRPC.Document getStoryVideoDocument(int currentAccount, TL_stories.StoryItem storyItem) {
-@@ -642,7 +663,7 @@ public class StoriesController {
+@@ -639,7 +660,7 @@ public class StoriesController {
          storyItem.dialogId = dialogId;
          if (isVideo) {
-             TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(storyItem.media.getDocument().thumbs, 1000);
+             TLRPC.PhotoSize size = FileLoader.getClosestPhotoSizeWithSize(TLMessageMediaHelper.getDocument(storyItem.media).thumbs, 1000);
 -            FileLoader.getInstance(currentAccount).loadFile(getStoryVideoDocument(currentAccount, storyItem), storyItem, FileLoader.PRIORITY_LOW, 1);
 +            FileLoader.getInstance(currentAccount).loadFile(getPlaybackDocument(currentAccount, storyItem), storyItem, FileLoader.PRIORITY_LOW, 1);
-             FileLoader.getInstance(currentAccount).loadFile(ImageLocation.getForDocument(size, storyItem.media.getDocument()), storyItem, "jpg", FileLoader.PRIORITY_LOW, 1);
+             FileLoader.getInstance(currentAccount).loadFile(ImageLocation.getForDocument(size, TLMessageMediaHelper.getDocument(storyItem.media)), storyItem, "jpg", FileLoader.PRIORITY_LOW, 1);
          } else {
              TLRPC.Photo photo = storyItem.media == null ? null : storyItem.media.photo;
-@@ -2059,12 +2080,13 @@ public class StoriesController {
+@@ -2046,12 +2067,13 @@ public class StoriesController {
              NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.filePreparingFailed);
              NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.filePreparingStarted);
              NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.fileNewChunkAvailable);
@@ -94,7 +94,7 @@ index 4e9aae1768..c6bcee3abb 100644
                      this.info = info;
                      messageObject.videoEditedInfo = info;
                      duration = info.estimatedDuration / 1000L;
-@@ -2081,7 +2103,7 @@ public class StoriesController {
+@@ -2068,7 +2090,7 @@ public class StoriesController {
                  final File destFile = StoryEntry.makeCacheFile(currentAccount, false);
                  path = destFile.getAbsolutePath();
                  Utilities.themeQueue.postRunnable(() -> {
@@ -104,10 +104,10 @@ index 4e9aae1768..c6bcee3abb 100644
                          ready = true;
                          upload();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java
-index 861cc83ab5..9a036fbd18 100644
+index 19bcc8f..83a7145 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryEntry.java
-@@ -265,6 +265,10 @@ public class StoryEntry {
+@@ -266,6 +266,10 @@ public class StoryEntry {
      }
  
      public Bitmap buildBitmap(float scale, Bitmap mainFileBitmap) {
@@ -118,7 +118,7 @@ index 861cc83ab5..9a036fbd18 100644
          Matrix tempMatrix = new Matrix();
  
          Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-@@ -465,7 +469,19 @@ public class StoryEntry {
+@@ -466,7 +470,19 @@ public class StoryEntry {
      }
  
      public void buildPhoto(File dest) {
@@ -139,7 +139,7 @@ index 861cc83ab5..9a036fbd18 100644
          if (thumbBitmap != null) {
              thumbBitmap.recycle();
              thumbBitmap = null;
-@@ -1239,6 +1255,10 @@ public class StoryEntry {
+@@ -1240,6 +1256,10 @@ public class StoryEntry {
      }
  
      public void getVideoEditedInfo(@NonNull Utilities.Callback<VideoEditedInfo> whenDone) {
@@ -150,7 +150,7 @@ index 861cc83ab5..9a036fbd18 100644
          if (!wouldBeVideo()) {
              whenDone.run(null);
              return;
-@@ -1267,14 +1287,19 @@ public class StoryEntry {
+@@ -1268,14 +1288,19 @@ public class StoryEntry {
              info.backgroundPath = backgroundFile == null ? null : backgroundFile.getPath();
  
              long generalOffset = 0;
