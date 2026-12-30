@@ -49,8 +49,12 @@ object UltraLite {
             action !is TLRPC.TL_messageActionGroupCall && mute(message.currentAccount, message.dialogId)
     }
 
-    private val retry = BooleanArray(UserConfig.MAX_ACCOUNT_COUNT)
-    private val draining = BooleanArray(UserConfig.MAX_ACCOUNT_COUNT)
+    // A logout can cancel a channel request without invoking its completion callback.
+    private class Drain(val generation: Long, val user: Long) {
+        var retry = false
+    }
+
+    private val draining = arrayOfNulls<Drain>(UserConfig.MAX_ACCOUNT_COUNT)
 
     private fun shouldHold(account: Int, channel: Long) =
         mute(account, -channel) && !ArchiveScope.needsChannelUpdates(account, channel)
@@ -74,16 +78,20 @@ object UltraLite {
     private fun resume(account: Int) {
         Utilities.stageQueue.postRunnable {
             if (!UserConfig.isValidAccount(account)) return@postRunnable
-            if (draining[account]) {
-                retry[account] = true
-                return@postRunnable
-            }
             val generation = InuHooks.slotGeneration(account)
             val user = UserConfig.getInstance(account).clientUserId
+            if (user == 0L) return@postRunnable
+            val active = draining[account]
+            if (active != null && active.generation == generation && active.user == user) {
+                active.retry = true
+                return@postRunnable
+            }
+            val drain = Drain(generation, user)
             val channels = ids(account, "waiting").mapNotNull { it.toLongOrNull() }.iterator()
             val controller = MessagesController.getInstance(account)
-            draining[account] = true
+            draining[account] = drain
             fun next() {
+                if (draining[account] !== drain) return
                 if (InuHooks.isCurrentSlot(account, generation) && UserConfig.getInstance(account).clientUserId == user &&
                     ConnectionsManager.getInstance(account).connectionState == ConnectionsManager.ConnectionStateConnected
                 ) {
@@ -94,11 +102,8 @@ object UltraLite {
                         return
                     }
                 }
-                draining[account] = false
-                if (retry[account]) {
-                    retry[account] = false
-                    resume(account)
-                }
+                draining[account] = null
+                if (drain.retry) resume(account)
             }
             next()
         }
