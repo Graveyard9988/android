@@ -1187,6 +1187,7 @@ object InuConfig {
     @JvmField val RECENT_CHATS_STYLE = RecentChatsStyleItem()
     @JvmField val RECENT_CHATS_LIMIT = intFlag("recent_chats_limit", 25)
     @JvmField val CHAT_EXPORT = flag("chat_export")
+    @JvmField val SPLIT_CONVERSATION = flag("split_conversation")
     @JvmField val NOTIFY_BELL_IN_MENU = flag("notify_bell_in_menu")
     @JvmField val CHAT_EXPORT_HTML = flag("chat_export_html")
     @JvmField val CHAT_EXPORT_MEDIA = intFlag("chat_export_media", 0x7F)
