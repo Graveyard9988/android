@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index ec59e83aaa..d1d4d93202 100644
+index 093a065879..fecc5e0550 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -1945,7 +1945,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1957,7 +1957,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                      dt = 18;
                  }
                  lastFrameTime = newTime;
@@ -29,10 +29,10 @@ index 88c193acbe..3415142ae6 100644
                  if (transitionInterpolator == null) {
                      value = AndroidUtilities.lerp(startValue, targetValue, t);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 63058120df..0eed83e92f 100644
+index d374e35fbb..7bf6567a5c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9502,7 +9502,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9113,7 +9113,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (!ignoreScrollOnFullExpand && view != null /*&& hasActions*/) {
                              justFullyExpanded = true;
                              final int actionBarHeight = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index a75c38e7e7..9415337a41 100644
+index c983e8a551..98ff8a0b16 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3728,6 +3728,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3623,6 +3623,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          return playMessage(messageObject, false);
      }
  
@@ -26,10 +26,10 @@ index a75c38e7e7..9415337a41 100644
          if (messageObject == null) {
              return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index e466d0106f..d909aa5791 100644
+index 69579b315c..007627d422 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4378,8 +4378,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4026,8 +4026,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      MediaController.getInstance().currentSavedMusicList = savedMusicList;
                      MediaController.getInstance().getPlaylist().clear();
                      MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);

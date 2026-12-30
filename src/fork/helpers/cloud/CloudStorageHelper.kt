@@ -6,9 +6,8 @@ import desu.inugram.helpers.WebAppHelper
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_bots
 import java.lang.reflect.Type
+import org.telegram.tlgen.*
 
 object CloudStorageHelper {
     private val gson: Gson by lazy { Gson() }
@@ -79,10 +78,10 @@ object CloudStorageHelper {
             }
             return
         }
-        val req = TL_bots.invokeWebViewCustomMethod()
+        val req = TLMethod_bots_invokeWebViewCustomMethod()
         req.bot = acc.messagesController.getInputUser(bot)
         req.custom_method = method
-        req.params = TLRPC.TL_dataJSON()
+        req.params = TLGen_DataJSON()
         req.params.data = data
         val reqId = acc.connectionsManager.sendRequest(req) { res, error ->
             AndroidUtilities.runOnUIThread {
@@ -94,7 +93,7 @@ object CloudStorageHelper {
                 if (callback == null) return@runOnUIThread
                 when {
                     error != null -> callback(null, error.text)
-                    res is TLRPC.TL_dataJSON -> callback(res.data, null)
+                    res is TLGen_DataJSON -> callback(res.data, null)
                     else -> callback(null, null)
                 }
             }

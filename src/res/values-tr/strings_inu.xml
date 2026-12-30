@@ -665,6 +665,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Gerçek saat dilimi yerine UTC bildir.</string>
     <string name="InuDeviceSpoofInfo">Bu uygulamanın Ayarlar → Cihazlar bölümünde nasıl görüneceğini değiştirin.</string>
     <string name="InuDeviceSpoofInvalid">Geçersiz değer. Satır sonu olmayan düz metin kullanın (en fazla %1$d karakter).</string>
+    <string name="InuDeviceSpoofLoginHint">Oturum açmadan önce cihaz bilgilerini seçin. Kod istemeden veya başka bir giriş yöntemi kullanmadan önce değişiklikleri uygulayıp yeniden başlatın. Mevcut oturumların kayıtlı bilgileri korunur.</string>
     <string name="InuDeviceSpoofModel">Cihaz modeli</string>
     <string name="InuDeviceSpoofNotSet">Değiştirilmedi</string>
     <string name="InuDeviceSpoofPreset">Cihaz</string>
@@ -672,11 +673,12 @@
     <string name="InuDeviceSpoofPresetRandom">Her açılışta rastgele</string>
     <string name="InuDeviceSpoofPresetReal">Gerçek cihaz</string>
     <string name="InuDeviceSpoofPreview">Nasıl görünecek</string>
+    <string name="InuDeviceSpoofSession">Kayıtlı oturum bilgileri</string>
     <string name="InuDeviceSpoofSystem">Sistem sürümü</string>
     <string name="InuDeviceSpoofVerify">Telegram\'ın ne gördüğünü kontrol et</string>
     <string name="InuDeviceSpoofVerifyFailed">Oturumlar yüklenemedi.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Ayarlarınızla eşleşiyor.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Henüz eşleşmiyor. Önce uygulamayı yeniden başlatın; sunucu bu oturum oluşturulduğundaki adı koruyor olabilir.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Cihaz modeli ve sistem sürümü kayıtlı oturum bilgileriyle eşleşiyor.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Cihaz modeli veya sistem sürümü kayıtlı oturum bilgileriyle eşleşmiyor.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram bu oturum için şunu görüyor:\nCihaz: %1$s\nSistem: %2$s\nUygulama: %3$s %4$s\n\nBeklenen:\nCihaz: %5$s\nSistem: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Yalnızca bildirilen cihaz bilgileri değişir. IP, etkinlik, uygulama imzası ve doğrulama gerçek kalır; Telegram yine de resmi olmayan istemciyi anlayabilir. Koşulları ihlal edebilir. Yeniden başlatınca uygulanır.</string>
     <string name="InuDialogAvatarOpensProfile">Profili açmak için avatara dokun</string>
@@ -1208,7 +1210,6 @@
     <string name="InuMessageMenuTriggerBoth">Dokunma veya uzun basma</string>
     <string name="InuMessageMenuSwipe">Kaydırarak seçme</string>
     <string name="InuMessageMenuSwipeInfo">Parmağınızı bir işleme kaydırın ve çalıştırmak için bırakın</string>
-    <string name="InuNewProfileDesign">Yeni profil tasarımı</string>
     <string name="InuProfileDates">Grup ve kanal tarihleri</string>
     <string name="InuProfileUpgraded">Süper gruba yükseltildi: %s</string>
     <string name="InuProfileEarliest">Görünen en eski mesaj: %s</string>
@@ -2347,6 +2348,7 @@
     <string name="InuSearchFilterVideos">Videolar</string>
     <string name="InuSearchFilterVoice">Sesli Mesajlar</string>
     <string name="InuSearchFromGlobal">Göndereni küresel olarak seç</string>
+    <string name="InuSearchServerFilters">Sohbet aramasında gönderen, medya ve tarih filtrelerini sunucuda birleştir</string>
     <string name="InuSearchJoinedChannels">Kanal aramasında katıldığım kanalları göster</string>
     <string name="InuSearchFromGlobalInfo">Sohbet aramasını gönderene göre filtrelerken yalnızca sohbet üyelerini değil, küresel olarak eşleşen kullanıcıları da dahil eder</string>
     <string name="InuSearchOpenLink">%1$s bağlantısını aç</string>

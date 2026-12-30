@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-index 4098652cc1..a37b23cb95 100644
+index 2ab2e98d32..d27239345d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -2587,7 +2587,7 @@ public class EmojiView extends FrameLayout implements
+@@ -2622,7 +2622,7 @@ public class EmojiView extends FrameLayout implements
          pager = new ViewPager(context) {
              @Override
              public boolean onInterceptTouchEvent(MotionEvent ev) {

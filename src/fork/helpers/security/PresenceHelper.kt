@@ -13,12 +13,11 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.Vector
-import org.telegram.tgnet.tl.TL_update
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import org.telegram.tlgen.*
 
 private val timeFormat = ThreadLocal<Pair<Locale, SimpleDateFormat>>()
 
@@ -98,7 +97,7 @@ object PresenceHelper {
     }
 
     private fun pollStatuses(account: Int, generation: Long, controller: MessagesController, ids: List<Long>) {
-        val request = TLRPC.TL_users_getUsers()
+        val request = TLMethod_users_getUsers()
         val pending = HashMap<Long, Status>()
         for (id in ids) {
             val user = controller.getUser(id) ?: continue
@@ -115,7 +114,7 @@ object PresenceHelper {
         ConnectionsManager.getInstance(account).sendRequest(request, { response, error ->
             if (error != null || response !is Vector<*> || !InuHooks.isCurrentSlot(account, generation)) return@sendRequest
             for (user in response.objects) {
-                if (user !is TLRPC.User || user is TLRPC.TL_userEmpty || !isWatched(account, user.id)) continue
+                if (user !is TLGen_User || user is TLGen_User_userEmpty || !isWatched(account, user.id)) continue
                 val snapshot = pending[user.id] ?: continue
                 val type = statusTypeOf(user.status)
                 val changed = synchronized(lastType) {
@@ -168,7 +167,7 @@ object PresenceHelper {
     }
 
     @JvmStatic
-    fun onStatusUpdate(update: TL_update.TL_updateUserStatus, account: Int) {
+    fun onStatusUpdate(update: TLGen_Update_updateUserStatus, account: Int) {
         val generation = InuHooks.slotGeneration(account)
         if (!isWatched(account, update.user_id)) return
         val statusType = statusTypeOf(update.status)
@@ -237,12 +236,12 @@ object PresenceHelper {
         }
     }
 
-    private fun statusTypeOf(status: TLRPC.UserStatus?): String = when (status) {
-        is TLRPC.TL_userStatusOnline -> "online"
-        is TLRPC.TL_userStatusOffline -> "offline"
-        is TLRPC.TL_userStatusRecently -> "recently"
-        is TLRPC.TL_userStatusLastWeek -> "last_week"
-        is TLRPC.TL_userStatusLastMonth -> "last_month"
+    private fun statusTypeOf(status: TLGen_UserStatus?): String = when (status) {
+        is TLGen_UserStatus_userStatusOnline -> "online"
+        is TLGen_UserStatus_userStatusOffline -> "offline"
+        is TLGen_UserStatus_userStatusRecently -> "recently"
+        is TLGen_UserStatus_userStatusLastWeek -> "last_week"
+        is TLGen_UserStatus_userStatusLastMonth -> "last_month"
         else -> "unknown"
     }
 }

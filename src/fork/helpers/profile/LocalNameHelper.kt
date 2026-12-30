@@ -22,6 +22,7 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import org.telegram.tlgen.*
 
 object LocalNameHelper {
     private const val PREFS = "inu_local_names"
@@ -89,7 +90,7 @@ object LocalNameHelper {
 
     internal fun fieldsFor(dialogId: Long) = if (dialogId > 0) USER_FIELDS else CHAT_FIELDS
 
-    internal fun getField(user: TLRPC.User, f: String): String? = when (f) {
+    internal fun getField(user: TLGen_User, f: String): String? = when (f) {
         F_FIRST -> user.first_name
         F_LAST -> user.last_name
         F_VERIFIED -> if (user.verified) "1" else "0"
@@ -98,7 +99,7 @@ object LocalNameHelper {
         else -> user.username
     }
 
-    private fun setField(user: TLRPC.User, f: String, v: String?) {
+    private fun setField(user: TLGen_User, f: String, v: String?) {
         when (f) {
             F_FIRST -> user.first_name = v
             F_LAST -> user.last_name = v
@@ -115,14 +116,14 @@ object LocalNameHelper {
         return if (v == null) null else TLRPC.TL_emojiStatusEmpty()
     }
 
-    internal fun getField(chat: TLRPC.Chat, f: String): String? = when (f) {
+    internal fun getField(chat: TLGen_Chat, f: String): String? = when (f) {
         F_TITLE -> chat.title
         F_VERIFIED -> if (chat.verified) "1" else "0"
         F_EMOJI -> DialogObject.getEmojiStatusDocumentId(chat.emoji_status).toString()
         else -> chat.username
     }
 
-    private fun setField(chat: TLRPC.Chat, f: String, v: String?) {
+    private fun setField(chat: TLGen_Chat, f: String, v: String?) {
         when (f) {
             F_TITLE -> chat.title = v
             F_USERNAME -> chat.username = v
@@ -146,28 +147,28 @@ object LocalNameHelper {
     }
 
     @JvmStatic
-    fun applyTo(user: TLRPC.User?, account: Int) {
+    fun applyTo(user: TLGen_User?, account: Int) {
         if (user == null || !InuConfig.LOCAL_NAMES.value) return
         val entry = map(account)[user.id] ?: return
         applyEntry(account, entry, null, { getField(user, it) }, { f, v -> setField(user, f, v) })
     }
 
     @JvmStatic
-    fun applyTo(chat: TLRPC.Chat?, account: Int) {
+    fun applyTo(chat: TLGen_Chat?, account: Int) {
         if (chat == null || !InuConfig.LOCAL_NAMES.value) return
         val entry = map(account)[-chat.id] ?: return
         applyEntry(account, entry, null, { getField(chat, it) }, { f, v -> setField(chat, f, v) })
     }
 
     @JvmStatic
-    fun applyTo(info: TLRPC.UserFull?, account: Int) {
+    fun applyTo(info: TLGen_UserFull?, account: Int) {
         if (info == null || !InuConfig.LOCAL_NAMES.value) return
         val entry = map(account)[info.id] ?: return
         applyEntry(account, entry, F_ABOUT, { info.about }, { _, v -> info.about = v })
     }
 
     @JvmStatic
-    fun applyTo(info: TLRPC.ChatFull?, account: Int) {
+    fun applyTo(info: TLGen_ChatFull?, account: Int) {
         if (info == null || !InuConfig.LOCAL_NAMES.value) return
         val entry = map(account)[-info.id] ?: return
         applyEntry(account, entry, F_ABOUT, { info.about }, { _, v -> info.about = v })
@@ -236,8 +237,8 @@ object LocalNameHelper {
     private fun originalField(account: Int, dialogId: Long, entry: Entry?, f: String): String {
         entry?.orig?.get(f)?.let { return it }
         return when (val obj = cached(account, dialogId)) {
-            is TLRPC.User -> getField(obj, f)
-            is TLRPC.Chat -> getField(obj, f)
+            is TLGen_User -> getField(obj, f)
+            is TLGen_Chat -> getField(obj, f)
             else -> null
         }.orEmpty()
     }
@@ -245,20 +246,20 @@ object LocalNameHelper {
     private fun originalAbout(account: Int, dialogId: Long, entry: Entry?): String {
         entry?.orig?.get(F_ABOUT)?.let { return it }
         return when (val full = cachedFull(account, dialogId)) {
-            is TLRPC.UserFull -> full.about
-            is TLRPC.ChatFull -> full.about
+            is TLGen_UserFull -> full.about
+            is TLGen_ChatFull -> full.about
             else -> null
         }.orEmpty()
     }
 
     private fun applyToCached(account: Int, dialogId: Long) {
         when (val obj = cached(account, dialogId)) {
-            is TLRPC.User -> applyTo(obj, account)
-            is TLRPC.Chat -> applyTo(obj, account)
+            is TLGen_User -> applyTo(obj, account)
+            is TLGen_Chat -> applyTo(obj, account)
         }
         when (val full = cachedFull(account, dialogId)) {
-            is TLRPC.UserFull -> applyTo(full, account)
-            is TLRPC.ChatFull -> applyTo(full, account)
+            is TLGen_UserFull -> applyTo(full, account)
+            is TLGen_ChatFull -> applyTo(full, account)
         }
     }
 
@@ -269,24 +270,24 @@ object LocalNameHelper {
                 if (f == F_ABOUT) continue
                 val value = (entry.orig[f] ?: continue).ifEmpty { null }
                 when (obj) {
-                    is TLRPC.User -> setField(obj, f, value)
-                    is TLRPC.Chat -> setField(obj, f, value)
+                    is TLGen_User -> setField(obj, f, value)
+                    is TLGen_Chat -> setField(obj, f, value)
                 }
             }
             val storage = MessagesStorage.getInstance(account)
             when (obj) {
-                is TLRPC.User -> storage.putUsersAndChats(arrayListOf(obj), null, true, true)
-                is TLRPC.Chat -> storage.putUsersAndChats(null, arrayListOf(obj), true, true)
+                is TLGen_User -> storage.putUsersAndChats(arrayListOf(obj), null, true, true)
+                is TLGen_Chat -> storage.putUsersAndChats(null, arrayListOf(obj), true, true)
             }
         }
         if (F_ABOUT in fields && entry.orig.containsKey(F_ABOUT)) {
             val about = entry.orig[F_ABOUT].orEmpty()
             when (val full = cachedFull(account, dialogId)) {
-                is TLRPC.UserFull -> {
+                is TLGen_UserFull -> {
                     full.about = about
                     MessagesStorage.getInstance(account).updateUserInfo(full, true)
                 }
-                is TLRPC.ChatFull -> {
+                is TLGen_ChatFull -> {
                     full.about = about
                     MessagesStorage.getInstance(account).updateChatInfo(full, true)
                 }
@@ -383,9 +384,9 @@ object LocalNameHelper {
             center.postNotificationName(NotificationCenter.dialogsNeedReload)
             center.postNotificationName(NotificationCenter.contactsDidLoad)
             if (dialogId > 0) {
-                (cachedFull(account, dialogId) as? TLRPC.UserFull)?.let { center.postNotificationName(NotificationCenter.userInfoDidLoad, dialogId, it) }
+                (cachedFull(account, dialogId) as? TLGen_UserFull)?.let { center.postNotificationName(NotificationCenter.userInfoDidLoad, dialogId, it) }
             } else if (dialogId < 0) {
-                (cachedFull(account, dialogId) as? TLRPC.ChatFull)?.let { center.postNotificationName(NotificationCenter.chatInfoDidLoad, it, 0, false, true) }
+                (cachedFull(account, dialogId) as? TLGen_ChatFull)?.let { center.postNotificationName(NotificationCenter.chatInfoDidLoad, it, 0, false, true) }
             }
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
             NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface)

@@ -21,6 +21,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.Forum.ForumUtilities
@@ -29,11 +30,9 @@ import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 object ChatSenders {
-    private class AccountRow(val account: Int, val userId: Long) : TLRPC.TL_sendAsPeer() {
-        init {
-            peer = TLRPC.TL_peerUser().apply { user_id = userId }
-        }
-    }
+    private class AccountRow(val account: Int, val userId: Long)
+    // Generated peers are final. Only synthetic menu entries carry local account metadata.
+    private val accounts = WeakHashMap<TLGen_SendAsPeer, AccountRow>()
 
     private class Visit(source: ChatActivity, val userId: Long, val firstId: Int, var reply: MessageObject?) {
         val origin = WeakReference(source)
@@ -48,7 +47,7 @@ object ChatSenders {
             !ParanoiaHelper.isHidden(account, dialog) &&
             (topic == 0L || topic.toInt() !in ForumTopicsVisibility.hidden(account, -dialog))
 
-    private fun eligible(owner: ChatActivity, slot: Int): TLRPC.User? {
+    private fun eligible(owner: ChatActivity, slot: Int): TLGen_User? {
         val dialog = owner.dialogId
         if (slot == owner.currentAccount || !visible(slot, dialog, owner.topicId)) return null
         val user = UserConfig.getInstance(slot).currentUser ?: return null
@@ -82,30 +81,35 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun choices(owner: ChatActivity, original: TLRPC.TL_channels_sendAsPeers?): TLRPC.TL_channels_sendAsPeers? {
+    fun choices(owner: ChatActivity, original: TLGen_channels_SendAsPeers?): TLGen_channels_SendAsPeers? {
         if (!enabled(owner)) return original
         val slots = (0 until UserConfig.MAX_ACCOUNT_COUNT).filterTo(ArrayList()) { eligible(owner, it) != null }
         if (slots.isEmpty()) return original
         AccountOrderHelper.sort(slots)
-        val menu = TLRPC.TL_channels_sendAsPeers()
+        val menu = TLGen_channels_SendAsPeers()
         if (original != null) menu.peers.addAll(original.peers)
         if (menu.peers.isEmpty()) {
-            menu.peers.add(TLRPC.TL_sendAsPeer().apply {
-                peer = TLRPC.TL_peerUser().apply { user_id = owner.userConfig.clientUserId }
+            menu.peers.add(TLGen_SendAsPeer().apply {
+                peer = TLGen_Peer_peerUser().apply { user_id = owner.userConfig.clientUserId }
             })
         }
         var position = 1
         for (slot in slots) {
-            menu.peers.add(position++, AccountRow(slot, UserConfig.getInstance(slot).clientUserId))
+            val targetId = UserConfig.getInstance(slot).clientUserId
+            val entry = TLGen_SendAsPeer().apply {
+                peer = TLGen_Peer_peerUser().apply { user_id = targetId }
+            }
+            accounts[entry] = AccountRow(slot, targetId)
+            menu.peers.add(position++, entry)
         }
         return menu
     }
 
     @JvmStatic
-    fun bind(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, row: SenderSelectPopup.SenderView): Boolean {
+    fun bind(owner: ChatActivity?, entry: TLGen_SendAsPeer, row: SenderSelectPopup.SenderView): Boolean {
         // RecyclerView can reuse an unavailable account row for a native sender.
         row.visibility = View.VISIBLE
-        if (item !is AccountRow) return false
+        val item = accounts[entry] ?: return false
         val user = owner?.takeIf(::enabled)?.let { eligible(it, item.account) }?.takeIf { it.id == item.userId }
         if (user == null) {
             row.visibility = View.INVISIBLE
@@ -128,10 +132,10 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun select(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, popup: SenderSelectPopup): Boolean {
+    fun select(owner: ChatActivity?, entry: TLGen_SendAsPeer, popup: SenderSelectPopup): Boolean {
         // A later choice, including a native channel, supersedes an outstanding reply lookup.
         if (owner != null) pending.remove(owner)
-        if (item !is AccountRow) return false
+        val item = accounts[entry] ?: return false
         popup.setPauseNotifications(false)
         popup.dismiss()
         if (owner == null || !owner.isLastFragment || !enabled(owner)) return true
@@ -168,9 +172,9 @@ object ChatSenders {
         } else if (reply.id <= 0 || reply.dialogId != dialog || !ChatObject.isChannel(owner.currentChat)) {
             unavailable(owner)
         } else {
-            val request = TLRPC.TL_channels_getMessages().apply {
+            val request = TLMethod_channels_getMessages().apply {
                 channel = MessagesController.getInstance(account).getInputChannel(-dialog)
-                id.add(reply.id)
+                id.add(MessagesController.getInputMessage(reply.id))
             }
             val token = Any()
             pending[owner] = token
@@ -179,7 +183,7 @@ object ChatSenders {
                     if (pending[owner] !== token) return@runOnUIThread
                     pending.remove(owner)
                     if (!valid()) return@runOnUIThread
-                    val message = (result as? TLRPC.messages_Messages)?.messages?.firstOrNull()
+                    val message = (result as? TLGen_messages_Messages)?.messages?.firstOrNull()
                     if (message == null || message is TLRPC.TL_messageEmpty || message.id != reply.id ||
                         MessageObject.getDialogId(message) != dialog) {
                         unavailable(owner)
@@ -233,7 +237,7 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun sender(account: Int, chat: TLRPC.Chat?, full: TLRPC.ChatFull?): Long {
+    fun sender(account: Int, chat: TLGen_Chat?, full: TLGen_ChatFull?): Long {
         if (InuConfig.MULTI_ACCOUNT_SEND_AS.value && chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) &&
             full?.default_send_as == null && chat.admin_rights?.anonymous != true) {
             return UserConfig.getInstance(account).clientUserId

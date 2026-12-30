@@ -6,6 +6,7 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 public object LocalPremiumHelper {
 
@@ -58,13 +59,13 @@ public object LocalPremiumHelper {
         if (InuConfig.LOCAL_PREMIUM.value) isRealPremium(accountId) else UserConfig.getInstance(accountId).isPremium
 
     @JvmStatic
-    fun seedRealPremium(user: TLRPC.User?, accountId: Int) {
+    fun seedRealPremium(user: TLGen_User?, accountId: Int) {
         if (user == null || !user.self) return
         prefs().edit().putBoolean(KEY_REAL_PREMIUM + accountId, user.premium).apply()
     }
 
     // entiny: we only ever write premium=true, so false is real; true counts only from a fresh server object
-    private fun recordRealPremium(user: TLRPC.User, accountId: Int, fromCache: Boolean) {
+    private fun recordRealPremium(user: TLGen_User, accountId: Int, fromCache: Boolean) {
         if (!user.premium) {
             seedRealPremium(user, accountId)
             return
@@ -76,10 +77,10 @@ public object LocalPremiumHelper {
     }
 
     @JvmStatic
-    fun applyToSelfUser(user: TLRPC.User?, accountId: Int) = applyToSelfUser(user, accountId, true)
+    fun applyToSelfUser(user: TLGen_User?, accountId: Int) = applyToSelfUser(user, accountId, true)
 
     @JvmStatic
-    fun applyToSelfUser(user: TLRPC.User?, accountId: Int, fromCache: Boolean) {
+    fun applyToSelfUser(user: TLGen_User?, accountId: Int, fromCache: Boolean) {
         if (user == null || !user.self) return
         recordRealPremium(user, accountId, fromCache)
         if (!InuConfig.LOCAL_PREMIUM.value) return
@@ -126,7 +127,7 @@ public object LocalPremiumHelper {
 
     // entiny: clear spoofed fields explicitly because turning toggle off does not trigger a user refetch
     @JvmStatic
-    fun clearSelfUser(user: TLRPC.User?, accountId: Int) {
+    fun clearSelfUser(user: TLGen_User?, accountId: Int) {
         if (user == null || !user.self) return
         user.premium = isRealPremium(accountId)
         val o = cached(accountId)
@@ -162,7 +163,7 @@ public object LocalPremiumHelper {
     }
 
     @JvmStatic
-    fun onSelfColorsApplied(me: TLRPC.User?, accountId: Int) {
+    fun onSelfColorsApplied(me: TLGen_User?, accountId: Int) {
         if (me == null || !InuConfig.LOCAL_PREMIUM.value) return
         val editor = prefs().edit()
         val color = me.color

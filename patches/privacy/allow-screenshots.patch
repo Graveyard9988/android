@@ -15,10 +15,10 @@ index 9b56bbf25a..40846f7363 100644
              window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
              AndroidUtilities.logFlagSecure();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 227f545f40..a75c38e7e7 100644
+index 5e18100bb7..c983e8a551 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1861,7 +1861,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1722,7 +1722,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
          if (send) {
              if (lastSecretChat != null) {
@@ -47,10 +47,10 @@ index 4b2287a26a..56b493c9e6 100644
          params.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
                  WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 5abc41e696..3744078b4f 100644
+index e3be620628..c4d01efb7d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17758,8 +17758,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17794,8 +17794,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  (messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner))) || messageObject != null && messageObject.hasRevealedExtendedMedia() ||
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {
@@ -64,10 +64,10 @@ index 5abc41e696..3744078b4f 100644
                  windowLayoutParams.flags &=~ WindowManager.LayoutParams.FLAG_SECURE;
                  AndroidUtilities.logFlagSecure();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
-index 5e211b78f8..96364f6ee5 100644
+index 70e5992731..40f9e55494 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java
-@@ -965,8 +965,10 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
+@@ -966,8 +966,10 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                  WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
                  WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                  WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS;
@@ -81,10 +81,10 @@ index 5e211b78f8..96364f6ee5 100644
          centerImage.setForceCrossfade(true);
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
-index 1382ff0df5..b21ab9bdf2 100644
+index 750ef788c5..225d7d5abf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SecretVoicePlayer.java
-@@ -240,8 +240,10 @@ public class SecretVoicePlayer extends Dialog {
+@@ -245,8 +245,10 @@ public class SecretVoicePlayer extends Dialog {
              WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
              WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
          if (!BuildVars.DEBUG_PRIVATE_VERSION) {
@@ -98,7 +98,7 @@ index 1382ff0df5..b21ab9bdf2 100644
          params.flags |= WindowManager.LayoutParams.FLAG_FULLSCREEN;
          params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index ef2f504666..c9bebe0841 100644
+index b619946a31..a9a7b7a388 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 @@ -7194,6 +7194,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica

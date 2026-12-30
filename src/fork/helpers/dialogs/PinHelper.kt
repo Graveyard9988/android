@@ -13,7 +13,7 @@ import org.telegram.ui.Components.AlertsCreator
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 // entiny: telegram server rejects pins beyond limit so extra pins are stored in inu_local_pins and merged client-side
 object PinHelper {
@@ -212,10 +212,10 @@ object PinHelper {
         }
     }
 
-    private fun unreadFirstInPinned(controller: MessagesController, list: ArrayList<TLRPC.Dialog>, isPinned: (TLRPC.Dialog) -> Boolean) {
+    private fun unreadFirstInPinned(controller: MessagesController, list: ArrayList<TLGen_Dialog>, isPinned: (TLGen_Dialog) -> Boolean) {
         if (!UnreadFirstHelper.enabled() || !InuConfig.UNREAD_CHATS_FIRST_PINNED.value) return
         var start = 0
-        while (start < list.size && list[start] is TLRPC.TL_dialogFolder) start++
+        while (start < list.size && list[start] is TLGen_Dialog_dialogFolder) start++
         var end = start
         while (end < list.size && isPinned(list[end])) end++
         if (end - start < 2) return
@@ -223,9 +223,9 @@ object PinHelper {
         for (i in sorted.indices) list[start + i] = sorted[i]
     }
 
-    private fun reorder(pins: LinkedHashMap<Long, Int>?, list: ArrayList<TLRPC.Dialog>, isReallyPinned: (TLRPC.Dialog) -> Boolean) {
+    private fun reorder(pins: LinkedHashMap<Long, Int>?, list: ArrayList<TLGen_Dialog>, isReallyPinned: (TLGen_Dialog) -> Boolean) {
         if (pins.isNullOrEmpty()) return
-        val matched = HashMap<Long, TLRPC.Dialog>()
+        val matched = HashMap<Long, TLGen_Dialog>()
         val it = list.iterator()
         while (it.hasNext()) {
             val d = it.next()
@@ -237,7 +237,7 @@ object PinHelper {
         if (matched.isEmpty()) return
         val ordered = pins.entries.sortedByDescending { it.value }.mapNotNull { matched[it.key] }
         var insertAt = list.indexOfLast(isReallyPinned) + 1
-        if (insertAt == 0) while (insertAt < list.size && list[insertAt] is TLRPC.TL_dialogFolder) insertAt++
+        if (insertAt == 0) while (insertAt < list.size && list[insertAt] is TLGen_Dialog_dialogFolder) insertAt++
         list.addAll(insertAt, ordered)
     }
 }

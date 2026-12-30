@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index ec29331c82..b78261f65c 100644
+index d0d99fad93..d64a787780 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -1087,7 +1087,8 @@ public class ImageLoader {
+@@ -1089,7 +1089,8 @@ public class ImageLoader {
                              }
                          }
                      }
@@ -12,7 +12,7 @@ index ec29331c82..b78261f65c 100644
                          precache = false;
                      }
                      BitmapsCache.CacheOptions cacheOptions = null;
-@@ -1446,7 +1447,7 @@ public class ImageLoader {
+@@ -1448,7 +1449,7 @@ public class ImageLoader {
  
                          if (image == null) {
                              if (cacheFileFinal.length() == 0 || cacheImage.filter == null) {
@@ -21,7 +21,7 @@ index ec29331c82..b78261f65c 100644
                              }
                          } else {
                              if (cacheImage.filter != null) {
-@@ -1592,7 +1593,7 @@ public class ImageLoader {
+@@ -1594,7 +1595,7 @@ public class ImageLoader {
                              }
                          }
                          if (image == null) {
@@ -30,7 +30,7 @@ index ec29331c82..b78261f65c 100644
                                  cacheFileFinal.delete();
                              }
                          } else {
-@@ -1936,6 +1937,7 @@ public class ImageLoader {
+@@ -1938,6 +1939,7 @@ public class ImageLoader {
          protected int currentAccount;
  
          protected File finalFilePath;
@@ -38,7 +38,7 @@ index ec29331c82..b78261f65c 100644
          protected File tempFilePath;
          protected File encryptionKeyPath;
  
-@@ -3336,7 +3338,16 @@ public class ImageLoader {
+@@ -3338,7 +3340,16 @@ public class ImageLoader {
                      }
                      img.addImageReceiver(imageReceiver, key, filter, type, guid);
  

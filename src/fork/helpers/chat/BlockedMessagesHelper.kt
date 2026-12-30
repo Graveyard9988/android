@@ -22,6 +22,8 @@ import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
+import org.telegram.ui.Cells.Messages.ChatItemType
 import org.telegram.ui.ChatActivity
 
 object BlockedMessagesHelper {
@@ -158,13 +160,13 @@ object BlockedMessagesHelper {
     // entiny: gift messages render as ChatActionCell; hide at list level like blocked/regex messages
     private fun isGiftMessage(messageObject: MessageObject?): Boolean {
         val action = messageObject?.messageOwner?.action ?: return false
-        return action is TLRPC.TL_messageActionStarGift ||
-            action is TLRPC.TL_messageActionStarGiftUnique ||
-            action is TLRPC.TL_messageActionStarGiftPurchaseOffer ||
-            action is TLRPC.TL_messageActionGiftStars ||
-            action is TLRPC.TL_messageActionGiftTon ||
-            action is TLRPC.TL_messageActionGiftPremium ||
-            action is TLRPC.TL_messageActionGiftCode
+        return action is TLGen_MessageAction_messageActionStarGift ||
+            action is TLGen_MessageAction_messageActionStarGiftUnique ||
+            action is TLGen_MessageAction_messageActionStarGiftPurchaseOffer ||
+            action is TLGen_MessageAction_messageActionGiftStars ||
+            action is TLGen_MessageAction_messageActionGiftTon ||
+            action is TLGen_MessageAction_messageActionGiftPremium ||
+            action is TLGen_MessageAction_messageActionGiftCode
     }
 
     private fun isPluginFiltering(): Boolean {
@@ -550,13 +552,13 @@ object BlockedMessagesHelper {
             val msg = messages[i] ?: continue
             if (hidden[i] || hiddenGroups != null && msg.groupId != 0L && hiddenGroups!!.contains(msg.groupId)) {
                 hiddenSet.add(msg)
-            } else if (!msg.isDateObject && msg.contentType != 2) {
+            } else if (!msg.isDateObject && msg.contentType != ChatItemType.UNREAD) {
                 visibleDays.add(msg.dateKeyInt)
             }
         }
         for (i in 0 until messages.size) {
             val msg = messages[i] ?: continue
-            if (msg.isDateObject || msg.contentType == 2 || msg in hiddenSet) continue
+            if (msg.isDateObject || msg.contentType == ChatItemType.UNREAD || msg in hiddenSet) continue
             synchronized(lastVisible) { lastVisible[manualKey(msg)] = msg }
             break
         }
@@ -565,7 +567,7 @@ object BlockedMessagesHelper {
             if (msg in hiddenSet) continue
             if (msg.isDateObject) {
                 if (msg.dateKeyInt !in visibleDays) hiddenSet.add(msg)
-            } else if (msg.contentType == 2) {
+            } else if (msg.contentType == ChatItemType.UNREAD) {
                 if (!hasVisibleBelow) hiddenSet.add(msg)
             } else {
                 hasVisibleBelow = true
@@ -585,7 +587,7 @@ object BlockedMessagesHelper {
         if (hiddenSet.isEmpty()) return maxPositive
         var tailMax = Integer.MIN_VALUE
         for (msg in messages) {
-            if (msg.isDateObject || msg.contentType == 2) continue
+            if (msg.isDateObject || msg.contentType == ChatItemType.UNREAD) continue
             if (msg in hiddenSet) {
                 if (msg.id > 0 && !msg.isOut && msg.isUnread) tailMax = maxOf(tailMax, msg.id)
                 continue
@@ -598,7 +600,7 @@ object BlockedMessagesHelper {
 
     @JvmStatic
     fun getViewType(adapter: ChatActivity.ChatActivityAdapter, msg: MessageObject): Int =
-        if (msg in adapter.inu_hiddenMessages) VIEW_TYPE_HIDDEN else msg.contentType
+        if (msg in adapter.inu_hiddenMessages) VIEW_TYPE_HIDDEN else ChatItemType.of(msg).viewType()
 
     class HiddenMessageView(context: Context) : View(context) {
         @JvmField var messageObject: MessageObject? = null

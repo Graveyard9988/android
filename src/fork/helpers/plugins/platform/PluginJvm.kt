@@ -1,5 +1,6 @@
 package desu.inugram.helpers.plugins.platform
 
+import desu.inugram.helpers.plugins.tl.TlAliases
 import android.util.Base64
 import dalvik.system.DexClassLoader
 import desu.inugram.core.plugins.PluginRefusal
@@ -217,7 +218,11 @@ object PluginJvm : SessionResource {
                 }
             }
             val prepared = try {
-                PluginJvmClass.prepare(name, args.map(::decodeArg), { type -> Class.forName(type, false, parent).also(::checkClass) }, parent, session.plugin.id) { callback, self, arguments ->
+                PluginJvmClass.prepare(name, args.map(::decodeArg), { type ->
+                    // entiny: art rejects a class loader answering with another name, so the alias resolves out here
+                    val found = try { Class.forName(type, false, parent) } catch (e: ClassNotFoundException) { TlAliases.resolve(type) ?: throw e }
+                    found.also(::checkClass)
+                }, parent, session.plugin.id) { callback, self, arguments ->
                     check(live && session.isCurrent()) { "defineClass: plugin has unloaded" }
                     val inputs = ArrayList<String>(1 + arguments.size)
                     try {
@@ -483,7 +488,7 @@ object PluginJvm : SessionResource {
             return try {
                 Class.forName(name, false, PluginJvm::class.java.classLoader)
             } catch (e: ClassNotFoundException) {
-                refuse("not-found", "jvm: no class named $name")
+                TlAliases.resolve(name) ?: refuse("not-found", "jvm: no class named $name")
             } catch (e: LinkageError) {
                 refuse("not-found", "jvm: $name did not load: ${PluginJvmReflection.describe(e)}")
             }

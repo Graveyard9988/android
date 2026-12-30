@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java
-index 3a3c8d0d34..f0ebadd10e 100644
+index 2116a40268..3f1ed0b9e5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/BotHelpCell.java
 @@ -94,6 +94,9 @@ public class BotHelpCell extends View {
@@ -44,10 +44,10 @@ index 3a3c8d0d34..f0ebadd10e 100644
          if (textLayout != null) {
              if (event.getAction() == MotionEvent.ACTION_DOWN || pressedLink != null && event.getAction() == MotionEvent.ACTION_UP) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a72721846f..b3029d0b0e 100644
+index 1373d5f9db..35ffe866ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21598,6 +21598,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -21954,6 +21954,8 @@ public class ChatActivity extends BaseFragment implements
                          }
                      }
                  }
@@ -56,7 +56,7 @@ index a72721846f..b3029d0b0e 100644
              }
  
              if (imageReceiver != null) {
-@@ -21608,6 +21610,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21964,6 +21966,9 @@ public class ChatActivity extends BaseFragment implements
                  view.getLocationInWindow(coords);
                  PhotoViewer.PlaceProviderObject object = new PhotoViewer.PlaceProviderObject();
                  object.viewX = coords[0];
@@ -66,7 +66,7 @@ index a72721846f..b3029d0b0e 100644
                  object.viewY = coords[1] - 0 + view.getPaddingTop();
                  object.parentView = chatListView;
                  object.animatingImageView = null;
-@@ -39595,6 +39600,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -40036,6 +40041,12 @@ public class ChatActivity extends BaseFragment implements
                          return ChatActivity.this.getSideMenuWidth();
                      }
                  };

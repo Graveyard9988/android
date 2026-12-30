@@ -1,23 +1,29 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
-index fa970697e0..d2a6b59c61 100644
+index 912423594e..d36be1fd07 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
-@@ -178,7 +178,7 @@ public class StoryCaptions {
-     private final Runnable onAvailable;
-     private DictationAsr.Route route;
+@@ -225,7 +225,7 @@ public class StoryCaptions {
+         this.context = context;
+     }
      private int generation;
 -    private boolean destroyed;
 +    private volatile boolean destroyed;
  
-     private final java.util.TreeMap<Integer, Chunk> chunks = new java.util.TreeMap<>();
-     private final java.util.HashMap<Integer, Long> cuts = new java.util.HashMap<>(); // where chunk i begins, ms
-@@ -837,15 +837,22 @@ public class StoryCaptions {
-             long firstUs = -1;
-             double pos = 0; // in the current buffer's frames
-             boolean inputDone = false, outputDone = false;
-+            ByteBuffer inu_sample = null;
-             while (!outputDone) {
-+                if (owner != null && owner.destroyed) return null;
+     // A player (see the player's constructor): what is heard is where the video is. Its language is heard in the chunk
+     // the video is at (then the next ones, if there's no speech there), and that audio is recognized next, not decoded
+@@ -1597,6 +1597,7 @@ public class StoryCaptions {
+         private boolean inputDone, outputDone, closed;
+         private float[] pending = new float[0];
+         private int pendingPos, pendingLen;
++        private ByteBuffer inu_sample;
+ 
+         AudioDecoder(Source file, long startMs, long endMs, StoryCaptions owner, java.util.concurrent.atomic.AtomicBoolean abort) throws Exception {
+             this.owner = owner;
+@@ -1672,14 +1673,20 @@ public class StoryCaptions {
+             }
+             while (count < len && !outputDone) {
+                 if (abort != null && abort.get()) return count;
++                if (owner != null && owner.destroyed) return count;
                  if (!inputDone) {
                      final int in = codec.dequeueInputBuffer(5000);
                      if (in >= 0) {
@@ -26,7 +32,7 @@ index fa970697e0..d2a6b59c61 100644
 +                        if (inu_sample == null) inu_sample = ByteBuffer.allocateDirect(codec.getInputBuffer(in).capacity());
 +                        inu_sample.clear();
 +                        final int size = extractor.readSampleData(inu_sample, 0);
-                         if (size < 0 || extractor.getSampleTime() > endUs) {
+                         if (size < 0 || (endUs != Long.MAX_VALUE && extractor.getSampleTime() > endUs)) {
                              codec.queueInputBuffer(in, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
                              inputDone = true;
                          } else {

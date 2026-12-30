@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3a3b42f2a9..f3c44bcbcc 100644
+index 9ae56cf00f..2ab84e01d1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28474,6 +28474,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -28894,6 +28894,13 @@ public class ChatActivity extends BaseFragment implements
              desu.inugram.helpers.translate.TranslateHelper.carryTranslation(old, messageObject);
  
              addToPolls(messageObject, old);
@@ -13,6 +13,6 @@ index 3a3b42f2a9..f3c44bcbcc 100644
 +                messageObject.audioPlayerDuration = player.audioPlayerDuration;
 +                messageObject.bufferedProgress = player.bufferedProgress;
 +            }
-             if (old.richCheckboxEcho && messageObject.type == MessageObject.TYPE_ARTICLE && old.richLayout != null && messageObject.messageOwner != null) {
-                 messageObject.richLayout = old.richLayout;
-                 messageObject.messageOwner.rich_message = old.messageOwner.rich_message;
+             MessageObject.keepViaBot(old.messageOwner, messageObject.messageOwner);
+             if (old.messageOwner.voiceTranscriptionExpanded && messageObject.hasSavedTranscription()) {
+                 // transcribed (or opened) by hand, then the message came with that text saved in it: it stays as it is

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b287acb5af..b6b2e85003 100644
+index 836f237cb9..f998302f78 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -2567,6 +2567,19 @@ public class ChatActivity extends BaseFragment implements
+@@ -2568,6 +2568,19 @@ public class ChatActivity extends BaseFragment implements
              return messagePreviewParams != null && messagePreviewParams.forwardMessages != null && !messagePreviewParams.forwardMessages.messages.isEmpty();
          }
  
@@ -23,10 +23,10 @@ index b287acb5af..b6b2e85003 100644
          public void onKeyboardRequested() {
              checkAdjustResize();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 8eeab9d421..6d9a13485f 100644
+index fe24b8c7cb..c3c5529d9b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -298,6 +298,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -309,6 +309,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          default void onContextMenuClose() {}
  
@@ -35,27 +35,34 @@ index 8eeab9d421..6d9a13485f 100644
          void onMessageSend(CharSequence message, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars);
  
          void needSendTyping();
-@@ -12211,8 +12213,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12795,7 +12797,12 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (checkPremiumAnimatedEmoji(currentAccount, dialog_id, parentFragment, null, message)) {
                  return;
              }
 -            if (processSendingText(message, notify, scheduleDate, scheduleRepeatPeriod, payStars)) {
--                if (delegate.hasForwardingMessages() || (scheduleDate != 0 && !isInScheduleMode()) || isInScheduleMode()) {
 +            final boolean inu_commentAfter = delegate != null && delegate.hasForwardingMessages() && TextUtils.getTrimmedLength(message) > 0 && desu.inugram.InuConfig.FORWARD_COMMENT_AFTER.getValue();
 +            if (inu_commentAfter) {
 +                delegate.inu_sendPendingForwards(notify, scheduleDate, payStars);
 +            }
 +            final int inu_textSchedule = inu_commentAfter && scheduleDate != 0 && scheduleDate != 0x7ffffffe ? scheduleDate + 1 : scheduleDate;
 +            if (processSendingText(message, notify, inu_textSchedule, scheduleRepeatPeriod, payStars)) {
+                 if (isAgentModelBarShown() && messageEditText != null && keyboardVisible) {
+                     // [AGENT-MODEL] the agent's answer is read next, not typed after: the keyboard goes once the message has
+                     // flown into its bubble (the transition measures the field before the chat moves), or without a transition;
+@@ -12804,7 +12811,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     AndroidUtilities.runOnUIThread(agentHideKeyboardRunnable, 1000);
+                     agentHideKeyboardAfterSend = true;
+                 }
+-                if (delegate.hasForwardingMessages() || (scheduleDate != 0 && !isInScheduleMode()) || isInScheduleMode()) {
 +                if (inu_commentAfter || delegate.hasForwardingMessages() || (scheduleDate != 0 && !isInScheduleMode()) || isInScheduleMode()) {
                      if (messageEditText != null) {
                          messageEditText.setText("");
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index ef6424012e..7d7e97270c 100644
+index 081dbef779..4b271ff26b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2571,7 +2571,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2572,7 +2572,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          if (inu_payload != null && !inu_validateSelection(inu_ids, scheduleDate)) return;
          final ForwardProHelper.Content inu_comment = inu_payload == null ? null : inu_payload.getComment();
          final boolean inu_hasComment = inu_payload == null ? inu_rawComment : inu_comment != null;

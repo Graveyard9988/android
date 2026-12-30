@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 6210ca2fca..a6616cf848 100644
+index bbd5f80ddf..13cd7f06ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4678,6 +4678,56 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4691,6 +4691,56 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -59,7 +59,7 @@ index 6210ca2fca..a6616cf848 100644
      public void showDownloadAlert() {
          AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
          builder.setTitle(getString(R.string.AppName));
-@@ -5070,6 +5120,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5083,6 +5133,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          final boolean hasPhoto = hasPhoto_;
                          final boolean hasLivePhoto = hasLivePhoto_;
                          final boolean isVideo = hasVideo && !hasPhoto && !hasLivePhoto;
@@ -69,7 +69,7 @@ index 6210ca2fca..a6616cf848 100644
                          AlertDialog dialog = new AlertDialog.Builder(parentActivity, resourcesProvider)
                                  .setTitle(getString("SaveGroupMedia", R.string.SaveGroupMedia))
                                  .setMessage(getString("SaveGroupMediaMessage", R.string.SaveGroupMediaMessage))
-@@ -5114,6 +5167,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5127,6 +5180,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                      }
                                  })
                                  .setPositiveButton((!hasVideo && !hasLivePhoto) ? LocaleController.formatPluralString("AllNPhotos", msgs.size()) : LocaleController.formatPluralString("AllNMedia", msgs.size()), (di, a) -> {

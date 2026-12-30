@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 848b391d91..5d128c46af 100644
+index 2913ba5f96..3c4cd10b6a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -1398,6 +1398,7 @@ public class MessageObject {
+@@ -1408,6 +1408,7 @@ public class MessageObject {
          }
  
          private int maxSizeWidth = 800;
@@ -10,7 +10,7 @@ index 848b391d91..5d128c46af 100644
  
          public final TransitionParams transitionParams = new TransitionParams();
  
-@@ -1440,6 +1441,7 @@ public class MessageObject {
+@@ -1450,6 +1451,7 @@ public class MessageObject {
  
              maxSizeWidth = 800;
              int firstSpanAdditionalSize = 200;
@@ -18,7 +18,7 @@ index 848b391d91..5d128c46af 100644
  
              int count = messages.size();
              if (count == 1) {
-@@ -1549,6 +1551,10 @@ public class MessageObject {
+@@ -1559,6 +1561,10 @@ public class MessageObject {
                  maxSizeWidth -= 50;
                  firstSpanAdditionalSize += 50;
              }
@@ -29,16 +29,16 @@ index 848b391d91..5d128c46af 100644
  
              int minHeight = dp(120);
              int minWidth = (int) (dp(120) / (Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) / (float) maxSizeWidth));
-@@ -7152,7 +7158,7 @@ public class MessageObject {
+@@ -7165,7 +7171,7 @@ public class MessageObject {
              // A rich message fills its max width, so any change of it must regenerate the layout
              // (e.g. a Fold's inner tablet chat pane is only ~18dp wider than its cover screen).
              final int tolerance = type == TYPE_ARTICLE ? 0 : dp(52);
--            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode()) {
-+            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode() || inu_wideLayoutKey != desu.inugram.helpers.chat.WidePostLayout.layoutKey(this)) {
+-            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode() || generatedWithAvatarColumn != getCompactAvatarColumnWidth()) {
++            if (Math.abs(generatedWithMinSize - newMinSize) > tolerance || generatedWithDensity != AndroidUtilities.density || generatedWithFontSize != newFontSize || generatedWithCompactMode != isCompactMode() || generatedWithAvatarColumn != getCompactAvatarColumnWidth() || inu_wideLayoutKey != desu.inugram.helpers.chat.WidePostLayout.layoutKey(this)) {
                  layoutCreated = false;
              }
          }
-@@ -8815,7 +8821,7 @@ public class MessageObject {
+@@ -8934,7 +8940,7 @@ public class MessageObject {
          return isEmbedVideoCached = messageOwner != null && messageOwner.media != null && messageOwner.media.webpage != null && !TextUtils.isEmpty(WebPlayerView.getYouTubeVideoId(messageOwner.media.webpage.url));
      }
  
@@ -47,7 +47,7 @@ index 848b391d91..5d128c46af 100644
          if (preview && parentWidth > 0)
              return parentWidth;
          if (AndroidUtilities.isTablet())
-@@ -8896,6 +8902,7 @@ public class MessageObject {
+@@ -9071,6 +9077,7 @@ public class MessageObject {
          if (emojiOnlyCount >= 1 && totalAnimatedEmojiCount <= 100 && (emojiOnlyCount - totalAnimatedEmojiCount) < (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH ? 100 : 50) && (hasValidReplyMessageObject() || isForwarded())) {
              maxWidth = Math.min(maxWidth, (int) (generatedWithMinSize * .65f));
          }
@@ -55,18 +55,18 @@ index 848b391d91..5d128c46af 100644
          return maxWidth;
      }
  
-@@ -9073,6 +9080,7 @@ public class MessageObject {
+@@ -9248,6 +9255,7 @@ public class MessageObject {
      }
  
-     public void generateLayout(TLRPC.User fromUser) {
+     public void generateLayout(TLGen_User fromUser) {
 +        inu_wideLayoutKey = desu.inugram.helpers.chat.WidePostLayout.layoutKey(this);
          if (type == TYPE_ARTICLE) {
              final int maxWidth = getMaxMessageTextWidth();
              if (richLayout == null || messageOwner != null && richLayout.needsUpdate(getDisplayRichMessage(), maxWidth)) {
-@@ -10490,6 +10498,18 @@ public class MessageObject {
+@@ -10651,6 +10659,19 @@ public class MessageObject {
+         return message.out;
+     }
  
-     // cached: checked while drawing, and a message doesn't change its dialog
-     private byte agentBotDialog; // 0 unknown, 1 no, 2 yes
 +    public byte inu_wideState;
 +    public int inu_wideGeneration;
 +    public int inu_wideLayoutKey;
@@ -79,14 +79,15 @@ index 848b391d91..5d128c46af 100644
 +        if (sideMenuEnabled) return dp(64);
 +        return needDrawAvatarInternal() && !isOutOwner() && !messageOwner.isThreadMessage ? dp(52) : 0;
 +    }
- 
++
      public boolean isCompactMode() {
-         if (SharedConfig.compactMode) {
+         return SharedConfig.compactMode || desu.inugram.helpers.chat.CompactModeHelper.isEnabledFor(currentAccount, getDialogId());
+     }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index e1f7df2368..dc437c0212 100644
+index e89e2faa58..f01092a80a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6317,6 +6317,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6944,6 +6944,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      public MultiLayoutTypingAnimator botDraftTypingAnimator;
  
      public void setMessageContent(MessageObject messageObject, MessageObject.GroupedMessages groupedMessages, boolean bottomNear, boolean topNear, boolean firstInChat, boolean lastInChatList) {
@@ -94,7 +95,7 @@ index e1f7df2368..dc437c0212 100644
          if (messageObject.checkLayout() || currentPosition != null && lastHeight != AndroidUtilities.displaySize.y) {
              currentMessageObject = null;
          }
-@@ -6549,6 +6550,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7177,6 +7178,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  }
                  drawSummarizeButton = false;
              }
@@ -105,15 +106,15 @@ index e1f7df2368..dc437c0212 100644
              hasReplyQuote = false;
              isReplyQuote = false;
              isReplyTaskOrPollOption = false;
-@@ -7000,6 +7005,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-                     // matches MessageObject#getMaxMessageTextWidth: full chat width minus 16dp on each side
+@@ -7629,6 +7634,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                     // matches MessageObject#getMaxMessageTextWidth: full chat width minus 12dp on each side
                      maxWidth = getCompactContentWidth();
                  }
 +                if (messageObject.inu_isWide()) maxWidth = desu.inugram.helpers.chat.WidePostLayout.textWidth(messageObject);
                  drawName = drawAvatar || hasCompactNameAvatar() || isPinnedChat || isSavedChat && !messageObject.isOutOwner() && (messageObject.getSavedDialogId() < 0 || messageObject.getSavedDialogId() == UserObject.ANONYMOUS) || (messageObject.messageOwner.peer_id != null && messageObject.messageOwner.peer_id.channel_id != 0 && (!messageObject.isOutOwner() || messageObject.isSupergroup())) || messageObject.isImportedForward() && messageObject.messageOwner.fwd_from.from_id == null;
  
                  availableTimeWidth = maxWidth;
-@@ -9230,7 +9236,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9879,7 +9885,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          documentAttach = messageObject.getDocument();
                          documentAttachType = DOCUMENT_ATTACH_TYPE_ROUND;
                      } else {
@@ -125,7 +126,7 @@ index e1f7df2368..dc437c0212 100644
                              photoWidth = (int) (AndroidUtilities.getMinTabletSide() * 0.7f);
                          } else {
                              if (
-@@ -9439,6 +9448,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10088,6 +10097,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          h = (int) (0.61f * w);
                      }
  
@@ -137,7 +138,7 @@ index e1f7df2368..dc437c0212 100644
                      int widthForCaption = 0;
                      int widthCaptionMin = -1;
                      boolean fixPhotoWidth = false;
-@@ -10015,6 +10029,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10666,6 +10680,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
              if ((currentPosition == null || currentMessageObject.isMusic() || currentMessageObject.type == MessageObject.TYPE_PAID_MEDIA || currentMessageObject.isDocument()) && !messageObject.isSponsored() && !messageObject.isAnyKindOfSticker() && addedCaptionHeight == 0 && !messageObject.isExpiredStory() && !messageObject.isUnsupported()) {
                  int addCaptionLayoutWidth = 0;
@@ -145,7 +146,7 @@ index e1f7df2368..dc437c0212 100644
                  int width = backgroundWidth;
                  if ((currentMessageObject.type == MessageObject.TYPE_VOICE || isRoundVideo) && messageObject.isVoiceTranscriptionOpen() && messageObject.getFactCheck() == null) {
                      if (AndroidUtilities.isTablet()) {
-@@ -10278,6 +10293,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10955,6 +10970,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              }
  
              final int separatorHeight = dp(4 + 4);
@@ -153,15 +154,15 @@ index e1f7df2368..dc437c0212 100644
              if (!messageObject.isRestrictedMessage && !messageObject.isRepostPreview && (currentPosition == null || currentMessagesGroup != null && currentMessagesGroup.isDocuments && currentPosition.last) && (inlineButtons != null) && !messageObject.hasExtendedMedia()) {
                  ensureBotKeyboard().layoutButtons(messageObject, inlineButtons, separatorHeight, drawAvatar);
              } else {
-@@ -11652,6 +11668,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-             // there is no bubble: span exactly the text width so time, labels and reply end 16dp from the edge
+@@ -12346,6 +12362,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             // there is no bubble: span exactly the text width so time, labels and reply end 12dp from the edge
              backgroundWidth = maxWidth + dp(31);
          }
 +        if (currentMessageObject.inu_isWide()) backgroundWidth = desu.inugram.helpers.chat.WidePostLayout.bubbleWidth(currentMessageObject);
      }
  
      public boolean setHighlightedText(String text) {
-@@ -24546,6 +24563,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -25805,6 +25822,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return currentMessageObject != null ? currentMessageObject.isCompactMode() : Theme.isCompactMode(resourcesProvider);
      }
  

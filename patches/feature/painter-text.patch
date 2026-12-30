@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
-index dd10943dd0..40c82f2270 100644
+index aed36414d9..93b569a701 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
-@@ -1433,6 +1433,10 @@ public class TextureRenderer {
+@@ -1432,6 +1432,10 @@ public class TextureRenderer {
          } else if (entity.subType == 3) {
              editText.setFrameColor(0);
              editText.setTextColor(entity.color);
@@ -115,10 +115,10 @@ index a4e4f0710d..f884ec5a7c 100644
          if (mFrameColor != 0) {
              canvas.save();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
-index e97b5d0982..3886084e89 100644
+index f2aafc22d6..7345757c35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
-@@ -1177,6 +1177,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+@@ -1212,6 +1212,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
              textOptionsView.setAlignment(align);
              textOptionsView.setTypeface(((TextPaintView) entityView).getTypeface().getKey());
              textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
@@ -126,7 +126,7 @@ index e97b5d0982..3886084e89 100644
              overlayLayout.invalidate();
          }
  
-@@ -2586,7 +2587,17 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+@@ -2636,7 +2637,17 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
  
      @Override
      public void onTextOutlineSelected(View v) {
@@ -297,10 +297,10 @@ index 875d8ce855..3552caddd5 100644
                      editText.setTextColor(textColor);
                      editText.setCursorColor(textColor);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-index 66719ba441..a903430ca0 100644
+index b60f909a6a..7a818b4a1f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-@@ -1581,6 +1581,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+@@ -1621,6 +1621,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                  textOptionsView.setTypeface(typeface.getKey());
              }
              textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
@@ -308,7 +308,7 @@ index 66719ba441..a903430ca0 100644
              overlayLayout.invalidate();
          }
  
-@@ -3939,6 +3940,16 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+@@ -3994,6 +3995,16 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
          setTextType((selectedTextType + 1) % 4);
      }
  

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 41674941bc..64fadb142a 100644
+index 7a3b3cd050..762d16e513 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1198,6 +1198,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1189,6 +1189,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      private Timer progressTimer = null;
      private final Object progressTimerSync = new Object();
      private boolean downloadingCurrentMessage;
@@ -10,7 +10,7 @@ index 41674941bc..64fadb142a 100644
      private boolean playMusicAgain;
      private PlaylistGlobalSearchParams playlistGlobalSearchParams;
      private AudioInfo audioInfo;
-@@ -2618,6 +2619,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2495,6 +2496,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  playingMessageObject.resetPlayingProgress();
                  NotificationCenter.getInstance(lastFile.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, playingMessageObject.getId(), 0);
              }
@@ -19,7 +19,7 @@ index 41674941bc..64fadb142a 100644
              playingMessageObject = null;
              downloadingCurrentMessage = false;
              if (notify) {
-@@ -2625,7 +2628,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2502,7 +2505,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  hasAudioFocus = 0;
                  int index = -1;
                  if (voiceMessagesPlaylist != null) {
@@ -28,7 +28,7 @@ index 41674941bc..64fadb142a 100644
                          voiceMessagesPlaylist.remove(index);
                          voiceMessagesPlaylistMap.remove(lastFile.getId());
                          if (voiceMessagesPlaylist.isEmpty()) {
-@@ -2680,7 +2683,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2557,7 +2560,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
  
      private boolean isSamePlayingMessage(MessageObject messageObject) {
@@ -38,7 +38,7 @@ index 41674941bc..64fadb142a 100644
      }
  
      public boolean seekToProgress(MessageObject messageObject, float progress) {
-@@ -3779,7 +3783,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3674,7 +3678,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
              return true;
          }
@@ -51,7 +51,7 @@ index 41674941bc..64fadb142a 100644
              MessagesController.getInstance(messageObject.currentAccount).markMessageContentAsRead(messageObject);
          }
          boolean saved = false;
-@@ -3796,6 +3804,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3691,6 +3699,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
          }
          cleanupPlayer(notify, false);
@@ -60,10 +60,10 @@ index 41674941bc..64fadb142a 100644
          lastSaveTime = 0;
          playMusicAgain = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9970e5641a..e34b998ab5 100644
+index a5c1270491..a5ed697ea8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -22695,7 +22695,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -23052,7 +23052,9 @@ public class ChatActivity extends BaseFragment implements
  
              resumeDelayedFragmentAnimation();
              MessageObject messageObject = messArr.get(0);
@@ -74,10 +74,10 @@ index 9970e5641a..e34b998ab5 100644
              AndroidUtilities.cancelRunOnUIThread(fragmentTransitionRunnable);
              fragmentTransitionRunnable.run();
              return;
-@@ -32376,7 +32378,7 @@ public class ChatActivity extends BaseFragment implements
-                 } else if (view instanceof ChatActionCell) {
-                     message = ((ChatActionCell) view).getMessageObject();
-                 }
+@@ -32798,7 +32800,7 @@ public class ChatActivity extends BaseFragment implements
+             for (int a = 0; a < count; a++) {
+                 View view = chatListView.getChildAt(a);
+                 final MessageObject message = ChatCells.getMessageObject(view);
 -                if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
 +                if (!value && message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!message.isVoice() && !message.isRoundVideo()) {

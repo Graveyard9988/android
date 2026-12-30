@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-index 58156cc55e..3fb915e9a2 100644
+index 4b4a8ee0ac..ed77579d06 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -822,6 +822,7 @@ final class RoundVideoCameraController {
-         });
-         appliedDisplayRotation = displayRotationDegrees();
-         glProcessor.setDisplayRotation(appliedDisplayRotation);
+@@ -1012,6 +1012,7 @@ final class RoundVideoCameraController {
+         glProcessor.setKeyframeListener(AndroidUtilities.dp(56),
+                 (presentationTimeUs, bitmap) -> callback.onKeyframe(keyframeOffsetUs + presentationTimeUs, bitmap));
+         glProcessor.setPreviewReveal(timelineOffsetUs == 0);
 +        glProcessor.setMirrorOutput(desu.inugram.helpers.chat.RoundRecorderHelper.shouldMirrorFront(selectedFacing == RoundVideoSession.CameraFacing.FRONT));
          recordingSurface = glProcessor.start();
          if (dualActiveMode) {
              CameraSelection secondarySelection = selectionForFacing(
-@@ -961,6 +962,7 @@ final class RoundVideoCameraController {
+@@ -1155,6 +1156,7 @@ final class RoundVideoCameraController {
          activeInputSecondary = !activeInputSecondary;
          long switchStartedNs = cameraSwitchStartedNs;
          RoundVideoSession.CameraFacing switchedFacing = facing;
@@ -18,7 +18,7 @@ index 58156cc55e..3fb915e9a2 100644
          glProcessor.setSecondaryInputActive(activeInputSecondary, () -> previewView.post(() -> {
              if (!active || activeFacing != switchedFacing) return;
              diagnostics.log("camera switch first preview frame: path=DUAL_ACTIVE"
-@@ -1498,7 +1500,10 @@ final class RoundVideoCameraController {
+@@ -1692,7 +1694,10 @@ final class RoundVideoCameraController {
                      try {
                          activeFacing = selectedFacing;
                          repeatingBuilder = createRepeatingRequestBuilder(true);
@@ -31,10 +31,10 @@ index 58156cc55e..3fb915e9a2 100644
                                  && pendingWarmSwitchFacing != null;
                          boolean wasSwitch = notifySwitchCompletion && !pendingDualSwitch;
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
-index e4fb333a31..cbaa967464 100644
+index fcdf7c234c..eafb837031 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
-@@ -124,6 +124,7 @@ final class RoundVideoGlProcessor {
+@@ -212,6 +212,7 @@ final class RoundVideoGlProcessor {
      /** Display rotation applied to the camera quad; see RoundVideoOverlayRenderer. */
      private volatile int displayRotation;
      private volatile boolean recordingStarted;
@@ -42,7 +42,7 @@ index e4fb333a31..cbaa967464 100644
      private volatile Runnable firstFrameListener;
      private Runnable dualSwitchFrameListener;
      private boolean firstFrameReported;
-@@ -281,6 +282,10 @@ final class RoundVideoGlProcessor {
+@@ -635,6 +636,10 @@ final class RoundVideoGlProcessor {
      }
  
      @NonNull
@@ -53,15 +53,15 @@ index e4fb333a31..cbaa967464 100644
      public Surface getSecondaryCameraSurface() {
          if (!dualInputEnabled || secondaryCameraSurface == null) {
              throw new IllegalStateException("Secondary GL camera surface is unavailable");
-@@ -337,6 +342,7 @@ final class RoundVideoGlProcessor {
-             cameraSwitchStartNs = switchStageStartNs = SystemClock.elapsedRealtimeNanos();
+@@ -999,6 +1004,7 @@ final class RoundVideoGlProcessor {
+             turnClockStartNs = turnNewSinceNs = turnFileFrameNs = turnScreenFrameNs = 0L;
              switchFromFacing = from;
              switchToFacing = to;
 +            mirrorOutput = desu.inugram.helpers.chat.RoundRecorderHelper.shouldMirrorFront(to == RoundVideoSession.CameraFacing.FRONT);
              configureSwitchTiming(RoundVideoSwitchTimingStore.getAverageMs(from, to));
              diagnostics.log("synthetic camera switch started: from=" + from
                      + ", to=" + to
-@@ -663,6 +669,7 @@ final class RoundVideoGlProcessor {
+@@ -1326,6 +1332,7 @@ final class RoundVideoGlProcessor {
              int cameraTexture = secondary ? secondaryTextureId : textureId;
              surfaceTexture.updateTexImage();
              surfaceTexture.getTransformMatrix(matrix);
@@ -70,10 +70,10 @@ index e4fb333a31..cbaa967464 100644
              inputFrames++;
              long inputCount;
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
-index f76c77a029..cf1bb20283 100644
+index 1141258de9..ab648f04d7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
-@@ -256,6 +256,8 @@ final class RoundVideoOverlayRenderer {
+@@ -281,6 +281,8 @@ final class RoundVideoOverlayRenderer {
      private final Program watermarkProgram;
      private final FloatBuffer vertexBuffer;
      private final FloatBuffer textureBuffer;
@@ -82,7 +82,7 @@ index f76c77a029..cf1bb20283 100644
      private FloatBuffer cameraTextureBuffer;
      private FloatBuffer rotatedCameraTextureBuffer;
      /**
-@@ -313,6 +315,9 @@ final class RoundVideoOverlayRenderer {
+@@ -342,6 +344,9 @@ final class RoundVideoOverlayRenderer {
  
          float[] vertexData = new float[48];
          setVertexCoordinates(vertexData, VERTEX_NORMAL, -1f, 1f, 1f, -1f);
@@ -92,7 +92,7 @@ index f76c77a029..cf1bb20283 100644
          updateCameraTextureBuffers();
  
          GLES20.glGenTextures(textures.length, textures, 0);
-@@ -417,6 +422,10 @@ final class RoundVideoOverlayRenderer {
+@@ -501,6 +506,10 @@ final class RoundVideoOverlayRenderer {
          lastHistoryFrameNs = 0;
      }
  
@@ -103,7 +103,7 @@ index f76c77a029..cf1bb20283 100644
      void captureSwitchFrame(
              int cameraTexture,
              @NonNull float[] textureMatrix,
-@@ -789,14 +798,15 @@ final class RoundVideoOverlayRenderer {
+@@ -934,14 +943,15 @@ final class RoundVideoOverlayRenderer {
  
      private void bindCameraProgram(CameraProgram program, float[] textureMatrix) {
          GLES20.glUseProgram(program.program);

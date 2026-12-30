@@ -44,7 +44,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedEmojiDrawable
@@ -82,6 +81,7 @@ import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.RecentsPrivacyHelper
 import desu.inugram.helpers.security.SavedLastSeen
 import desu.inugram.helpers.security.PresenceHelper
+import org.telegram.tlgen.*
 
 
 object InuHooks {
@@ -370,7 +370,7 @@ object InuHooks {
 
     @JvmStatic
     fun onUpdate(update: TLObject?, account: Int) {
-        if (update is TL_update.TL_updateUserStatus) {
+        if (update is TLGen_Update_updateUserStatus) {
             SavedLastSeen.record(account, update.user_id, update.status)
             desu.inugram.helpers.security.PresenceHelper.onStatusUpdate(update, account)
         }

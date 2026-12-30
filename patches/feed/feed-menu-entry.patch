@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index fd4cb61338..22cd0b3356 100644
+index b4312dda7f..f8dfc39120 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -654,6 +654,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -655,6 +655,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          WALLET(R.raw.tab_wallet, R.raw.tab_wallet_reverse),
          LINK(TabAnimationType.STATIC, R.drawable.tabs_link_24),
          INU_CAMERA(TabAnimationType.STATIC, R.drawable.outline_attach_camera_24),
@@ -11,10 +11,10 @@ index fd4cb61338..22cd0b3356 100644
          GRAM(R.raw.gram, R.raw.gram_reverse),
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 1bf2d2f2e6..f7b0575eb5 100644
+index 9483848548..2d9047239f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14012,6 +14012,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14017,6 +14017,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              presentFragment(new ChatActivity(args));
          });
@@ -24,10 +24,10 @@ index 1bf2d2f2e6..f7b0575eb5 100644
              ApplicationLoader.applicationLoaderInstance.addItemOptions(io);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index b43d0b6eb6..d8e51cde0a 100644
+index d358509ab4..c5ee959fd2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -105,6 +105,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -106,6 +106,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private static final int INDEX_SETTINGS = 2;
      private static final int INDEX_CALLS = 3;
      private static final int INDEX_PROFILE = 4;
@@ -35,7 +35,7 @@ index b43d0b6eb6..d8e51cde0a 100644
  
      private static int indexToPosition(int index) {
          return MainTabsHelper.indexToPosition(index);
-@@ -351,19 +352,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -352,19 +353,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          M3MainTabsHelper.applyTabsLayout(tabsView);
          MainTabsHelper.applyIosTabsLayout(tabsView);
  
@@ -59,15 +59,15 @@ index b43d0b6eb6..d8e51cde0a 100644
          tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
-@@ -496,7 +499,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -497,7 +500,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      /** [NEWS-SETTINGS] A long press on News opens its settings, through the feed when it is open (it follows a change). */
      private boolean openNewsSettings(View anchor) {
 -        if (getContext() == null || getParentActivity() == null || !newsTabShown) return false;
 +        if (getContext() == null || getParentActivity() == null || indexToPosition(inu_INDEX_FEED) < 0) return false;
-         anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
          for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
              final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+             if (fragment instanceof NewsActivity) {
 @@ -877,6 +880,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              dialogsActivity = new DialogsActivity(args);
              dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b98d4be5c2..6dbef7eb66 100644
+index 312fa34753..412b54e149 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3476,6 +3476,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3478,6 +3478,7 @@ public class ChatActivity extends BaseFragment implements
      @Override
      public void onFragmentDestroy() {
          AndroidUtilities.cancelRunOnUIThread(addToChatsOfferEnd); // [NEWS-ADD-CHATS]
@@ -10,7 +10,7 @@ index b98d4be5c2..6dbef7eb66 100644
          if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
-@@ -8946,6 +8947,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -8908,6 +8909,7 @@ public class ChatActivity extends BaseFragment implements
              if (getParentActivity() == null || pullingDownOffset != 0) {
                  return;
              }
@@ -18,7 +18,7 @@ index b98d4be5c2..6dbef7eb66 100644
              if (chatMode == inu_MODE_ARCHIVE) {
                  desu.inugram.helpers.archive.ArchiveChatHistory.onButtonClick(this);
              } else if (chatMode == MODE_SAVED) {
-@@ -30533,6 +30535,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -30960,6 +30962,11 @@ public class ChatActivity extends BaseFragment implements
  
  
  
@@ -31,10 +31,10 @@ index b98d4be5c2..6dbef7eb66 100644
  
          if (desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index fdc26d48c0..4007bbd698 100644
+index 29ee818cc7..84f86d698c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -5198,6 +5198,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -5318,6 +5318,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                  });
                              } else {
                                  BaseFragment fragment = mainFragmentsStack.get(mainFragmentsStack.size() - 1);

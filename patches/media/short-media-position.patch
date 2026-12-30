@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 6bd4aa64ca..e6fb70e753 100644
+index 69af597ef3..61dd6e72c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1695,10 +1695,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1556,10 +1556,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                      if (value >= 0 && shouldSavePositionForCurrentAudio != null && SystemClock.elapsedRealtime() - lastSaveTime >= 1000) {
                                          final String saveFor = shouldSavePositionForCurrentAudio;
                                          lastSaveTime = SystemClock.elapsedRealtime();
@@ -23,7 +23,7 @@ index 6bd4aa64ca..e6fb70e753 100644
                                      }
                                      NotificationCenter.getInstance(currentPlayingMessageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, currentPlayingMessageObject.getId(), value);
                                  } catch (Exception e) {
-@@ -3976,6 +3982,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3876,6 +3882,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                              return;
                          }
                          if (playbackState == ExoPlayer.STATE_ENDED || (playbackState == ExoPlayer.STATE_IDLE || playbackState == ExoPlayer.STATE_BUFFERING) && playWhenReady && messageObject.audioProgress >= 0.999f) {
@@ -34,7 +34,7 @@ index 6bd4aa64ca..e6fb70e753 100644
                              messageObject.audioProgress = 1f;
                              NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, messageObject.getId(), 0);
                              if (desu.inugram.helpers.media.SleepTimerHelper.onTrackEnded()) {
-@@ -4050,7 +4060,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3952,7 +3962,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  }
                  if (messageObject.isVoice()) {
                      String name = messageObject.getFileName();
@@ -43,7 +43,7 @@ index 6bd4aa64ca..e6fb70e753 100644
                          SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                          float pos = preferences.getFloat(name, -1);
                          if (pos > 0 && pos < 0.99f) {
-@@ -4072,7 +4082,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3974,7 +3984,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                          FileLog.e(e);
                      }
                      String name = messageObject.getFileName();
@@ -53,10 +53,10 @@ index 6bd4aa64ca..e6fb70e753 100644
                          float pos = preferences.getFloat(name, -1);
                          if (pos > 0 && pos < 0.999f) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 1aef1537bc..40543ba78b 100644
+index 9cc8d6eb58..b06e06ff67 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10484,7 +10484,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10504,7 +10504,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          shouldSavePositionForCurrentVideoShortTerm = name;
                      }
@@ -65,7 +65,7 @@ index 1aef1537bc..40543ba78b 100644
                          if (currentMessageObject.forceSeekTo < 0) {
                              SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                              float pos = preferences.getFloat(name, -1);
-@@ -10965,7 +10965,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10985,7 +10985,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          shouldSavePositionForCurrentVideoShortTerm = name;
                      }
@@ -74,7 +74,7 @@ index 1aef1537bc..40543ba78b 100644
                          if (currentMessageObject.forceSeekTo < 0) {
                              SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);
                              float pos = preferences.getFloat(name, -1);
-@@ -24002,7 +24002,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -24038,7 +24038,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  }
              }

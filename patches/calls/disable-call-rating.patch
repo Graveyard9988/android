@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 103643f69a..0c7e3c6928 100755
+index fa71cb4535..7caf5edd16 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -2165,6 +2165,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -2163,6 +2163,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	private void startRatingActivity() {
@@ -13,10 +13,10 @@ index 103643f69a..0c7e3c6928 100755
  			PendingIntent.getActivity(VoIPService.this, 0, new Intent(VoIPService.this, VoIPFeedbackActivity.class)
  					.putExtra("call_id", privateCall.id)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-index b361bf15af..b2652ffe21 100644
+index 1b1bb83dd1..c38f017174 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-@@ -1881,8 +1881,10 @@ public class VoIPFragment implements
+@@ -1882,8 +1882,10 @@ public class VoIPFragment implements
                          }, false);
                      }
  

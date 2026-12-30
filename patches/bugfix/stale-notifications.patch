@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e08df7a5ea..5e2c593079 100644
+index 1c58e051fc..ccac57e38f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -19007,6 +19007,7 @@ public class MessagesController extends BaseController implements NotificationCe
-                     } else if (baseUpdate instanceof TL_update.TL_updateReadChannelDiscussionInbox) {
-                         TL_update.TL_updateReadChannelDiscussionInbox update = (TL_update.TL_updateReadChannelDiscussionInbox) baseUpdate;
+@@ -19113,6 +19113,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                     } else if (baseUpdate instanceof TLGen_Update_updateReadChannelDiscussionInbox) {
+                         TLGen_Update_updateReadChannelDiscussionInbox update = (TLGen_Update_updateReadChannelDiscussionInbox) baseUpdate;
                          getNotificationCenter().postNotificationName(NotificationCenter.threadMessagesRead, -update.channel_id, update.top_msg_id, update.read_max_id, 0);
 +                        getNotificationsController().inu_processReadTopic(-update.channel_id, update.top_msg_id, update.read_max_id);
-                         if ((update.flags & 1) != 0) {
+                         if (update.broadcast_id != 0) {
                              getMessagesStorage().updateRepliesMaxReadId(update.broadcast_id, update.broadcast_post, update.read_max_id, 0,true);
                              getNotificationCenter().postNotificationName(NotificationCenter.commentsRead, update.broadcast_id, update.broadcast_post, update.read_max_id);
-@@ -19659,6 +19660,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19809,6 +19810,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void checkUnreadReactions(long dialogId, long topicId, SparseBooleanArray unreadReactions) {
@@ -19,10 +19,10 @@ index e08df7a5ea..5e2c593079 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 608fddd188..b3ec8a376a 100644
+index 94ad37a9a7..a34b23d22b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -15602,6 +15602,16 @@ public class MessagesStorage extends BaseController {
+@@ -15738,6 +15738,16 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -40,7 +40,7 @@ index 608fddd188..b3ec8a376a 100644
          try {
              database.executeFast(String.format(Locale.US, "DELETE FROM unread_push_messages WHERE uid = %d AND mid IN(%s)", dialogId, TextUtils.join(",", messages))).stepThis().dispose();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index dce2301b53..d28e9cd890 100644
+index 98f06fd18b..41c84d61f4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -252,6 +252,8 @@ public class NotificationsController extends BaseController implements Notificat
@@ -227,10 +227,10 @@ index dce2301b53..d28e9cd890 100644
  
      private String cutLastName(String name) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-index d63cdf50c1..856ace4aba 100644
+index f8544543ab..cb6db83335 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -406,6 +406,7 @@ public class PushListenerController {
+@@ -425,6 +425,7 @@ public class PushListenerController {
                                  update.max_id = max_id;
                                  updates.add(update);
                              }
@@ -239,7 +239,7 @@ index d63cdf50c1..856ace4aba 100644
                          } else if ("READ_STORIES".equals(loc_key)) {
                              int maxId = custom.getInt("max_id");
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 1831f46dec..5574b18f4e 100644
+index 1558a47aba..9f63d924cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 @@ -1386,6 +1386,7 @@ public class StoriesController {
@@ -247,6 +247,6 @@ index 1831f46dec..5574b18f4e 100644
              dialogIdToMaxReadId.put(dialogId, maxStoryReadId);
              storiesStorage.updateMaxReadId(dialogId, maxStoryReadId);
 +            NotificationsController.getInstance(currentAccount).processReadStories(dialogId, maxStoryReadId);
-             TL_stories.PeerStories userStories = getStories(dialogId);
+             TLGen_PeerStories userStories = getStories(dialogId);
              if (userStories == null) {
                  return;

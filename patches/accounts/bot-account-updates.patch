@@ -1,10 +1,10 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index fec1eaca96..0271470150 100644
+index 323d0caeb0..24a5df272a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -15251,6 +15251,11 @@ public class MessagesController extends BaseController implements NotificationCe
-                 TLRPC.updates_Difference res = (TLRPC.updates_Difference) response;
-                 if (res instanceof TLRPC.TL_updates_differenceTooLong) {
+@@ -15367,6 +15367,11 @@ public class MessagesController extends BaseController implements NotificationCe
+                 TLGen_updates_Difference res = (TLGen_updates_Difference) response;
+                 if (res instanceof TLGen_updates_Difference_differenceTooLong) {
                      AndroidUtilities.runOnUIThread(() -> {
 +                        if (desu.inugram.helpers.accounts.BotAccountHelper.applyDifferenceTooLong(currentAccount, res.pts, date, qts)) {
 +                            gettingDifference = false;

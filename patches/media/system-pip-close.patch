@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 4007bbd698..dbb6bf0b65 100644
+index 84f86d698c..20baaa55e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -9555,6 +9555,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -9689,6 +9689,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
          reasonsToHideMainContent += (increment ? 1 : -1);
          if (withDecorView) {
              reasonsToHideDecorView += (increment ? 1 : -1);
@@ -12,10 +12,10 @@ index 4007bbd698..dbb6bf0b65 100644
          checkDecorViewVisibility();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index a6616cf848..54fa4b2ab3 100644
+index 13cd7f06ad..bf92fbd962 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18730,7 +18730,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18766,7 +18766,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
          final boolean[] allowStart = new boolean[] { true };
          final Runnable[] start = new Runnable[1];
@@ -25,7 +25,7 @@ index a6616cf848..54fa4b2ab3 100644
          if (videoPlayer != null && object != null) {
              AnimatedFileDrawable animation = object.imageReceiver.getAnimation();
              if (animation != null) {
-@@ -18828,6 +18829,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18864,6 +18865,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              velocityTracker = null;
          }
  
@@ -45,7 +45,7 @@ index a6616cf848..54fa4b2ab3 100644
          if (isInline) {
              isInline = false;
              animationInProgress = 0;
-@@ -19298,7 +19312,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19334,7 +19348,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          leftBlur.destroy();
          rightImage.setImageBitmap((Bitmap) null);
          rightBlur.destroy();
@@ -54,7 +54,7 @@ index a6616cf848..54fa4b2ab3 100644
              animatingImageView.setImageBitmap(null);
              if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
                  object.animatingImageView.setImageBitmap(null);
-@@ -19312,7 +19326,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19348,7 +19362,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -69,7 +69,7 @@ index a6616cf848..54fa4b2ab3 100644
          if (placeProvider != null) {
              placeProvider.willHidePhotoViewer();
          }
-@@ -24570,18 +24590,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -24606,18 +24626,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  destroyPhotoViewer();
                  MediaController.getInstance().tryResumePausedAudio();
              } else if (Instance == PhotoViewer.this) {

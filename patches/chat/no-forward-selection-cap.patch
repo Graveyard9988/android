@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
-index a3921304b9..086a9803a4 100644
+index 52bf0bb4b1..d08892bb4d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchViewPager.java
 @@ -1069,9 +1069,6 @@ public class SearchViewPager extends ViewPagerFixed implements FilteredSearchVie
@@ -13,10 +13,10 @@ index a3921304b9..086a9803a4 100644
          }
          if (selectedFiles.size() == 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 617bd7ede9..5642841de4 100644
+index d517dd4681..292a2b45d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -2218,9 +2218,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -2079,9 +2079,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      if (messageObject == null) return false;
                      final int loadIndex = messageObject.getDialogId() == dialog_id ? 0 : 1;
                      if (selectedFiles[loadIndex].indexOfKey(messageObject.getId()) < 0) {
@@ -26,7 +26,7 @@ index 617bd7ede9..5642841de4 100644
                          selectedFiles[loadIndex].put(messageObject.getId(), messageObject);
                          if (!messageObject.canDeleteMessage(false, null)) {
                              cantDeleteMessagesCount++;
-@@ -6862,6 +6859,29 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6373,6 +6370,29 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          }
      }
  
@@ -56,7 +56,7 @@ index 617bd7ede9..5642841de4 100644
      private void updateRowsSelection(boolean animated) {
          for (int i = 0; i < mediaPages.length; i++) {
              int count = mediaPages[i].listView.getChildCount();
-@@ -7811,9 +7831,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -7332,9 +7352,6 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      cantDeleteMessagesCount--;
                  }
              } else {
