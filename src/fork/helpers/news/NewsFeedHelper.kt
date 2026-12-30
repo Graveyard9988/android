@@ -4,28 +4,28 @@ import android.view.ViewGroup
 import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_feed
 import org.telegram.ui.AccountFrozenAlert
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Cells.FeedItemCell
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble
 import java.util.IdentityHashMap
+import org.telegram.tlgen.*
 
 object NewsFeedHelper {
     @JvmStatic
     fun buildMessageObjects(account: Int, response: TLObject?): Map<TLRPC.Message, MessageObject>? = when (response) {
-        is TL_feed.ForYouFeed -> {
+        is TLGen_feed_ForYouFeed -> {
             val messages = ArrayList<TLRPC.Message>()
             for (item in response.items) {
                 when (item) {
-                    is TL_feed.TL_feedItemMessage -> item.message?.let(messages::add)
-                    is TL_feed.TL_feedItemMessageGroup -> item.messages?.let(messages::addAll)
+                    is TLGen_FeedItem_feedItemMessage -> item.message?.let(messages::add)
+                    is TLGen_FeedItem_feedItemMessageGroup -> item.messages?.let(messages::addAll)
                 }
             }
             buildMessageObjects(account, messages, response.users, response.chats)
         }
 
-        is TL_feed.TL_feedMessages -> buildMessageObjects(account, response.messages, response.users, response.chats)
+        is TLGen_feed_FeedMessages_feedMessages -> buildMessageObjects(account, response.messages, response.users, response.chats)
         else -> null
     }
 
@@ -33,8 +33,8 @@ object NewsFeedHelper {
     fun buildMessageObjects(
         account: Int,
         messages: List<TLRPC.Message?>,
-        users: List<TLRPC.User>,
-        chats: List<TLRPC.Chat>,
+        users: List<TLGen_User>,
+        chats: List<TLGen_Chat>,
     ): Map<TLRPC.Message, MessageObject> {
         val usersById = users.associateByTo(HashMap()) { it.id }
         val chatsById = chats.associateByTo(HashMap()) { it.id }
@@ -74,7 +74,7 @@ object NewsFeedHelper {
         list: ViewGroup?,
         dialogId: Long,
         messageId: Int,
-        reactions: TLRPC.TL_messageReactions,
+        reactions: TLGen_MessageReactions_messageReactions,
     ) {
         fun updateIfMatching(message: MessageObject) {
             if (message.dialogId == dialogId && message.id == messageId) {

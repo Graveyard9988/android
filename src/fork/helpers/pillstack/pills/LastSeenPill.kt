@@ -6,10 +6,10 @@ import desu.inugram.helpers.pillstack.PillType
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.Theme
 import java.util.Calendar
 import java.util.Date
+import org.telegram.tlgen.*
 
 // entiny: shows when the current account was last seen online, i.e. what others see while Ghost Mode hides you
 @SuppressLint("ViewConstructor")
@@ -33,9 +33,9 @@ class LastSeenPill(context: Context, resourcesProvider: Theme.ResourcesProvider?
 
     private fun statusText(): String {
         return when (val status = UserConfig.getInstance(UserConfig.selectedAccount).getCurrentUser()?.status) {
-            is TLRPC.TL_userStatusOnline -> LocaleController.getString(R.string.Online)
-            is TLRPC.TL_userStatusOffline -> formatSeen(status.expires.toLong() * 1000L)
-            is TLRPC.TL_userStatusRecently -> LocaleController.getString(R.string.Lately)
+            is TLGen_UserStatus_userStatusOnline -> LocaleController.getString(R.string.Online)
+            is TLGen_UserStatus_userStatusOffline -> formatSeen(status.expires.toLong() * 1000L)
+            is TLGen_UserStatus_userStatusRecently -> LocaleController.getString(R.string.Lately)
             else -> "—"
         }
     }

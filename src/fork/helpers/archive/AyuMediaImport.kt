@@ -13,37 +13,45 @@ import org.telegram.tgnet.TLRPC
 import java.io.File
 import java.io.InputStream
 
-internal class ImportFile(val size: Long, val open: () -> InputStream)
+internal class ImportFile(val size: Long, val crc: Long? = null, val open: () -> InputStream)
 
 // entiny: an AyuGram-family database only names its attachments, the files sit in that app's download folder
-internal class AyuMediaImport(private val folder: Map<String, ImportFile>) {
+internal class AyuMediaImport(private val folder: Map<String, ImportFile>, private val bundled: Boolean = false) {
     class Result(val media: TLRPC.MessageMedia?, val key: String?, val file: ImportFile?, val missing: Boolean)
 
     fun read(row: Cursor, date: Int): Result {
         val path = row.string("mediaPath")
-        val file = if (path.isEmpty()) null else direct(path)?.let { found -> ImportFile(found.length()) { found.inputStream() } } ?: folder[File(path).name]
+        val file = when {
+            path.isEmpty() -> null
+            bundled -> folder[File(path).name]
+            else -> direct(path)?.let { found -> ImportFile(found.length()) { found.inputStream() } } ?: folder[File(path).name]
+        }
         val stored = row.blob("documentSerialized")?.let { bytes -> readTl(bytes) { TLRPC.MessageMedia.TLdeserialize(it, it.readInt32(false), false) } }
         val name = File(path).name
         val media = stored ?: file?.let {
             when (row.getColumnIndex("documentType").let { column -> if (column < 0) 0 else row.getInt(column) }) {
                 TYPE_PHOTO -> photo(name, date, it)
-                TYPE_FILE -> document(row, name, date, it)
+                TYPE_FILE, TYPE_STICKER -> document(row, name, date, it)
                 else -> null
             }
         }
-        val missing = path.isNotEmpty() && file == null
+        val missing = path.isNotEmpty() && (file == null || file.size <= 0 || media == null)
         if (media == null || file == null || file.size <= 0) return Result(media, null, null, missing)
         val extension = name.substringAfterLast('.', "").take(10)
-        return Result(media, "ayu_${Utilities.MD5(name)}" + if (extension.isEmpty()) "" else ".$extension", file, false)
+        val identity = identity(name, file)
+        return Result(media, "ayu_${Utilities.MD5(identity)}" + if (extension.isEmpty()) "" else ".$extension", file, false)
     }
 
-    private fun idOf(name: String): Long = Utilities.MD5(name).take(15).toLong(16)
+    private fun identity(name: String, file: ImportFile): String =
+        if (bundled) "$name:${file.size}:${file.crc}" else name
+
+    private fun idOf(name: String, file: ImportFile): Long = Utilities.MD5(identity(name, file)).take(15).toLong(16)
 
     private fun photo(name: String, date: Int, file: ImportFile): TLRPC.MessageMedia {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         // entiny: one unreadable file must not end the whole import
         runCatching { file.open().use { BitmapFactory.decodeStream(it, null, bounds) } }.onFailure { FileLog.e(it) }
-        val id = idOf(name)
+        val id = idOf(name, file)
         val size = TLRPC.TL_photoSize().also {
             it.type = "y"
             it.w = bounds.outWidth.takeIf { width -> width > 0 } ?: 500
@@ -69,7 +77,7 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>) {
 
     private fun document(row: Cursor, name: String, date: Int, file: ImportFile): TLRPC.MessageMedia {
         val document = TLRPC.TL_document()
-        document.id = idOf(name)
+        document.id = idOf(name, file)
         document.dc_id = 1
         document.date = date
         document.size = file.size
@@ -99,6 +107,7 @@ internal class AyuMediaImport(private val folder: Map<String, ImportFile>) {
 
     companion object {
         private const val TYPE_PHOTO = 1
+        private const val TYPE_STICKER = 2
         private const val TYPE_FILE = 3
         private const val ATTACHMENTS = "Saved Attachments"
 

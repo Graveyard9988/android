@@ -11,6 +11,7 @@ import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.SimpleTextView
 import org.telegram.ui.ChatActivity
@@ -332,7 +333,7 @@ object GhostHelper {
         GhostLocalReadHelper.rememberLocalRead(account, dialogId, topicId, maxId, countDiff)
 
     @JvmStatic
-    fun preserveDialogRead(account: Int, dialog: TLRPC.Dialog?) =
+    fun preserveDialogRead(account: Int, dialog: TLGen_Dialog?) =
         GhostLocalReadHelper.preserveDialogRead(account, dialog)
 
     @JvmStatic
@@ -349,7 +350,7 @@ object GhostHelper {
 
     @JvmStatic
     @JvmOverloads
-    fun effectiveMentions(dialog: TLRPC.Dialog?, account: Int = UserConfig.selectedAccount): Int =
+    fun effectiveMentions(dialog: TLGen_Dialog?, account: Int = UserConfig.selectedAccount): Int =
         GhostLocalReadHelper.effectiveMentions(dialog, account)
 
     @JvmStatic
@@ -357,7 +358,7 @@ object GhostHelper {
         GhostLocalReadHelper.effectiveMentions(topic)
 
     @JvmStatic
-    fun onLocalRead(account: Int, dialog: TLRPC.Dialog) =
+    fun onLocalRead(account: Int, dialog: TLGen_Dialog) =
         GhostLocalReadHelper.onLocalRead(account, dialog)
 
     @JvmStatic

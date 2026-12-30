@@ -1,21 +1,21 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 4c81f77680..788d870059 100644
+index 2854fc4aa2..042f009cbb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -5024,7 +5024,7 @@ public class MediaDataController extends BaseController {
              maxShortcuts = 5;
          }
-         ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();
+         ArrayList<TLGen_TopPeer> hintsFinal = new ArrayList<>();
 -        if (SharedConfig.passcodeHash.length() <= 0) {
 +        if (SharedConfig.passcodeHash.length() <= 0 && !desu.inugram.InuConfig.HIDE_RECENT_CHATS_SHORTCUTS.getValue()) {
              for (int a = 0; a < hints.size(); a++) {
                  hintsFinal.add(hints.get(a));
                  if (hintsFinal.size() == maxShortcuts - 2) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5c861cbfc7..5f29c46524 100644
+index 8bbc219ddc..d840352f99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9204,6 +9204,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -9167,6 +9167,10 @@ public class ChatActivity extends BaseFragment implements
              FileLog.d("InuRx[" + classGuid + "] init did=" + dialog_id + " topic=" + getTopicId() + " reactions=" + reactionsMentionCount);
          }
  
@@ -26,7 +26,7 @@ index 5c861cbfc7..5f29c46524 100644
          if (getDialogId() == getUserConfig().getClientUserId() && chatMode != MODE_SAVED) {
              savedMessagesHint = new HintView2(context, HintView2.DIRECTION_TOP);
              savedMessagesHint.setMultilineText(true);
-@@ -9347,6 +9351,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -9310,6 +9314,7 @@ public class ChatActivity extends BaseFragment implements
              });
          }
  
@@ -35,10 +35,10 @@ index 5c861cbfc7..5f29c46524 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 3fce99e97e..7665a90be6 100644
+index 2afaebb1d4..cb7796a4e4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2112,12 +2112,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2110,12 +2110,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  additionalPadding += h;
              }
  
@@ -56,7 +56,7 @@ index 3fce99e97e..7665a90be6 100644
              if (t != topPadding || b != getPaddingBottom()) {
                  setTopGlowOffset(t);
                  setPadding(0, t, 0, b);
-@@ -5742,6 +5746,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5740,6 +5744,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          glassEngine.setGlassInvalidationListener(this::invalidateBlurCaptures);
  
          ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);

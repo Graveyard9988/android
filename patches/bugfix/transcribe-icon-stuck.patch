@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
-index c7f2c48242..320efb6870 100644
+index 7cbbfc8064..fe21f0c47b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
-@@ -89,6 +89,7 @@ public class TranscribeButton {
+@@ -90,6 +90,7 @@ public class TranscribeButton {
          outIconDrawable = new RLottieDrawable(R.raw.transcribe_out, dp(26), dp(26));
          outIconDrawable.setCurrentFrame(0);
          outIconDrawable.setCallback(parent);

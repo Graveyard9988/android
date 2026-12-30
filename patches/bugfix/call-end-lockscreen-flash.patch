@@ -44,10 +44,10 @@ index 1c86960e5c..b4bfe954f5 100644
              WindowManager wm = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
              setVisibility(View.GONE);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 023944dea2..a4665008ee 100644
+index ec2f21b457..97a08690fe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -7308,6 +7308,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7435,6 +7435,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      @Override
      protected void onResume() {
          super.onResume();

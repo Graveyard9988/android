@@ -37,6 +37,7 @@ class RoundPortrait private constructor(private val blur: Boolean, private val l
     private var applied = -1000L
     private var generation = 0
     private var disabled = false
+    @Volatile private var closed = false
     @Volatile private var busy = false
     @Volatile private var pending: Mask? = null
     private class Mask(val version: Int, val time: Long, val bytes: ByteBuffer)
@@ -59,10 +60,18 @@ class RoundPortrait private constructor(private val blur: Boolean, private val l
             val format = if (index == 0) GL_RGBA else GL_LUMINANCE
             glTexImage2D(GL_TEXTURE_2D, 0, format, SIZE, SIZE, 0, format, GL_UNSIGNED_BYTE, null)
         }
+        if (textures.any { it == 0 }) {
+            disabled = true
+            return
+        }
         glGenFramebuffers(1, frame, 0)
+        if (frame[0] == 0) {
+            disabled = true
+            return
+        }
         glBindFramebuffer(GL_FRAMEBUFFER, frame[0])
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textures[0], 0)
-        disabled = frame[0] == 0 || glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE
+        disabled = glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE
         glBindFramebuffer(GL_FRAMEBUFFER, 0)
     }
 
@@ -90,9 +99,9 @@ class RoundPortrait private constructor(private val blur: Boolean, private val l
             busy = true
             client.process(InputImage.fromBitmap(bitmap, 0)).addOnCompleteListener { task ->
                 try {
-                    if (task.isSuccessful) {
+                    if (!closed && task.isSuccessful) {
                         val result = task.result
-                        if (result.width == SIZE && result.height == SIZE) {
+                        if (result.width == SIZE && result.height == SIZE && result.buffer.remaining() >= SIZE * SIZE * 4) {
                             val mask = result.buffer.order(ByteOrder.nativeOrder()).asFloatBuffer()
                             val bytes = ByteBuffer.allocateDirect(SIZE * SIZE)
                             for (i in 0 until SIZE * SIZE) bytes.put((mask[i].coerceIn(0f, 1f) * 255).toInt().toByte())
@@ -129,14 +138,16 @@ class RoundPortrait private constructor(private val blur: Boolean, private val l
         return SystemClock.elapsedRealtime() - applied < 500
     }
 
-    fun bind(program: Int) {
+    fun bind(program: Int, flip: Boolean) {
         glActiveTexture(GL_TEXTURE3)
         glBindTexture(GL_TEXTURE_2D, textures[1])
+        glUniform1f(glGetUniformLocation(program, "maskFlip"), if (flip) 1f else 0f)
         glUniform1i(glGetUniformLocation(program, "personMask"), 3)
     }
 
     fun release() {
         reset()
+        closed = true
         client.close()
         glDeleteTextures(2, textures, 0)
         glDeleteFramebuffers(1, frame, 0)
@@ -145,7 +156,9 @@ class RoundPortrait private constructor(private val blur: Boolean, private val l
     fun shader(source: String): String {
         val body = StringBuilder("""
             uniform sampler2D personMask;
+            uniform float maskFlip;
             vec3 portrait(vec2 uv, vec2 screen) {
+                screen.x = mix(screen.x, 1.0 - screen.x, maskFlip);
                 float person = smoothstep(0.18, 0.86, texture2D(personMask, vec2(screen.x, 1.0 - screen.y)).r);
                 vec3 color = texture2D(sTexture, uv).rgb;
         """)

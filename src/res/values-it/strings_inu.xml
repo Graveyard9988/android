@@ -672,6 +672,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Comunica UTC al posto del fuso orario reale.</string>
     <string name="InuDeviceSpoofInfo">Cambia come questa app appare in Impostazioni → Dispositivi.</string>
     <string name="InuDeviceSpoofInvalid">Valore non valido. Usa testo semplice senza a capo (fino a %1$d caratteri).</string>
+    <string name="InuDeviceSpoofLoginHint">Scegli i dati del dispositivo prima di accedere. Applica le modifiche e riavvia prima di richiedere un codice o usare un altro metodo di accesso. Le sessioni esistenti conservano i dati salvati.</string>
     <string name="InuDeviceSpoofModel">Modello del dispositivo</string>
     <string name="InuDeviceSpoofNotSet">Non modificato</string>
     <string name="InuDeviceSpoofPreset">Dispositivo</string>
@@ -679,11 +680,12 @@
     <string name="InuDeviceSpoofPresetRandom">Casuale a ogni avvio</string>
     <string name="InuDeviceSpoofPresetReal">Dispositivo reale</string>
     <string name="InuDeviceSpoofPreview">Come apparirà</string>
+    <string name="InuDeviceSpoofSession">Dati salvati della sessione</string>
     <string name="InuDeviceSpoofSystem">Versione del sistema</string>
     <string name="InuDeviceSpoofVerify">Controlla cosa vede Telegram</string>
     <string name="InuDeviceSpoofVerifyFailed">Impossibile caricare le sessioni.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Corrisponde alle impostazioni configurate.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Non corrisponde ancora. Riavvia prima l\'app; il server può conservare il nome di quando è stata creata questa sessione.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Il modello e la versione del sistema corrispondono ai dati salvati per questa sessione.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Il modello o la versione del sistema non corrispondono ai dati salvati per questa sessione.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram vede per questa sessione:
 Dispositivo: %1$s
 Sistema: %2$s
@@ -1217,7 +1219,6 @@ Tocca per personalizzare…</string>
     <string name="InuMessageMenuTriggerBoth">Tocco o pressione prolungata</string>
     <string name="InuMessageMenuSwipe">Scelta con scorrimento</string>
     <string name="InuMessageMenuSwipeInfo">Scorri con il dito su un’azione e rilascia per eseguirla</string>
-    <string name="InuNewProfileDesign">Nuovo design del profilo</string>
     <string name="InuProfileDates">Date di gruppo e canale</string>
     <string name="InuProfileUpgraded">Conversione in supergruppo: %s</string>
     <string name="InuProfileEarliest">Primo messaggio visibile: %s</string>
@@ -2371,6 +2372,7 @@ Anche concedendoli, un plugin può comunque:</string>
     <string name="InuSearchFilterVideos">Video</string>
     <string name="InuSearchFilterVoice">Vocali</string>
     <string name="InuSearchFromGlobal">Scegli il mittente globalmente</string>
+    <string name="InuSearchServerFilters">Combina i filtri per mittente, media e data sul server durante la ricerca nella chat</string>
     <string name="InuSearchJoinedChannels">Includi i canali a cui sei iscritto nella ricerca dei canali</string>
     <string name="InuSearchFromGlobalInfo">Quando filtri la ricerca per mittente, include anche gli utenti trovati globalmente, non solo i membri della chat</string>
     <string name="InuSearchOpenLink">Apri %1$s</string>

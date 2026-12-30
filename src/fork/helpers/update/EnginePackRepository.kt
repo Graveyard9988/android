@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.AtomicFile
 import android.util.Base64
 import desu.inugram.InuConfig
+import desu.inugram.core.engines.EngineArchive
 import desu.inugram.core.engines.EnginePackIntegrity
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -368,7 +369,7 @@ internal class EnginePackRepository(
 
     private companion object {
         const val RELEASES = "https://github.com/entinyGram/engine/releases"
-        const val HOST_API = 1L
+        val HOST_API = EngineArchive.HOST_API.toLong()
         val TRUSTED_HOSTS = setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
         val TOKEN = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,95}")
         val ASSET = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,119}\\.egengine")

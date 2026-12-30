@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 6b6a3a5830..2f82cd455c 100644
+index 0d26f87062..4bc636729e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -889,7 +889,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -890,7 +890,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public BlurringShader.BlurManager blurManager;
      private BlurringShader.StoryBlurDrawer shadowBlurer;
@@ -11,7 +11,7 @@ index 6b6a3a5830..2f82cd455c 100644
      public FrameLayoutDrawer containerView;
      private PhotoViewerWebView photoViewerWebView;
      public FrameLayout windowView;
-@@ -1963,8 +1963,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1964,8 +1964,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private BlurringShader.ThumbBlurer centerBlur = new BlurringShader.ThumbBlurer(1, this::invalidateBlur);
      private BlurringShader.ThumbBlurer rightBlur = new BlurringShader.ThumbBlurer(1, this::invalidateBlur);
      private boolean leftImageIsVideo;
@@ -22,7 +22,7 @@ index 6b6a3a5830..2f82cd455c 100644
      private boolean rightImageIsVideo;
      private boolean centerImageTransformLocked = false;
      private Matrix centerImageTransform = new Matrix();
-@@ -7950,6 +7950,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7968,6 +7968,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (paintingOverlay.getVisibility() == View.VISIBLE) {
                      containerView.requestLayout();
                  }
@@ -30,7 +30,7 @@ index 6b6a3a5830..2f82cd455c 100644
              }
              if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
                  if (!wasLayout) {
-@@ -16182,6 +16183,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16218,6 +16219,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
  
          if (!sameImage) {
@@ -38,7 +38,7 @@ index 6b6a3a5830..2f82cd455c 100644
              draggingDown = false;
              translationX = 0;
              translationY = 0;
-@@ -16339,6 +16341,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16375,6 +16377,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  videoFrameBitmap = null;
              }
          }
@@ -46,7 +46,7 @@ index 6b6a3a5830..2f82cd455c 100644
          currentImageHasFace = 0;
          currentImageFaceKey = null;
          inu_waitingForFacesOpen = false;
-@@ -18417,6 +18420,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18453,6 +18456,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              qualityPicker.cancelButton.callOnClick();
              return;
          }
@@ -54,7 +54,7 @@ index 6b6a3a5830..2f82cd455c 100644
          isVisibleOrAnimating = false;
          openedFullScreenVideo = false;
          try {
-@@ -19113,6 +19117,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19149,6 +19153,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public void onResume() {
          redraw(0); //workaround for camera bug
@@ -62,7 +62,7 @@ index 6b6a3a5830..2f82cd455c 100644
          if (videoPlayer != null) {
              videoPlayer.seekTo(videoPlayer.getCurrentPosition() + 1);
              if (playerLooping) {
-@@ -19127,6 +19132,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19163,6 +19168,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      public void onConfigurationChanged(Configuration newConfig) {}
  
      public void onPause() {

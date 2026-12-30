@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 6852f5b804..52de4b62d5 100644
+index 3cdfb970f2..d3142ebc17 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -6065,6 +6065,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5745,6 +5745,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          nameTextView.setFocusable(true);
          nameTextView.setEllipsizeByGradient(true);
          avatarContainer2.addView(nameTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 109, -6, 0, 0));

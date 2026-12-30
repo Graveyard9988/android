@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
-index 1a820891af..9989142cd0 100644
+index f3a5f090ac..938708ae1a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
-@@ -1903,6 +1903,7 @@ public class DatabaseMigrationHelper {
+@@ -1914,6 +1914,7 @@ public class DatabaseMigrationHelper {
              return false;
          }
          try {
@@ -11,10 +11,10 @@ index 1a820891af..9989142cd0 100644
              oldDatabaseWall.delete();
              oldDatabaseShm.delete();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index c750ddb95e..b3a836221f 100644
+index 683e1facbb..f2e1943e9a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -392,7 +392,7 @@ public class MessagesStorage extends BaseController {
+@@ -387,7 +387,7 @@ public class MessagesStorage extends BaseController {
                      }
                  }
              }
@@ -23,7 +23,7 @@ index c750ddb95e..b3a836221f 100644
              databaseCreated = true;
          } catch (Exception e) {
              FileLog.e(e);
-@@ -1261,6 +1261,7 @@ public class MessagesStorage extends BaseController {
+@@ -1337,6 +1337,7 @@ public class MessagesStorage extends BaseController {
          }
          if (deleteFiles) {
              if (cacheFile != null) {
@@ -31,16 +31,16 @@ index c750ddb95e..b3a836221f 100644
                  cacheFile.delete();
                  cacheFile = null;
              }
-@@ -12796,7 +12797,7 @@ public class MessagesStorage extends BaseController {
+@@ -12930,7 +12931,7 @@ public class MessagesStorage extends BaseController {
  
-     private void inu_keepStaleChannelHistory(long did, TLRPC.Dialog dialog) throws Exception {
+     private void inu_keepStaleChannelHistory(long did, TLGen_Dialog dialog) throws Exception {
          if (desu.inugram.helpers.archive.DeletedMessagesHelper.isSaveDeletedEnabled()) {
 -            ArrayList<Integer> inu_stale = desu.inugram.helpers.archive.DeletedMessagesHelper.staleChannelIds(database, did, dialog.top_message);
 +            ArrayList<Integer> inu_stale = desu.inugram.helpers.archive.DeletedMessagesHelper.staleChannelIds(database, currentAccount, did, dialog.top_message);
              if (!inu_stale.isEmpty()) markMessagesAsDeletedInternal(did, inu_stale, false, 0, 0);
          } else {
              database.executeFast(String.format(Locale.US, "DELETE FROM messages_v2 WHERE uid = %d AND mid > %d", did, dialog.top_message)).stepThis().dispose();
-@@ -16794,7 +16795,7 @@ public class MessagesStorage extends BaseController {
+@@ -16930,7 +16931,7 @@ public class MessagesStorage extends BaseController {
                          message.id = cursor.intValue(5);
                          message.dialog_id = did;
                          message.date = cursor.intValue(6);
@@ -50,17 +50,17 @@ index c750ddb95e..b3a836221f 100644
                          if ((DialogObject.isEncryptedDialog(did) || deleteFiles) && !inuArchived) {
                              addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
-index 31397e68aa..f67037664f 100644
+index b0a4a5c00d..f398803eca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
-@@ -219,12 +219,17 @@ public class LogoutActivity extends BaseFragment {
+@@ -221,12 +221,17 @@ public class LogoutActivity extends BaseFragment {
      }
  
      public void showLogOutDialog(long grams) {
 +        final org.telegram.ui.Cells.CheckBoxCell inu_eraseArchive = desu.inugram.helpers.archive.ArchiveErase.logoutOption(getContext());
          new AlertDialog.Builder(getContext())
              .setTitle(getString(R.string.LogOut))
-             .setMessage(AndroidUtilities.replaceTags(grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsWithUnit(grams)) : getString(R.string.AreYouSureLogout)))
+             .setMessage(AndroidUtilities.replaceTags(grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsBalanceWithUnit(grams, false)) : getString(R.string.AreYouSureLogout)))
              .setPositiveButton(getString(R.string.LogOut), (dialogInterface, i) -> {
 -                desu.inugram.helpers.security.BiometricHelper.gate(getContext(), desu.inugram.InuConfig.BIOMETRIC_CONFIRM_LOGOUT.getValue(), () -> MessagesController.getInstance(currentAccount).performLogout(1));
 +                desu.inugram.helpers.security.BiometricHelper.gate(getContext(), desu.inugram.InuConfig.BIOMETRIC_CONFIRM_LOGOUT.getValue(), () -> {

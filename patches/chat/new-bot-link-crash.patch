@@ -1,14 +1,14 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java b/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
-index e536dc0c94..7f8a8c6f46 100644
+index 06750c85d0..fcaeeab7e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LinkManager.java
-@@ -1387,10 +1387,11 @@ public class LinkManager {
+@@ -1388,10 +1388,11 @@ public class LinkManager {
          final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
          if (fragment == null || fragment.getContext() == null) return true;
  
 +        final android.content.Context inu_context = fragment.getContext();
          init();
-         final TLRPC.User[] manager = new TLRPC.User[] { null /* MessagesController.getInstance(currentAccount).getUser(managerUsername) */ };
+         final TLGen_User[] manager = new TLGen_User[] { null /* MessagesController.getInstance(currentAccount).getUser(managerUsername) */ };
          final Runnable open = () -> {
 -            CreateBotAlert.show(fragment.getContext(), currentAccount, manager[0], peer_type, true, newBot -> {
 +            CreateBotAlert.show(inu_context, currentAccount, manager[0], peer_type, true, newBot -> {

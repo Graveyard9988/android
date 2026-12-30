@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 559f84392f..9970e5641a 100644
+index 288233eeaa..a5c1270491 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -29810,6 +29810,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -30237,6 +30237,10 @@ public class ChatActivity extends BaseFragment implements
          if (isOpen) {
              checkShowBlur(false);
              openAnimationEnded = true;
@@ -13,19 +13,19 @@ index 559f84392f..9970e5641a 100644
              getNotificationCenter().onAnimationFinish(transitionAnimationIndex);
              NotificationCenter.getGlobalInstance().onAnimationFinish(transitionAnimationGlobalIndex);
  //            if (Build.VERSION.SDK_INT >= 21) {
-@@ -38115,6 +38119,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38522,6 +38526,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      boolean preventReopenSearchWithText = false;
-+    public TLRPC.User inu_searchUserOnOpen;
-     private void openSearchWithUser(TLRPC.User user) {
++    public TLGen_User inu_searchUserOnOpen;
+     private void openSearchWithUser(TLGen_User user) {
          boolean delay = false;
          if (savedMessagesHint != null && savedMessagesHint.shown()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 267c09e8d9..7bc8096390 100644
+index c21e61cb54..0e05997659 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8027,6 +8027,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7638,6 +7638,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      .addIf(!self, R.drawable.msg_discussion, getString(R.string.SendMessage), () -> {
                          presentFragment(ChatActivity.of(user.id));
                      })

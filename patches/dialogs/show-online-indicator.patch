@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index b3c4210335..b7c1e6df76 100644
+index 767516b227..b282ca983c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -878,6 +878,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -882,6 +882,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      }
  
      private boolean isOnline() {
@@ -13,10 +13,10 @@ index b3c4210335..b7c1e6df76 100644
              return false;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-index 67c973c118..4b965aa5b5 100644
+index 5a4035f63a..318cdf4112 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-@@ -244,7 +244,7 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
+@@ -243,7 +243,7 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
      protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
          boolean result = super.drawChild(canvas, child, drawingTime);
          if (child == imageView) {
@@ -26,7 +26,7 @@ index 67c973c118..4b965aa5b5 100644
                  showOnlineProgress = showOnline ? 1f : 0f;
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
-index 3884ea1434..a33287d85a 100644
+index 6a53b98d17..e400bcb5dd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
 @@ -432,7 +432,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N

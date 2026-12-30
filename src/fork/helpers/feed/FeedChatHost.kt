@@ -13,7 +13,7 @@ import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Cells.ChatActionCell
@@ -366,7 +366,7 @@ class FeedChatHost(
     fun onViewsUpdated(
         channelViews: LongSparseArray<SparseIntArray>?,
         channelForwards: LongSparseArray<SparseIntArray>?,
-        channelReplies: LongSparseArray<SparseArray<TLRPC.MessageReplies>>?,
+        channelReplies: LongSparseArray<SparseArray<TLGen_MessageReplies>>?,
         addingReplies: Boolean,
     ) {
         val updated = FeedController.getInstance(chat.getCurrentAccount())
@@ -619,7 +619,7 @@ class FeedChatHost(
 
     companion object {
         @JvmStatic
-        fun feedPostReplies(message: MessageObject?, group: MessageObject.GroupedMessages?): TLRPC.MessageReplies? {
+        fun feedPostReplies(message: MessageObject?, group: MessageObject.GroupedMessages?): TLGen_MessageReplies? {
             if (message?.messageOwner?.replies != null) return message.messageOwner.replies
             if (group != null) {
                 for (m in group.messages) {

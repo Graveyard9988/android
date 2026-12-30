@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 77b29f8e89..b4b62169cc 100644
+index 60c7d5b4a2..25be68bea5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2083,6 +2083,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2096,6 +2096,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          if (fragment == null || checkTransitionAnimation() || delegate != null && check && !delegate.needPresentFragment(this, params) || !fragment.onFragmentCreate()) {
              return false;
          }
@@ -18,10 +18,10 @@ index 77b29f8e89..b4b62169cc 100644
          final boolean isSupportEdgeToEdge = edgeToEdgeSupportMode != EdgeToEdgeSupportMode.NONE;
          final boolean drawNavigationBar = fragment.drawEdgeNavigationBar();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 04f4c73888..c228153b71 100644
+index ecfc614d5c..06c8fd99b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18887,8 +18887,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -19221,8 +19221,9 @@ public class ChatActivity extends BaseFragment implements
                  return true;
              }
  
@@ -32,7 +32,7 @@ index 04f4c73888..c228153b71 100644
                      boolean pressedOnPageDownButtons = false, pressedOnAction = false;
                      int[] off = new int[2];
                      getLocationInWindow(off);
-@@ -18918,7 +18919,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19252,7 +19253,7 @@ public class ChatActivity extends BaseFragment implements
                              pressedOnAction = true;
                          }
                      }
@@ -41,7 +41,7 @@ index 04f4c73888..c228153b71 100644
                          x = ev.getX();
                          y = ev.getY();
                          pressTime = SystemClock.elapsedRealtime();
-@@ -18944,8 +18945,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -19278,8 +19279,10 @@ public class ChatActivity extends BaseFragment implements
                          }
                          ev.setAction(MotionEvent.ACTION_CANCEL);
                      }
@@ -52,7 +52,7 @@ index 04f4c73888..c228153b71 100644
                      pressTime = -1;
                  }
              }
-@@ -42728,12 +42731,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -43179,12 +43182,12 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean canPerformActions() {
@@ -68,10 +68,10 @@ index 04f4c73888..c228153b71 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 65913b4379..9a4f70c1a2 100644
+index 83e8077ab3..af724e2661 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8739,6 +8739,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8744,6 +8744,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              });
          }
  
@@ -90,7 +90,7 @@ index 65913b4379..9a4f70c1a2 100644
          if (!isCommunityCell) {
              ActionBarMenuSubItem markAsUnreadItem = new ActionBarMenuSubItem(getParentActivity(), !hasFolders, false);
              if (cell.getHasUnread()) {
-@@ -8941,7 +8953,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8946,7 +8958,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  presentFragmentAsPreviewWithMenu(previewActivity[0] = chatActivity1, previewMenu[0]);
                  if (chatActivity1 != null) {

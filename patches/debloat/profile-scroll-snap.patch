@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 3db39d8ac1..f5f45ee02e 100644
+index facb0ee72d..39201a3b1b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4567,6 +4567,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4215,6 +4215,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
              private VelocityTracker velocityTracker;
  
@@ -17,7 +17,7 @@ index 3db39d8ac1..f5f45ee02e 100644
              @Override
              protected boolean canHighlightChildAt(View child, float x, float y) {
                  return !(child instanceof AboutLinkCell);
-@@ -6749,7 +6757,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6361,7 +6369,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              } else {
                  listView.smoothScrollBy(0, firstRow.getTop() - getHeaderExtraHeight(), CubicBezierInterpolator.EASE_OUT_QUINT);
              }
@@ -27,10 +27,10 @@ index 3db39d8ac1..f5f45ee02e 100644
              if (hasActions && extraHeight > 0 && (extraHeight < getHeaderExtraHeight() * 0.6f || velocityY < -1000f) && extraHeight > getActionsExtraHeight() * .6f) {
                  listView.smoothScrollBy(0, (int) (extraHeight - getActionsExtraHeight()), CubicBezierInterpolator.EASE_OUT_QUINT);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index edba124bf7..30e23a2194 100644
+index 02cca901a2..ee5515937f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -687,7 +687,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -704,7 +704,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
      /** The list does not stop with the avatar half hidden: it scrolls on to the shown or the hidden avatar. */
      private void snapAvatarHide() {

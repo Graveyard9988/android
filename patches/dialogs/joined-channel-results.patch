@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
-index e15b30a9ef..557531aa65 100644
+index f73600ecf8..bbdc62acfe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
-@@ -115,9 +115,10 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -116,9 +116,10 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
              }
          } else {
-             ArrayList<TLRPC.Chat> foundChannels = new ArrayList<>();
+             ArrayList<TLGen_Chat> foundChannels = new ArrayList<>();
 +            boolean includeJoined = desu.inugram.InuConfig.SEARCH_JOINED_CHANNELS.getValue();
-             for (TLRPC.Chat chat : searchMyChannels) {
-                 TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
+             for (TLGen_Chat chat : searchMyChannels) {
+                 TLGen_Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
 -                if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
 +                if (includeJoined || (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat))))
                      foundChannels.add(chat);
              }
-             for (TLRPC.Chat chat : searchRecommendedChannels) {
+             for (TLGen_Chat chat : searchRecommendedChannels) {

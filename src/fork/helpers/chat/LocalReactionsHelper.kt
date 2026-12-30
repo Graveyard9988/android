@@ -10,6 +10,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble
 import java.util.concurrent.ConcurrentHashMap
+import org.telegram.tlgen.*
 
 // entiny: extra reactions beyond the server limit live only in prefs and are merged back into message reactions on this device
 object LocalReactionsHelper {
@@ -93,7 +94,7 @@ object LocalReactionsHelper {
         val locals = map[key(account, owner)] ?: return
         var reactions = owner.reactions
         if (reactions == null) {
-            reactions = TLRPC.TL_messageReactions()
+            reactions = TLGen_MessageReactions_messageReactions()
             reactions.reactions_as_tags = MessageObject.getDialogId(owner) == UserConfig.getInstance(account).clientUserId
             owner.reactions = reactions
             owner.flags = owner.flags or 1048576

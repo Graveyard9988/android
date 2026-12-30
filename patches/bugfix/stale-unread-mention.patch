@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index d19a5c7045..ef473f30a4 100644
+index 97ac85777a..b6a3299cf1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4604,6 +4604,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4634,6 +4634,7 @@ public class MessagesController extends BaseController implements NotificationCe
              updatesQueueChannels.clear();
              updatesStartWaitTimeChannels.clear();
              gettingDifferenceChannels.clear();
@@ -10,20 +10,20 @@ index d19a5c7045..ef473f30a4 100644
              channelsPts.clear();
              shortPollChannels.clear();
              needShortPollChannels.clear();
-@@ -11987,8 +11988,11 @@ public class MessagesController extends BaseController implements NotificationCe
-         TLRPC.TL_messages_getUnreadMentions req = new TLRPC.TL_messages_getUnreadMentions();
+@@ -12094,8 +12095,11 @@ public class MessagesController extends BaseController implements NotificationCe
+         TLMethod_messages_getUnreadMentions req = new TLMethod_messages_getUnreadMentions();
          req.peer = peer;
          req.limit = 1;
 -        getConnectionsManager().sendRequest(req, (response, error) -> {
 +        getConnectionsManager().sendRequest(req, (response, error) -> Utilities.stageQueue.postRunnable(() -> {
-             TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
-+            if (res instanceof TLRPC.TL_messages_channelMessages && inu_deferMentionsCountReload(peer.channel_id, newTaskId, res.pts)) {
+             TLGen_messages_Messages res = (TLGen_messages_Messages) response;
++            if (res instanceof TLGen_messages_Messages_channelMessages && inu_deferMentionsCountReload(peer.channel_id, newTaskId, res.pts)) {
 +                return;
 +            }
              if (res != null) {
                  int newCount;
                  if (res.count != 0) {
-@@ -12001,7 +12005,43 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12108,7 +12112,43 @@ public class MessagesController extends BaseController implements NotificationCe
              if (newTaskId != 0) {
                  getMessagesStorage().removePendingTask(newTaskId);
              }
@@ -68,7 +68,7 @@ index d19a5c7045..ef473f30a4 100644
      }
  
      public void reloadMentionsCountForChannels(final ArrayList<Long> arrayList) {
-@@ -14999,6 +15039,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15112,6 +15152,8 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                          if (!res.isFinal) {
                              getChannelDifference(channelId);
@@ -77,7 +77,7 @@ index d19a5c7045..ef473f30a4 100644
                          }
                          if (BuildVars.LOGS_ENABLED) {
                              FileLog.d("received channel difference with pts = " + res.pts + " channelId = " + channelId);
-@@ -15021,6 +15063,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15134,6 +15176,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  gettingDifferenceChannels.delete(channelId);
@@ -86,10 +86,10 @@ index d19a5c7045..ef473f30a4 100644
                      getMessagesStorage().removePendingTask(newTaskId);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index ce5a6a6b5e..ffe3b41db0 100644
+index 98807eddf4..715b8bb5ed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -6703,11 +6703,19 @@ public class MessagesStorage extends BaseController {
+@@ -6829,11 +6829,19 @@ public class MessagesStorage extends BaseController {
          storageQueue.postRunnable(() -> {
              SQLiteCursor cursor = null;
              try {
@@ -110,7 +110,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                  }
                  cursor.dispose();
                  cursor = null;
-@@ -6737,7 +6745,7 @@ public class MessagesStorage extends BaseController {
+@@ -6863,7 +6871,7 @@ public class MessagesStorage extends BaseController {
                      int topicMentionsCount = 0;
                      cursor = database.queryFinalized(String.format(Locale.US, "SELECT unread_mentions FROM topics WHERE did = %d AND topic_id = %d", did, topicId));
                      if (cursor.next()) {
@@ -119,7 +119,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                      }
                      cursor.dispose();
                      cursor = null;
-@@ -6757,6 +6765,121 @@ public class MessagesStorage extends BaseController {
+@@ -6883,6 +6891,121 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -241,7 +241,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
      public void markMessageAsMention(long dialogId, int mid) {
          storageQueue.postRunnable(() -> {
              try {
-@@ -7114,6 +7237,7 @@ public class MessagesStorage extends BaseController {
+@@ -7240,6 +7363,7 @@ public class MessagesStorage extends BaseController {
                  if (idx1 == 1) {
                      archivedDialogs.put(user.id, true);
                  }
@@ -249,7 +249,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                  if (isUserCollapsedInCommunity(chatsDict, user)) {
                      communities[idx1][idx2]++;
                  } else if (user.bot) {
-@@ -7123,6 +7247,7 @@ public class MessagesStorage extends BaseController {
+@@ -7249,6 +7373,7 @@ public class MessagesStorage extends BaseController {
                  } else {
                      nonContacts[idx1][idx2]++;
                  }
@@ -257,7 +257,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                  usersDict.put(user.id, user);
              }
          }
-@@ -7785,11 +7910,12 @@ public class MessagesStorage extends BaseController {
+@@ -7911,11 +8036,12 @@ public class MessagesStorage extends BaseController {
                  }
                  if (!isEmpty(mentions)) {
                      for (int b = 0, N = mentions.size(); b < N; b++) {
@@ -272,7 +272,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                          while (cursor.next()) {
                              long did = cursor.longValue(0);
                              notFoundMentions.remove((Integer) cursor.intValue(4));
-@@ -7807,7 +7933,6 @@ public class MessagesStorage extends BaseController {
+@@ -7933,7 +8059,6 @@ public class MessagesStorage extends BaseController {
                                      dialogsToUpdateMentions.put(did, Math.max(0, unread_count - 1));
                                  }
                              }
@@ -280,7 +280,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                          }
                          cursor.dispose();
                          if (!notFoundMentions.isEmpty() && channelId != 0) {
-@@ -9829,17 +9954,17 @@ public class MessagesStorage extends BaseController {
+@@ -9955,17 +10080,17 @@ public class MessagesStorage extends BaseController {
          return result[0];
      }
  
@@ -302,7 +302,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                      result = cursor.intValue(0);
                  } else {
                      result = 0;
-@@ -13485,6 +13610,8 @@ public class MessagesStorage extends BaseController {
+@@ -13619,6 +13744,8 @@ public class MessagesStorage extends BaseController {
                      }
                  }
  
@@ -311,7 +311,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                  if (!messageIdsMap.isEmpty()) {
                      for (int b = 0, N2 = messageIdsMap.size(); b < N2; b++) {
                          long dialogId = messageIdsMap.keyAt(b);
-@@ -13649,7 +13776,12 @@ public class MessagesStorage extends BaseController {
+@@ -13784,7 +13911,12 @@ public class MessagesStorage extends BaseController {
                          if (isTopic) {
                              statement.bindLong(pointer++, topicId);
                          }
@@ -325,7 +325,7 @@ index ce5a6a6b5e..ffe3b41db0 100644
                          statement.bindInteger(pointer++, message.send_state);
                          statement.bindInteger(pointer++, message.date);
                          statement.bindByteBuffer(pointer++, data);
-@@ -17323,6 +17455,21 @@ public class MessagesStorage extends BaseController {
+@@ -17630,6 +17762,21 @@ public class MessagesStorage extends BaseController {
                                          }
                                      }
                                  }
@@ -348,10 +348,10 @@ index ce5a6a6b5e..ffe3b41db0 100644
                              cursor.dispose();
                              cursor = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 043a5fd255..67c446f0e3 100644
+index 8cfe95d0cf..e0f799baf1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48784,7 +48784,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49292,7 +49292,7 @@ public class ChatActivity extends BaseFragment implements
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

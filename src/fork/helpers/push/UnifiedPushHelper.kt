@@ -11,7 +11,7 @@ import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.tl.TL_account
+import org.telegram.tlgen.*
 import org.unifiedpush.android.connector.UnifiedPush
 
 // entiny: simple push (token type 4) only wakes the app, updates come over the normal connection; ported from Forkgram
@@ -100,7 +100,7 @@ object UnifiedPushHelper {
         if (token.isNullOrEmpty()) return
         for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
             if (!UserConfig.getInstance(a).isClientActivated) continue
-            val req = TL_account.unregisterDevice()
+            val req = TLMethod_account_unregisterDevice()
             req.token_type = type
             req.token = token
             ConnectionsManager.getInstance(a).sendRequest(req, null)

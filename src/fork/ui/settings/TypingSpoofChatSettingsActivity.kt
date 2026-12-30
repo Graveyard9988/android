@@ -8,7 +8,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -20,8 +20,8 @@ class TypingSpoofChatSettingsActivity(private val dialogId: Long) : SettingsPage
         val controller = MessagesController.getInstance(currentAccount)
         val obj: TLObject? = if (dialogId >= 0) controller.getUser(dialogId) else controller.getChat(-dialogId)
         val name = when (obj) {
-            is TLRPC.User -> UserObject.getUserName(obj)
-            is TLRPC.Chat -> obj.title ?: "ID $dialogId"
+            is TLGen_User -> UserObject.getUserName(obj)
+            is TLGen_Chat -> obj.title ?: "ID $dialogId"
             else -> "ID $dialogId"
         }
         val active = TypingSpoofHelper.isActive(currentAccount, dialogId)

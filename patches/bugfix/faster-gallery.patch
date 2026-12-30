@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 6c698b5c75..65351a3c4e 100644
+index 57d1268979..230b3c956c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -78,7 +78,6 @@ import androidx.media3.common.C;
+@@ -75,7 +75,6 @@ import androidx.media3.common.C;
  import androidx.media3.exoplayer.ExoPlayer;
  import androidx.media3.common.Player;
  import androidx.media3.extractor.jpeg.MotionPhotoDescription;
@@ -10,7 +10,7 @@ index 6c698b5c75..65351a3c4e 100644
  
  import org.telegram.ui.AspectRatioFrameLayout;
  import com.google.android.gms.cast.MediaMetadata;
-@@ -751,7 +750,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -742,7 +741,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  final ExifInterface ei = new ExifInterface(new File(path));
                  final String xmp = ei.getAttribute(ExifInterface.TAG_XMP);
                  if (xmp != null) {
@@ -19,7 +19,7 @@ index 6c698b5c75..65351a3c4e 100644
                      if (motionPhoto != null) {
                          MotionPhotoDescription.ContainerItem photo = null, video = null;
                          for (int i = 0; i < motionPhoto.items.size(); ++i) {
-@@ -832,6 +831,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -823,6 +822,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
           */
          public void updateFromGallery(org.telegram.utils.gallery.GalleryItem item) {
              final boolean fileChanged = !TextUtils.equals(path, item.path) || size != item.size || dateTaken != item.date;
@@ -30,10 +30,10 @@ index 6c698b5c75..65351a3c4e 100644
              dateTaken = item.date;
              path = item.path;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-index da6bd718ea..64f18e7df1 100644
+index 758c0acd6a..a3ba3b4722 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -529,6 +529,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -661,6 +661,7 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
  
      public void setPhotoEntry(MediaController.PhotoEntry entry, boolean selectedMultiple, boolean needCheckShow, boolean last, boolean allowLivePhotos) {
          pressed = false;
@@ -42,10 +42,10 @@ index da6bd718ea..64f18e7df1 100644
              photoEntry.cancelLoadLivePhoto(onLivePhotoLoaded);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 72b360c20e..f5e95438af 100644
+index bf71704c0d..7e87f1d583 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -563,7 +563,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -584,7 +584,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          @Override
          public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
              parentAlert.sent = true;
@@ -54,7 +54,7 @@ index 72b360c20e..f5e95438af 100644
              if (photoEntry != null) {
                  photoEntry.editedInfo = videoEditedInfo;
              }
-@@ -2712,7 +2712,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2798,7 +2798,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          if (pendingGallery == null) {
              return;
          }
@@ -65,10 +65,10 @@ index 72b360c20e..f5e95438af 100644
              AndroidUtilities.runOnUIThread(pendingGalleryRunnable, 500);
              return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index b984fb70d7..6e8d9a28ae 100644
+index 69f7484a9e..27cd9c57e6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19679,6 +19679,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19715,6 +19715,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return imagesArrLocals;
      }
  

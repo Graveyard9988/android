@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 5f0e2a3d5e..c10d4adee7 100644
+index 86af843e90..be0de83766 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3486,6 +3486,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -3488,6 +3488,9 @@ public class ChatActivity extends BaseFragment implements
              AndroidUtilities.cancelRunOnUIThread(chatInviteRunnable);
              chatInviteRunnable = null;
          }
@@ -12,7 +12,7 @@ index 5f0e2a3d5e..c10d4adee7 100644
          getNotificationCenter().removePostponeNotificationsCallback(postponeNotificationsWhileLoadingCallback);
          getMessagesController().setLastCreatedDialogId(dialog_id, chatMode == MODE_SCHEDULED, false);
          if (retainedReadDialog) {
-@@ -7228,8 +7231,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -7198,8 +7201,8 @@ public class ChatActivity extends BaseFragment implements
                          savedMessagesTagHint.hide();
                      } else if (!savedMessagesTagHintShown) {
                          lastScrollTime = System.currentTimeMillis();
@@ -23,7 +23,7 @@ index 5f0e2a3d5e..c10d4adee7 100644
                      }
                  }
                  if (videoConversionTimeHint != null && videoConversionTimeHint.shown()) {
-@@ -7238,8 +7241,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -7208,8 +7211,8 @@ public class ChatActivity extends BaseFragment implements
                  if (botMessageHint != null && botMessageHint.shown()) {
                      botMessageHint.hide();
                  } else {
@@ -34,7 +34,7 @@ index 5f0e2a3d5e..c10d4adee7 100644
                  }
                  if (factCheckHint != null) {
                      factCheckHint.hide();
-@@ -29222,8 +29225,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -29649,8 +29652,8 @@ public class ChatActivity extends BaseFragment implements
              videoConversionTimeHint.setJointPx(0, -dp(16) + loc[0] + foundCell.timeX + foundCell.timeWidth / 2f);
              videoConversionTimeHint.show();
          } else {
@@ -45,7 +45,7 @@ index 5f0e2a3d5e..c10d4adee7 100644
          }
      }
  
-@@ -29253,6 +29256,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -29680,6 +29683,9 @@ public class ChatActivity extends BaseFragment implements
  
      private long lastScrollTime;
      private boolean savedMessagesTagHintShown;
@@ -55,7 +55,7 @@ index 5f0e2a3d5e..c10d4adee7 100644
      private void checkSavedMessagesTagHint() {
          if (savedMessagesTagHint == null || savedMessagesTagHint.shown() || savedMessagesTagHintShown || !checkedSavedMessagesHint) {
              return;
-@@ -29286,8 +29292,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -29713,8 +29719,8 @@ public class ChatActivity extends BaseFragment implements
  
                  MessagesController.getGlobalMainSettings().edit().putInt("savedsearchtaghint", 1).apply();
              } else {

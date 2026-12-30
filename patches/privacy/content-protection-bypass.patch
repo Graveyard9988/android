@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 9802fdf946..a5f4c81371 100644
+index 08925bd395..50b41178ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1104,12 +1104,12 @@ public class FileLoader extends BaseController {
+@@ -1113,12 +1113,12 @@ public class FileLoader extends BaseController {
          if (metadata != null) {
              int flag;
              long dialogId = metadata.dialogId;
@@ -18,10 +18,10 @@ index 9802fdf946..a5f4c81371 100644
                  }
              } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 9a19b0ce7a..01236fdc6d 100644
+index 6b99021f44..5184a51bc2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -8735,7 +8735,7 @@ public class MessageObject {
+@@ -8854,7 +8854,7 @@ public class MessageObject {
              return false;
          } else if (searchType == ChatActivity.SEARCH_PUBLIC_POSTS) {
              return true;
@@ -30,7 +30,7 @@ index 9a19b0ce7a..01236fdc6d 100644
              return false;
          } else if (messageOwner.fwd_from != null && !isOutOwner() && messageOwner.fwd_from.saved_from_peer != null && getDialogId() == UserConfig.getInstance(currentAccount).getClientUserId()) {
              return true;
-@@ -9059,7 +9059,7 @@ public class MessageObject {
+@@ -9234,7 +9234,7 @@ public class MessageObject {
              return;
          }
          boolean hasUrls = applyEntities();
@@ -39,7 +39,7 @@ index 9a19b0ce7a..01236fdc6d 100644
          if (!noforwards) {
              final long dialogId = getDialogId();
              noforwards = MessagesController.getInstance(currentAccount).isPeerNoForwards(dialogId);
-@@ -9562,7 +9562,7 @@ public class MessageObject {
+@@ -9737,7 +9737,7 @@ public class MessageObject {
          public TextLayoutBlocks(MessageObject messageObject, @NonNull CharSequence text, TextPaint textPaint, int width) {
              this.text = text;
              textWidth = 0;
@@ -48,7 +48,7 @@ index 9a19b0ce7a..01236fdc6d 100644
              if (messageObject != null && !noforwards) {
                  final long dialogId = messageObject.getDialogId();
                  noforwards = MessagesController.getInstance(messageObject.currentAccount).isPeerNoForwards(dialogId);
-@@ -12040,7 +12040,7 @@ public class MessageObject {
+@@ -12268,7 +12268,7 @@ public class MessageObject {
      public boolean canForwardMessage() {
          if (isQuickReply()) return false;
          if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
@@ -58,30 +58,30 @@ index 9a19b0ce7a..01236fdc6d 100644
  
      public boolean canEditMedia() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index cd992fc957..f84887936d 100644
+index 8d7ef4db63..e82f6ae7a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4637,6 +4637,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4667,6 +4667,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
-     public boolean isChatNoForwards(TLRPC.Chat chat) {
+     public boolean isChatNoForwards(TLGen_Chat chat) {
 +        if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue()) return false;
          if (chat == null) {
              return false;
          }
-@@ -4662,6 +4663,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4692,6 +4693,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
-     public boolean isUserNoForwards(TLRPC.UserFull userFull) {
+     public boolean isUserNoForwards(TLGen_UserFull userFull) {
 +        if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue()) return false;
          if (userFull == null) {
              return false;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 46cc6415d6..40ad968ff2 100644
+index 1a602f2378..596e2f32cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2080,6 +2080,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2079,6 +2079,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (document == null) {
              return;
          }
@@ -93,7 +93,7 @@ index 46cc6415d6..40ad968ff2 100644
          if (DialogObject.isEncryptedDialog(peer)) {
              int encryptedId = DialogObject.getEncryptedChatId(peer);
              TLRPC.EncryptedChat encryptedChat = getMessagesController().getEncryptedChat(encryptedId);
-@@ -2272,11 +2277,22 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2271,11 +2276,22 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  currentPayStars = DialogObject.getMessagesStarsPrice(getMessagesController().isUserContactBlocked(peer));
              }
              if (currentPayStars != payStars) {
@@ -115,13 +115,13 @@ index 46cc6415d6..40ad968ff2 100644
 +                }
 +            }
              if (DialogObject.isUserDialog(peer)) {
-                 TLRPC.User sendToUser = getMessagesController().getUser(peer);
+                 TLGen_User sendToUser = getMessagesController().getUser(peer);
                  if (sendToUser == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 518c4b2a2c..0922a16051 100644
+index 010cd1f38e..5eb9937bcd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6479,7 +6479,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7107,7 +7107,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  drawSideButton = checkNeedDrawShareButton(messageObject) ? 2 : 0;
              } else if (messageObject.searchType == ChatActivity.SEARCH_MY_MESSAGES) {
                  drawSideButton = 0;
@@ -131,10 +131,10 @@ index 518c4b2a2c..0922a16051 100644
                  if (isPinnedChat && !isRepliesChat && !messageObject.isSponsored()) {
                      if (currentMessagesGroup != null && currentPosition != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-index c0a772ab3d..0147883eec 100644
+index aa919e3872..9522576081 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -859,7 +859,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -876,7 +876,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          final FeedPostTextView postText = (FeedPostTextView) body;
          postText.setAccentColor(nameColor);
          postText.setPostText(hasBody ? withLineSpacing(new SpannableStringBuilder(bodyEmoji), body.getPaint(), dp(1)) : null,
@@ -144,10 +144,10 @@ index c0a772ab3d..0147883eec 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 560fad8bc9..b50c491b6d 100644
+index 29c244c305..b347388b51 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3575,7 +3575,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3577,7 +3577,7 @@ public class ChatActivity extends BaseFragment implements
              if (chatActivity != null && chatActivity.getDialogId() == UserObject.VERIFY) {
                  return false;
              }
@@ -156,7 +156,7 @@ index 560fad8bc9..b50c491b6d 100644
                  chatActivity != null && chatActivity.isPeerNoForwards() ||
                  selectedView != null && selectedView.getMessageObject() != null && selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards
              );
-@@ -3600,7 +3600,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3602,7 +3602,7 @@ public class ChatActivity extends BaseFragment implements
              }
              return chatActivity == null || !(
                  !DialogObject.isEncryptedDialog(chatActivity.getDialogId()) && chatActivity.isPeerNoForwards() ||
@@ -165,7 +165,7 @@ index 560fad8bc9..b50c491b6d 100644
              );
          }
  
-@@ -11112,7 +11112,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11194,7 +11194,7 @@ public class ChatActivity extends BaseFragment implements
          }
          ChatActionsHelper.addActionModeItems(this, actionMode, edit);
          actionMode.setItemVisibility(edit, canEditMessagesCount == 1 && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() == 1 ? View.VISIBLE : View.GONE);
@@ -174,7 +174,7 @@ index 560fad8bc9..b50c491b6d 100644
          actionMode.setItemVisibility(star, selectedMessagesCanStarIds[0].size() + selectedMessagesCanStarIds[1].size() != 0 ? View.VISIBLE : View.GONE);
          actionMode.setItemVisibility(delete, cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
          actionMode.setItemVisibility(tag_message, getUserConfig().isPremium() ? View.VISIBLE : View.GONE);
-@@ -12990,10 +12990,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -13090,10 +13090,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean canSaveSelectedMessage(MessageObject messageObject) {
@@ -187,7 +187,7 @@ index 560fad8bc9..b50c491b6d 100644
          try {
              for (int i = 0; i < selectedMessagesIds.length; ++i) {
                  for (int j = 0; j < selectedMessagesIds[i].size(); ++j) {
-@@ -14297,7 +14298,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -14401,7 +14402,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void showTextSelectionHint(MessageObject messageObject) {
@@ -196,7 +196,7 @@ index 560fad8bc9..b50c491b6d 100644
              return;
          }
          CharSequence text;
-@@ -20725,7 +20726,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21075,7 +21076,7 @@ public class ChatActivity extends BaseFragment implements
                  int copyVisible = View.GONE, starVisible = View.GONE, newCopyVisible = View.GONE, newStarVisible = View.GONE;
                  if (copyItem != null) {
                      copyVisible = copyItem.getVisibility();
@@ -205,7 +205,7 @@ index 560fad8bc9..b50c491b6d 100644
                      newCopyVisible = copyItem.getVisibility();
                  }
                  if (starItem != null) {
-@@ -20817,7 +20818,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21167,7 +21168,7 @@ public class ChatActivity extends BaseFragment implements
                                  MessageObject msg = selectedMessagesIds[a].valueAt(i);
                                  if (msg == null) continue;
                                  if (msg.isVoiceOnce() || msg.isRoundOnce()) continue;
@@ -214,16 +214,16 @@ index 560fad8bc9..b50c491b6d 100644
                                  if (msg.isVoice() || msg.isRoundVideo())
                                      show = true;
                              }
-@@ -32823,7 +32824,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33230,7 +33231,7 @@ public class ChatActivity extends BaseFragment implements
              allowPin = false;
          }
-         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
+         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLGen_MessageAction_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
 -        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
 +        boolean noforwards = isPeerNoForwards() || desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(message.messageOwner) || getDialogId() == UserObject.VERIFY;
          boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
          boolean allowUnpin = message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
          boolean allowEdit = message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
-@@ -34089,7 +34090,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34487,7 +34488,7 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
  
@@ -232,7 +232,7 @@ index 560fad8bc9..b50c491b6d 100644
                  scrimPopupContainerLayout.addView(popupLayout, LayoutHelper.createLinearRelatively(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT, isReactionsAvailable ? 16 : 0, 0, isReactionsAvailable ? 36 : 0, 0));
                  if (InuConfig.REACTION_BAR_BELOW.getValue() && isReactionsAvailable && reactionsLayout != null && reactionsLayout.getParent() == null && reactionsLayout.getLayoutParams() != null) {
                      scrimPopupContainerLayout.addView(reactionsLayout);
-@@ -34119,6 +34120,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34517,6 +34518,7 @@ public class ChatActivity extends BaseFragment implements
                      } else {
                          tv.setText(LocaleController.getString(R.string.ForwardsRestrictedInfoBot));
                      }
@@ -240,7 +240,7 @@ index 560fad8bc9..b50c491b6d 100644
                      tv.setMaxWidth(popupLayout.getMeasuredWidth() - AndroidUtilities.dp(38));
  
                      Drawable shadowDrawable2 = ContextCompat.getDrawable(contentView.getContext(), R.drawable.popup_fixed_alert4).mutate();
-@@ -35531,7 +35533,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35934,7 +35936,7 @@ public class ChatActivity extends BaseFragment implements
              }
              case OPTION_REPLY: {
                  if (selectedObject != null && currentChat != null && (!ChatHelper.isEffectivelyInChat(currentChat) && !ChatObject.isMonoForum(currentChat) && !isThreadChat() || ChatObject.isChannel(currentChat) && !ChatObject.canPost(currentChat) && !currentChat.megagroup || !ChatObject.canSendMessages(currentChat))) {
@@ -249,7 +249,7 @@ index 560fad8bc9..b50c491b6d 100644
                          return;
                      }
                      MessageObject messageObject = selectedObject;
-@@ -38160,7 +38162,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38605,7 +38607,7 @@ public class ChatActivity extends BaseFragment implements
                      builder.setTitleMultipleLines(true);
                  }
                  final int finalTimestamp = timestamp;
@@ -258,7 +258,7 @@ index 560fad8bc9..b50c491b6d 100644
                  builder.setItems(noforwards ? new CharSequence[] {LocaleController.getString(R.string.Open)} : new CharSequence[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy)}, (dialog, which) -> {
                      if (which == 0) {
                          if (str.startsWith("video?")) {
-@@ -38537,7 +38539,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38982,7 +38984,7 @@ public class ChatActivity extends BaseFragment implements
          if (url == null || getParentActivity() == null) {
              return;
          }
@@ -267,7 +267,7 @@ index 560fad8bc9..b50c491b6d 100644
          if (url instanceof URLSpanMono) {
              if (!noforwards || getDialogId() == UserObject.VERIFY) {
                  ((URLSpanMono) url).copyToClipboard();
-@@ -41533,7 +41535,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41984,7 +41986,7 @@ public class ChatActivity extends BaseFragment implements
                  && messageObject.messageOwner != null
                  && chatMode != MODE_SCHEDULED
                  && !isPeerNoForwards()
@@ -276,20 +276,20 @@ index 560fad8bc9..b50c491b6d 100644
                  && messageObject.type != MessageObject.TYPE_PAID_MEDIA;
          }
  
-@@ -47540,7 +47542,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48027,7 +48029,7 @@ public class ChatActivity extends BaseFragment implements
              allowPin = false;
          }
-         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
+         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLGen_MessageAction_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
 -        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
 +        boolean noforwards = isPeerNoForwards() || desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(message.messageOwner) || getDialogId() == UserObject.VERIFY;
          boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
          boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
          boolean allowEdit = !isEphemeral && message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 3f6ca610d2..beb96d4b15 100644
+index e3cdbc3e96..5e7347adce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -2276,7 +2276,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2277,7 +2277,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              final boolean noforwards = (
                  dialogId < 0 && MessagesController.getInstance(currentAccount).isPeerNoForwards(dialogId) ||
                  MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) ||
@@ -299,10 +299,10 @@ index 3f6ca610d2..beb96d4b15 100644
              if (noforwards != this.noforwards) {
                  this.noforwards = noforwards;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RoundVideoPip.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RoundVideoPip.java
-index 0ac3e38218..b29536de4f 100644
+index 0f60c83407..814937201f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RoundVideoPip.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RoundVideoPip.java
-@@ -82,7 +82,7 @@ public final class RoundVideoPip implements PipContent {
+@@ -121,7 +121,7 @@ public final class RoundVideoPip implements PipContent {
          if (message == null) {
              return false;
          }
@@ -312,16 +312,16 @@ index 0ac3e38218..b29536de4f 100644
          }
          final long dialogId = message.getDialogId();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchDownloadsContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchDownloadsContainer.java
-index 0af48315f8..70831096e1 100644
+index 408d9b6deb..d53ccf270d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchDownloadsContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SearchDownloadsContainer.java
-@@ -145,13 +145,13 @@ public class SearchDownloadsContainer extends FrameLayout implements Notificatio
+@@ -147,13 +147,13 @@ public class SearchDownloadsContainer extends FrameLayout implements Notificatio
                      }
                      boolean openInPhotoViewer = message.canPreviewDocument();
                      if (!openInPhotoViewer) {
 -                        boolean noforwards = message.messageOwner != null && message.messageOwner.noforwards;
 +                        boolean noforwards = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(message.messageOwner);
-                         TLRPC.Chat chatTo = messageObject.messageOwner.peer_id.channel_id != 0 ? MessagesController.getInstance(UserConfig.selectedAccount).getChat(messageObject.messageOwner.peer_id.channel_id) : null;
+                         TLGen_Chat chatTo = messageObject.messageOwner.peer_id.channel_id != 0 ? MessagesController.getInstance(UserConfig.selectedAccount).getChat(messageObject.messageOwner.peer_id.channel_id) : null;
                          if (chatTo == null) {
                              chatTo = messageObject.messageOwner.peer_id.chat_id != 0 ? MessagesController.getInstance(UserConfig.selectedAccount).getChat(messageObject.messageOwner.peer_id.chat_id) : null;
                          }
@@ -332,10 +332,10 @@ index 0af48315f8..70831096e1 100644
                          openInPhotoViewer = openInPhotoViewer || noforwards;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 2e47114257..5d9db80cbf 100644
+index e99a036fb7..f5368471c9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -3757,7 +3757,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -3532,7 +3532,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              for (Integer id1 : ids) {
                  if (id1 > 0) {
                      MessageObject msg = selectedFiles[a].get(id1);
@@ -345,7 +345,7 @@ index 2e47114257..5d9db80cbf 100644
                          break;
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsLinks.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsLinks.java
-index c9e6d5156e..8d37b7dfb3 100644
+index 393174b536..ced3028635 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsLinks.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsLinks.java
 @@ -181,7 +181,7 @@ public class NewsLinks {
@@ -358,10 +358,10 @@ index c9e6d5156e..8d37b7dfb3 100644
          }
          span.copyToClipboard();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 32f9f0907c..5abc41e696 100644
+index 832fdd69fa..e3be620628 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4713,8 +4713,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4726,8 +4726,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (f == null || !f.exists()) {
                      f = FileLoader.getInstance(currentAccount).getPathToAttach(getFileLocation(currentFileLocationVideo), getFileLocationExt(currentFileLocationVideo), false);
                  }
@@ -372,7 +372,7 @@ index 32f9f0907c..5abc41e696 100644
              }
              if (f != null && !f.exists()) {
                  f = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), f.getName());
-@@ -14379,7 +14381,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14399,7 +14401,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          animatorPollAttachButtonsVisibility.setValue(sendPhotoTypeIsPollMediaEdit, false);
  
@@ -380,8 +380,8 @@ index 32f9f0907c..5abc41e696 100644
 +        final boolean noforwards = messageObject != null && (MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) || (messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner)) || messageObject.hasRevealedExtendedMedia());
          if (messageObject != null && messages == null) {
              if (messageObject.messageOwner != null && MessageObject.getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(messageObject.messageOwner).webpage != null) {
-                 TLRPC.WebPage webPage = MessageObject.getMedia(messageObject.messageOwner).webpage;
-@@ -14832,7 +14834,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 TLGen_WebPage webPage = MessageObject.getMedia(messageObject.messageOwner).webpage;
+@@ -14865,7 +14867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              desu.inugram.helpers.media.PhotoViewerHelper.setFooter(menuItem, newMessageObject);
  
              boolean isInvoice = newMessageObject.isInvoice();
@@ -390,7 +390,7 @@ index 32f9f0907c..5abc41e696 100644
              if ((isVideo || desu.inugram.helpers.media.PhotoViewerHelper.gifAsVideo(newMessageObject)) && !isLivePhoto) {
                  bottomLayout.setVisibility(View.VISIBLE);
                  bottomLayout.setTag(1);
-@@ -15960,7 +15962,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15996,7 +15998,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return;
              }
              MessageObject newMessageObject = imagesArr.get(currentIndex);
@@ -399,7 +399,7 @@ index 32f9f0907c..5abc41e696 100644
              sameImage = (init || force) && currentMessageObject != null && currentMessageObject.getId() == newMessageObject.getId();
              if (sameImage) {
                  newMessageObject.putInDownloadsStore = currentMessageObject.putInDownloadsStore;
-@@ -17753,7 +17755,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17789,7 +17791,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              if (chatActivity != null && chatActivity.getCurrentEncryptedChat() != null ||
                  avatarsDialogId != 0 && MessagesController.getInstance(currentAccount).isPeerNoForwards(avatarsDialogId) ||
                  messageObject != null && (MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) ||
@@ -408,7 +408,7 @@ index 32f9f0907c..5abc41e696 100644
                  isPageBlocksNoForwards(pageBlocksAdapter)
              ) {
                  windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
-@@ -19855,7 +19857,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19891,7 +19893,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          final Object parent = adapter.getParentObject();
          if (parent instanceof MessageObject && ((MessageObject) parent).messageOwner != null) {
              final MessageObject messageObject = (MessageObject) parent;
@@ -420,10 +420,10 @@ index 32f9f0907c..5abc41e696 100644
          return false;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 8d47606eff..63142d3701 100644
+index e7b652932a..42535f5fc2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -15362,7 +15362,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15105,7 +15105,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      } else {
                          setLoadingSpan(null);
                          String urlFinal = getMessagesController().linkPrefix + "/" + usernameRaw;
