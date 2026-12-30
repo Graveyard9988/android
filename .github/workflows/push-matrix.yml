@@ -1,0 +1,86 @@
+name: Push registration APK pairs
+on:
+  push:
+    branches: [ci/push-registration-matrix]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pr: 276, rev: 'afce1baab391d139b4868dcc8da442215395208f'}
+          - {pr: 279, rev: '10ba95e9b708cc07a4e9f1e7195732df3d66db09'}
+          - {pr: 280, rev: '29a224f1600e84ab82f001e5a2ef66b0d821917c'}
+          - {pr: 281, rev: '69b30f156898a396effd92d3b294dadbe7918550'}
+          - {pr: 282, rev: '008183e0dcf65c41700d99fb3074ec03208b7391'}
+          - {pr: 283, rev: '2b21adca384648101c5c75a5b68eeedd6d436970'}
+          - {pr: 285, rev: 'c2b00479a6f8bbe2b8a973da4e21e446dca21ec8'}
+          - {pr: 286, rev: 'b63002e312d802086d5f55b256516df1ee7ff0a8'}
+          - {pr: 287, rev: '6c0259cf462f90f8f503694fbc38944a476a52e8'}
+          - {pr: 288, rev: '20217620adc959eb3b5018cf70f900e42dd8f13e'}
+          - {pr: 289, rev: 'dfc81538f0b869c7ab31f4f3f896ac983b5a4e2e'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: entinyGram/engine
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            tools/entiny/target
+            engine/target
+          key: sender-tools-${{ hashFiles('tools/entiny/Cargo.lock','engine/Cargo.lock') }}
+          save-always: true
+      - run: |
+          git config --global user.name ci
+          git config --global user.email ci@localhost
+          git merge --no-ff --no-commit ${{ matrix.rev }}
+          df -h .
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk/28.* /usr/local/lib/android/sdk/ndk/29.*
+          sudo apt-get update -qq
+          sudo apt-get install -y ccache
+          git config --global http.version HTTP/1.1
+          cargo entiny setup --ci
+      - run: cargo entiny prepare-host --apply --fetch
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platforms;android-36 build-tools;36.0.0 cmake;3.31.6 ndk;27.2.12479018
+      - name: Test build configuration
+        run: |
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8' >> ~/.gradle/gradle.properties
+          echo 'org.gradle.workers.max=3' >> ~/.gradle/gradle.properties
+          cd worktree
+          echo '{"project_info":{"project_number":"123456789012","project_id":"push-emulator"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"dummy-emulator-key"}]}],"configuration_version":"1"}' > TMessagesProj/google-services.json
+          cp TMessagesProj/google-services.json TMessagesProj_App/google-services.json
+          cd TMessagesProj/jni/gram-wallet
+          rustup target add aarch64-linux-android
+      - name: Build complete external engine APK
+        working-directory: worktree
+        env:
+          INU_BUILD: '2026123000'
+          INU_BUILD_TYPE: beta
+          ABI_FILTERS: arm64-v8a
+        run: |
+          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease -Pinu.external.engines=true -Pinu.engine.hostBuild="$GITHUB_SHA" -Pinu.engine.publicKey="$(cat ../src/engine/public-key.spki)"
+          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: push-apk-${{ matrix.pr }}
+          path: worktree/TMessagesProj_App/build/outputs/apk/release/app.apk
+          retention-days: 1
