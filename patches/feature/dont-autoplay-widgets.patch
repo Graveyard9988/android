@@ -73,7 +73,7 @@ index c62fc2125a..e7e250c146 100644
          if (WidgetMedia.isPreview(embed.url)) return false;
          event.offsetLocation(bleedLeft, 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/WidgetInlinePreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/WidgetInlinePreview.java
-index 5613489787..d8c1d1d217 100644
+index f6bc52c089..296940eb03 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/WidgetInlinePreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/WidgetInlinePreview.java
 @@ -28,6 +28,7 @@ public final class WidgetInlinePreview implements WidgetSandboxPlayer.Host {
@@ -115,7 +115,7 @@ index 5613489787..d8c1d1d217 100644
          canvas.restore();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
-index 20b46e87fc..9a0a503d90 100644
+index 3e3ece8c64..a3fa0e61a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/twidget/WidgetMedia.java
 @@ -350,7 +350,7 @@ public final class WidgetMedia {

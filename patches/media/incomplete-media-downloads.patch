@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 551b2a8349..bc8310be3f 100644
+index 2a60a45296..5f057eb7b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -216,6 +216,7 @@ public class FileLoadOperation {
-     protected TLRPC.InputFileLocation location;
-     private TLRPC.InputWebFileLocation webLocation;
+@@ -221,6 +221,7 @@ public class FileLoadOperation {
+     protected TLGen_InputFileLocation location;
+     private TLGen_InputWebFileLocation webLocation;
      private WebFile webFile;
 +    private final boolean inu_strictDownloads = desu.inugram.InuConfig.STRICT_DOWNLOADS.getValue();
      private volatile int state = stateIdle;
      private volatile boolean paused;
      private long downloadedBytes;
-@@ -1612,6 +1613,11 @@ public class FileLoadOperation {
+@@ -1592,6 +1593,11 @@ public class FileLoadOperation {
          if (state != stateDownloading && state != stateCancelling) {
              return;
          }
@@ -22,7 +22,7 @@ index 551b2a8349..bc8310be3f 100644
          state = stateFinished;
          notifyStreamListeners();
          cleanup();
-@@ -2015,7 +2021,15 @@ public class FileLoadOperation {
+@@ -2106,7 +2112,15 @@ public class FileLoadOperation {
                          }
                      }
                      FileChannel channel = fileOutputStream.getChannel();
@@ -39,7 +39,7 @@ index 551b2a8349..bc8310be3f 100644
                      channel.force(false);
                      addPart(notLoadedBytesRanges, requestInfo.offset, requestInfo.offset + currentBytesSize, true);
                      if (BuildVars.LOGS_ENABLED && FULL_LOGS) {
-@@ -2548,6 +2562,12 @@ public class FileLoadOperation {
+@@ -2574,6 +2588,12 @@ public class FileLoadOperation {
                      FileLog.e("received chunk but definitely cancelled offset=" + requestInfo.offset + " size=" + requestInfo.chunkSize + " token=" + requestInfo.requestToken);
                      return;
                  }

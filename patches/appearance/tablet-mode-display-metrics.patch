@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index a93caafb28..d8d3834490 100644
+index 2835724b7a..c79b0a158d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -321,6 +321,7 @@ public class AndroidUtilities {
+@@ -322,6 +322,7 @@ public class AndroidUtilities {
      private static Vibrator vibrator;
  
      private static Boolean isTablet = null, wasTablet = null, isSmallScreen = null;
@@ -10,7 +10,7 @@ index a93caafb28..d8d3834490 100644
      private static int adjustOwnerClassGuid = 0;
      private static int altFocusableClassGuid = 0;
  
-@@ -3097,7 +3098,20 @@ public class AndroidUtilities {
+@@ -3101,7 +3102,20 @@ public class AndroidUtilities {
          return ch == '-' || ch == '~';
      }
  

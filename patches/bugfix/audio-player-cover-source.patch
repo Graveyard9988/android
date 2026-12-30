@@ -60,10 +60,10 @@ index ca4c994cc4..ef20962c26 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 849c4f80b6..9519a2f89d 100644
+index 2221c60cfd..fe0ee7e80a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -2422,8 +2422,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2423,8 +2423,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              TLRPC.Document document = messageObject.getDocument();
              currentFile = FileLoader.getAttachFileName(document);
              currentAudioFinishedLoading = false;

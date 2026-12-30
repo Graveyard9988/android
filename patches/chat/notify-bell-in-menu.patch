@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index da5d2cb90e..b63108c217 100644
+index f3426c72d3..b148d14bff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -756,6 +756,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -767,6 +767,12 @@ public class ChatActivityEnterView extends FrameLayout implements
      protected View topView;
      private BotKeyboardView botKeyboardView;
      private ImageView notifyButton;
@@ -15,7 +15,7 @@ index da5d2cb90e..b63108c217 100644
      @Nullable
      private ImageView scheduledButton;
      @Nullable
-@@ -4198,7 +4204,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4494,7 +4500,12 @@ public class ChatActivityEnterView extends FrameLayout implements
              attachLayout.setTranslationX(VoiceRecorderHelper.attachTranslationXOffset());
  
              if (chatMode != ChatActivity.MODE_WELCOME_MESSAGES) {
@@ -26,6 +26,6 @@ index da5d2cb90e..b63108c217 100644
 +                        super.setVisibility(desu.inugram.helpers.chat.ChatActionsHelper.hideNotifyBell() ? GONE : visibility);
 +                    }
 +                };
-                 notifySilentDrawable = new CrossOutDrawable(context, R.drawable.input_notify_on, Theme.key_glass_defaultIcon);
+                 notifySilentDrawable = new CrossOutDrawable(context, R.drawable.input_notify_on, -1);
                  notifyButton.setImageDrawable(notifySilentDrawable);
                  notifySilentDrawable.setCrossOut(silent, false);

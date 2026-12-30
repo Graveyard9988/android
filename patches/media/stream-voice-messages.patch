@@ -16,10 +16,10 @@ index 1cac1df466..ac4ab7494f 100644
          currentOffset = dataSpec.position;
          requestedLength = dataSpec.length;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 73736d4d5d..41674941bc 100644
+index 0e763e8414..7a3b3cd050 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3817,7 +3817,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3712,7 +3712,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
          }
          final File cacheFile = resolvedFile;
@@ -29,10 +29,10 @@ index 73736d4d5d..41674941bc 100644
              FileLoader.getInstance(messageObject.currentAccount).loadFile(messageObject.getDocument(), messageObject, FileLoader.PRIORITY_LOW, messageObject.shouldEncryptPhotoOrVideo() ? 2 : 0);
              downloadingCurrentMessage = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index a12652dc9d..20d094c244 100644
+index 603a02ebef..f4829a3c55 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -10554,6 +10554,12 @@ public class MessageObject {
+@@ -10706,6 +10706,12 @@ public class MessageObject {
          return getDialogId(messageOwner);
      }
  
@@ -46,10 +46,10 @@ index a12652dc9d..20d094c244 100644
          if (hasVideoQualities()) return true;
          TLRPC.Document document = getDocument();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 84fd2ab839..52f3bb6ca2 100644
+index c4d6639edc..3be2ac4d63 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -14850,7 +14850,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15671,7 +15671,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              SharedConfig.streamMedia &&
              (int) currentMessageObject.getDialogId() != 0 &&
              !currentMessageObject.isSecretMedia() && (

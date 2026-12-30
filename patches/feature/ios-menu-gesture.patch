@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 882d6f4b07..76e330bffa 100644
+index 320f98a6fa..8048db1d56 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -331,8 +331,9 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -332,8 +332,9 @@ public class ActionBarMenuItem extends FrameLayout {
              if (showMenuRunnable != null && !isInside(event, ViewConfiguration.get(getContext()).getScaledTouchSlop())) {
                  cancelShowMenuByLongPress();
              }
@@ -13,7 +13,7 @@ index 882d6f4b07..76e330bffa 100644
                      if (getParent() != null) {
                          getParent().requestDisallowInterceptTouchEvent(true);
                      }
-@@ -346,8 +347,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -347,8 +348,7 @@ public class ActionBarMenuItem extends FrameLayout {
          } else if (event.getActionMasked() == MotionEvent.ACTION_UP && (popupShown || overlayShown)) {
              cancelShowMenuByLongPress();
              if (selectedMenuView != null) {
@@ -23,7 +23,7 @@ index 882d6f4b07..76e330bffa 100644
                  final View selected = selectedMenuView;
                  final Object tag = selected.getTag();
                  selectedMenuView = null;
-@@ -384,8 +384,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -385,8 +385,7 @@ public class ActionBarMenuItem extends FrameLayout {
                  cancelShowMenuByLongPress();
              }
              if (selectedMenuView != null) {
@@ -33,7 +33,7 @@ index 882d6f4b07..76e330bffa 100644
                  selectedMenuView = null;
              }
          }
-@@ -411,7 +410,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -412,7 +411,7 @@ public class ActionBarMenuItem extends FrameLayout {
          getLocationOnScreen(location);
          final float screenX = event.getX() + location[0];
          final float screenY = event.getY() + location[1];
@@ -42,7 +42,7 @@ index 882d6f4b07..76e330bffa 100644
          for (int a = 0; a < popupLayout.getItemsCount(); a++) {
              View child = popupLayout.getItemAt(a);
              Object tag = child.getTag();
-@@ -425,20 +424,17 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -426,20 +425,17 @@ public class ActionBarMenuItem extends FrameLayout {
              final float x = screenX - location[0];
              final float y = screenY - location[1];
              child.getHitRect(rect);
@@ -75,10 +75,10 @@ index 882d6f4b07..76e330bffa 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index 7bb995bd9e..43f933b2d8 100644
+index 397595c277..20ec4f8330 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -2349,7 +2349,6 @@ public class ItemOptions {
+@@ -2350,7 +2350,6 @@ public class ItemOptions {
  
      private View.OnTouchListener hoverReleaseListener;
      private View hoveredItem;
@@ -86,7 +86,7 @@ index 7bb995bd9e..43f933b2d8 100644
  
      private void installHoverReleaseListener() {
          if (scrimView == null) return;
-@@ -2394,17 +2393,13 @@ public class ItemOptions {
+@@ -2410,17 +2409,13 @@ public class ItemOptions {
          View hit = findItemAt(layout, rawX, rawY);
          if (hit != hoveredItem) {
              if (hoveredItem != null) {
@@ -106,7 +106,7 @@ index 7bb995bd9e..43f933b2d8 100644
      }
  
      private void releaseHover(int rawX, int rawY) {
-@@ -2412,14 +2407,14 @@ public class ItemOptions {
+@@ -2428,14 +2423,14 @@ public class ItemOptions {
          if (hoveredItem != null) {
              View target = hoveredItem;
              hoveredItem = null;
@@ -124,10 +124,10 @@ index 7bb995bd9e..43f933b2d8 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index c0df64457f..2a97772f37 100644
+index 4b38255727..75999ddd1f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -402,7 +402,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -403,7 +403,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);

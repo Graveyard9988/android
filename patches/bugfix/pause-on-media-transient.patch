@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 00a2daca3b..2bab71d657 100644
+index ff600e8fd0..07b06d6ef3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3212,7 +3212,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3107,7 +3107,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              if (neededAudioFocus == 3) {
                  result = NotificationsController.audioManager.requestAudioFocus(this, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN);
              } else {

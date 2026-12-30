@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-index fca2a8c8a4..b0c38527e9 100644
+index d0cb3d4f99..8525a15a4b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -222,9 +222,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -234,9 +234,9 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
  
      /**
       * The platform never starts a MODE_STREAM AudioTrack whose buffer has not filled, so a buffer
@@ -15,7 +15,7 @@ index fca2a8c8a4..b0c38527e9 100644
       */
      private final DefaultAudioSink.AudioTrackBufferSizeProvider inu_bufferSizeProvider =
              (minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, maxAudioTrackPlaybackSpeed) -> {
-@@ -234,8 +234,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -246,8 +246,11 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                      return size;
                  }
                  final int unscaled = provider.getBufferSizeInBytes(minBufferSizeInBytes, encoding, outputMode, pcmFrameSize, sampleRate, bitrate, 1.0);

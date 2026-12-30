@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index 835319bb9e..3396f909a3 100644
+index f710157fe7..b84669c578 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -261,6 +261,33 @@ public class FileLoader extends BaseController {
+@@ -262,6 +262,33 @@ public class FileLoader extends BaseController {
          return mediaDirs.get(type);
      }
  
@@ -36,7 +36,7 @@ index 835319bb9e..3396f909a3 100644
      public static File getDirectory(int type) {
          File dir = mediaDirs.get(type);
          if (dir == null && type != FileLoader.MEDIA_DIR_CACHE) {
-@@ -778,9 +805,15 @@ public class FileLoader extends BaseController {
+@@ -787,9 +814,15 @@ public class FileLoader extends BaseController {
          f = new File(getDirectory(MEDIA_DIR_IMAGE), fileName);
          if (f.exists()) return f;
  
@@ -52,7 +52,7 @@ index 835319bb9e..3396f909a3 100644
          f = new File(getDirectory(MEDIA_DIR_FILES), fileName);
          if (f.exists()) return f;
  
-@@ -972,6 +1005,16 @@ public class FileLoader extends BaseController {
+@@ -981,6 +1014,16 @@ public class FileLoader extends BaseController {
                          }
                      }
  
@@ -69,7 +69,7 @@ index 835319bb9e..3396f909a3 100644
                      if (saveCustomPath) {
                          operation.pathSaveData = new FilePathDatabase.PathData(documentId, dcId, type);
                      }
-@@ -1456,7 +1499,8 @@ public class FileLoader extends BaseController {
+@@ -1465,7 +1508,8 @@ public class FileLoader extends BaseController {
                  return new File(path);
              }
          }
@@ -80,10 +80,10 @@ index 835319bb9e..3396f909a3 100644
  
      public FilePathDatabase getFileDatabase() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 533ae22d33..f718e7bd06 100644
+index 558ead8f99..73b3d39c34 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12409,6 +12409,9 @@ public class MessageObject {
+@@ -12637,6 +12637,9 @@ public class MessageObject {
                  if (!mediaExists) {
                      mediaExists = FilePathDatabase.fileExists(file);
                  }

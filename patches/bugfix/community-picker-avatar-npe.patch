@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 5c616f5709..1b07c9e5ae 100644
+index a518f023af..9895013f7c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -11040,7 +11040,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11045,7 +11045,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && (mask & MessagesController.UPDATE_MASK_READ_DIALOG_MESSAGE) != 0) {
                  filterTabsView.checkTabsCounter();
              }

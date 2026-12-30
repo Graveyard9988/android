@@ -30,6 +30,7 @@ mod sort_strings;
 mod splash;
 mod theme;
 mod tl_parser;
+mod tlgen_lists;
 mod translations;
 mod verify_reorg;
 

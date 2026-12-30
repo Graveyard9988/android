@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index b3fe34fb6e..7632f5e380 100644
+index 473a3ce1c8..8f3de2c7b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -6890,12 +6890,36 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6401,12 +6401,36 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          }
      }
  
@@ -13,7 +13,7 @@ index b3fe34fb6e..7632f5e380 100644
 +        int type = mediaPages[0].selectedType;
 +        if (type < TAB_PHOTOVIDEO || type > TAB_GIF) return null;
 +        SharedMediaData data = sharedMediaData[type];
-+        if (data == null || data.isFrozen || data.loadingAfterFastScroll) return null;
++        if (data == null || data.loadingAfterFastScroll) return null;
 +        int first = -1;
 +        for (int i = 0; i < data.messages.size(); i++) {
 +            MessageObject item = data.messages.get(i);
@@ -41,7 +41,7 @@ index b3fe34fb6e..7632f5e380 100644
              final int loadIndex = message.getDialogId() == dialog_id ? 0 : 1;
              if (message.getId() == 0 || selectedFiles[loadIndex].indexOfKey(message.getId()) >= 0) {
                  continue;
-@@ -6908,6 +6932,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -6419,6 +6443,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
          onActionModeSelectedUpdate(selectedFiles[0]);
          setSelectedMessagesCount(selectedFiles[0].size() + selectedFiles[1].size(), true);
          deleteItem.setVisibility(cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);

@@ -24,10 +24,10 @@ index 9aa4e1618b..e3ef4a2d5b 100644
          String path;
          if (entry.thumbPath != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d59b778052..b98d4be5c2 100644
+index 4375d4a125..312fa34753 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15224,8 +15224,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -15328,8 +15328,18 @@ public class ChatActivity extends BaseFragment implements
      public void didSelectFiles(ArrayList<String> files, String caption, ArrayList<TLRPC.MessageEntity> captionEntities, ArrayList<MessageObject> fmessages, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia, long payStars) {
          fillEditingMediaWithCaption(caption, null);
          if (checkSlowModeAlert()) {
@@ -47,7 +47,7 @@ index d59b778052..b98d4be5c2 100644
                  params.sendMessageChatArguments = getMessageChatSendParams();
                  params.invert_media = invertMedia;
                  params.payStars = payStars;
-@@ -15234,7 +15244,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -15338,7 +15348,13 @@ public class ChatActivity extends BaseFragment implements
                  SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
                  caption = null;
              }
@@ -63,10 +63,10 @@ index d59b778052..b98d4be5c2 100644
              afterMessageSend();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
-index 4a60246c63..a93a5d4a21 100644
+index 34dee4a395..c227f0782c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
-@@ -147,6 +147,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -148,6 +148,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
      private HashMap<String, ListItem> selectedFiles = new HashMap<>();
      public ArrayList<String> selectedFilesOrder = new ArrayList<>();
      private HashMap<FilteredSearchView.MessageHashId, MessageObject> selectedMessages = new HashMap<>();
@@ -74,7 +74,7 @@ index 4a60246c63..a93a5d4a21 100644
      private boolean scrolling;
      private int maxSelectedFiles = -1;
      private boolean canSelectOnlyImageFiles;
-@@ -426,6 +427,11 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -427,6 +428,11 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
          });
  
          listView.setOnItemClickListener((view, position) -> {
@@ -86,7 +86,7 @@ index 4a60246c63..a93a5d4a21 100644
              Object object;
              if (listView.getAdapter() == listAdapter) {
                  object = listAdapter.getItem(position);
-@@ -486,6 +492,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -487,6 +493,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                          fragment.setMaxSelectedPhotos(maxSelectedFiles, false);
                          parentAlert.presentFragment(fragment);
                          parentAlert.dismiss(true);
@@ -95,7 +95,7 @@ index 4a60246c63..a93a5d4a21 100644
                      } else if (item.icon == R.drawable.files_music) {
                          if (delegate != null) {
                              delegate.startMusicSelectActivity();
-@@ -533,6 +541,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -534,6 +542,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
          });
  
          listView.setOnItemLongClickListener((view, position) -> {
@@ -105,7 +105,7 @@ index 4a60246c63..a93a5d4a21 100644
              Object object;
              if (listView.getAdapter() == listAdapter) {
                  object = listAdapter.getItem(position);
-@@ -812,14 +823,16 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -813,14 +824,16 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
              fmessages.add(selectedMessages.get(hashId));
          }
          final ArrayList<String> files = new ArrayList<>(selectedFilesOrder);
@@ -124,7 +124,7 @@ index 4a60246c63..a93a5d4a21 100644
              parentAlert.dismiss(true);
          });
      }
-@@ -1122,6 +1135,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -1123,6 +1136,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
          searchAdapter.currentSearchFilters.clear();
          selectedFilesOrder.clear();
          listAdapter.history.clear();
@@ -132,7 +132,7 @@ index 4a60246c63..a93a5d4a21 100644
          listRoots();
          updateSearchButton();
          updateEmptyView();
-@@ -1160,6 +1174,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -1161,6 +1175,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
          boolean visible;
          if (listView.getAdapter() == searchAdapter) {
              visible = searchAdapter.searchResult.isEmpty() && searchAdapter.sections.isEmpty();
@@ -141,7 +141,7 @@ index 4a60246c63..a93a5d4a21 100644
          } else {
              visible = listAdapter.getItemCount() == 1;
          }
-@@ -1186,7 +1202,39 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -1187,7 +1203,39 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
          return top;
      }
  
@@ -181,7 +181,7 @@ index 4a60246c63..a93a5d4a21 100644
          if (listAdapter.history.size() > 0) {
              prepareAnimation();
              HistoryEntry he = listAdapter.history.remove(listAdapter.history.size() - 1);
-@@ -1443,6 +1491,14 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+@@ -1444,6 +1492,14 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
              fs.file = null;
              listAdapter.items.add(fs);
          }

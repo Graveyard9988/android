@@ -16,7 +16,7 @@ index 9db930039c..21b9e60c13 100644
 +**/.cxx/
 +.local_build_number
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
-index 665a1cd873..05a097628c 100644
+index 70c45aa32c..db13311584 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
 @@ -52,7 +52,7 @@ dependencies {
@@ -29,7 +29,7 @@ index 665a1cd873..05a097628c 100644
      implementation 'androidx.exifinterface:exifinterface:1.3.6'
      implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
 @@ -67,12 +67,11 @@ dependencies {
-     implementation 'com.google.zxing:core:3.5.4'
+     implementation 'com.google.zxing:core:3.6.0'
      implementation 'com.neovisionaries:nv-websocket-client:2.14'
  
 -    implementation 'androidx.car.app:app:1.4.0'
@@ -83,7 +83,7 @@ index 665a1cd873..05a097628c 100644
      implementation "io.noties.markwon:html:4.6.2"
      implementation "io.noties.markwon:inline-parser:4.6.2"
      implementation("io.noties.markwon:ext-latex:4.6.2") {
-@@ -119,15 +130,12 @@ dependencies {
+@@ -121,15 +132,12 @@ dependencies {
      api project(':TMessagesProj_Modules:webrtc')
  
      // inu
@@ -101,7 +101,7 @@ index 665a1cd873..05a097628c 100644
  }
  
  def inuSourceDir = file('src/inu/kotlin')
-@@ -195,12 +203,10 @@ android {
+@@ -197,12 +205,10 @@ android {
      ndkVersion "27.2.12479018"
  
      sourceSets.main.jniLibs.srcDirs = ['./jni/']
@@ -116,7 +116,7 @@ index 665a1cd873..05a097628c 100644
      // end inu
  
      externalNativeBuild {
-@@ -216,6 +222,7 @@ android {
+@@ -218,6 +224,7 @@ android {
          buildConfig true
      }
  
@@ -124,7 +124,7 @@ index 665a1cd873..05a097628c 100644
      lint {
          disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
      }
-@@ -232,7 +239,12 @@ android {
+@@ -234,7 +241,12 @@ android {
          minSdk 23
  
          ndk {
@@ -138,7 +138,7 @@ index 665a1cd873..05a097628c 100644
          }
  
          externalNativeBuild {
-@@ -252,6 +264,7 @@ android {
+@@ -254,6 +266,7 @@ android {
              jniDebuggable true
              shrinkResources false
              multiDexEnabled true
@@ -146,7 +146,7 @@ index 665a1cd873..05a097628c 100644
              ndk.debugSymbolLevel = 'FULL'
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
-@@ -264,9 +277,15 @@ android {
+@@ -266,9 +279,15 @@ android {
  
          release {
              jniDebuggable false
@@ -163,7 +163,7 @@ index 665a1cd873..05a097628c 100644
              buildConfigField "String", "BUILD_VERSION_STRING", "\"" + rootProject.ext.verName + "\""
              buildConfigField "String", "BUILD_DATE", "\"" + rootProject.ext.buildDate + "\""
              buildConfigField "String", "INU_BUILD_TYPE", "\"" + (System.getenv('INU_BUILD_TYPE') ?: 'debug') + "\""
-@@ -277,6 +296,10 @@ android {
+@@ -279,6 +298,10 @@ android {
          }
      }
  
@@ -190,7 +190,7 @@ index ca896b2107..38177d5a03 100755
  # Produce final static-library objects directly. Avoid post-build strip/objcopy,
  # which can invalidate SHT_LLVM_ADDRSIG used by LLD --icf=safe.
 diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
-index 4b1113f632..00a3e16907 100644
+index b76cc40165..a50b0858cc 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
 @@ -1,4 +1,4 @@
@@ -219,7 +219,7 @@ index 4b1113f632..00a3e16907 100644
  -keep class org.telegram.messenger.time.* { *; }
  -keep class org.telegram.messenger.video.* { *; }
  -keep class org.telegram.messenger.voip.* { *; }
-@@ -102,9 +106,19 @@
+@@ -106,9 +110,19 @@
  -dontwarn javax.naming.**
  -dontwarn org.bouncycastle.cert.**
  -dontwarn org.bouncycastle.openssl.**
@@ -240,10 +240,10 @@ index 4b1113f632..00a3e16907 100644
  -dontoptimize
  # /inu
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 7876890a61..270eaca6cc 100644
+index a077bf0676..bc5e451303 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -673,12 +673,6 @@
+@@ -674,12 +674,6 @@
              </intent-filter>
          </receiver>
  
@@ -257,10 +257,10 @@ index 7876890a61..270eaca6cc 100644
  
          <service
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index c7f5a00397..e6f1f66ed4 100644
+index 7086a62367..d8a98e620c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -94,9 +94,6 @@ import androidx.core.view.ViewCompat;
+@@ -97,9 +97,6 @@ import androidx.core.view.ViewCompat;
  
  import com.google.android.gms.common.api.Status;
  import com.google.common.primitives.Longs;
@@ -270,7 +270,7 @@ index c7f5a00397..e6f1f66ed4 100644
  
  import org.telegram.PhoneFormat.PhoneFormat;
  import org.telegram.messenger.AccountInstance;
-@@ -1992,15 +1989,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -2098,15 +2095,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
                      final LinkManager linkManager = new LinkManager(this, intentAccount[0], progress, openedTelegram);
                      if (linkManager.handle(data)) {
@@ -286,7 +286,7 @@ index c7f5a00397..e6f1f66ed4 100644
                          return true;
                      }
  
-@@ -2924,15 +2912,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -3044,15 +3032,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                  }
                              }
                          }
@@ -303,7 +303,7 @@ index c7f5a00397..e6f1f66ed4 100644
                              if (phone != null || phoneHash != null) {
                                  AlertDialog cancelDeleteProgressDialog = new AlertDialog(LaunchActivity.this, AlertDialog.ALERT_TYPE_SPINNER);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
-index 3a653bc898..1e7fbc0afa 100644
+index 4262902b7a..70ad82b006 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PaymentFormActivity.java
 @@ -82,12 +82,14 @@ import com.google.android.gms.wallet.PaymentDataRequest;
@@ -322,7 +322,7 @@ index 3a653bc898..1e7fbc0afa 100644
  
  import org.json.JSONArray;
  import org.json.JSONException;
-@@ -2982,7 +2984,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -2983,7 +2985,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                              put("parameters", new JSONObject() {{
                                  put("gateway", "stripe");
                                  put("stripe:publishableKey", providerApiKey);
@@ -331,7 +331,7 @@ index 3a653bc898..1e7fbc0afa 100644
                              }});
                          }
                      }});
-@@ -3417,7 +3419,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3418,7 +3420,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                                  cardName = "Android Pay";
                              }
                          } else {
@@ -340,7 +340,7 @@ index 3a653bc898..1e7fbc0afa 100644
                              paymentJson = String.format(Locale.US, "{\"type\":\"%1$s\", \"id\":\"%2$s\"}", t.getType(), t.getId());
                              Card card = t.getCard();
                              cardName = card.getBrand() + " *" + card.getLast4();
-@@ -3906,16 +3908,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3907,16 +3909,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
              month = null;
              year = null;
          }
@@ -364,7 +364,7 @@ index 3a653bc898..1e7fbc0afa 100644
          cardName = card.getBrand() + " *" + card.getLast4();
  
          boolean skipDateCheck = false;
-@@ -3932,7 +3934,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3933,7 +3935,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          if (!card.validateNumber()) {
              shakeField(FIELD_CARD);
              return false;
@@ -373,7 +373,7 @@ index 3a653bc898..1e7fbc0afa 100644
              shakeField(FIELD_EXPIRE_DATE);
              return false;
          } else if (need_card_name && inputFields[FIELD_CARDNAME].length() == 0) {
-@@ -3951,8 +3953,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3952,8 +3954,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          showEditDoneProgress(true, true);
          try {
              if ("stripe".equals(paymentForm.native_provider)) {
@@ -554,7 +554,7 @@ index 517c7eb700..ac132035c3 100644
  
      android.sourceSets[buildType].jniLibs.srcDirs += outputDir
 diff --git a/build.gradle b/build.gradle
-index f09a6f7b14..1333bd7fd4 100644
+index 5e08711ce5..8ca806d533 100644
 --- a/build.gradle
 +++ b/build.gradle
 @@ -7,7 +7,7 @@ buildscript {
@@ -566,21 +566,20 @@ index f09a6f7b14..1333bd7fd4 100644
          classpath 'com.huawei.agconnect:agcp:1.9.6.301'
          classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
          classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10"
-@@ -17,6 +17,13 @@ repositories {
-     google()
- }
+@@ -19,6 +19,12 @@ repositories {
  
+ // TL scheme code generation: ./gradlew tlgenAnalyze classifies the hand-written classes (see TMessagesProj/src/main/tlgen/README.md)
+ apply plugin: 'org.telegram.tlgen'
 +// entiny: silence JDK 21+ "source/target 8 is obsolete" javac warnings; we stay on 8 like stock
 +allprojects {
 +    tasks.withType(JavaCompile).configureEach {
 +        options.compilerArgs << "-Xlint:-options"
 +    }
 +}
-+
+ 
  // Strip JLatexMath fonts we don't ship (transitive AAR assets from
  // io.noties.markwon:ext-latex -> ru.noties:jlatexmath-android, ~764 KB total under
- // assets/org/scilab/forge/jlatexmath/fonts/). Has to live in the APK modules — a
-@@ -39,13 +46,54 @@ def inuBuildProperties = new Properties()
+@@ -42,13 +48,54 @@ def inuBuildProperties = new Properties()
  def inuBuildFile = file('inu-build.properties')
  if (inuBuildFile.exists()) inuBuildFile.withInputStream { inuBuildProperties.load(it) }
  
@@ -639,7 +638,7 @@ index f09a6f7b14..1333bd7fd4 100644
 +  }
  }
 diff --git a/gradle.properties b/gradle.properties
-index 6267ce4143..bc4d48b39e 100644
+index 34cae488c3..45d980023d 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -25,7 +25,7 @@ org.gradle.daemon=true

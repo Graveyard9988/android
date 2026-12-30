@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index 4894252912..4cd9368609 100644
+index 47d2d00d3e..017175d149 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3973,6 +3973,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3873,6 +3873,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                          if (playbackState == ExoPlayer.STATE_ENDED || (playbackState == ExoPlayer.STATE_IDLE || playbackState == ExoPlayer.STATE_BUFFERING) && playWhenReady && messageObject.audioProgress >= 0.999f) {
                              messageObject.audioProgress = 1f;
                              NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingProgressDidChanged, messageObject.getId(), 0);
@@ -14,10 +14,10 @@ index 4894252912..4cd9368609 100644
                              if (!restored) {
                                  if (!playlist.isEmpty() && (playlist.size() > 1 || !messageObject.isVoice())) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 9519a2f89d..2753bc4170 100644
+index fe0ee7e80a..112883cca9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -129,6 +129,9 @@ import java.util.ArrayList;
+@@ -130,6 +130,9 @@ import java.util.ArrayList;
  import java.util.HashSet;
  import java.util.List;
  
@@ -27,7 +27,7 @@ index 9519a2f89d..2753bc4170 100644
  public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.NotificationCenterDelegate, DownloadController.FileDownloadProgressListener {
  
      public static AudioPlayerAlert instance;
-@@ -2951,6 +2954,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2952,6 +2955,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              o.dismiss();
              onSubItemClick(7);
          });

@@ -1,12 +1,12 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 26e71a7198..83324a85c5 100644
+index d18f4dec93..0f86a5417f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15582,34 +15582,32 @@ public class ChatActivity extends BaseFragment implements
+@@ -15686,34 +15686,32 @@ public class ChatActivity extends BaseFragment implements
                  return;
              }
  
--            final TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
+-            final TLMethod_messages_getWebPagePreview req = new TLMethod_messages_getWebPagePreview();
 -            if (textToCheck instanceof String) {
 -                req.message = (String) textToCheck;
 -            } else {
@@ -44,18 +44,18 @@ index 26e71a7198..83324a85c5 100644
                      foundWebPage = webpage;
 -                    foundWebPage.display_url = req.message;
 +                    foundWebPage.display_url = url;
-                     if (foundWebPage instanceof TLRPC.TL_webPage || foundWebPage instanceof TLRPC.TL_webPagePending) {
-                         if (foundWebPage instanceof TLRPC.TL_webPagePending) {
+                     if (foundWebPage instanceof TLGen_WebPage_webPage || foundWebPage instanceof TLGen_WebPage_webPagePending) {
+                         if (foundWebPage instanceof TLGen_WebPage_webPagePending) {
 -                            pendingLinkSearchString = req.message;
 +                            pendingLinkSearchString = url;
                          }
-                         if (currentEncryptedChat != null && foundWebPage instanceof TLRPC.TL_webPagePending) {
+                         if (currentEncryptedChat != null && foundWebPage instanceof TLGen_WebPage_webPagePending) {
 -                            foundWebPage.url = req.message;
 +                            foundWebPage.url = url;
                          }
                          if (messagePreviewParams != null) {
                              messagePreviewParams.updateLink(currentAccount, null, chatActivityEnterView.getFieldText(), replyingMessageObject == threadMessageObject ? null : replyingMessageObject, replyingQuote, editingMessageObject);
-@@ -15628,10 +15626,24 @@ public class ChatActivity extends BaseFragment implements
+@@ -15732,10 +15730,24 @@ public class ChatActivity extends BaseFragment implements
                      foundWebPage = null;
                      fallbackFieldPanel();
                  }
@@ -65,12 +65,12 @@ index 26e71a7198..83324a85c5 100644
      }
  
 +    private void inu_requestPreview(String url, String original, Utilities.Callback0Return<Boolean> current,
-+                                    Utilities.Callback3<String, Boolean, TLRPC.WebPage> done) {
-+        TL_account.getWebPagePreview req = new TL_account.getWebPagePreview();
++                                    Utilities.Callback3<String, Boolean, TLGen_WebPage> done) {
++        TLMethod_messages_getWebPagePreview req = new TLMethod_messages_getWebPagePreview();
 +        req.message = url;
 +        requestLinkPreviewCached(req, (success, page) -> AndroidUtilities.runOnUIThread(() -> {
 +            if (!current.run()) return;
-+            if (!url.equals(original) && (!success || !(page instanceof TLRPC.TL_webPage || page instanceof TLRPC.TL_webPagePending))) {
++            if (!url.equals(original) && (!success || !(page instanceof TLGen_WebPage_webPage || page instanceof TLGen_WebPage_webPagePending))) {
 +                inu_requestPreview(original, original, current, done);
 +                return;
 +            }
@@ -78,6 +78,6 @@ index 26e71a7198..83324a85c5 100644
 +        }));
 +    }
 +
-     private HashMap<String, TLRPC.WebPage> lastLinkPreviewResults;
+     private HashMap<String, TLGen_WebPage> lastLinkPreviewResults;
  
      public void inu_refetchWebPreview() {

@@ -7,7 +7,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.tl.TL_account
+import org.telegram.tlgen.*
 
 internal object GhostPresence {
 
@@ -50,7 +50,7 @@ internal object GhostPresence {
     }
 
     fun sendStatus(account: Int, offline: Boolean) {
-        val req = TL_account.updateStatus()
+        val req = TLMethod_account_updateStatus()
         req.offline = offline
         try {
             ConnectionsManager.getInstance(account).sendRequest(req) { _, _ -> }

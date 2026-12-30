@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-index ddb068973f..a7206a9583 100644
+index 0f048ff014..42f0620492 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 @@ -1237,6 +1237,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
@@ -11,10 +11,10 @@ index ddb068973f..a7206a9583 100644
              holder.itemView.setAlpha(1f);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 8a9e3de1c5..610fda12e7 100644
+index 6bee114573..eb6f11b38e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2025,7 +2025,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2023,7 +2023,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              canvas.save();
                          }
                          canvas.translate(view.getX(), view.getY());
@@ -23,7 +23,7 @@ index 8a9e3de1c5..610fda12e7 100644
                          view.draw(canvas);
                          canvas.restore();
                      }
-@@ -4181,6 +4181,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4179,6 +4179,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              viewPage.listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
              viewPage.listView.setClipToPadding(false);
              viewPage.listView.setPivotY(0);

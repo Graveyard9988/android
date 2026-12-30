@@ -6,12 +6,12 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
-import org.telegram.tgnet.TLRPC
 import java.text.Collator
+import org.telegram.tlgen.*
 
 object UnreadFirstHelper {
     @JvmStatic
-    fun compare(controller: MessagesController, a: TLRPC.Dialog, b: TLRPC.Dialog): Int {
+    fun compare(controller: MessagesController, a: TLGen_Dialog, b: TLGen_Dialog): Int {
         if (!enabled()) return 0
         val unreadA = isUnread(controller, a)
         val unreadB = isUnread(controller, b)
@@ -33,7 +33,7 @@ object UnreadFirstHelper {
     fun resortOnRead(): Boolean = enabled()
 
     @JvmStatic
-    fun isUnread(controller: MessagesController, d: TLRPC.Dialog): Boolean =
+    fun isUnread(controller: MessagesController, d: TLGen_Dialog): Boolean =
         d.unread_mark || GhostHelper.effectiveMentions(d) > 0 || controller.getDialogUnreadCount(d) > 0
 
     @JvmStatic

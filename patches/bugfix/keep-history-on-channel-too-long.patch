@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index fdb4451d52..f138e83d54 100644
+index 5f32315ebb..a627db5d0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -1933,7 +1933,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1794,7 +1794,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
          } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
              long did = (Long) args[0];
@@ -13,10 +13,10 @@ index fdb4451d52..f138e83d54 100644
              }
          } else if (id == NotificationCenter.musicDidLoad) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 6f931c2ee3..f9b09e04c2 100644
+index 718d06b761..c6b97b4a93 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9995,6 +9995,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10032,6 +10032,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (res.messages.size() > count) {
                              res.messages.remove(0);
                          }
@@ -27,10 +27,10 @@ index 6f931c2ee3..f9b09e04c2 100644
                          if (offset_date != 0 && !res.messages.isEmpty()) {
                              mid = res.messages.get(res.messages.size() - 1).id;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index ac12104dcc..1fbb42e44d 100644
+index 05f7efaf99..cf28478b41 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -12584,7 +12584,7 @@ public class MessagesStorage extends BaseController {
+@@ -12718,7 +12718,7 @@ public class MessagesStorage extends BaseController {
  
                  database.executeFast("DELETE FROM chat_pinned_count WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM chat_pinned_v2 WHERE uid = " + did).stepThis().dispose();
@@ -39,11 +39,11 @@ index ac12104dcc..1fbb42e44d 100644
                  database.executeFast("DELETE FROM bot_keyboard WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("DELETE FROM bot_keyboard_topics WHERE uid = " + did).stepThis().dispose();
                  database.executeFast("UPDATE media_counts_v2 SET old = 1 WHERE uid = " + did).stepThis().dispose();
-@@ -12639,6 +12639,59 @@ public class MessagesStorage extends BaseController {
+@@ -12773,6 +12773,59 @@ public class MessagesStorage extends BaseController {
          });
      }
  
-+    private void inu_keepStaleChannelHistory(long did, TLRPC.Dialog dialog) throws Exception {
++    private void inu_keepStaleChannelHistory(long did, TLGen_Dialog dialog) throws Exception {
 +        database.executeFast(String.format(Locale.US, "DELETE FROM messages_v2 WHERE uid = %d AND mid > %d", did, dialog.top_message)).stepThis().dispose();
 +        database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", did, dialog.read_inbox_max_id)).stepThis().dispose();
 +        database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 1", did, dialog.read_outbox_max_id)).stepThis().dispose();
@@ -69,7 +69,7 @@ index ac12104dcc..1fbb42e44d 100644
 +        final int fromId = minId;
 +        final int toId = maxId;
 +        storageQueue.postRunnable(() -> {
-+            TL_update.TL_updateDeleteChannelMessages update = new TL_update.TL_updateDeleteChannelMessages();
++            TLGen_Update_updateDeleteChannelMessages update = new TLGen_Update_updateDeleteChannelMessages();
 +            update.channel_id = -dialogId;
 +            SQLiteCursor cursor = null;
 +            try {
@@ -90,16 +90,16 @@ index ac12104dcc..1fbb42e44d 100644
 +            if (update.messages.isEmpty()) {
 +                return;
 +            }
-+            ArrayList<TLRPC.Update> updates = new ArrayList<>();
++            ArrayList<TLGen_Update> updates = new ArrayList<>();
 +            updates.add(update);
 +            Utilities.stageQueue.postRunnable(() -> getMessagesController().processUpdateArray(updates, null, null, false, 0));
 +        });
 +    }
 +
-     public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLRPC.MessageReplies>> channelReplies, boolean addReply) {
+     public void putChannelViews(LongSparseArray<SparseIntArray> channelViews, LongSparseArray<SparseIntArray> channelForwards, LongSparseArray<SparseArray<TLGen_MessageReplies>> channelReplies, boolean addReply) {
          if (isEmpty(channelViews) && isEmpty(channelForwards) && isEmpty(channelReplies)) {
              return;
-@@ -17427,8 +17480,9 @@ public class MessagesStorage extends BaseController {
+@@ -17733,8 +17786,9 @@ public class MessagesStorage extends BaseController {
  
                      if (load_type == LOAD_BACKWARD) {
                          int minId = messages.messages.get(messages.messages.size() - 1).id;

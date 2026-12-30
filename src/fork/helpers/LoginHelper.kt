@@ -35,8 +35,6 @@ import org.telegram.tgnet.OutputSerializedData
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_account
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AlertsCreator
@@ -50,6 +48,8 @@ import org.telegram.ui.TwoStepVerificationActivity
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.function.BooleanSupplier
+import org.telegram.tgnet.TLMethod
+import org.telegram.tlgen.*
 
 object LoginHelper {
 
@@ -72,7 +72,7 @@ object LoginHelper {
     }
 
     fun onUpdate(update: TLObject?, account: Int) {
-        if (update !is TL_update.TL_updateLoginToken) return
+        if (update !is TLGen_Update_updateLoginToken) return
         AndroidUtilities.runOnUIThread {
             activeQrLogin?.takeIf { it.currentAccount == account }?.onPushUpdate()
         }
@@ -106,6 +106,9 @@ object LoginHelper {
     private fun showOptionsMenu(loginActivity: LoginActivity, anchor: View, currentAccount: Int, showLoginItems: Boolean) {
         val opts = ItemOptions.makeOptions(loginActivity, anchor).setLongPressSelectionEnabled(false)
         if (showLoginItems) {
+            opts.add(R.drawable.entiny_device_spoof, getString(R.string.InuDeviceSpoof)) {
+                loginActivity.presentFragment(desu.inugram.ui.spoof.DeviceSpoofSettingsActivity.forLogin())
+            }
             opts.add(R.drawable.msg_qrcode, getString(R.string.InuLoginViaQr)) {
                 showQrLoginDialog(loginActivity, currentAccount)
             }
@@ -137,10 +140,10 @@ object LoginHelper {
     }
 
     private fun fetchAndShowPasswordPage(loginActivity: LoginActivity, currentAccount: Int) {
-        val req = TL_account.getPassword()
+        val req = TLMethod_account_getPassword()
         ConnectionsManager.getInstance(currentAccount).sendRequest(req, { res, err ->
             AndroidUtilities.runOnUIThread {
-                if (err != null || res !is TL_account.Password) return@runOnUIThread
+                if (err != null || res !is TLGen_account_Password) return@runOnUIThread
                 if (!TwoStepVerificationActivity.canHandleCurrentPassword(res, true)) {
                     AlertsCreator.showUpdateAppAlert(loginActivity.parentActivity, getString(R.string.UpdateAppAlert), true)
                     return@runOnUIThread
@@ -177,7 +180,7 @@ object LoginHelper {
             when {
                 err?.contains("SESSION_PASSWORD_NEEDED") == true -> fetchAndShowPasswordPage(loginActivity, currentAccount)
                 err != null -> BulletinFactory.of(loginActivity).showForError(err)
-                authObject is TLRPC.TL_auth_authorization -> loginActivity.onAuthSuccess(authObject)
+                authObject is TLGen_auth_Authorization_authorization -> loginActivity.onAuthSuccess(authObject)
             }
         }
     }
@@ -191,7 +194,9 @@ object LoginHelper {
             getString(R.string.InuBotTokenLoginHint),
             null, 128, getString(R.string.Next), null,
         ) { token ->
-            val req = object : TLObject() {
+            val req = object : TLMethod<TLObject>() {
+                override fun getName(): String = "auth.importBotAuthorization"
+
                 override fun serializeToStream(stream: OutputSerializedData) {
                     stream.writeInt32(0x67a3ff2c) // entiny: auth.importBotAuthorization Telegram payload
                     stream.writeInt32(0) // entiny: flags field
@@ -200,8 +205,8 @@ object LoginHelper {
                     stream.writeString(token)
                 }
 
-                override fun deserializeResponse(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject =
-                    TLRPC.auth_Authorization.TLdeserialize(stream, constructor, exception)
+                override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject =
+                    TLGen_auth_Authorization.TLdeserialize(stream, constructor, exception)
             }
             ConnectionsManager.getInstance(currentAccount).cleanup(false)
             ConnectionsManager.getInstance(currentAccount).sendRequest(
@@ -210,7 +215,7 @@ object LoginHelper {
                     AndroidUtilities.runOnUIThread {
                         when {
                             error != null -> BulletinFactory.of(loginActivity).showForError(error.text)
-                            response is TLRPC.TL_auth_authorization -> loginActivity.onAuthSuccess(response)
+                            response is TLGen_auth_Authorization_authorization -> loginActivity.onAuthSuccess(response)
                             else -> BulletinFactory.of(loginActivity).showForError("UNEXPECTED_RESPONSE")
                         }
                     }
@@ -290,7 +295,7 @@ object LoginHelper {
 
         fun export() {
             if (done) return
-            val req = TLRPC.TL_auth_exportLoginToken().apply {
+            val req = TLMethod_auth_exportLoginToken().apply {
                 api_id = BuildVars.APP_ID
                 api_hash = BuildVars.APP_HASH
                 for (i in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
@@ -301,7 +306,7 @@ object LoginHelper {
             sendRequest(req)
         }
 
-        private fun sendRequest(req: TLObject) {
+        private fun sendRequest(req: TLMethod<*>) {
             pendingRequestId = ConnectionsManager.getInstance(currentAccount).sendRequest(
                 req,
                 { response, error -> AndroidUtilities.runOnUIThread { onResponse(response, error) } },
@@ -320,7 +325,7 @@ object LoginHelper {
                 return
             }
             when (response) {
-                is TLRPC.TL_auth_loginToken -> {
+                is TLGen_auth_LoginToken_loginToken -> {
                     renderQr(response.token)
                     val remaining = response.expires - ConnectionsManager.getInstance(currentAccount).currentTime - REFRESH_BUFFER_SEC
                     val refreshIn = remaining.coerceAtLeast(5)
@@ -331,13 +336,13 @@ object LoginHelper {
                     pendingPoll = poll
                     AndroidUtilities.runOnUIThread(poll, refreshIn * 1000L)
                 }
-                is TLRPC.TL_auth_loginTokenSuccess -> {
+                is TLGen_auth_LoginToken_loginTokenSuccess -> {
                     finish()
-                    (response.authorization as? TLRPC.TL_auth_authorization)?.let { loginActivity.onAuthSuccess(it) }
+                    (response.authorization as? TLGen_auth_Authorization_authorization)?.let { loginActivity.onAuthSuccess(it) }
                 }
-                is TLRPC.TL_auth_loginTokenMigrateTo -> {
+                is TLGen_auth_LoginToken_loginTokenMigrateTo -> {
                     ConnectionsManager.getInstance(currentAccount).setDefaultDatacenterId(response.dc_id)
-                    sendRequest(TLRPC.TL_auth_importLoginToken().apply { token = response.token })
+                    sendRequest(TLMethod_auth_importLoginToken().apply { token = response.token })
                 }
                 else -> handleError("UNEXPECTED_RESPONSE")
             }

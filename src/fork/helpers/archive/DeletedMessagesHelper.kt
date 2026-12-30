@@ -17,6 +17,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.Components.BulletinFactory
 
 object DeletedMessagesHelper {
@@ -61,7 +62,7 @@ object DeletedMessagesHelper {
 
     private fun keepInChat(account: Int, dialogId: Long, message: TLRPC.Message?, userInitiated: Boolean, remoteSecretDelete: Boolean = false): Boolean {
         if (message == null || !hasValidId(dialogId, message.id) || userInitiated) return false
-        if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) return false
+        if (message.action != null && message.action !is TLGen_MessageAction_messageActionEmpty) return false
         if (InuConfig.SKIP_DELETED_BOT_MESSAGES.value && isFromBot(account, dialogId, message)) return false
         val media = message.media
         val secret = DialogObject.isEncryptedDialog(dialogId)
@@ -302,12 +303,12 @@ object DeletedMessagesHelper {
                         if (mid in inChat) continue
                         val data = cursor.byteBufferValue(0) ?: continue
                         val message = try { TLRPC.Message.TLdeserialize(data, data.readInt32(false), false) } finally { data.reuse() } ?: continue
-                        if (message.action != null && message.action !is TLRPC.TL_messageActionEmpty) continue
+                        if (message.action != null && message.action !is TLGen_MessageAction_messageActionEmpty) continue
                         message.id = mid
                         message.date = cursor.intValue(2)
                         message.dialog_id = dialogId
                         if (message.from_id == null && DialogObject.isUserDialog(dialogId)) {
-                            message.from_id = TLRPC.TL_peerUser().also { it.user_id = dialogId }
+                            message.from_id = TLGen_Peer_peerUser().also { it.user_id = dialogId }
                         }
                         tryArchive(account, dialogId, message)
                     }

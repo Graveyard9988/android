@@ -33,6 +33,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
+import org.telegram.tlgen.*
 
 object PhotoViewerHelper {
     private var orientationBeforeViewer: Int? = null
@@ -169,7 +170,7 @@ object PhotoViewerHelper {
         return "$date • ${LocaleController.getString(markRes)}"
     }
 
-    private fun findUserPhotoById(userFull: TLRPC.UserFull?, photoId: Long): TLRPC.Photo? {
+    private fun findUserPhotoById(userFull: TLGen_UserFull?, photoId: Long): TLRPC.Photo? {
         if (userFull == null || photoId == 0L) return null
         return listOf(userFull.profile_photo, userFull.personal_photo, userFull.fallback_photo)
             .firstOrNull { it is TLRPC.TL_photo && it.id == photoId }
@@ -208,7 +209,7 @@ object PhotoViewerHelper {
     }
 
     @JvmStatic
-    fun setFooter(menuItem: ActionBarMenuItem, botApp: TLRPC.TL_botApp) {
+    fun setFooter(menuItem: ActionBarMenuItem, botApp: TLGen_BotApp_botApp) {
         val dc = botApp.photo?.dc_id?.takeIf { it != 0 } ?: return applyFooter(menuItem, null)
         applyFooter(menuItem, dc, null)
     }

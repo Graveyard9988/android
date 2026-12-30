@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 98d806be0f..ec71ba880b 100644
+index 8f28dd6c7a..336eed3611 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -721,6 +721,11 @@ public class ConnectionsManager extends BaseController {
+@@ -683,6 +683,11 @@ public class ConnectionsManager extends BaseController {
      }
  
      public void init(int version, int layer, int apiId, String deviceModel, String systemVersion, String appVersion, String langCode, String systemLangCode, String configPath, String logPath, String regId, String cFingerprint, int timezoneOffset, long userId, boolean userPremium, boolean enablePushConnection) {
@@ -14,10 +14,10 @@ index 98d806be0f..ec71ba880b 100644
          final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
          final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
          if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
-@@ -766,6 +771,7 @@ public class ConnectionsManager extends BaseController {
-         // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
-         // Read at each account's first init, so a change takes effect after a restart.
-         native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
+@@ -725,6 +730,7 @@ public class ConnectionsManager extends BaseController {
+             packageId = "";
+         }
+ 
 +        installer = desu.inugram.helpers.spoof.DeviceIdentityProvider.installer(installer);
          native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.getDevicePerformanceClass());
          checkConnection();
