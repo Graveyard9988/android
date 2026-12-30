@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index d801903cb1..7c7aae46a8 100644
+index 8b4309f1d1..1437253ee7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9753,6 +9753,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10404,6 +10404,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (messageObject.hasVideoQualities() && messageObject.thumbQuality != null) {
                              document = messageObject.thumbQuality.document;
                          }
@@ -11,10 +11,10 @@ index d801903cb1..7c7aae46a8 100644
                          final String filter = currentMessageObject.isLivePhoto() ? ImageLoader.AUTOPLAY_FILTER_NONLOOP : ImageLoader.AUTOPLAY_FILTER;
                          if (currentMessageObject.videoEditedInfo != null && currentMessageObject.videoEditedInfo.canAutoPlaySourceVideo() && document != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 1191fba1ce..98b138df14 100644
+index c546e88a09..ac3c797ec2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10974,7 +10974,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10994,7 +10994,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              videoPlayer.inu_enableAudioTrackPlaybackParams(currentMessageObject != null ? (long) (currentMessageObject.getDuration() * 1000) : 0);
              if (videoUrises != null) {

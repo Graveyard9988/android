@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 63bb671710..d423674dcb 100644
+index fa28458883..a4b2473907 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -23615,6 +23615,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24706,6 +24706,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              radialProgress.iconScale *= mediaSpoilerRevealProgress;
          }
          radialProgress.draw(canvas);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 20d094c244..b317627053 100644
+index f4829a3c55..3918f6a4a5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -10557,7 +10557,8 @@ public class MessageObject {
+@@ -10709,7 +10709,8 @@ public class MessageObject {
      public boolean inu_canStreamVoice() {
          return SharedConfig.streamMedia && desu.inugram.InuConfig.STREAM_VOICE_MESSAGES.getValue()
              && isVoice() && isSent() && getDocument() != null && !isVoiceOnce() && !isSecretMedia()
@@ -13,10 +13,10 @@ index 20d094c244..b317627053 100644
  
      public boolean canStreamVideo() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 52f3bb6ca2..f28b7877b7 100644
+index 3be2ac4d63..a6da337a3c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -14819,6 +14819,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15640,6 +15640,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  fileName = currentMessageObject.getFileName();
  //                currentMessageObject.updateQualitiesCached(true);
                  fileExists = currentMessageObject.mediaExists();
@@ -26,7 +26,7 @@ index 52f3bb6ca2..f28b7877b7 100644
              }
          } else if (documentAttachType != DOCUMENT_ATTACH_TYPE_NONE) {
              fileName = FileLoader.getAttachFileName(documentAttach);
-@@ -14859,6 +14862,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -15680,6 +15683,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          ) {
              hasMiniProgress = fileExists ? 1 : 2;
              fileExists = true;

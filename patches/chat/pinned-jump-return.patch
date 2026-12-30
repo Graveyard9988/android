@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9cebaf62e6..bc9720e2de 100644
+index 049f49dc8b..6bcb162afe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -495,7 +495,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -496,7 +496,7 @@ public class ChatActivity extends BaseFragment implements
      private ChatListViewPaddingsAnimator chatListViewPaddingsAnimator;
      public ChatListRecyclerView chatListView;
      private ChatListItemAnimator chatListItemAnimator;
@@ -11,7 +11,7 @@ index 9cebaf62e6..bc9720e2de 100644
      public ChatActivityAdapter chatAdapter;
      public UnreadCounterTextView bottomOverlayChatText;
      private boolean bottomOverlayLinks;
-@@ -937,7 +937,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -940,7 +940,7 @@ public class ChatActivity extends BaseFragment implements
      private int[] minDate = new int[2];
      private boolean[] endReached = new boolean[2];
      private boolean[] cacheEndReached = new boolean[2];
@@ -20,7 +20,7 @@ index 9cebaf62e6..bc9720e2de 100644
      private boolean hideForwardEndReached;
      private boolean loading = true;
      private boolean firstLoading = true;
-@@ -12511,7 +12511,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12593,7 +12593,7 @@ public class ChatActivity extends BaseFragment implements
                  if (!forceScrollToFirst) {
                      forceNextPinnedMessageId = -forceNextPinnedMessageId;
                  }
@@ -29,7 +29,7 @@ index 9cebaf62e6..bc9720e2de 100644
                  updateMessagesVisiblePart(false);
              }
          });
-@@ -12761,7 +12761,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12843,7 +12843,7 @@ public class ChatActivity extends BaseFragment implements
          fragment.chatActivityDelegate = new ChatActivityDelegate() {
              @Override
              public void openReplyMessage(int mid) {
@@ -38,7 +38,7 @@ index 9cebaf62e6..bc9720e2de 100644
              }
  
              @Override
-@@ -39593,7 +39593,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40039,7 +40039,7 @@ public class ChatActivity extends BaseFragment implements
          private int botForumStartThreadRow = -5;
  
          public int messagesStartRow;

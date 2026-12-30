@@ -1,17 +1,17 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index 38641358ef..dd514b20f2 100644
+index 182395007d..250244c3a5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -453,7 +453,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -454,7 +454,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                          }
                      }
                  }
 -                if (vectorImageMarkup == null && animationEnabled && MessagesController.getInstance(currentAccount).isPremiumUser(user) && user.photo.has_video && LiteMode.isEnabled(LiteMode.FLAG_AUTOPLAY_VIDEOS)) {
 +                if (vectorImageMarkup == null && animationEnabled && !desu.inugram.InuConfig.DISABLE_ANIMATED_AVATARS.getValue() && MessagesController.getInstance(currentAccount).isPremiumUser(user) && user.photo.has_video && LiteMode.isEnabled(LiteMode.FLAG_AUTOPLAY_VIDEOS)) {
-                     final TLRPC.UserFull userFull = MessagesController.getInstance(currentAccount).getUserFull(user.id);
+                     final TLGen_UserFull userFull = MessagesController.getInstance(currentAccount).getUserFull(user.id);
                      if (userFull == null) {
                          MessagesController.getInstance(currentAccount).loadFullUser(user, currentGuid, false);
-@@ -505,6 +505,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -506,6 +506,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                  setImage(videoLocation, "avatar", location, filter, null, null, strippedBitmap, 0, null, parentObject, 0);
                  animatedFileDrawableRepeatMaxCount = 3;
              } else {

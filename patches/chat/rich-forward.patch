@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java
-index 2adb915261..0ec7bf94b1 100644
+index ddc31e219c..68489c490f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java
-@@ -390,7 +390,7 @@ public class MessagePreviewParams {
+@@ -391,7 +391,7 @@ public class MessagePreviewParams {
              ArrayList<String> hiddenSendersName = new ArrayList<>();
              for (int i = 0; i < forwardMessages.size(); ++i) {
                  MessageObject messageObject = forwardMessages.get(i);
@@ -12,10 +12,10 @@ index 2adb915261..0ec7bf94b1 100644
                  }
                  if (!isSecret) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 343ece9ece..16135c3859 100644
+index bb850a8f0b..658885d09e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2258,6 +2258,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2257,6 +2257,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptForward(this, currentAccount, messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams)) {
              return 0;
          }
@@ -25,7 +25,7 @@ index 343ece9ece..16135c3859 100644
          int sendResult = 0;
          if (scheduleDate == 0) {
              final int inu_date = desu.inugram.helpers.security.GhostScheduleHelper.forwardDate(currentAccount, peer, scheduleDate, scheduleRepeatPeriod, payStars, monoForumPeerId, suggestionParams);
-@@ -2373,6 +2376,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2372,6 +2375,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                      continue;
                  }
@@ -35,20 +35,20 @@ index 343ece9ece..16135c3859 100644
                  boolean mediaIsSticker = (msgObj.isSticker() || msgObj.isAnimatedSticker() || msgObj.isGif() || msgObj.isGame());
                  if (!canSendStickers && mediaIsSticker) {
                      if (sendResult == 0) {
-@@ -9983,7 +9989,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9980,7 +9986,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          accountInstance.getSendMessagesHelper().editRichMessage(editingMessageObject, rich, users, fragment, false);
      }
  
--    private static TL_iv.TL_inputRichMessage richMessageToInputRichMessage(TL_iv.RichMessage rich, ArrayList<TLRPC.InputUser> users) {
-+    public static TL_iv.TL_inputRichMessage richMessageToInputRichMessage(TL_iv.RichMessage rich, ArrayList<TLRPC.InputUser> users) {
-         TL_iv.TL_inputRichMessage out = new TL_iv.TL_inputRichMessage();
+-    private static TLGen_InputRichMessage_inputRichMessage richMessageToInputRichMessage(TLGen_RichMessage rich, ArrayList<TLGen_InputUser> users) {
++    public static TLGen_InputRichMessage_inputRichMessage richMessageToInputRichMessage(TLGen_RichMessage rich, ArrayList<TLGen_InputUser> users) {
+         TLGen_InputRichMessage_inputRichMessage out = new TLGen_InputRichMessage_inputRichMessage();
          if (rich == null) {
              return out;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-index 0fb0a8c59e..13266d534c 100644
+index 40164fadd6..55fd2997fa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-@@ -1038,6 +1038,8 @@ public class MessagePreviewView extends FrameLayout {
+@@ -1039,6 +1039,8 @@ public class MessagePreviewView extends FrameLayout {
                      captionButton = null;
                  }
  
@@ -58,23 +58,23 @@ index 0fb0a8c59e..13266d534c 100644
                  changeRecipientView.setOnClickListener(view -> selectAnotherChat(true));
                  changeRecipientView.setTextAndIcon(LocaleController.getString(R.string.ChangeRecipient), R.drawable.msg_forward_replace);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
-index ca14531ea1..3403ebd5cc 100644
+index ac7c02753d..a7701d2132 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/RichEditor.java
-@@ -284,6 +284,8 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -285,6 +285,8 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
      private ChatActivity chatActivity;
      private Runnable onSentCallback;
      private Runnable onClearedCallback;
 +    private Runnable onEditorClosed;
-+    private org.telegram.messenger.Utilities.Callback<TL_iv.RichMessage> onForwardCopyReady;
++    private org.telegram.messenger.Utilities.Callback<TLGen_RichMessage> onForwardCopyReady;
      private boolean sent;
  
      private ArrayList<Button> premiumButtons = new ArrayList<>();
-@@ -293,6 +295,16 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -294,6 +296,16 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
          return this;
      }
  
-+    public RichEditor setForwardCopyResult(org.telegram.messenger.Utilities.Callback<TL_iv.RichMessage> callback) {
++    public RichEditor setForwardCopyResult(org.telegram.messenger.Utilities.Callback<TLGen_RichMessage> callback) {
 +        onForwardCopyReady = callback;
 +        return this;
 +    }
@@ -87,7 +87,7 @@ index ca14531ea1..3403ebd5cc 100644
      public RichEditor setOnCleared(Runnable onClearedCallback) {
          this.onClearedCallback = onClearedCallback;
          return this;
-@@ -986,7 +998,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -987,7 +999,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
          aiStyleButton.setOnClickListener(v -> onAiStyleSelection());
          formattingLayout1.addView(aiStyleButton, LayoutHelper.createLinear(38, 38, Gravity.CENTER_VERTICAL));
  
@@ -96,7 +96,7 @@ index ca14531ea1..3403ebd5cc 100644
          sendButton = new ChatActivityEnterView.SendButton(context, sendIcon, getResourceProvider(), true) {
              @Override
              public boolean isOpen() {
-@@ -1004,9 +1016,11 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -1005,9 +1017,11 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
          sendButton.setBackground(withShadow(Theme.createRoundRectDrawable(dp(22), desu.inugram.helpers.chat.ActionButtonStyle.resolveBackgroundColor(getResourceProvider()))));
          ScaleStateListAnimator.apply(sendButton);
          bottomPanel.addView(sendButton, LayoutHelper.createLinear(44, 44, 0, Gravity.RIGHT, 8, 0, 0, 0));
@@ -110,7 +110,7 @@ index ca14531ea1..3403ebd5cc 100644
          updateSendButtonLock();
  
          container.setPadding(0, AndroidUtilities.statusBarHeight, 0, 0);
-@@ -1991,6 +2005,19 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -1992,6 +2006,19 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
      }
  
      private void sendMessage(boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
@@ -118,7 +118,7 @@ index ca14531ea1..3403ebd5cc 100644
 +            if (listView.hasPendingUploads()) return;
 +            ArrayList<TL_iv.PageBlock> copyBlocks = listView.flattenRowsToBlocks();
 +            if (copyBlocks.isEmpty()) return;
-+            TL_iv.RichMessage result = new TL_iv.RichMessage();
++            TLGen_RichMessage result = new TLGen_RichMessage();
 +            result.blocks = copyBlocks;
 +            result.photos = listView.collectPhotos();
 +            result.documents = listView.collectDocuments();
@@ -130,7 +130,7 @@ index ca14531ea1..3403ebd5cc 100644
          if (isSendLocked()) {
              showConversionSheet();
              return;
-@@ -2202,6 +2229,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -2203,6 +2230,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
      }
  
      private boolean persistDraft() {
@@ -138,7 +138,7 @@ index ca14531ea1..3403ebd5cc 100644
          if (chatActivity == null) return false;
          if (editingMessageObject != null) return false;
          if (!listView.canUndo()) return false;
-@@ -2566,6 +2594,9 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
+@@ -2567,6 +2595,9 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
  
      @Override
      public void onFragmentDestroy() {

@@ -26,6 +26,7 @@ import org.telegram.messenger.SendMessagesHelper.SendingMediaInfo
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.LaunchActivity
@@ -674,7 +675,7 @@ object PluginCompose {
         dialogId: Long,
         text: String,
         entities: List<TLRPC.MessageEntity>?,
-        replyTo: TLRPC.InputReplyTo?,
+        replyTo: TLGen_InputReplyTo?,
         notify: Boolean,
         scheduleDate: Int,
     ): JSONObject = PluginComposeMedia.createMessage(account, dialogId, text, entities, replyTo, notify, scheduleDate)

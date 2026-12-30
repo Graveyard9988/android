@@ -36,6 +36,7 @@ import org.telegram.ui.RestrictedLanguagesSelectActivity
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import org.telegram.tlgen.*
 
 object TranslateHelper {
 
@@ -56,7 +57,7 @@ object TranslateHelper {
     private val MessageObject.translationDialog get() = Dialog(currentAccount, dialogId)
     private val manual = ConcurrentHashMap<Dialog, MutableSet<Int>>()
     private val bodies = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, TLRPC.TL_textWithEntities>>()
-    private val webPages = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, TLRPC.TL_webPage>>()
+    private val webPages = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, TLGen_WebPage_webPage>>()
     private val webPagesLoading = ConcurrentHashMap<Dialog, MutableSet<Int>>()
     private val webPagesLangs = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, Pair<String?, String>>>()
     private val originals = ConcurrentHashMap<Dialog, ConcurrentHashMap<Int, String>>()
@@ -107,7 +108,7 @@ object TranslateHelper {
             !wp.site_name.isNullOrBlank() || !wp.author.isNullOrBlank()
     }
 
-    private fun translatedWebPageClone(msg: MessageObject?): TLRPC.TL_webPage? {
+    private fun translatedWebPageClone(msg: MessageObject?): TLGen_WebPage_webPage? {
         if (msg == null || webPages.isEmpty()) return null
         return webPages[msg.translationDialog]?.get(msg.id)
     }
@@ -115,12 +116,12 @@ object TranslateHelper {
     private fun hasTranslatedWebPage(msg: MessageObject?): Boolean = translatedWebPageClone(msg) != null
 
     @JvmStatic
-    fun viewWebPage(msg: MessageObject?, original: TLRPC.TL_webPage): TLRPC.TL_webPage =
+    fun viewWebPage(msg: MessageObject?, original: TLGen_WebPage_webPage): TLGen_WebPage_webPage =
         translatedWebPageClone(msg) ?: original
 
-    private fun getWebPage(msg: MessageObject?): TLRPC.TL_webPage? {
+    private fun getWebPage(msg: MessageObject?): TLGen_WebPage_webPage? {
         val media = msg?.messageOwner?.media as? TLRPC.TL_messageMediaWebPage ?: return null
-        return media.webpage as? TLRPC.TL_webPage
+        return media.webpage as? TLGen_WebPage_webPage
     }
 
     @JvmStatic
@@ -426,7 +427,7 @@ object TranslateHelper {
     private fun startWebPageTranslate(
         activity: ChatActivity,
         target: MessageObject,
-        webPage: TLRPC.TL_webPage,
+        webPage: TLGen_WebPage_webPage,
         toLang: String,
         provider: String?,
     ) {
@@ -472,7 +473,7 @@ object TranslateHelper {
     private fun sendWebPageTranslateRequest(
         activity: ChatActivity,
         target: MessageObject,
-        original: TLRPC.TL_webPage,
+        original: TLGen_WebPage_webPage,
         toLang: String,
         srcLang: String?,
         provider: String?,
@@ -504,7 +505,7 @@ object TranslateHelper {
             return
         }
 
-        val req = TLRPC.TL_messages_translateText()
+        val req = TLMethod_messages_translateText()
         req.flags = req.flags or 2
         req.to_lang = toLang
         for ((_, p) in parts) {
@@ -516,7 +517,7 @@ object TranslateHelper {
         ConnectionsManager.getInstance(account).sendRequest(req) { res, _ ->
             AndroidUtilities.runOnUIThread {
                 markLoading(target, false)
-                if (res is TLRPC.TL_messages_translateResult && res.result.size >= parts.size) {
+                if (res is TLGen_messages_TranslatedText && res.result.size >= parts.size) {
                     val clone = cloneWebPage(original)
                     if (clone != null) {
                         for (i in parts.indices) {
@@ -538,8 +539,8 @@ object TranslateHelper {
         }
     }
 
-    private fun cloneWebPage(wp: TLRPC.TL_webPage): TLRPC.TL_webPage? =
-        InuUtils.cloneTLObject(wp, TLRPC.WebPage::TLdeserialize) as? TLRPC.TL_webPage
+    private fun cloneWebPage(wp: TLGen_WebPage_webPage): TLGen_WebPage_webPage? =
+        InuUtils.cloneTLObject(wp, TLGen_WebPage::TLdeserialize) as? TLGen_WebPage_webPage
 
     private fun bodyTranslated(msg: MessageObject?): Boolean {
         if (msg == null || !msg.translated) return false

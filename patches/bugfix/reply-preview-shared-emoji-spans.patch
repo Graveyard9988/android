@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 0922a16051..569f3be106 100644
+index 5eb9937bcd..3312aaa32b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -16815,9 +16815,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17697,9 +17697,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (mess.length() > 150) {
                              mess = mess.subSequence(0, 150);
                          }
@@ -13,7 +13,7 @@ index 0922a16051..569f3be106 100644
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.class);
                          mess = AndroidUtilities.removeSpans(mess, QuoteSpan.QuoteStyleSpan.class);
                          mess = AndroidUtilities.replaceNewLines(mess);
-@@ -16933,7 +16931,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17819,7 +17817,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  try {
                      replyTextWidth = dp(4) + (needReplyImage ? dp(33) : 0);
                      if (stringFinalText != null) {
@@ -23,10 +23,10 @@ index 0922a16051..569f3be106 100644
                          for (TextStyleSpan span : sb.getSpans(0, sb.length(), TextStyleSpan.class)) {
                              if ((span.getTextStyleRun().flags & TextStyleSpan.FLAG_STYLE_MONO) != 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-index 1a68cdfcc1..8c9db9f6e1 100644
+index 7557e570a6..a4213b7fcf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedEmojiSpan.java
-@@ -1039,10 +1039,14 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
+@@ -914,10 +914,14 @@ public class AnimatedEmojiSpan extends ReplacementSpan {
          } else {
              animatedEmojiSpan = new AnimatedEmojiSpan(span.documentId, span.scale, fontMetricsInt != null ? fontMetricsInt : span.fontMetrics);
          }

@@ -38,6 +38,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedEmojiSpan
@@ -47,7 +48,7 @@ import org.telegram.ui.Components.URLSpanReplacement
 
 class UpdateAppAlertDialog(
     context: Context,
-    private val appUpdate: TLRPC.TL_help_appUpdate,
+    private val appUpdate: TLGen_help_AppUpdate_appUpdate,
     private val accountNum: Int,
 ) : BottomSheet(context, false) {
 

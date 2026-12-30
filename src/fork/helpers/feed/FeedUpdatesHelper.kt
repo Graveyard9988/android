@@ -7,6 +7,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 internal object FeedUpdatesHelper {
     private const val MAX_RECENT_REPLIERS = 3
@@ -14,12 +15,12 @@ internal object FeedUpdatesHelper {
     fun createMessageObjects(
         account: Int,
         messages: ArrayList<TLRPC.Message>,
-        users: ArrayList<TLRPC.User>,
-        chats: ArrayList<TLRPC.Chat>,
+        users: ArrayList<TLGen_User>,
+        chats: ArrayList<TLGen_Chat>,
         searchType: Int,
     ): ArrayList<MessageObject> {
-        val usersMap = HashMap<Long, TLRPC.User>(users.size)
-        val chatsMap = HashMap<Long, TLRPC.Chat>(chats.size)
+        val usersMap = HashMap<Long, TLGen_User>(users.size)
+        val chatsMap = HashMap<Long, TLGen_Chat>(chats.size)
         for (user in users) usersMap[user.id] = user
         for (chat in chats) chatsMap[chat.id] = chat
         val result = ArrayList<MessageObject>(messages.size)
@@ -37,7 +38,7 @@ internal object FeedUpdatesHelper {
     fun updateViews(
         views: LongSparseArray<SparseIntArray>?,
         forwards: LongSparseArray<SparseIntArray>?,
-        replies: LongSparseArray<SparseArray<TLRPC.MessageReplies>>?,
+        replies: LongSparseArray<SparseArray<TLGen_MessageReplies>>?,
         addedReplies: Boolean,
         getMessage: (Long, Int) -> MessageObject?,
     ): ArrayList<MessageObject> {
@@ -76,7 +77,7 @@ internal object FeedUpdatesHelper {
     }
 
     private fun updateReplies(
-        repliesArray: LongSparseArray<SparseArray<TLRPC.MessageReplies>>?,
+        repliesArray: LongSparseArray<SparseArray<TLGen_MessageReplies>>?,
         added: Boolean,
         updated: MutableSet<MessageObject>,
         getMessage: (Long, Int) -> MessageObject?,
@@ -91,7 +92,7 @@ internal object FeedUpdatesHelper {
                 val owner = messageObject.messageOwner
                 if (added) {
                     if (owner.replies == null) {
-                        owner.replies = TLRPC.TL_messageReplies()
+                        owner.replies = TLGen_MessageReplies_messageReplies()
                     }
                     owner.replies.replies += update.replies
                     for (c in 0 until update.recent_repliers.size) {

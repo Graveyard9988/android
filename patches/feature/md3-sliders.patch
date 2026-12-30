@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 225f29f584..7275a4e11f 100644
+index 01c04441c1..27ede13b02 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -712,6 +712,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -713,6 +713,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              }
          };
          seekBarView.setLineWidth(4);
@@ -10,7 +10,7 @@ index 225f29f584..7275a4e11f 100644
          seekBarView.setDelegate(new SeekBarView.SeekBarViewDelegate() {
              @Override
              public void onSeekBarDrag(boolean stop, float progress) {
-@@ -2372,6 +2373,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2373,6 +2374,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              updateProgress(messageObject, !sameMessageObject);
              updateCover(messageObject, !sameMessageObject);
  

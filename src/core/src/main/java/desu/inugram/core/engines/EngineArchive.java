@@ -17,6 +17,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public final class EngineArchive {
+    public static final int HOST_API = 2;
     public final String abi;
     public final String nativePath;
     private static final String ASSETS = "assets/chaquopy/";
@@ -132,7 +133,7 @@ public final class EngineArchive {
         }
         require(manifest != null && rows.keySet().containsAll(shared) && (!python || rows.keySet().containsAll(pythonFiles)));
         String expected = "{\"abi\":\"" + abi + "\",\"engineId\":\"" + id + "\",\"files\":[" +
-            String.join(",", rows.values()) + "],\"hostApi\":1,\"hostBuild\":\"" + host +
+            String.join(",", rows.values()) + "],\"hostApi\":" + HOST_API + ",\"hostBuild\":\"" + host +
             "\",\"schema\":1,\"version\":\"" + version + "\"}\n";
         require(Arrays.equals(manifest, expected.getBytes(StandardCharsets.UTF_8)));
     }

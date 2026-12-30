@@ -1,5 +1,6 @@
 package desu.inugram.helpers.security
 
+import org.telegram.tlgen.*
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.InuDatabaseHelper
@@ -76,8 +77,8 @@ object SavedLastSeen {
         }
     }
 
-    fun record(account: Int, id: Long, status: TLRPC.UserStatus?) {
-        if (!InuConfig.SAVE_LAST_SEEN.value || status !is TLRPC.TL_userStatusOffline || id <= 0) return
+    fun record(account: Int, id: Long, status: TLGen_UserStatus?) {
+        if (!InuConfig.SAVE_LAST_SEEN.value || status !is TLGen_UserStatus_userStatusOffline || id <= 0) return
         val time = status.expires
         if (time !in 1..ConnectionsManager.getInstance(account).currentTime) return
         val state = slot(account) ?: return
@@ -101,14 +102,14 @@ object SavedLastSeen {
     }
 
     @JvmStatic
-    fun format(account: Int, user: TLRPC.User): String? {
+    fun format(account: Int, user: TLGen_User): String? {
         if (!InuConfig.SAVE_LAST_SEEN.value || user.self || user.bot || user.deleted) return null
         when (val status = user.status) {
-            is TLRPC.TL_userStatusOffline -> {
+            is TLGen_UserStatus_userStatusOffline -> {
                 record(account, user.id, status)
                 return null
             }
-            is TLRPC.TL_userStatusRecently, is TLRPC.TL_userStatusLastWeek, is TLRPC.TL_userStatusLastMonth -> Unit
+            is TLGen_UserStatus_userStatusRecently, is TLGen_UserStatus_userStatusLastWeek, is TLGen_UserStatus_userStatusLastMonth -> Unit
             else -> return null
         }
         val state = slot(account) ?: return null

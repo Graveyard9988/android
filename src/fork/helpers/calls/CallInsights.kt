@@ -15,12 +15,12 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.voip.VoIPService
-import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import org.telegram.tlgen.*
 
 // entiny: what the server and the call engine know about the running call that the call screen never shows; the other side's own address, which the engine report can carry, is masked, and relay credentials are never printed
 object CallInsights {
@@ -34,7 +34,7 @@ object CallInsights {
     @JvmStatic
     fun mask(text: String): String = IPV6.replace(IPV4.replace(text, "•.•.•.•"), "•:•")
 
-    private fun peerName(account: Int, peer: TLRPC.Peer?): String {
+    private fun peerName(account: Int, peer: TLGen_Peer?): String {
         val id = MessageObject.getPeerId(peer)
         val controller = MessagesController.getInstance(account)
         return if (id > 0) controller.getUser(id)?.let { UserObject.getUserName(it) } ?: id.toString()
@@ -67,7 +67,8 @@ object CallInsights {
         if (call != null) {
             sb.append("\nid ").append(call.id).append("\n")
             sb.append(label(R.string.InuCallInfoCreated)).append(": ").append(date(call.date)).append("\n")
-            if (call.start_date > 0) sb.append(label(R.string.InuCallInfoStarted)).append(": ").append(date(call.start_date)).append("\n")
+            val started = (call as? TLGen_PhoneCall_phoneCall)?.start_date ?: 0
+            if (started > 0) sb.append(label(R.string.InuCallInfoStarted)).append(": ").append(date(started)).append("\n")
             if (call.receive_date > 0) sb.append(label(R.string.VoipRinging)).append(": ").append(date(call.receive_date)).append("\n")
             sb.append(label(R.string.InuCallInfoCaller)).append(": ").append(call.admin_id).append("\n")
             sb.append(label(R.string.InuCallInfoVideo)).append(": ").append(yes(call.video)).append("\n")

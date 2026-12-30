@@ -20,6 +20,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
@@ -45,8 +46,8 @@ object UltraLite {
     @JvmStatic fun muteMessage(message: MessageObject): Boolean {
         if (!enabled() || message.isOauthPush) return false
         val action = message.messageOwner?.action
-        return action !is TLRPC.TL_messageActionPhoneCall && action !is TLRPC.TL_messageActionConferenceCall &&
-            action !is TLRPC.TL_messageActionGroupCall && mute(message.currentAccount, message.dialogId)
+        return action !is TLGen_MessageAction_messageActionPhoneCall && action !is TLGen_MessageAction_messageActionConferenceCall &&
+            action !is TLGen_MessageAction_messageActionGroupCall && mute(message.currentAccount, message.dialogId)
     }
 
     // A logout can cancel a channel request without invoking its completion callback.
@@ -147,8 +148,8 @@ object UltraLite {
         if (location.photoSize is TLRPC.TL_photoStrippedSize || location.photoSize is TLRPC.TL_photoPathSize) return false
         val view = receiver.parentView ?: return false
         if (view.rootView !== (AndroidUtilities.findActivity(view.context) ?: return false).window.decorView) return false
-        return location.photoPeer != null || parent is MessageObject || parent is TLRPC.User ||
-            parent is TLRPC.Chat || parent is TLRPC.Document
+        return location.photoPeer != null || parent is MessageObject || parent is TLGen_User ||
+            parent is TLGen_Chat || parent is TLRPC.Document
     }
 
     @JvmStatic fun defer(receiver: ImageReceiver, key: String) {

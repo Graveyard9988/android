@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index a0cef03844..96fb16942f 100644
+index b30e96d61f..5137b99928 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14382,11 +14382,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14489,11 +14489,14 @@ public class MessagesController extends BaseController implements NotificationCe
              if (UserConfig.selectedAccount == currentAccount) {
                  int account = -1;
                  for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -19,23 +19,23 @@ index a0cef03844..96fb16942f 100644
                      UserConfig.selectedAccount = account;
                      UserConfig.getInstance(0).saveConfig(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 7183c7b933..1ad9121e50 100644
+index 2b19c075b9..eea5d4bbac 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7659,7 +7659,7 @@ public class AlertsCreator {
+@@ -7661,7 +7661,7 @@ public class AlertsCreator {
          desu.inugram.helpers.dialogs.AccountOrderHelper.sort(inu_accountNumbers);
          for (int a : inu_accountNumbers) {
-             TLRPC.User u = UserConfig.getInstance(a).getCurrentUser();
+             TLGen_User u = UserConfig.getInstance(a).getCurrentUser();
 -            if (u != null) {
 +            if (u != null && !desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(a)) {
                  AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
                  cell.setAccount(a, false);
                  cell.setPadding(dp(14), 0, dp(14), 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-index 8d4bcffefc..a4b4641df8 100644
+index ed3f0fdf96..aaa59d26c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-@@ -1111,7 +1111,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
+@@ -1110,7 +1110,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                  onPasscodeError();
                  return;
              }
@@ -44,7 +44,7 @@ index 8d4bcffefc..a4b4641df8 100644
                  SharedConfig.increaseBadPasscodeTries();
                  if (SharedConfig.passcodeRetryInMs > 0) {
                      checkRetryTextView();
-@@ -1384,7 +1384,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
+@@ -1383,7 +1383,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
  
      protected void checkFingerprint() {
          if (dismissing) return;
@@ -54,10 +54,10 @@ index 8d4bcffefc..a4b4641df8 100644
          }
          Activity parentActivity = AndroidUtilities.findActivity(getContext());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4acd7b1c44..5017d5ef7f 100644
+index c8309b344a..b194eec2ba 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -162,6 +162,7 @@ import org.telegram.ui.ActionBar.ThemeDescription;
+@@ -160,6 +160,7 @@ import org.telegram.ui.ActionBar.ThemeDescription;
  import org.telegram.ui.Adapters.DialogsAdapter;
  import org.telegram.ui.Adapters.DialogsSearchAdapter;
  import org.telegram.ui.Adapters.FiltersView;
@@ -65,13 +65,13 @@ index 4acd7b1c44..5017d5ef7f 100644
  import org.telegram.ui.Cells.ActiveGiftAuctionsHintCell;
  import org.telegram.ui.Cells.AnimatedStatusView;
  import org.telegram.ui.Cells.ArchiveHintInnerCell;
-@@ -3875,6 +3876,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3873,6 +3874,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              imageView.getImageReceiver().setCurrentAccount(currentAccount);
              Drawable thumb = user != null && user.photo != null && user.photo.strippedBitmap != null ? user.photo.strippedBitmap : avatarDrawable;
              imageView.setImage(ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_SMALL), "50_50", ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_STRIPPED), "50_50", thumb, user);
 +
 +            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-+                TLRPC.User u = AccountInstance.getInstance(a).getUserConfig().getCurrentUser();
++                TLGen_User u = AccountInstance.getInstance(a).getUserConfig().getCurrentUser();
 +                if (u != null && !desu.inugram.helpers.security.PasscodeHelper.isAccountHidden(a)) {
 +                    AccountSelectCell cell = new AccountSelectCell(context, false);
 +                    cell.setAccount(a, true);
@@ -81,7 +81,7 @@ index 4acd7b1c44..5017d5ef7f 100644
          }
  
          actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
-@@ -14516,7 +14526,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14521,7 +14531,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -91,10 +91,10 @@ index 4acd7b1c44..5017d5ef7f 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 7860e46b2c..5494b16e48 100644
+index 980bb69be9..0dc6ab6425 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1309,7 +1309,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1402,7 +1402,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      private void switchToAvailableAccountOrLogout() {
          int account = -1;
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -103,7 +103,7 @@ index 7860e46b2c..5494b16e48 100644
                  account = a;
                  break;
              }
-@@ -1328,6 +1328,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1421,6 +1421,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                  rightActionBarLayout.rebuildLogout();
              }
              presentFragment(new IntroActivity().setOnLogout());
@@ -114,19 +114,19 @@ index 7860e46b2c..5494b16e48 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index f83d307656..9c22b87b33 100644
+index a5ef6a8280..db4b11a95d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -1675,6 +1675,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
-     private boolean pendingSwitchingAccount;
+@@ -1731,6 +1731,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+     private boolean simCheckRequired;
  
-     private void onAuthSuccess(TLRPC.TL_auth_authorization res, boolean afterSignup) {
+     private void onAuthSuccess(TLGen_auth_Authorization_authorization res, boolean afterSignup) {
 +        desu.inugram.InuHooks.onAuthSuccess(currentAccount);
          MessagesController.getInstance(currentAccount).cleanup();
          ConnectionsManager.getInstance(currentAccount).setUserId(res.user.id);
          UserConfig.getInstance(currentAccount).clearConfig();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 36171e1462..3fdae2afc1 100644
+index e0053487d3..4025aae328 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -713,7 +713,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -177,10 +177,10 @@ index 76f30a27a1..4894f43018 100644
                  passwordEditText.setText("");
                  for (CodeNumberField f : codeFieldContainer.codeField) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 52953de5cd..f4ce7a1b1d 100644
+index 33f58d55a3..06a3514229 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -735,7 +735,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -752,7 +752,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -190,10 +190,10 @@ index 52953de5cd..f4ce7a1b1d 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
-index 3985d89ad7..b11059ff52 100644
+index a59b40c09f..3dad30a08e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
-@@ -302,7 +302,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
+@@ -301,7 +301,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
      private void updateAccounts() {
          accountNumbers.clear();
          for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {

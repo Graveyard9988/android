@@ -31,7 +31,7 @@ index f63e6a8dbc..b07369a757 100644
  
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
-index 724ba180f9..202d41038b 100644
+index c240241a81..e3fd033f37 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 @@ -1720,7 +1720,7 @@ public class DownloadController extends BaseController implements NotificationCe
@@ -44,10 +44,10 @@ index 724ba180f9..202d41038b 100644
                          FileLog.e(e);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-index b7ab1d48f8..416c328f81 100644
+index 7ece4b06c4..496c50a2aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1350,6 +1350,7 @@ public class FileLoader extends BaseController {
+@@ -1359,6 +1359,7 @@ public class FileLoader extends BaseController {
                      File encCacheRes = new File(cacheRes.getPath() + ".enc");
                      if (encCacheRes.exists()) return encCacheRes;
                  }
@@ -55,7 +55,7 @@ index b7ab1d48f8..416c328f81 100644
                  return res;
              } else if (MessageObject.getMedia(message) instanceof TLRPC.TL_messageMediaPhoto) {
                  ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).photo.sizes;
-@@ -1366,6 +1367,7 @@ public class FileLoader extends BaseController {
+@@ -1375,6 +1376,7 @@ public class FileLoader extends BaseController {
                              File encCacheRes = new File(cacheRes.getPath() + ".enc");
                              if (encCacheRes.exists()) return encCacheRes;
                          }
@@ -63,7 +63,7 @@ index b7ab1d48f8..416c328f81 100644
                          return res;
                      }
                  }
-@@ -1795,6 +1797,9 @@ public class FileLoader extends BaseController {
+@@ -1804,6 +1806,9 @@ public class FileLoader extends BaseController {
          fileLoaderQueue.postRunnable(() -> {
              for (int a = 0; a < files.size(); a++) {
                  File file = files.get(a);
@@ -74,7 +74,7 @@ index b7ab1d48f8..416c328f81 100644
                  if (encrypted.exists()) {
                      try {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-index f181a8fc7f..256597dbf1 100644
+index 8680eb099e..45911f2af0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 @@ -947,7 +947,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
@@ -96,10 +96,10 @@ index f181a8fc7f..256597dbf1 100644
  
              AndroidUtilities.runOnUIThread(() -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 12dd4ed88b..8d74da0cff 100644
+index af8ba2889d..36f45b84af 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13284,6 +13284,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13384,6 +13384,7 @@ public class ChatActivity extends BaseFragment implements
              if ((msg.messageOwner != null && msg.messageOwner.attachPath != null) && (file == null || !file.exists())) {
                  file = new File(msg.messageOwner.attachPath);
              }

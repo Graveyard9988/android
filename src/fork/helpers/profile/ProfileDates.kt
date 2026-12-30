@@ -15,6 +15,8 @@ import org.telegram.ui.ChatActivity
 import org.telegram.ui.ChatUsersActivity
 import org.telegram.ui.ProfileActivity
 import java.util.Date
+import org.telegram.tgnet.TLMethod
+import org.telegram.tlgen.*
 
 internal object ProfileDates {
     private data class Event(val label: Int, val seconds: Int)
@@ -31,7 +33,7 @@ internal object ProfileDates {
         return "$day ${locale.formatterDay.format(instant)}"
     }
 
-    fun summary(fragment: BaseFragment, chat: TLRPC.Chat): String? {
+    fun summary(fragment: BaseFragment, chat: TLGen_Chat): String? {
         val event = when {
             !ChatObject.isChannel(chat) && valid(chat.date) -> Event(R.string.InuCreatedDate, chat.date)
             ChatObject.isChannel(chat) && !ChatObject.isNotInChat(chat) && !chat.creator && valid(chat.date) ->
@@ -41,7 +43,7 @@ internal object ProfileDates {
         return LocaleController.formatString(event.label, format(event.seconds))
     }
 
-    fun context(fragment: BaseFragment, userId: Long, chatId: Long): TLRPC.Chat? {
+    fun context(fragment: BaseFragment, userId: Long, chatId: Long): TLGen_Chat? {
         if (!InuConfig.SHOW_PROFILE_REG_DATE.value) return null
         val controller = fragment.messagesController
         val chat = if (userId == 0L) controller.getChat(chatId) else {
@@ -57,7 +59,7 @@ internal object ProfileDates {
             group.takeUnless { ChatObject.isChannelAndNotMegaGroup(it) }
         }
         return chat?.takeUnless {
-            it is TLRPC.TL_chatEmpty || it is TLRPC.TL_chatForbidden || it is TLRPC.TL_channelForbidden ||
+            it is TLGen_Chat_chatEmpty || it is TLGen_Chat_chatForbidden || it is TLGen_Chat_channelForbidden ||
                 it.deactivated || it.kicked
         }
     }
@@ -68,7 +70,7 @@ internal object ProfileDates {
         else -> p.date.takeIf { id > 0 && (p.peer?.user_id ?: p.user_id) == id && !p.left && valid(it) }
     }
 
-    private fun member(full: TLRPC.ChatFull?, id: Long): Int? {
+    private fun member(full: TLGen_ChatFull?, id: Long): Int? {
         val p = full?.participants?.participants?.firstOrNull { it.user_id == id } ?: return null
         return when (p) {
             is TLRPC.TL_chatParticipantCreator -> null
@@ -77,18 +79,18 @@ internal object ProfileDates {
         }
     }
 
-    private fun origin(messages: TLRPC.messages_Messages?): Event? {
+    private fun origin(messages: TLGen_messages_Messages?): Event? {
         val first = messages?.messages?.filter { it !is TLRPC.TL_messageEmpty && it.id > 0 && valid(it.date) }
             ?.minByOrNull { it.id } ?: return null
         val label = when (first.action) {
-            is TLRPC.TL_messageActionChannelCreate, is TLRPC.TL_messageActionChatCreate -> R.string.InuCreatedDate
-            is TLRPC.TL_messageActionChannelMigrateFrom -> R.string.InuProfileUpgraded
+            is TLGen_MessageAction_messageActionChannelCreate, is TLGen_MessageAction_messageActionChatCreate -> R.string.InuCreatedDate
+            is TLGen_MessageAction_messageActionChannelMigrateFrom -> R.string.InuProfileUpgraded
             else -> R.string.InuProfileEarliest
         }
         return Event(label, first.date)
     }
 
-    fun show(fragment: BaseFragment, chat: TLRPC.Chat, userId: Long, registration: String) {
+    fun show(fragment: BaseFragment, chat: TLGen_Chat, userId: Long, registration: String) {
         val activity = fragment.parentActivity ?: return
         if (!InuConfig.SHOW_PROFILE_REG_DATE.value) return
         val self = fragment.userConfig.clientUserId
@@ -125,7 +127,7 @@ internal object ProfileDates {
             else if (created == null && joined == null) lines.add(LocaleController.getString(R.string.NoResult))
             dialog.setMessage(lines.joinToString("\n\n"))
         }
-        fun request(query: TLObject, receive: (TLObject) -> Unit) {
+        fun request(query: TLMethod<*>, receive: (TLObject) -> Unit) {
             var token = 0
             token = network.sendRequest(query) { response, error ->
                 AndroidUtilities.runOnUIThread {
@@ -133,8 +135,8 @@ internal object ProfileDates {
                     if (dialog.isShowing && !fragment.isFinished && fragment.currentAccount == key.account &&
                         fragment.userConfig.clientUserId == self) {
                         when {
-                            query is TLRPC.TL_channels_getMessages && error?.text == "MSG_ID_INVALID" ->
-                                receive(TLRPC.TL_messages_messages())
+                            query is TLMethod_channels_getMessages && error?.text == "MSG_ID_INVALID" ->
+                                receive(TLGen_messages_Messages_messages())
                             error != null || response == null -> failed = true
                             else -> receive(response)
                         }
@@ -145,9 +147,9 @@ internal object ProfileDates {
             requests.add(token)
         }
         if (channel && userId == 0L && created == null) {
-            request(TLRPC.TL_channels_getMessages().apply {
+            request(TLMethod_channels_getMessages().apply {
                 this.channel = MessagesController.getInputChannel(chat)
-                id.add(1)
+                id.add(MessagesController.getInputMessage(1))
             }) { result ->
                 fun accept(event: Event?) {
                     created = event
@@ -156,26 +158,26 @@ internal object ProfileDates {
                         origins[key] = event
                     }
                 }
-                if (result !is TLRPC.messages_Messages) return@request
+                if (result !is TLGen_messages_Messages) return@request
                 val event = origin(result)
                 if (event != null) accept(event)
-                else request(TLRPC.TL_messages_getHistory().apply {
+                else request(TLMethod_messages_getHistory().apply {
                     peer = controller.getInputPeer(-chat.id)
                     offset_id = 1
                     add_offset = -1
                     limit = 1
-                }) { accept(origin(it as? TLRPC.messages_Messages)) }
+                }) { accept(origin(it as? TLGen_messages_Messages)) }
             }
         }
         if (joined == null && !ChatObject.isNotInChat(chat) && !(target == self && chat.creator)) {
             if (channel) {
-                request(TLRPC.TL_channels_getParticipant().apply {
+                request(TLMethod_channels_getParticipant().apply {
                     this.channel = MessagesController.getInputChannel(chat)
                     participant = controller.getInputPeer(target)
-                }) { joined = join((it as? TLRPC.TL_channels_channelParticipant)?.participant, target) }
+                }) { joined = join((it as? TLGen_channels_ChannelParticipant)?.participant, target) }
             } else {
-                request(TLRPC.TL_messages_getFullChat().apply { chat_id = chat.id }) {
-                    joined = member((it as? TLRPC.TL_messages_chatFull)?.full_chat, target)
+                request(TLMethod_messages_getFullChat().apply { chat_id = chat.id }) {
+                    joined = member((it as? TLGen_messages_ChatFull)?.full_chat, target)
                 }
             }
         }

@@ -1,17 +1,17 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b7ae0c9ef8..e914e901e5 100644
+index 5c649d96e3..f4666c3691 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1168,7 +1168,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1170,7 +1170,7 @@ public class MessagesController extends BaseController implements NotificationCe
           */
-         private static boolean isReadForFilter(MessagesController messagesController, TLRPC.Dialog d) {
-             if (d instanceof TLRPC.TL_dialogCommunity) {
+         private static boolean isReadForFilter(MessagesController messagesController, TLGen_Dialog d) {
+             if (d instanceof TLGen_Dialog_dialogCommunity) {
 -                return messagesController.getDialogUnreadCount(d) == 0 && !d.unread_mark && d.unread_mentions_count == 0;
 +                return messagesController.getDialogUnreadCount(d) == 0 && !d.unread_mark && desu.inugram.helpers.security.GhostHelper.effectiveMentions(d) == 0;
              }
              return !messagesController.isDialogUnreadForList(d);
          }
-@@ -1195,7 +1195,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1197,7 +1197,7 @@ public class MessagesController extends BaseController implements NotificationCe
              ContactsController contactsController = accountInstance.getContactsController();
              boolean skip = false;
  
@@ -20,7 +20,7 @@ index b7ae0c9ef8..e914e901e5 100644
                      !ignoreRead && (flags & DIALOG_FILTER_FLAG_EXCLUDE_READ) != 0 && isReadForFilter(messagesController, d)) {
                  return false;
              }
-@@ -1380,12 +1380,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1382,12 +1382,12 @@ public class MessagesController extends BaseController implements NotificationCe
              // like DialogCell: the forum's badge comes from its topics; until they load only the dialog's counter tells
              // (the lists are resorted once topics load, see DialogsActivity topicsDidLoaded)
              if (topicsController.getTopics(chat.id) == null) {
@@ -35,7 +35,7 @@ index b7ae0c9ef8..e914e901e5 100644
      }
  
      /**
-@@ -8008,7 +8008,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8036,7 +8036,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
  
              unreadCounts.unreadCount += dialog.unread_count;
@@ -44,7 +44,7 @@ index b7ae0c9ef8..e914e901e5 100644
              unreadCounts.reactionMentionCount += dialog.unread_reactions_count;
              unreadCounts.pollVotesMentionCount += dialog.unread_poll_votes_count;
              if (!unreadCounts.hasUnmutedUnreadDialogs && dialog.unread_count > 0) {
-@@ -13568,6 +13568,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13675,6 +13675,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
@@ -52,7 +52,7 @@ index b7ae0c9ef8..e914e901e5 100644
                      }
                      if (!popup) {
                          getNotificationsController().processReadMessages(null, dialogId, 0, maxPositiveId, false);
-@@ -13619,6 +13620,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13726,6 +13727,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              }
                          }
                          getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_READ_DIALOG_MESSAGE);
@@ -61,10 +61,10 @@ index b7ae0c9ef8..e914e901e5 100644
                      LongSparseIntArray dialogsToUpdate = new LongSparseIntArray(1);
                      dialogsToUpdate.put(dialogId, 0);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 53242e6479..5202d1b4bc 100644
+index 1167c2b20b..e954ef8bff 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2259,6 +2259,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2258,6 +2258,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return 0;
          }
          int sendResult = 0;
@@ -79,7 +79,7 @@ index 53242e6479..5202d1b4bc 100644
          long myId = getUserConfig().getClientUserId();
          boolean isChannel = false;
          if (!DialogObject.isEncryptedDialog(peer)) {
-@@ -4492,10 +4500,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4484,10 +4492,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
  
      public void sendMessage(SendMessageParams sendMessageParams) {
          if (desu.inugram.helpers.plugins.telegram.PluginCompose.interceptParams(this, currentAccount, sendMessageParams)) return;
@@ -92,15 +92,15 @@ index 53242e6479..5202d1b4bc 100644
          String caption = sendMessageParams.caption;
          TLRPC.MessageMedia location = sendMessageParams.location;
          TLRPC.TL_photo photo = sendMessageParams.photo;
-@@ -5082,6 +5092,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -5074,6 +5084,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              if (newMsg.random_id == 0) {
                  newMsg.random_id = getNextRandomId();
              }
 +            desu.inugram.helpers.security.GhostScheduleHelper.trackParams(currentAccount, sendMessageParams, inu_unscheduled, newMsg);
              if (quick_reply_shortcut != null || quick_reply_shortcut_id != 0) {
                  if (quick_reply_shortcut_id != 0) {
-                     TLRPC.TL_inputQuickReplyShortcutId shortcut = new TLRPC.TL_inputQuickReplyShortcutId();
-@@ -7833,6 +7844,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     TLGen_InputQuickReplyShortcut_inputQuickReplyShortcutId shortcut = new TLGen_InputQuickReplyShortcut_inputQuickReplyShortcutId();
+@@ -7830,6 +7841,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return;
          }
  
@@ -108,19 +108,19 @@ index 53242e6479..5202d1b4bc 100644
          desu.inugram.helpers.plugins.telegram.PluginRpc.bindOptimisticMessages(request, currentAccount, msgObjs);
          int reqId = getConnectionsManager().sendRequest(request, (response, error) -> {
              if (error != null && FileRefController.isFileRefError(error.text)) {
-@@ -8237,6 +8249,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8234,6 +8246,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              return;
          }
  
 +        if (scheduled) desu.inugram.helpers.security.GhostScheduleHelper.dispatchMessages(currentAccount, req, Collections.singletonList(msgObj));
          desu.inugram.helpers.plugins.telegram.PluginRpc.bindOptimisticMessage(req, currentAccount, msgObj);
          newMsgObj.reqId = getConnectionsManager().sendRequest(req, (response, error) -> {
-             if (error != null && (req instanceof TLRPC.TL_messages_sendMedia || req instanceof TL_ephemeral.TL_sendMessage || req instanceof TLRPC.TL_messages_editMessage || req instanceof TLRPC.TL_messages_addPollAnswer) && FileRefController.isFileRefError(error.text)) {
+             if (error != null && (req instanceof TLRPC.TL_messages_sendMedia || req instanceof TLMethod_ephemeral_sendMessage || req instanceof TLMethod_messages_editMessage || req instanceof TLMethod_messages_addPollAnswer) && FileRefController.isFileRefError(error.text)) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
-index ceae0ec403..22d58b7a4c 100644
+index 8234be6143..2e21d1f378 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TopicsController.java
-@@ -768,7 +768,7 @@ public class TopicsController extends BaseController {
+@@ -772,7 +772,7 @@ public class TopicsController extends BaseController {
              for (int i = 0; i < topics.size(); i++) {
                  TLRPC.TL_forumTopic topic = topics.get(i);
                  countsTmp[0] += topic.unread_count > 0 ? 1 : 0;
@@ -130,22 +130,22 @@ index ceae0ec403..22d58b7a4c 100644
                  if (!getMessagesController().isDialogMuted(-chatId, topic.id)) {
                      countsTmp[3] += topic.unread_count;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 34352d7cbc..f85b9538b8 100755
+index b0f9235b81..402115c7bd 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -2422,6 +2422,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -2418,6 +2418,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				} else {
  					AndroidUtilities.runOnUIThread(() -> {
  						if ("JOIN_AS_PEER_INVALID".equals(error.text)) {
 +							desu.inugram.helpers.security.LiveGhostHelper.onJoinAsRejected(currentAccount, chat, groupCall, groupCallPeer, joinHash);
  							if (chat != null) {
- 								TLRPC.ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(chat.id);
+ 								TLGen_ChatFull chatFull = MessagesController.getInstance(currentAccount).getChatFull(chat.id);
  								if (chatFull != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 8bde741389..940c1822b4 100644
+index 152b89b0fc..a887b3c287 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2394,6 +2394,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2404,6 +2404,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  if (nameString != null && nameString.length() == 0) {
                      nameString = getString(R.string.HiddenName);
                  }
@@ -153,7 +153,7 @@ index 8bde741389..940c1822b4 100644
              }
          }
  
-@@ -3480,7 +3481,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3490,7 +3491,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                              hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
                          } else {
                              unreadCount = dialog.unread_count;
@@ -162,7 +162,7 @@ index 8bde741389..940c1822b4 100644
                              reactionMentionCount = dialog.unread_reactions_count;
                              pollVotesMentionCount = dialog.unread_poll_votes_count;
                          }
-@@ -3515,7 +3516,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3525,7 +3526,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              }
              if (forumTopic != null) {
                  unreadCount = forumTopic.unread_count;
@@ -171,7 +171,7 @@ index 8bde741389..940c1822b4 100644
                  reactionMentionCount = forumTopic.unread_reactions_count;
                  pollVotesMentionCount = forumTopic.unread_poll_votes_count;
              }
-@@ -3661,7 +3662,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3671,7 +3672,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                              hasUnmutedCommunityDialogs = unreadCounts.hasUnmutedUnreadDialogs;
                          } else if (dialog != null) {
                              newCount = dialog.unread_count;
@@ -180,7 +180,7 @@ index 8bde741389..940c1822b4 100644
                              newReactionCout = dialog.unread_reactions_count;
                              newPollVotesCount = dialog.unread_poll_votes_count;
                          } else {
-@@ -6475,7 +6476,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6519,7 +6520,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              Integer printingType = null;
              long readHash = dialog.read_inbox_max_id + ((long) dialog.read_outbox_max_id << 8) + ((long) (dialog.unread_count + (dialog.unread_mark ? -1 : 0)) << 16) +
                      (dialog.unread_reactions_count > 0 ? (1 << 18) : 0) +
@@ -190,10 +190,10 @@ index 8bde741389..940c1822b4 100644
  
              if (isForumCell()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 705728bd24..f202b2c487 100644
+index 9c4473d865..192cf4eed5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18868,6 +18868,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -19202,6 +19202,9 @@ public class ChatActivity extends BaseFragment implements
          if (sideControlsButtonsLayout == null) {
              return;
          }
@@ -203,7 +203,7 @@ index 705728bd24..f202b2c487 100644
  
          sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_MENTION, show && !ChatObject.isMonoForum(currentChat), animated);
          if (!show) {
-@@ -24026,6 +24029,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24414,6 +24417,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              ArrayList<MessageObject> arr = (ArrayList<MessageObject>) args[1];
              if (isInsideContainer) return;
@@ -211,7 +211,7 @@ index 705728bd24..f202b2c487 100644
              if (did == dialog_id) {
                  boolean scheduled = (Boolean) args[2];
                  int mode = (Integer) args[3];
-@@ -26230,6 +26234,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26646,6 +26650,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];
@@ -222,10 +222,10 @@ index 705728bd24..f202b2c487 100644
                      FileLog.d("InuMn[" + classGuid + "] counter notification did=" + dialogId + " " + newMentionsCount + " -> " + count);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index d45b279134..4727200d23 100644
+index 36978f06f5..1fc7b75bdf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -943,7 +943,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -944,7 +944,12 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      private String rightDrawable2ContentDescription = null;
  
      public void setTitleIcons(Drawable leftIcon, Drawable mutedIcon) {
@@ -239,7 +239,7 @@ index d45b279134..4727200d23 100644
          if (!rightDrawableIsScamOrVerified && !rightDrawableIsScam) {
              if (mutedIcon != null) {
                  rightDrawable2ContentDescription = getString(R.string.NotificationsMuted);
-@@ -1031,6 +1036,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1032,6 +1037,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              titleTextView.setRightDrawable(null);
              rightDrawableContentDescription = null;
          }
@@ -248,10 +248,10 @@ index d45b279134..4727200d23 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
-index f369d6814d..3517cedc63 100644
+index 9bd23b7f17..972d25d67a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
-@@ -1509,7 +1509,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+@@ -1520,7 +1520,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
              setCounter(
                  MessagesController.getInstance(currentAccount).isDialogMuted(dialogId, topic.id),
                  topic.unread_count,
@@ -261,10 +261,10 @@ index f369d6814d..3517cedc63 100644
                  animated
              );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
-index fdac0e829e..656a6f911a 100644
+index 0a31e1c834..36be9d026a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
-@@ -320,6 +320,10 @@ public class VoIPHelper {
+@@ -319,6 +319,10 @@ public class VoIPHelper {
  		if (SystemClock.elapsedRealtime() - lastCallTime < (chat != null ? 200 : 2000)) {
  			return;
  		}
@@ -273,13 +273,13 @@ index fdac0e829e..656a6f911a 100644
 +			return;
 +		}
  		if (checkJoiner && chat != null && !createCall) {
- 			TLRPC.ChatFull chatFull = accountInstance.getMessagesController().getChatFull(chat.id);
+ 			TLGen_ChatFull chatFull = accountInstance.getMessagesController().getChatFull(chat.id);
  			if (chatFull != null && chatFull.groupcall_default_join_as != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
-index f6f15daf28..8582c3f5fc 100644
+index b093553949..0c4d318a88 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
-@@ -268,6 +268,7 @@ public class RtcLivePlayer extends LivePlayer implements AudioManager.OnAudioFoc
+@@ -267,6 +267,7 @@ public class RtcLivePlayer extends LivePlayer implements AudioManager.OnAudioFoc
      @Override
      protected void init() {
          if (destroyed) return;
@@ -288,7 +288,7 @@ index f6f15daf28..8582c3f5fc 100644
          instance = NativeInstance.makeGroup(
                  VoIPHelper.getLogFilePath("live_" + inputCall.id),
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
-index b7706a2e4f..f21814136e 100644
+index 1eaa1d44db..38ce71e27e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
 @@ -79,6 +79,7 @@ public class RtmpLivePlayer extends LivePlayer {
@@ -300,10 +300,10 @@ index b7706a2e4f..f21814136e 100644
          joinCall(ssrc, "{\"fingerprints\": [], \"ufrag\": \"\", \"pwd\": \"\", \"ssrc\": " + ssrc + ", \"ssrc-groups\": []}");
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index 53149d5e9d..cc9c6a82af 100644
+index 8950224182..0faad595d0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -376,6 +376,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -377,6 +377,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
              doOnAnimationReadyRunnables.clear();
              return;
          }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 5d128c46af..bf0c1a5922 100644
+index 3c4cd10b6a..49d17c11b5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -6405,11 +6405,7 @@ public class MessageObject {
+@@ -6418,11 +6418,7 @@ public class MessageObject {
              } else {
                  if (messageOwner.message != null) {
                      try {
@@ -15,7 +15,7 @@ index 5d128c46af..bf0c1a5922 100644
                      } catch (Throwable e) {
                          messageText = messageOwner.message;
                      }
-@@ -8003,7 +7999,7 @@ public class MessageObject {
+@@ -8122,7 +8118,7 @@ public class MessageObject {
              captionTranslated = false;
          }
          if (!isMediaEmpty() && !(getMedia(messageOwner) instanceof TLRPC.TL_messageMediaGame) && !TextUtils.isEmpty(text)) {

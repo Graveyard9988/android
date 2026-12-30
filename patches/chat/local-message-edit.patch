@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 80c49b062e..533ae22d33 100644
+index a7e4042542..558ead8f99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -2114,6 +2114,7 @@ public class MessageObject {
+@@ -2126,6 +2126,7 @@ public class MessageObject {
  
          currentAccount = accountNum;
          messageOwner = message;
@@ -11,10 +11,10 @@ index 80c49b062e..533ae22d33 100644
          eventId = eid;
          wasUnread = !messageOwner.out && messageOwner.unread;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a479ad2d92..461def4549 100644
+index 8b7b7fd416..3f818202bf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -495,7 +495,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -496,7 +496,7 @@ public class ChatActivity extends BaseFragment implements
      public ChatListRecyclerView chatListView;
      private ChatListItemAnimator chatListItemAnimator;
      private GridLayoutManagerFixed chatLayoutManager;

@@ -5,7 +5,7 @@ import org.telegram.messenger.ChatObject
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AlertsCreator
@@ -13,7 +13,7 @@ import org.telegram.ui.Components.ItemOptions
 
 object FeedChannelAvatarMenu {
 
-    private fun leaveChannel(chatActivity: ChatActivity, chat: TLRPC.Chat) {
+    private fun leaveChannel(chatActivity: ChatActivity, chat: TLGen_Chat) {
         if (chatActivity.getParentActivity() == null) return
         AlertsCreator.createClearOrDeleteDialogAlert(
             chatActivity, false, chat, null, false, true, false, false,
@@ -44,7 +44,7 @@ object FeedChannelAvatarMenu {
     fun show(
         chatActivity: ChatActivity?,
         cell: ChatMessageCell?,
-        chat: TLRPC.Chat?,
+        chat: TLGen_Chat?,
         onOpenChat: Runnable?,
     ) {
         if (chatActivity == null || cell == null || chat == null) return

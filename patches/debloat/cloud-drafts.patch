@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 55a699abf7..325594a286 100644
+index cb920249d9..c708457986 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 @@ -8158,7 +8158,7 @@ public class MediaDataController extends BaseController {
@@ -8,6 +8,6 @@ index 55a699abf7..325594a286 100644
          if (threadId == 0 || ChatObject.isForum(chat) || ChatObject.isMonoForum(chat)) {
 -            if (!DialogObject.isEncryptedDialog(dialogId)) {
 +            if (!DialogObject.isEncryptedDialog(dialogId) && !desu.inugram.InuConfig.DISABLE_DRAFT_UPLOAD.getValue()) {
-                 TLRPC.TL_messages_saveDraft req = new TLRPC.TL_messages_saveDraft();
+                 TLMethod_messages_saveDraft req = new TLMethod_messages_saveDraft();
                  req.peer = getMessagesController().getInputPeer(dialogId);
                  if (req.peer == null) {

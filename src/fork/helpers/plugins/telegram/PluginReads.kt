@@ -31,7 +31,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_forum
+import org.telegram.tlgen.*
 import org.telegram.ui.Components.TypefaceSpan
 import org.telegram.ui.Components.URLSpanNoUnderlineBold
 
@@ -253,7 +253,7 @@ object PluginReads {
     internal fun mintEach(handles: TlHandles, values: List<TLObject?>, fields: List<String>? = null): String =
         values.joinToString(PeerSpecs.LIST_SEPARATOR) { mint(handles, it, fields) }
 
-    private fun findUserById(controller: MessagesController, accountId: Int, id: Long): TLRPC.User? {
+    private fun findUserById(controller: MessagesController, accountId: Int, id: Long): TLGen_User? {
         if (id <= 0) return null
         val userConfig = UserConfig.getInstance(accountId)
         return if (id == userConfig.getClientUserId()) {
@@ -263,12 +263,12 @@ object PluginReads {
         }
     }
 
-    private fun findUser(controller: MessagesController, accountId: Int, spec: String): TLRPC.User? {
+    private fun findUser(controller: MessagesController, accountId: Int, spec: String): TLGen_User? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
         return findUserById(controller, accountId, id)
     }
 
-    private fun findChat(controller: MessagesController, accountId: Int, spec: String): TLRPC.Chat? {
+    private fun findChat(controller: MessagesController, accountId: Int, spec: String): TLGen_Chat? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
         if (id >= 0) return null
         return controller.getChat(-id)
@@ -280,7 +280,7 @@ object PluginReads {
         return if (id > 0) findUserById(controller, accountId, id) else controller.getUserOrChat(id)
     }
 
-    private fun findDialog(controller: MessagesController, accountId: Int, spec: String): TLRPC.Dialog? {
+    private fun findDialog(controller: MessagesController, accountId: Int, spec: String): TLGen_Dialog? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
         return controller.dialogs_dict.get(id)
     }
@@ -295,23 +295,23 @@ object PluginReads {
     }
 
     /** [TopicsController.findTopic] takes the bare chat id, not the dialog id */
-    private fun findUserFull(controller: MessagesController, accountId: Int, spec: String): TLRPC.UserFull? {
+    private fun findUserFull(controller: MessagesController, accountId: Int, spec: String): TLGen_UserFull? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
         if (id <= 0) return null
         return controller.getUserFull(id) ?: onStorageQueue(accountId) { readStoredUserFull(accountId, id) }
     }
 
-    private fun findChatFull(controller: MessagesController, accountId: Int, spec: String): TLRPC.ChatFull? {
+    private fun findChatFull(controller: MessagesController, accountId: Int, spec: String): TLGen_ChatFull? {
         val id = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return null
         if (id >= 0) return null
         return controller.getChatFull(-id) ?: onStorageQueue(accountId) { readStoredChatFull(accountId, -id) }
     }
 
-    private fun readStoredUserFull(accountId: Int, userId: Long): TLRPC.UserFull? =
+    private fun readStoredUserFull(accountId: Int, userId: Long): TLGen_UserFull? =
         MessagesStorage.getInstance(accountId).loadUserInfos(hashSetOf(userId)).firstOrNull()
 
     /** the row `MessagesStorage.loadChatInfoInternal` reads, without its network refresh and notifications */
-    private fun readStoredChatFull(accountId: Int, chatId: Long): TLRPC.ChatFull? {
+    private fun readStoredChatFull(accountId: Int, chatId: Long): TLGen_ChatFull? {
         val database = MessagesStorage.getInstance(accountId).getDatabase() ?: return null
         try {
             val cursor = database.queryFinalized("SELECT info, pinned, online, inviter, links FROM chat_settings_v2 WHERE uid = $chatId")
@@ -319,7 +319,7 @@ object PluginReads {
                 if (!cursor.next()) return null
                 val data = cursor.byteBufferValue(0) ?: return null
                 val info = try {
-                    TLRPC.ChatFull.TLdeserialize(data, data.readInt32(false), false)
+                    TLGen_ChatFull.TLdeserialize(data, data.readInt32(false), false)
                 } finally {
                     data.reuse()
                 }
@@ -448,7 +448,7 @@ object PluginReads {
         val dialogId = PeerSpecs.resolveDialogId(controller, accountId, spec) ?: return PluginWire.encodeNull()
         if (dialogId == 0L) return PluginWire.encodeNull()
         val draft = MediaDataController.getInstance(accountId).getDraft(dialogId, topicId)
-        if (draft == null || draft is TLRPC.TL_draftMessageEmpty) return PluginWire.encodeNull()
+        if (draft == null || draft is TLGen_DraftMessage_draftMessageEmpty) return PluginWire.encodeNull()
         val snapshot = TlJson.toJson(draft, policy)
         val json = JSONObject()
         json.put("text", snapshot.optString("message"))
@@ -472,7 +472,7 @@ object PluginReads {
                 "resolvePeer: this peer is not cached, and only a username can be looked up",
             )
         }
-        val request = TLRPC.TL_contacts_resolveUsername()
+        val request = TLMethod_contacts_resolveUsername()
         request.username = spec.substring(1)
         TlReflect.syncFlagsDeep(request)
         // the promise settles once; a request stock keeps re-sending would never answer
@@ -497,7 +497,7 @@ object PluginReads {
     ): String {
         if (error != null) return PluginWire.encodeRpcError(error.code, error.text ?: "")
         val nothing = PluginWire.encodePluginError("not-found", "resolvePeer: nothing resolved for ${PeerSpecs.describeSpec(spec)}")
-        val resolved = response as? TLRPC.TL_contacts_resolvedPeer ?: return nothing
+        val resolved = response as? TLGen_contacts_ResolvedPeer ?: return nothing
         controller.putUsers(resolved.users, false)
         controller.putChats(resolved.chats, false)
         return inputPeerWire(controller, accountId, spec, kind, policy, missing = nothing)
@@ -556,18 +556,18 @@ object PluginReads {
         fun peer(spec: String = this.spec, kind: Int = PeerSpecs.KIND_PEER): TLObject =
             PeerSpecs.requireInputPeer(controller, accountId, spec, kind)
 
-        fun cache(users: ArrayList<TLRPC.User>, chats: ArrayList<TLRPC.Chat>) {
+        fun cache(users: ArrayList<TLGen_User>, chats: ArrayList<TLGen_Chat>) {
             controller.putUsers(users, false)
             controller.putChats(chats, false)
         }
     }
 
     private fun fetchUserFull(call: Fetch): String? {
-        val request = TLRPC.TL_users_getFullUser()
-        request.id = call.peer(kind = PeerSpecs.KIND_USER) as TLRPC.InputUser
+        val request = TLMethod_users_getFullUser()
+        request.id = call.peer(kind = PeerSpecs.KIND_USER) as TLGen_InputUser
         val send = {
             PluginWrites.send(call, request) { response ->
-                val full = (response as? TLRPC.TL_users_userFull) ?: return@send PluginWire.encodeNull()
+                val full = (response as? TLGen_users_UserFull) ?: return@send PluginWire.encodeNull()
                 call.cache(full.users, full.chats)
                 mint(call.handles, full.full_user)
             }
@@ -585,15 +585,15 @@ object PluginReads {
         val chat = call.controller.getChat(-dialogId) ?: notCached(spec)
         // a basic group has no `InputChannel`
         val request: TLObject = if (ChatObject.isChannel(chat)) {
-            TLRPC.TL_channels_getFullChannel().apply {
-                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLRPC.InputChannel
+            TLMethod_channels_getFullChannel().apply {
+                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLGen_InputChannel
             }
         } else {
-            TLRPC.TL_messages_getFullChat().apply { chat_id = -dialogId }
+            TLMethod_messages_getFullChat().apply { chat_id = -dialogId }
         }
         val send = {
             PluginWrites.send(call, request) { response ->
-                val full = (response as? TLRPC.TL_messages_chatFull) ?: return@send PluginWire.encodeNull()
+                val full = (response as? TLGen_messages_ChatFull) ?: return@send PluginWire.encodeNull()
                 call.cache(full.users, full.chats)
                 mint(call.handles, full.full_chat)
             }
@@ -614,7 +614,7 @@ object PluginReads {
     }
 
     private fun fetchHistory(call: Fetch): String? {
-        val peer = call.peer() as TLRPC.InputPeer
+        val peer = call.peer() as TLGen_InputPeer
         val pageLimit = call.limit
         val offsetId = call.int("offsetId")
         val minId = call.int("minId")
@@ -626,7 +626,7 @@ object PluginReads {
         }
         // the same rpc the app sends when a forum topic is opened
         val request: TLObject = if (topicId > 0) {
-            TLRPC.TL_messages_getReplies().apply {
+            TLMethod_messages_getReplies().apply {
                 this.peer = peer
                 msg_id = topicId
                 offset_id = offsetId
@@ -635,7 +635,7 @@ object PluginReads {
                 max_id = maxId
             }
         } else {
-            TLRPC.TL_messages_getHistory().apply {
+            TLMethod_messages_getHistory().apply {
                 this.peer = peer
                 offset_id = offsetId
                 limit = pageLimit
@@ -644,7 +644,7 @@ object PluginReads {
             }
         }
         return PluginWrites.send(call, request) { response ->
-            val messages = (response as? TLRPC.messages_Messages) ?: return@send ""
+            val messages = (response as? TLGen_messages_Messages) ?: return@send ""
             call.cache(messages.users, messages.chats)
             mintEach(call.handles, messages.messages)
         }
@@ -784,16 +784,16 @@ object PluginReads {
     ) {
         val chat = dialogId?.takeIf { it < 0 }?.let { call.controller.getChat(-it) }
         val request: TLObject = if (chat != null && ChatObject.isChannel(chat)) {
-            TLRPC.TL_channels_getMessages().apply {
-                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLRPC.InputChannel
-                id.addAll(missing)
+            TLMethod_channels_getMessages().apply {
+                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLGen_InputChannel
+                id.addAll(missing.map { MessagesController.getInputMessage(it) })
             }
         } else {
-            TLRPC.TL_messages_getMessages().apply { id.addAll(missing) }
+            TLMethod_messages_getMessages().apply { id.addAll(missing.map { MessagesController.getInputMessage(it) }) }
         }
         try {
             PluginWrites.send(call, request) { response ->
-                val messages = response as? TLRPC.messages_Messages ?: return@send mintEach(call.handles, ids.map(known::get))
+                val messages = response as? TLGen_messages_Messages ?: return@send mintEach(call.handles, ids.map(known::get))
                 call.cache(messages.users, messages.chats)
                 // an invisible id comes back as `messageEmpty`
                 val fetched = messages.messages
@@ -810,7 +810,7 @@ object PluginReads {
         val pageLimit = call.limit
         val fields = call.strings("fields")
         val from = call.from
-        val request = TLRPC.TL_messages_getDialogs()
+        val request = TLMethod_messages_getDialogs()
         request.folder_id = call.int("folderId")
         request.limit = pageLimit
         request.offset_date = from.int(0)
@@ -819,15 +819,15 @@ object PluginReads {
         // a cursor whose peer left the cache pages from the date alone, not from a zero `access_hash`
         request.offset_peer =
             when (val built = PeerSpecs.buildInputPeer(call.controller, call.accountId, "${PeerSpecs.SPEC_DIALOG_ID}$offsetDialog", PeerSpecs.KIND_PEER)) {
-                is PeerSpecs.Built.Peer -> built.value as TLRPC.InputPeer
-                else -> TLRPC.TL_inputPeerEmpty()
+                is PeerSpecs.Built.Peer -> built.value as TLGen_InputPeer
+                else -> TLGen_InputPeer_inputPeerEmpty()
             }
         return PluginWrites.send(call, request) { response ->
-            val page = (response as? TLRPC.messages_Dialogs) ?: return@send PeerSpecs.LIST_SEPARATOR
+            val page = (response as? TLGen_messages_Dialogs) ?: return@send PeerSpecs.LIST_SEPARATOR
             call.cache(page.users, page.chats)
             val last = page.dialogs.lastOrNull()
             // a non-slice answer is the whole list, and a short slice is its end
-            val cursor = if (last == null || page !is TLRPC.TL_messages_dialogsSlice || page.dialogs.size < pageLimit) {
+            val cursor = if (last == null || page !is TLGen_messages_Dialogs_dialogsSlice || page.dialogs.size < pageLimit) {
                 ""
             } else {
                 val dialogId = DialogObject.getPeerDialogId(last.peer)
@@ -846,15 +846,15 @@ object PluginReads {
         val chat = if (dialogId < 0) call.controller.getChat(-dialogId) ?: notCached(spec) else null
         if (!ChatObject.isForum(chat)) refuse("invalid-argument", "${PeerSpecs.describeSpec(spec)} is not a forum")
         val pageLimit = call.limit
-        val request = TL_forum.TL_messages_getForumTopics()
-        request.peer = call.peer() as TLRPC.InputPeer
+        val request = TLMethod_messages_getForumTopics()
+        request.peer = call.peer() as TLGen_InputPeer
         request.limit = pageLimit
         val from = call.from
         request.offset_date = from.int(0)
         request.offset_id = from.int(1)
         request.offset_topic = from.int(2)
         return PluginWrites.send(call, request) { response ->
-            val page = (response as? TLRPC.TL_messages_forumTopics) ?: return@send PeerSpecs.LIST_SEPARATOR
+            val page = (response as? TLGen_messages_ForumTopics) ?: return@send PeerSpecs.LIST_SEPARATOR
             call.cache(page.users, page.chats)
             val last = page.topics.lastOrNull()
             val cursor = if (last == null || page.topics.size < pageLimit) {
@@ -908,15 +908,15 @@ object PluginReads {
         return null
     }
 
-    private fun isVisibleDialog(accountId: Int, dialog: TLRPC.Dialog?): Boolean =
+    private fun isVisibleDialog(accountId: Int, dialog: TLGen_Dialog?): Boolean =
         dialog != null &&
             !DialogObject.isFolderDialogId(dialog.id) &&
             !DialogObject.isEncryptedDialog(dialog.id) &&
             !ParanoiaHelper.isHidden(accountId, dialog.id)
 
-    private fun copyDialogs(accountId: Int, source: List<TLRPC.Dialog>, limit: Int): List<TLRPC.Dialog> {
+    private fun copyDialogs(accountId: Int, source: List<TLGen_Dialog>, limit: Int): List<TLGen_Dialog> {
         val cap = if (limit in 1 until ARRAY_LIMIT) limit else ARRAY_LIMIT
-        val out = ArrayList<TLRPC.Dialog>(minOf(source.size, cap))
+        val out = ArrayList<TLGen_Dialog>(minOf(source.size, cap))
         for (dialog in source) {
             if (out.size == cap) break
             if (isVisibleDialog(accountId, dialog)) out.add(dialog)
@@ -924,7 +924,7 @@ object PluginReads {
         return out
     }
 
-    private fun countDialogs(accountId: Int, source: List<TLRPC.Dialog>): Int {
+    private fun countDialogs(accountId: Int, source: List<TLGen_Dialog>): Int {
         var count = 0
         for (dialog in source) {
             if (isVisibleDialog(accountId, dialog) && ++count == ARRAY_LIMIT) break
