@@ -290,11 +290,11 @@ object Md3PlayerActions {
         val account = messageObject.currentAccount
         val msgId = messageObject.id
         val request: TLMethod<*> = if (messageObject.dialogId >= 0) {
-            TLMethod_messages_getMessages().apply { id.add(msgId) }
+            TLMethod_messages_getMessages().apply { id.add(MessagesController.getInputMessage(msgId)) }
         } else {
             TLMethod_channels_getMessages().apply {
                 channel = MessagesController.getInstance(account).getInputChannel(-messageObject.dialogId)
-                id.add(msgId)
+                id.add(MessagesController.getInputMessage(msgId))
             }
         }
         ConnectionsManager.getInstance(account).sendRequest(request) { res, _ ->

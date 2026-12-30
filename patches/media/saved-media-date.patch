@@ -1,10 +1,10 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a7f03735c3..74ac8b0689 100644
+index 206706ded6..04fbed0b2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -35935,7 +35935,7 @@ public class ChatActivity extends BaseFragment implements
              });
-             return;
+             return true;
          }
 -        MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, null, null);
 +        MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, desu.inugram.helpers.media.SavedMediaNameHelper.name(messageObject, path, null, messageObject.isVideo()), null);

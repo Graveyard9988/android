@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index 473a3ce1c8..b5c03cb4ad 100644
+index 473a3ce1c8..8f3de2c7b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -6401,12 +6401,36 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
@@ -13,7 +13,7 @@ index 473a3ce1c8..b5c03cb4ad 100644
 +        int type = mediaPages[0].selectedType;
 +        if (type < TAB_PHOTOVIDEO || type > TAB_GIF) return null;
 +        SharedMediaData data = sharedMediaData[type];
-+        if (data == null || data.isFrozen || data.loadingAfterFastScroll) return null;
++        if (data == null || data.loadingAfterFastScroll) return null;
 +        int first = -1;
 +        for (int i = 0; i < data.messages.size(); i++) {
 +            MessageObject item = data.messages.get(i);

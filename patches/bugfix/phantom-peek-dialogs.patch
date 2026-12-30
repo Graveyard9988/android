@@ -20,10 +20,10 @@ index b6a3299cf1..b30e96d61f 100644
  
                                  loadMessagesInternal(dialogId, mergeDialogId, loadInfo, count, max_id, offset_date, false, minDate, classGuid, load_type, dialog.top_message, 0, threadMessageId, loadIndex, first_unread, dialog.unread_count, last_date, queryFromServer, dialog.unread_mentions_count, false, processMessages, isTopic, null, 0L);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 5ec8291b66..192ae3caec 100644
+index fdf1d48190..3f2ca68ce0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -18962,6 +18962,27 @@ public class MessagesStorage extends BaseController {
+@@ -18967,6 +18967,27 @@ public class MessagesStorage extends BaseController {
          }
      }
  

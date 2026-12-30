@@ -41,7 +41,7 @@ index 510951ef23..767516b227 100644
          } else if (captionMessage != null && (captionMessage.caption != null || captionMessage.hasSavedTranscription())) {
              MessageObject message = captionMessage;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index fada6e76c4..d3b14968cb 100644
+index be0de83766..da448740cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -13044,7 +13044,7 @@ public class ChatActivity extends BaseFragment implements

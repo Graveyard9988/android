@@ -11,10 +11,10 @@ index ae171302bc..c464efed76 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 3248726e31..d6b744c95c 100644
+index 620d0c1605..1e970aa76a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -5591,6 +5591,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -5588,6 +5588,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              codeField.setTypeface(Typeface.DEFAULT);
              codeField.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
              codeField.setOnFocusChangeListener((v, hasFocus) -> outlineCodeField.animateSelection(hasFocus ? 1f : 0f));
@@ -22,7 +22,7 @@ index 3248726e31..d6b744c95c 100644
              outlineCodeField.attachEditText(codeField);
              outlineCodeField.addView(codeField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
              codeField.setOnEditorActionListener((textView, i, keyEvent) -> {
-@@ -7424,6 +7425,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7421,6 +7422,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  codeField[a].setPadding(padding, padding, padding, padding);
                  if (stage == 0) {
                      codeField[a].setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);

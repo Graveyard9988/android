@@ -205,10 +205,10 @@ index e80bc364d0..8b47cef56b 100644
                  for (int a = 0, size = deletedMessagesFinal.size(); a < size; a++) {
                      long dialogId = deletedMessagesFinal.keyAt(a);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 53a8dd30c9..9fed129aba 100644
+index 57d7ad7268..dac542e359 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -5229,6 +5229,7 @@ public class MessagesStorage extends BaseController {
+@@ -5234,6 +5234,7 @@ public class MessagesStorage extends BaseController {
          if (message == null) {
              return false;
          }
@@ -216,7 +216,7 @@ index 53a8dd30c9..9fed129aba 100644
          int type = 0;
          long id = 0;
          TLRPC.Document document = MessageObject.getDocument(message);
-@@ -5649,6 +5650,7 @@ public class MessagesStorage extends BaseController {
+@@ -5654,6 +5655,7 @@ public class MessagesStorage extends BaseController {
      }
  
      public void emptyMessagesMedia(long dialogId, ArrayList<Integer> mids) {
@@ -225,7 +225,7 @@ index 53a8dd30c9..9fed129aba 100644
              SQLiteCursor cursor = null;
              SQLitePreparedStatement state = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 57202aedaa..00d943ff54 100644
+index e18e04118f..8bbc219ddc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -1615,6 +1615,7 @@ public class ChatActivity extends BaseFragment implements

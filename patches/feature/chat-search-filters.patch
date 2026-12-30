@@ -146,10 +146,10 @@ index 042f009cbb..b64c13138b 100644
                              done.run();
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 9fed129aba..db5213e476 100644
+index dac542e359..e00eb24fd2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20837,7 +20837,7 @@ public class MessagesStorage extends BaseController {
+@@ -20842,7 +20842,7 @@ public class MessagesStorage extends BaseController {
          return database.queryFinalized(String.format(Locale.US, "SELECT data, seen, pin FROM profile_stories JOIN profile_stories_albums_links ON profile_stories.story_id = profile_stories_albums_links.story_id WHERE profile_stories.dialog_id = %d AND profile_stories_albums_links.dialog_id = %d  AND profile_stories_albums_links.album_id = %d AND profile_stories.type = %d ORDER BY profile_stories_albums_links.order_index ASC;", dialogId, dialogId, albumId, type));
      }
  
@@ -176,7 +176,7 @@ index a55dd2ff0b..47f00c17a9 100644
  
          if (oldItemsCount < newItemsCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 2f558e18e8..ca874211e4 100644
+index d1905a07a3..dacd378f69 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -387,6 +387,7 @@ import desu.inugram.InuConfig;

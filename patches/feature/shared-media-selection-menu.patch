@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index dd182916f2..9712b86056 100644
+index dd182916f2..a361fe98d2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -35735,6 +35735,10 @@ public class ChatActivity extends BaseFragment implements
@@ -33,7 +33,8 @@ index dd182916f2..9712b86056 100644
 +                    BulletinFactory.of(fragment).createDownloadBulletin(BulletinFactory.FileType.VIDEO, fragment.getResourceProvider()).show();
                  }
              });
-             return;
+-            return;
++            return true;
          }
 -        MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
 +        MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, null, null);

@@ -130,7 +130,7 @@ object MessageLinkPreviewHelper {
     private fun loadForumMessage(fragment: ChatActivity, target: Target, chat: TLGen_Chat, progress: Progress) {
         val req = TLMethod_channels_getMessages()
         req.channel = MessagesController.getInputChannel(chat)
-        req.id.add(target.messageId)
+        req.id.add(MessagesController.getInputMessage(target.messageId))
         fragment.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
                 val message = (response as? TLGen_messages_Messages)?.messages?.find { it.id == target.messageId }

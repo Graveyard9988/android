@@ -1,5 +1,6 @@
 package desu.inugram.helpers.profile
 
+import org.telegram.messenger.utils.tlutils.TlUtils
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -250,7 +251,7 @@ object ProfileHelper {
     @Suppress("DEPRECATION")
     private fun hasRawDialogTheme(currentAccount: Int, dialogId: Long): Boolean {
         val controller = MessagesController.getInstance(currentAccount)
-        val emoticon = if (dialogId >= 0) controller.getUserFull(dialogId)?.theme_emoticon
+        val emoticon = if (dialogId >= 0) TlUtils.getThemeEmoticonOrGiftTitle(controller.getUserFull(dialogId)?.theme)
         else controller.getChatFull(-dialogId)?.theme_emoticon
         return !emoticon.isNullOrEmpty()
     }

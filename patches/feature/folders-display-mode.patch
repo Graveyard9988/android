@@ -11,7 +11,7 @@ index 7becda0853..3c23b09473 100644
          public ArrayList<TL_chatlists.TL_exportedChatlistInvite> invites = null;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index caa52e8a51..7d40f0bda6 100644
+index caa52e8a51..98807eddf4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 @@ -74,6 +74,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
@@ -53,26 +53,38 @@ index caa52e8a51..7d40f0bda6 100644
                      boolean muted = getMessagesController().isDialogMuted(user.id, 0);
                      int idx1 = dialogsByFolders.get(user.id);
                      int idx2 = muted ? 1 : 0;
-@@ -4211,6 +4222,10 @@ public class MessagesStorage extends BaseController {
+@@ -4142,6 +4153,11 @@ public class MessagesStorage extends BaseController {
+         return array;
+     }
+ 
++    private static String inu_filterEmoticon(TLGen_DialogFilter filter) {
++        if (filter instanceof TLGen_DialogFilter_dialogFilterChatlist) return ((TLGen_DialogFilter_dialogFilterChatlist) filter).emoticon;
++        return filter instanceof TLGen_DialogFilter_dialogFilter ? ((TLGen_DialogFilter_dialogFilter) filter).emoticon : null;
++    }
++
+     public void checkLoadedRemoteFilters(ArrayList<TLGen_DialogFilter> vector, Runnable onDone) {
+         storageQueue.postRunnable(() -> {
+             try {
+@@ -4211,6 +4227,10 @@ public class MessagesStorage extends BaseController {
                              changed = true;
                              filter.title_noanimate= newFilter.title_noanimate;
                          }
-+                        if (!TextUtils.equals(filter.inu_emoticon, newFilter.emoticon)) {
++                        if (!TextUtils.equals(filter.inu_emoticon, inu_filterEmoticon(newFilter))) {
 +                            changed = true;
-+                            filter.inu_emoticon = newFilter.emoticon;
++                            filter.inu_emoticon = inu_filterEmoticon(newFilter);
 +                        }
                          final int color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          if (filter.color != color) {
                              filter.color = color;
-@@ -4352,6 +4367,7 @@ public class MessagesStorage extends BaseController {
+@@ -4352,6 +4372,7 @@ public class MessagesStorage extends BaseController {
                          filter.name = newFilter.title.text;
                          filter.entities = newFilter.title.entities;
                          filter.title_noanimate = newFilter.title_noanimate;
-+                        filter.inu_emoticon = newFilter.emoticon;
++                        filter.inu_emoticon = inu_filterEmoticon(newFilter);
                          filter.color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          filter.pendingUnreadCount = -1;
                          for (int c = 0; c < 2; c++) {
-@@ -4471,6 +4487,7 @@ public class MessagesStorage extends BaseController {
+@@ -4471,6 +4492,7 @@ public class MessagesStorage extends BaseController {
              saveDialogFilterInternal(filtersToSave.get(a), false, true);
              anythingChanged = true;
          }
@@ -80,7 +92,7 @@ index caa52e8a51..7d40f0bda6 100644
          boolean orderChanged = false;
          for (int a = 0, N = dialogFilters.size(); a < N; a++) {
              MessagesController.DialogFilter filter = dialogFilters.get(a);
-@@ -7129,6 +7146,17 @@ public class MessagesStorage extends BaseController {
+@@ -7129,6 +7151,17 @@ public class MessagesStorage extends BaseController {
                      continue;
                  }
                  long did = array.keyAt(a);
@@ -98,7 +110,7 @@ index caa52e8a51..7d40f0bda6 100644
                  if (read) {
                      if (b == 0) {
                          dialogsWithUnread.remove(did);
-@@ -7192,6 +7220,11 @@ public class MessagesStorage extends BaseController {
+@@ -7192,6 +7225,11 @@ public class MessagesStorage extends BaseController {
              getUsersInternal(usersToLoad, users);
              for (int a = 0, N = users.size(); a < N; a++) {
                  TLGen_User user = users.get(a);
@@ -110,7 +122,7 @@ index caa52e8a51..7d40f0bda6 100644
                  boolean muted = getMessagesController().isDialogMuted(user.id, 0);
                  Integer folderId = dialogsByFolders.get(user.id);
                  int idx1 = folderId == null || folderId < 0 || folderId > 1 ? 0 : folderId;
-@@ -19389,6 +19422,7 @@ public class MessagesStorage extends BaseController {
+@@ -19389,6 +19427,7 @@ public class MessagesStorage extends BaseController {
      }
  
      public void resetAllUnreadCounters(boolean muted) {
@@ -534,7 +546,7 @@ index ed5351fb5d..7fdb087fad 100644
                      switchToCurrentSelectedMode(false);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index 63f7996810..5822704d78 100644
+index 63f7996810..32a4e4a382 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 @@ -1161,6 +1161,10 @@ public class FilterCreateActivity extends BaseFragment {
@@ -543,7 +555,7 @@ index 63f7996810..5822704d78 100644
          }
 +        if (filter.inu_emoticon != null && !filter.inu_emoticon.isEmpty()) {
 +            req.filter.flags |= 1 << 25;
-+            req.filter.emoticon = filter.inu_emoticon;
++            ((TLGen_DialogFilter_dialogFilter) req.filter).emoticon = filter.inu_emoticon;
 +        }
          MessagesController messagesController = fragment.getMessagesController();
          ArrayList<Long> pinArray = new ArrayList<>();

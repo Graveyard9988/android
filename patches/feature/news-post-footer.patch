@@ -139,10 +139,10 @@ index 9522576081..306ef81150 100644
  
      // Lifted into a menu: gone from the screen, still in the list for the glass over it (see the feed list's drawChild).
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index e10861b76f..5e9a104396 100644
+index 3efa9d2a86..3c694f2b6c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -291,6 +291,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -292,6 +292,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          shownTab = NewsSettings.isOpenAdded(currentAccount) ? 1 : 0;
          NewsSettings.load(currentAccount);
          forYouViewedAt = MessagesController.getMainSettings(currentAccount).getLong(FOR_YOU_VIEWED_KEY, 0);
@@ -150,7 +150,7 @@ index e10861b76f..5e9a104396 100644
          for (int i = 0; i < reads.length; i++) reads[i] = new FeedReports.Reads(currentAccount, surface(i));
          AndroidUtilities.runOnUIThread(telemetryTick, 100);
          FeedReports.resume(currentAccount);
-@@ -331,6 +332,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -332,6 +333,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  update(feeds[1]);
              }
              loadArchiveForSources();
@@ -159,7 +159,7 @@ index e10861b76f..5e9a104396 100644
          } else if (id == NotificationCenter.didReceiveNewMessages) {
              long dialogId = (Long) args[0];
              if ((Boolean) args[2] || (Integer) args[3] != 0 || dialogId >= 0) return;
-@@ -746,6 +749,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -747,6 +750,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              if (item.object instanceof MessageObject) {
                  MessageObject message = (MessageObject) item.object;
                  FeedItemCell cell = view instanceof FeedItemCell ? (FeedItemCell) view : null;
@@ -167,7 +167,7 @@ index e10861b76f..5e9a104396 100644
                  int galleryIndex = cell != null ? cell.getGalleryIndexAt(x, y) : -1;
                  // a cut post reveals the rest only when its Show more is on screen; otherwise the tap opens the channel
                  if (galleryIndex >= 0) openGallery(page, cell, galleryIndex);
-@@ -758,6 +762,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -759,6 +763,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              if (view instanceof FeedAdCell) {
                  showAdMenu((FeedAdCell) view);
                  return true;
@@ -176,7 +176,7 @@ index e10861b76f..5e9a104396 100644
              }
              if (!(item.object instanceof MessageObject) || !(view instanceof FeedItemCell)) return false;
              showPostMenu(page, (FeedItemCell) view, (MessageObject) item.object, (ArrayList<MessageObject>) item.object2);
-@@ -2252,6 +2258,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2253,6 +2259,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          getNotificationCenter().removeObserver(this, NotificationCenter.newsFeedRead);
          getNotificationCenter().removeObserver(this, NotificationCenter.appConfigUpdated);
          getNotificationCenter().removeObserver(this, NotificationCenter.dialogsNeedReload);
@@ -184,7 +184,7 @@ index e10861b76f..5e9a104396 100644
          Bulletin.removeDelegate(this);
          super.onFragmentDestroy();
          for (FeedState state : feeds) {
-@@ -3547,6 +3554,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3548,6 +3555,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              links.copyMono(message, span);
          }
  
@@ -200,7 +200,7 @@ index e10861b76f..5e9a104396 100644
          @Override public void onLinkLongPress(LinkSpanDrawable.LinksTextView body, MessageObject message, ArrayList<MessageObject> album, ClickableSpan span) {
              if (isRowMorphing(page, message)) return;
              links.onLongClick(body, message, album, span);
-@@ -3592,7 +3608,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3593,7 +3609,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
          // The gallery scrolls sideways; touching it must not light the row up.
          @Override protected boolean canHighlightChildAt(View child, float x, float y) {

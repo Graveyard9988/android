@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index 26e38fb2bb..e97c32d409 100644
+index 49d17c11b5..ebfc86e380 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -356,6 +356,7 @@ public class MessageObject {
@@ -310,10 +310,10 @@ index ef20962c26..84cdd46d6a 100644
          } catch (Exception e) {
              FileLog.e(e);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 338cf89f83..3a9c249ed1 100644
+index a1ce1e66bb..e3c4b3c566 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -910,6 +910,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
+@@ -906,6 +906,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
          paint.linkColor = paint.getColor();
          final boolean measure = currentMessageObject == null || !currentMessageObject.isRepostPreview;
          text = Emoji.replaceEmoji(text, paint.getFontMetricsInt(), false, null);
@@ -709,7 +709,7 @@ index b0705a40e8..cc04961678 100644
                      if (descriptionLayout2 != null && descriptionLayout2.getLineCount() != 0) {
                          linkY += descriptionLayout2.getLineBottom(descriptionLayout2.getLineCount() - 1) + dp(5);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index bc92f65c8e..2052e53ae1 100644
+index 6bcb162afe..af8ba2889d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -18241,6 +18241,12 @@ public class ChatActivity extends BaseFragment implements

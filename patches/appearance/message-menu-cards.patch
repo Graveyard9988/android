@@ -23,7 +23,7 @@ index b991728a0b..dec51e8a08 100644
                  int gapStartY = inu_pinning ? -1000000 : this.gapStartY;
                  int start = gapStartY - (scrollView == null ? 0 : scrollView.getScrollY());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index a0b6fe943e..a083c21331 100644
+index e4675269f5..342fb7c28a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -34367,6 +34367,7 @@ public class ChatActivity extends BaseFragment implements

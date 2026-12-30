@@ -181,10 +181,10 @@ index 24bbaec56c..2ea51609af 100644
              TLGen_Dialog dialog = dialogs_dict.get(dialogId);
              if (dialog != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 8863a25e46..930c12cc73 100644
+index 9f77307dd6..a4dcfae8e7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -6256,6 +6256,9 @@ public class MessagesStorage extends BaseController {
+@@ -6261,6 +6261,9 @@ public class MessagesStorage extends BaseController {
                                      pastReactions = message.reactions;
                                      topicId = MessageObject.getSavedDialogId(selfId, message);
                                  }
@@ -194,7 +194,7 @@ index 8863a25e46..930c12cc73 100644
                                  MessageObject.updateReactions(message, reactions);
                                  SQLitePreparedStatement state;
                                  if (i == 0) {
-@@ -18493,6 +18496,9 @@ public class MessagesStorage extends BaseController {
+@@ -18498,6 +18501,9 @@ public class MessagesStorage extends BaseController {
                          }
                          dialog.folder_id = cursor.intValue(17);
                          dialog.unread_reactions_count = cursor.intValue(19);
@@ -204,7 +204,7 @@ index 8863a25e46..930c12cc73 100644
                          long groupMessagesId = cursor.longValue(20);
                          if (groupMessagesId != 0) {
                              dialogsToLoadGroupMessages.add(new Pair<>(dialogId, groupMessagesId));
-@@ -20382,6 +20388,9 @@ public class MessagesStorage extends BaseController {
+@@ -20387,6 +20393,9 @@ public class MessagesStorage extends BaseController {
      }
  
      private void updateUnreadReactionsCountInternal(String tableMentionsForDialogs, String tableMentionsForTopics, String mentionsCounterFieldForDialogs, String mentionsCounterFieldForTopics, long dialogId, long topicId, int count, boolean increment) {
@@ -214,7 +214,7 @@ index 8863a25e46..930c12cc73 100644
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
              if (topicId != 0) {
-@@ -20452,7 +20461,24 @@ public class MessagesStorage extends BaseController {
+@@ -20457,7 +20466,24 @@ public class MessagesStorage extends BaseController {
          executeInStorageQueue(() -> markMessageReactionsAsReadInternal("poll_votes_mentions", "poll_votes_mentions_topics", dialogId, topicId, messageId, false));
      }
  
@@ -239,7 +239,7 @@ index 8863a25e46..930c12cc73 100644
          SQLitePreparedStatement state = null;
          SQLiteCursor cursor = null;
          try {
-@@ -20537,6 +20563,9 @@ public class MessagesStorage extends BaseController {
+@@ -20542,6 +20568,9 @@ public class MessagesStorage extends BaseController {
      }
  
      private void updateDialogUnreadReactionsInternal(long dialogId, long topicId, int newUnreadCount, boolean increment, boolean isReactions) {

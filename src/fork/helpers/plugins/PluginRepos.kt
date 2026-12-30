@@ -288,7 +288,7 @@ object PluginRepos {
     private fun refreshDocument(account: Int, post: PluginRepoPost, callback: (TLRPC.Document?) -> Unit) {
         val req = TLMethod_channels_getMessages().apply {
             channel = MessagesController.getInstance(account).getInputChannel(post.repo.channelId)
-            id.add(post.messageId)
+            id.add(MessagesController.getInputMessage(post.messageId))
         }
         ConnectionsManager.getInstance(account).sendRequest(req) { response, _ ->
             val document = (response as? TLGen_messages_Messages)?.messages?.firstOrNull()?.let { findDocument(it, post.document.id) }

@@ -176,10 +176,10 @@ index 402115c7bd..08c89b9131 100755
  				customView.setTextViewText(R.id.title, video ? LocaleController.formatString("VoipInVideoCallBrandingWithName", R.string.VoipInVideoCallBrandingWithName, ContactsController.formatName(self.first_name, self.last_name)) : LocaleController.formatString("VoipInCallBrandingWithName", R.string.VoipInCallBrandingWithName, ContactsController.formatName(self.first_name, self.last_name)));
  			} else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index fc84a8aeab..623155bafd 100644
+index 2db6cbfae1..257175518e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -3042,6 +3042,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3039,6 +3039,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          String userPhone = userConfig.getCurrentUser().phone;
                          if (PhoneNumberUtils.compare(phone, userPhone) && ConnectionsManager.getInstance(a).isTestBackend() == testBackend) {
                              final int num = a;

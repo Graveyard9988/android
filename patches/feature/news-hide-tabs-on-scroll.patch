@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 1016061a24..38faf5182b 100644
+index ef1a35863f..bda623b262 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -14422,10 +14422,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -82,10 +82,10 @@ index 79b7ded049..0fb4b91020 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index ee7905ea87..e10861b76f 100644
+index 8ef17eab0e..3efa9d2a86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -213,6 +213,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -214,6 +214,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      // [NEWS-SETTINGS] the tab News shows (FeedSettings.open_added); a switch by the user is saved with feed.setSelectedTab
      private int shownTab;
      private boolean restoringTab, tabChosen;
@@ -98,7 +98,7 @@ index ee7905ea87..e10861b76f 100644
  
      private static class FeedState {
          final ArrayList<Object> items = new ArrayList<>();
-@@ -467,6 +473,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -468,6 +474,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  }
                  if (current != lastSelectedPage) {
                      lastSelectedPage = current;
@@ -106,7 +106,7 @@ index ee7905ea87..e10861b76f 100644
                      maybeRefreshOnOpen(current);
                      trackNewPostsSeen(current);
                      updateNewPostsPill(current, true);
-@@ -770,6 +777,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -771,6 +778,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  if (settingsHint != null) settingsHint.invalidate(); // [TOOLTIP-GLASS] the frost follows the feed
                  if (page == 0) noteSeen();
                  if (page != SEARCH) {
@@ -115,7 +115,7 @@ index ee7905ea87..e10861b76f 100644
                      updateSearchField();
                      trackNewPostsSeen(page);
                      updateNewPostsPill(page, true);
-@@ -839,6 +848,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -840,6 +849,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private void setSearching(boolean value) {
          if (searching == value) return;
          searching = value;
@@ -123,7 +123,7 @@ index ee7905ea87..e10861b76f 100644
          if (!value) search("");
          animateSearchField(value);
          updateNewPostsPill(0, true);
-@@ -1454,6 +1464,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1455,6 +1465,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          updateInterestsButton(true);
      }
  
@@ -138,7 +138,7 @@ index ee7905ea87..e10861b76f 100644
      private int inu_getMainTabsHeightWithMargins() {
          return inu_standalone ? 0 : MainTabsHelper.getMainTabsHeightWithMargins();
      }
-@@ -1484,6 +1502,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1485,6 +1503,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
      private void updateInterestsButton(boolean animated) {
          boolean visible = isInterestsButtonVisible();

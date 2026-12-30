@@ -154,7 +154,7 @@ object LiveGhostHelper {
         }
 
         val self = controller.getInputPeer(selfId)
-        if (controller.getGroupCall(chat.id, false)?.call?.listeners_hidden == true) {
+        if ((controller.getGroupCall(chat.id, false)?.call as? TLGen_GroupCall_groupCall)?.listeners_hidden == true) {
             join.run(self, hasFew)
             showInfo(fragment, LocaleController.getString(R.string.InuGhostLiveListenersHidden))
             return

@@ -66,7 +66,7 @@ index 98c6f5fc4c..02a60f43f0 100644
  
              loadDebugConfig(preferences);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 37f776045d..3248726e31 100644
+index 1126e660a1..620d0c1605 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 @@ -334,7 +334,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
@@ -87,7 +87,7 @@ index 37f776045d..3248726e31 100644
              if (currentViewNum >= VIEW_CODE_MESSAGE && currentViewNum <= VIEW_CODE_CALL) {
                  int time = savedInstanceState.getInt("open");
                  if (time != 0 && Math.abs(System.currentTimeMillis() / 1000 - time) >= 24 * 60 * 60) {
-@@ -2448,7 +2448,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -2445,7 +2445,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  });
              }
  

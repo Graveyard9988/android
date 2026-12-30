@@ -11,7 +11,7 @@ index f3a5f090ac..938708ae1a 100644
              oldDatabaseWall.delete();
              oldDatabaseShm.delete();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 8720ed2c96..345fb384f0 100644
+index 683e1facbb..f2e1943e9a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 @@ -387,7 +387,7 @@ public class MessagesStorage extends BaseController {
@@ -31,7 +31,7 @@ index 8720ed2c96..345fb384f0 100644
                  cacheFile.delete();
                  cacheFile = null;
              }
-@@ -12925,7 +12926,7 @@ public class MessagesStorage extends BaseController {
+@@ -12930,7 +12931,7 @@ public class MessagesStorage extends BaseController {
  
      private void inu_keepStaleChannelHistory(long did, TLGen_Dialog dialog) throws Exception {
          if (desu.inugram.helpers.archive.DeletedMessagesHelper.isSaveDeletedEnabled()) {
@@ -40,7 +40,7 @@ index 8720ed2c96..345fb384f0 100644
              if (!inu_stale.isEmpty()) markMessagesAsDeletedInternal(did, inu_stale, false, 0, 0);
          } else {
              database.executeFast(String.format(Locale.US, "DELETE FROM messages_v2 WHERE uid = %d AND mid > %d", did, dialog.top_message)).stepThis().dispose();
-@@ -16925,7 +16926,7 @@ public class MessagesStorage extends BaseController {
+@@ -16930,7 +16931,7 @@ public class MessagesStorage extends BaseController {
                          message.id = cursor.intValue(5);
                          message.dialog_id = did;
                          message.date = cursor.intValue(6);

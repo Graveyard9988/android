@@ -1,5 +1,6 @@
 package desu.inugram.helpers.media
 
+import org.telegram.ui.ActionBar.ServiceBackground
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.drawable.Drawable
@@ -20,8 +21,5 @@ class ViewerTheme(private val current: () -> Theme.ResourcesProvider?) : Theme.R
         current()?.setAnimatedColor(key, color)
     }
 
-    override fun applyServiceShaderMatrix(w: Int, h: Int, translationX: Float, translationY: Float) {
-        current()?.applyServiceShaderMatrix(w, h, translationX, translationY)
-            ?: Theme.applyServiceShaderMatrix(w, h, translationX, translationY)
-    }
+    override fun getServiceBackground(): ServiceBackground = current()?.serviceBackground ?: Theme.getServiceBackground()
 }

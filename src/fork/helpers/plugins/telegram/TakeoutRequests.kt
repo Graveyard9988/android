@@ -1,5 +1,6 @@
 package desu.inugram.helpers.plugins.telegram
 
+import org.telegram.tgnet.TLEnumObject
 import org.telegram.tgnet.InputSerializedData
 import org.telegram.tgnet.OutputSerializedData
 import org.telegram.tgnet.TLMethod
@@ -81,7 +82,7 @@ class TakeoutFinishRequest(private val success: Boolean) : TLMethod<TLObject>() 
     }
 
     override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject? =
-        TLEnumObject<TLGen_Bool>.TLdeserialize(stream, constructor, exception)
+        TLEnumObject.TLdeserialize(stream, constructor, exception) { s, c, e -> TLGen_Bool.TLdeserialize(s, c, e) }
 
     override fun toString(): String = "account.finishTakeoutSession"
 

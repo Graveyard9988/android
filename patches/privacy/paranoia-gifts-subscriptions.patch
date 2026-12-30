@@ -34,7 +34,7 @@ index 49aa2d13b1..7aca9d5c60 100644
              float bottom =  avatarImage.getImageY2();
              float right = avatarImage.getImageX2();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index acc577a10f..c51f9e6b75 100644
+index 5dfe27ca6c..7d45890d35 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -21219,7 +21219,7 @@ public class ChatActivity extends BaseFragment implements
@@ -47,7 +47,7 @@ index acc577a10f..c51f9e6b75 100644
                  avatarContainer.setTime(currentEncryptedChat.ttl, animated);
              } else if (userInfo != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-index b5c03cb4ad..c2739a8fa2 100644
+index 8f3de2c7b0..68ab984ce0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 @@ -1567,7 +1567,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N

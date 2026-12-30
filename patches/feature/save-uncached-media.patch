@@ -165,7 +165,7 @@ index 61dd6e72c6..0e763e8414 100644
  
      public static void saveFile(String fullPath, Context context, final int type, final String name, final String mime) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b5a4428af8..4b8731a092 100644
+index 1fee89a503..d47653d31e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -36287,7 +36287,7 @@ public class ChatActivity extends BaseFragment implements
@@ -196,7 +196,7 @@ index b5a4428af8..4b8731a092 100644
          }
          if (messageObject.isRoundVideo()) {
 @@ -36352,6 +36352,7 @@ public class ChatActivity extends BaseFragment implements
-             return;
+             return true;
          }
          MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, desu.inugram.helpers.media.SavedMediaNameHelper.name(messageObject, path, null, messageObject.isVideo()), null);
 +        return true;

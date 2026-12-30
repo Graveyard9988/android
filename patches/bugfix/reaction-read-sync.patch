@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index eca4078911..582740c5a3 100644
+index eca4078911..983156318e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -794,7 +794,7 @@ public class MessageObject {
@@ -7,7 +7,7 @@ index eca4078911..582740c5a3 100644
      }
  
 -    private static boolean inu_reactionsEqual(TLGen_MessageReactions_messageReactions a, TLGen_MessageReactions_messageReactions b) {
-+    public static boolean inu_reactionsEqual(TLGen_MessageReactions_messageReactions a, TLGen_MessageReactions_messageReactions b) {
++    public static boolean inu_reactionsEqual(TLGen_MessageReactions a, TLGen_MessageReactions b) {
          if (a == null || b == null) {
              return a == b;
          }
@@ -22,7 +22,7 @@ index eca4078911..582740c5a3 100644
              FileLog.d("InuRx copy stable did=" + getDialogId() + " mid=" + getId() + " reactionsChanged=" + reactionsChanged + " old=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(old.messageOwner.reactions) + " new=" + desu.inugram.helpers.chat.ReactionDebugHelper.describe(messageOwner.reactions));
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 7b8324bc1b..3b3c8476c9 100644
+index 7b8324bc1b..b78b4fbda8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -639,9 +639,6 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -334,7 +334,7 @@ index 7b8324bc1b..3b3c8476c9 100644
 +        return null;
 +    }
 +
-+    public void inu_keepSentReactions(long dialogId, int messageId, TLGen_MessageReactions_messageReactions reactions) {
++    public void inu_keepSentReactions(long dialogId, int messageId, TLGen_MessageReactions reactions) {
 +        final String key = dialogId + "_" + messageId;
 +        inu_SentReactions sent = inu_sentReactions.get(key);
 +        if (sent == null || reactions == null || reactions.min) {
@@ -412,7 +412,7 @@ index 7b8324bc1b..3b3c8476c9 100644
 +
 +    private final ConcurrentHashMap<String, byte[]> inu_recentReactionUpdates = new ConcurrentHashMap<>();
 +
-+    private void inu_rememberReactionsUpdate(long dialogId, int messageId, TLGen_MessageReactions_messageReactions reactions) {
++    private void inu_rememberReactionsUpdate(long dialogId, int messageId, TLGen_MessageReactions reactions) {
 +        if (reactions == null) {
 +            return;
 +        }
@@ -425,8 +425,8 @@ index 7b8324bc1b..3b3c8476c9 100644
 +        Utilities.stageQueue.postRunnable(() -> inu_recentReactionUpdates.remove(key, bytes), 15000);
 +    }
 +
-+    private void inu_forgetOutdatedReactionsUpdate(long dialogId, int messageId, TLGen_MessageReactions_messageReactions polled) {
-+        final TLGen_MessageReactions_messageReactions recent = inu_getRecentReactionsUpdate(dialogId, messageId);
++    private void inu_forgetOutdatedReactionsUpdate(long dialogId, int messageId, TLGen_MessageReactions polled) {
++        final TLGen_MessageReactions recent = inu_getRecentReactionsUpdate(dialogId, messageId);
 +        if (recent != null && !MessageObject.inu_reactionsEqual(recent, polled)) {
 +            inu_recentReactionUpdates.remove(dialogId + "_" + messageId);
 +        }
@@ -442,25 +442,25 @@ index 7b8324bc1b..3b3c8476c9 100644
 +        return date;
 +    }
 +
-+    private TLGen_MessageReactions_messageReactions inu_getRecentReactionsUpdate(long dialogId, int messageId) {
++    private TLGen_MessageReactions inu_getRecentReactionsUpdate(long dialogId, int messageId) {
 +        final byte[] bytes = inu_recentReactionUpdates.get(dialogId + "_" + messageId);
 +        if (bytes == null) {
 +            return null;
 +        }
 +        final SerializedData data = new SerializedData(bytes);
-+        final TLGen_MessageReactions_messageReactions reactions = TLGen_MessageReactions.TLdeserialize(data, data.readInt32(false), false);
++        final TLGen_MessageReactions reactions = TLGen_MessageReactions.TLdeserialize(data, data.readInt32(false), false);
 +        data.cleanup();
 +        inu_keepReadReactions(dialogId, messageId, reactions);
 +        return reactions;
 +    }
 +
 +    private boolean inu_hasUnreadReactionsAfterEdit(MessageObject messageObject) {
-+        final TLGen_MessageReactions_messageReactions reactions = inu_getRecentReactionsUpdate(messageObject.getDialogId(), messageObject.getId());
++        final TLGen_MessageReactions reactions = inu_getRecentReactionsUpdate(messageObject.getDialogId(), messageObject.getId());
 +        return reactions != null ? MessageObject.hasUnreadReactions(reactions) : MessageObject.hasUnreadReactions(messageObject.messageOwner);
 +    }
 +
 +    private void inu_keepRecentReactionsOnEdit(TLRPC.Message message) {
-+        final TLGen_MessageReactions_messageReactions reactions = inu_getRecentReactionsUpdate(message.dialog_id, message.id);
++        final TLGen_MessageReactions reactions = inu_getRecentReactionsUpdate(message.dialog_id, message.id);
 +        if (reactions == null) {
 +            return;
 +        }
@@ -474,7 +474,7 @@ index 7b8324bc1b..3b3c8476c9 100644
 +        MessageObject.updateReactions(message, reactions);
 +    }
 +
-+    public void inu_ignoreStaleUnreadReactions(long dialogId, int messageId, TLGen_MessageReactions_messageReactions reactions, boolean willCheck) {
++    public void inu_ignoreStaleUnreadReactions(long dialogId, int messageId, TLGen_MessageReactions reactions, boolean willCheck) {
 +        if (!MessageObject.hasUnreadReactions(reactions)) {
 +            return;
 +        }
@@ -717,10 +717,10 @@ index 7b8324bc1b..3b3c8476c9 100644
          NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_REACTIONS_READ);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 77746e951a..687be4ed80 100644
+index 6c9c696a7d..69bb6aee23 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20566,7 +20566,11 @@ public class MessagesStorage extends BaseController {
+@@ -20571,7 +20571,11 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadReactionsCount(long dialogId, long topicId, int count, boolean increment) {
@@ -733,7 +733,7 @@ index 77746e951a..687be4ed80 100644
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count) {
-@@ -20574,12 +20578,12 @@ public class MessagesStorage extends BaseController {
+@@ -20579,12 +20583,12 @@ public class MessagesStorage extends BaseController {
      }
  
      public void updateUnreadPollVotesCount(long dialogId, long topicId, int count, boolean increment) {
@@ -749,7 +749,7 @@ index 77746e951a..687be4ed80 100644
          }
          storageQueue.postRunnable(() -> {
              SQLitePreparedStatement state = null;
-@@ -20601,7 +20605,7 @@ public class MessagesStorage extends BaseController {
+@@ -20606,7 +20610,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -758,7 +758,7 @@ index 77746e951a..687be4ed80 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ? AND topic_id = ? ", tableMentionsForTopics));
                          state.bindLong(1, dialogId);
                          state.bindLong(2, topicId);
-@@ -20625,7 +20629,7 @@ public class MessagesStorage extends BaseController {
+@@ -20630,7 +20634,7 @@ public class MessagesStorage extends BaseController {
                      state.dispose();
                      state = null;
  
@@ -767,7 +767,7 @@ index 77746e951a..687be4ed80 100644
                          state = database.executeFast(String.format(Locale.ENGLISH, "UPDATE %s SET state = 0 WHERE dialog_id = ?", tableMentionsForDialogs));
                          state.bindLong(1, dialogId);
                          state.step();
-@@ -20665,6 +20669,97 @@ public class MessagesStorage extends BaseController {
+@@ -20670,6 +20674,97 @@ public class MessagesStorage extends BaseController {
          return "[" + result.toString().trim() + "]";
      }
  
@@ -896,7 +896,7 @@ index 1a338f9ab6..c3d2665de3 100644
                  getMessagesController().processUpdates((TLGen_Updates) response, false);
                  if (callback != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7a762dcc13..c93990679a 100644
+index 8e2a70590d..a0b92f1fee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -549,6 +549,7 @@ public class ChatActivity extends BaseFragment implements

@@ -15,7 +15,7 @@ index 38c2d4c273..4e29c93879 100644
          String inu_replyPrefix = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.restrictedReplyPrefix(currentAccount, replyQuote, peer, inu_replyEntities);
          if (inu_replyPrefix != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 01ae28e158..7371fa63a7 100644
+index 14c9cf8dc3..836f237cb9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -3650,6 +3650,9 @@ public class ChatActivity extends BaseFragment implements

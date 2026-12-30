@@ -786,10 +786,10 @@ object PluginReads {
         val request: TLObject = if (chat != null && ChatObject.isChannel(chat)) {
             TLMethod_channels_getMessages().apply {
                 channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLGen_InputChannel
-                id.addAll(missing)
+                id.addAll(missing.map { MessagesController.getInputMessage(it) })
             }
         } else {
-            TLMethod_messages_getMessages().apply { id.addAll(missing) }
+            TLMethod_messages_getMessages().apply { id.addAll(missing.map { MessagesController.getInputMessage(it) }) }
         }
         try {
             PluginWrites.send(call, request) { response ->

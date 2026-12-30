@@ -114,10 +114,10 @@ index 980bb69be9..0dc6ab6425 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index e9e36bc5a2..caf57e6ab7 100644
+index a5ef6a8280..db4b11a95d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -1734,6 +1734,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1731,6 +1731,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
      private boolean simCheckRequired;
  
      private void onAuthSuccess(TLGen_auth_Authorization_authorization res, boolean afterSignup) {

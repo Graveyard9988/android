@@ -87,10 +87,18 @@ index 1e6d975f50..ca4c994cc4 100644
          } catch (Exception e) {
              FileLog.e(e);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index e39fe9cc38..2eff1d2a2c 100644
+index e39fe9cc38..084e6287cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -903,6 +903,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
+@@ -47,6 +47,7 @@ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.ApplicationLoader;
+ import org.telegram.messenger.BuildVars;
+ import org.telegram.messenger.FileLog;
++import org.telegram.messenger.Emoji;
+ import org.telegram.messenger.ImageReceiver;
+ import org.telegram.messenger.LocaleController;
+ import org.telegram.messenger.MessageObject;
+@@ -903,6 +904,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
          final TextPaint paint = getTextLayoutPaint();
          paint.linkColor = paint.getColor();
          final boolean measure = currentMessageObject == null || !currentMessageObject.isRepostPreview;

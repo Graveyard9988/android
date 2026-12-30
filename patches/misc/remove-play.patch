@@ -610,7 +610,7 @@ index 3a3cd2dd6f..60a89de90a 100644
  
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index a31ccd5866..37f776045d 100644
+index a31ccd5866..1126e660a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 @@ -108,20 +108,7 @@ import com.android.billingclient.api.BillingFlowParams;
@@ -652,7 +652,17 @@ index a31ccd5866..37f776045d 100644
      private static class ProgressView extends View implements Theme.Colorable {
  
          private final Path path = new Path();
-@@ -1811,7 +1795,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1074,9 +1058,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+             return;
+         }
+         waitingShowPermissions = false;
+-        if (currentViewNum == VIEW_PHONE_INPUT && views[currentViewNum] instanceof PhoneView) {
+-            ((PhoneView) views[currentViewNum]).requestFpnv();
+-        }
+     }
+ 
+     public static Bundle loadCurrentState(boolean newAccount, int currentAccount) {
+@@ -1811,7 +1792,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                              .setTitle(getString(R.string.RestorePasswordNoEmailTitle))
                              .setMessage(getString(R.string.SafetyNetErrorOccurred))
                              .setPositiveButton(getString(R.string.OK), (dialog, which) -> {
@@ -660,7 +670,7 @@ index a31ccd5866..37f776045d 100644
                                  if (currentViewNum != VIEW_PHONE_INPUT) {
                                      setPage(VIEW_PHONE_INPUT, true, null, true);
                                  }
-@@ -1867,116 +1850,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1867,116 +1847,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              return;
          }
          if (res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeFirebaseSms && !res.type.verifiedFirebase && !isRequestingFirebaseSms) {
@@ -779,7 +789,7 @@ index a31ccd5866..37f776045d 100644
              return;
          }
  
-@@ -3178,10 +3053,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3178,10 +3050,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              TLGen_CodeSettings settings = new TLGen_CodeSettings();
              settings.allow_flashcall = simcardAvailable && allowCall && allowCancelCall && allowReadCallLog;
              settings.allow_missed_call = simcardAvailable && allowCall;
@@ -792,7 +802,7 @@ index a31ccd5866..37f776045d 100644
  
              ArrayList<TLGen_auth_Authorization_authorization> loginTokens = AuthTokensHelper.getSavedLogInTokens();
              if (loginTokens != null) {
-@@ -3583,7 +3456,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3583,7 +3453,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                      }
                  }
                  if (activityMode == MODE_LOGIN) {
@@ -801,7 +811,7 @@ index a31ccd5866..37f776045d 100644
                  }
              }, SHOW_DELAY);
          }
-@@ -3595,210 +3468,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3595,210 +3465,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  cancelRequestingPasskey.run();
                  cancelRequestingPasskey = null;
              }
@@ -1012,7 +1022,7 @@ index a31ccd5866..37f776045d 100644
          }
  
          private boolean requestedPasskey = false;
-@@ -3907,14 +3576,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3907,14 +3573,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          public void didReceivedNotification(int id, int account, Object... args) {
              if (id == NotificationCenter.emojiLoaded) {
                  countryButton.getCurrentView().invalidate();
@@ -1027,7 +1037,7 @@ index a31ccd5866..37f776045d 100644
              }
          }
      }
-@@ -6447,8 +6108,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6447,8 +6105,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
          private TextView titleView;
          private TextView subtitleView;
@@ -1036,7 +1046,7 @@ index a31ccd5866..37f776045d 100644
          private RLottieImageView inboxImageView;
  
          private Bundle currentParams;
-@@ -6457,8 +6116,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6457,8 +6113,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          private String phone, emailPhone;
          private String requestPhone, phoneHash;
  
@@ -1045,7 +1055,7 @@ index a31ccd5866..37f776045d 100644
          public LoginActivitySetupEmail(Context context) {
              super(context);
  
-@@ -6514,72 +6171,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6514,72 +6168,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
              addView(emailOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 0));
  
@@ -1118,7 +1128,7 @@ index a31ccd5866..37f776045d 100644
          }
  
          @Override
-@@ -6588,8 +6181,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6588,8 +6178,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
              subtitleView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn));
              emailField.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
@@ -1127,7 +1137,7 @@ index a31ccd5866..37f776045d 100644
  
              emailOutlineView.invalidate();
          }
-@@ -6616,10 +6207,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6616,10 +6204,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              requestPhone = currentParams.getString("phoneFormated");
              phoneHash = currentParams.getString("phoneHash");
  
@@ -1138,7 +1148,7 @@ index a31ccd5866..37f776045d 100644
              showKeyboard(emailField);
              emailField.requestFocus();
          }
-@@ -6646,7 +6233,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6646,7 +6230,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  return;
              }
  
@@ -1147,7 +1157,7 @@ index a31ccd5866..37f776045d 100644
              Bundle params = new Bundle();
              params.putString("phone", phone);
              params.putString("ephone", emailPhone);
-@@ -6655,44 +6242,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6655,44 +6239,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              params.putString("email", email);
              params.putBoolean("setup", true);
  
@@ -1192,7 +1202,7 @@ index a31ccd5866..37f776045d 100644
              if (TextUtils.isEmpty(email)) {
                  onPasscodeError(false);
                  return;
-@@ -6780,21 +6329,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6780,21 +6326,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          private CodeFieldContainer codeFieldContainer;
          private TextView titleView;
          private TextView confirmTextView;
@@ -1214,7 +1224,7 @@ index a31ccd5866..37f776045d 100644
          private int resetAvailablePeriod, resetPendingDate;
          private String phone, emailPhone, email;
          private String requestPhone, phoneHash;
-@@ -6860,61 +6405,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6860,61 +6402,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
              addView(codeFieldContainer, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 42, Gravity.CENTER_HORIZONTAL, 0, setup ? 48 : 32, 0, 0));
  
@@ -1276,7 +1286,7 @@ index a31ccd5866..37f776045d 100644
              cantAccessEmailFrameLayout = new FrameLayout(context);
              AndroidUtilities.updateViewVisibilityAnimated(cantAccessEmailFrameLayout, activityMode != MODE_CHANGE_LOGIN_EMAIL && !isSetup, 1f, false);
  
-@@ -7028,9 +6518,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7028,9 +6515,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              });
              AndroidUtilities.updateViewVisibilityAnimated(resendCodeView, false, 1f, false);
  
@@ -1286,7 +1296,7 @@ index a31ccd5866..37f776045d 100644
              errorViewSwitcher = new ViewSwitcher(context) {
                  @Override
                  protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-@@ -7063,8 +6550,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7063,8 +6547,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              } else {
                  bottomContainer.addView(errorViewSwitcher, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
                  bottomContainer.addView(cantAccessEmailFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
@@ -1295,7 +1305,7 @@ index a31ccd5866..37f776045d 100644
              }
              addView(bottomContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
          }
-@@ -7114,8 +6599,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7114,8 +6596,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          public void updateColors() {
              titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
              confirmTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
@@ -1304,7 +1314,7 @@ index a31ccd5866..37f776045d 100644
              resendCodeView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
              cantAccessEmailView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
              emailResetInView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
-@@ -7134,11 +6617,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7134,11 +6614,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          private void showResendCodeView(boolean show) {
              AndroidUtilities.updateViewVisibilityAnimated(resendCodeView, show);
              AndroidUtilities.updateViewVisibilityAnimated(cantAccessEmailFrameLayout, !show && activityMode != MODE_CHANGE_LOGIN_EMAIL && !isSetup);
@@ -1316,7 +1326,7 @@ index a31ccd5866..37f776045d 100644
          }
  
          @Override
-@@ -7231,10 +6709,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7231,10 +6706,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  confirmTextView.setText(AndroidUtilities.formatSpannable(getString(R.string.CheckYourEmailSubtitle), confirmText));
              }
  
@@ -1327,7 +1337,7 @@ index a31ccd5866..37f776045d 100644
              showKeyboard(codeFieldContainer.codeField[0]);
              codeFieldContainer.requestFocus();
  
-@@ -7369,7 +6843,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7369,7 +6840,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              }
  
              code = codeFieldContainer.getCode();
@@ -1336,7 +1346,7 @@ index a31ccd5866..37f776045d 100644
                  onPasscodeError(false);
                  return;
              }
-@@ -7398,15 +6872,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7398,15 +6869,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  TLMethod_auth_signIn request = new TLMethod_auth_signIn();
                  request.phone_number = requestPhone;
                  request.phone_code_hash = phoneHash;
@@ -1355,7 +1365,7 @@ index a31ccd5866..37f776045d 100644
                  req = request;
              }
  
-@@ -7513,15 +6981,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7513,15 +6978,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          }
                      }
                  }

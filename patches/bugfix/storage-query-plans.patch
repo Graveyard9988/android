@@ -12,10 +12,10 @@ index 59930f5c38..a244baa670 100644
                      lastMid = cursor.intValue(0);
                      lastTime = cursor.intValue(1);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index e7522aba57..77746e951a 100644
+index 2949a41379..6c9c696a7d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -16135,25 +16135,25 @@ public class MessagesStorage extends BaseController {
+@@ -16140,25 +16140,25 @@ public class MessagesStorage extends BaseController {
                  for (int i = 0; i < 5; i++) {
                      if (i == 0) {
                          if (dialogId != 0) {
@@ -48,7 +48,7 @@ index e7522aba57..77746e951a 100644
                      }
                      TLRPC.TL_messageEmpty emptyMessage = new TLRPC.TL_messageEmpty();
                      NativeByteBuffer data = new NativeByteBuffer(emptyMessage.getObjectSize());
-@@ -16161,9 +16161,8 @@ public class MessagesStorage extends BaseController {
+@@ -16166,9 +16166,8 @@ public class MessagesStorage extends BaseController {
  
                      state.requery();
                      state.bindByteBuffer(1, data);

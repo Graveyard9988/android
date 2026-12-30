@@ -125,7 +125,7 @@ internal class TelegramEngineMirror {
         val message = messages {
             TLMethod_channels_getMessages().apply {
                 channel = controller.getInputChannel(-peerId)
-                id.add(messageId)
+                id.add(MessagesController.getInputMessage(messageId))
             }
         }.single { it.id == messageId }
         val doc = (message.media as? TLRPC.TL_messageMediaDocument)?.document

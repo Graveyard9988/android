@@ -67,7 +67,8 @@ object CallInsights {
         if (call != null) {
             sb.append("\nid ").append(call.id).append("\n")
             sb.append(label(R.string.InuCallInfoCreated)).append(": ").append(date(call.date)).append("\n")
-            if (call.start_date > 0) sb.append(label(R.string.InuCallInfoStarted)).append(": ").append(date(call.start_date)).append("\n")
+            val started = (call as? TLGen_PhoneCall_phoneCall)?.start_date ?: 0
+            if (started > 0) sb.append(label(R.string.InuCallInfoStarted)).append(": ").append(date(started)).append("\n")
             if (call.receive_date > 0) sb.append(label(R.string.VoipRinging)).append(": ").append(date(call.receive_date)).append("\n")
             sb.append(label(R.string.InuCallInfoCaller)).append(": ").append(call.admin_id).append("\n")
             sb.append(label(R.string.InuCallInfoVideo)).append(": ").append(yes(call.video)).append("\n")

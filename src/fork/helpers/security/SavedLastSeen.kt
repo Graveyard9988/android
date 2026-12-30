@@ -1,5 +1,6 @@
 package desu.inugram.helpers.security
 
+import org.telegram.tlgen.*
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
 import desu.inugram.helpers.InuDatabaseHelper
@@ -117,5 +118,3 @@ object SavedLastSeen {
         return LocaleController.formatString(R.string.InuSavedLastSeen, LocaleController.formatDateAudio(time.toLong(), false))
     }
 }
-
-import org.telegram.tlgen.*

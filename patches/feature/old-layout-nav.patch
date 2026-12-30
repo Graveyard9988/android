@@ -318,10 +318,10 @@ index a0194b5a5b..980bb69be9 100644
          return true;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 2255d48142..e9e36bc5a2 100644
+index ffdd3fee0f..a5ef6a8280 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -1704,6 +1704,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1701,6 +1701,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  } else {
                      Bundle args = new Bundle();
                      args.putBoolean("afterSignup", afterSignup);

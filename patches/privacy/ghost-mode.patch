@@ -40,7 +40,7 @@ index 0975af0d36..dc60e7c2c1 100644
          }
          getConnectionsManager().sendRequest(request, (response, error) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c850d769bd..a6c2236dd8 100644
+index f4666c3691..07d1597f4f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -2021,6 +2021,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -169,7 +169,7 @@ index f5d794a0b6..4be03c601e 100644
                              onComplete.run(finalResponse, finalError);
                          } else if (onCompleteTimestamp != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d277e14896..d8ff337bdd 100644
+index 1198e5d22f..30fbd09622 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -17168,7 +17168,7 @@ public class ChatActivity extends BaseFragment implements
@@ -200,7 +200,7 @@ index d277e14896..d8ff337bdd 100644
                      }
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 201084c285..1e12f946c5 100644
+index 31ecf9d5fe..234fb9f263 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2945,6 +2945,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

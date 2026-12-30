@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 3b3c8476c9..811f66ae31 100644
+index b78b4fbda8..8426a78387 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -17906,6 +17906,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -11,7 +11,7 @@ index 3b3c8476c9..811f66ae31 100644
                      TLGen_User user = getUser(update.peer.user_id);
                      if (user != null && user.status != null && user.status.expires <= 0 && Math.abs(getConnectionsManager().getCurrentTime() - date) < 30) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1aa625cfdd..dff574e635 100644
+index e6d9f2f4af..3d550e44cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -25695,7 +25695,7 @@ public class ChatActivity extends BaseFragment implements
@@ -33,7 +33,7 @@ index 1aa625cfdd..dff574e635 100644
          } else {
              if (pinnedMessageView == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 90443f85fb..8e56d9d0e4 100644
+index 25d01c5b0c..7e0e730d46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -6053,6 +6053,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.

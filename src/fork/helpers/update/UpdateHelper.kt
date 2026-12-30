@@ -197,7 +197,7 @@ object UpdateHelper {
                 resolvedChannelId = -peerId!!
                 val req = TLMethod_channels_getMessages().apply {
                     channel = mc.getInputChannel(-peerId)
-                    id.add(messageId)
+                    id.add(MessagesController.getInputMessage(messageId))
                 }
                 ConnectionsManager.getInstance(account).sendRequest(req) { resp, _ ->
                     AndroidUtilities.runOnUIThread {
@@ -447,7 +447,7 @@ object UpdateHelper {
                 }
                 val chReq = TLMethod_channels_getMessages().apply {
                     channel = mc.getInputChannel(-peerId)
-                    id.addAll(siblingIds)
+                    id.addAll(siblingIds.map { MessagesController.getInputMessage(it) })
                 }
                 ConnectionsManager.getInstance(account).sendRequest(chReq) { chResp, _ ->
                     AndroidUtilities.runOnUIThread {

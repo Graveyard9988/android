@@ -23,10 +23,10 @@ index cb56f19c90..3d4de762db 100644
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index d1ae257647..8863a25e46 100644
+index 035dd51dfd..9f77307dd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20767,7 +20767,7 @@ public class MessagesStorage extends BaseController {
+@@ -20772,7 +20772,7 @@ public class MessagesStorage extends BaseController {
                  TLGen_Chat chat = getChat(-dialogId);
                  if (chat != null && chat.forum) {
                      value |= FORUM_TYPE_CHAT;
@@ -35,7 +35,7 @@ index d1ae257647..8863a25e46 100644
                          value |= FORUM_TYPE_CHAT_TABS;
                      }
                  }
-@@ -20799,7 +20799,7 @@ public class MessagesStorage extends BaseController {
+@@ -20804,7 +20804,7 @@ public class MessagesStorage extends BaseController {
          return (value & type) != 0;
      }
  

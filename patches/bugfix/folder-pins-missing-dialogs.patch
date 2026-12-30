@@ -21,10 +21,10 @@ index ccac57e38f..287cea3e00 100644
                  if (remote != 0) {
                      getUserConfig().filtersLoaded = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 694fffeb3d..a89366314d 100644
+index a34b23d22b..624e6244f0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -4304,10 +4304,10 @@ public class MessagesStorage extends BaseController {
+@@ -4309,10 +4309,10 @@ public class MessagesStorage extends BaseController {
                              existingIds.remove(id);
                              if (!existingDialogsIds.remove(id)) {
                                  changed = true;
@@ -39,7 +39,7 @@ index 694fffeb3d..a89366314d 100644
                              }
                          }
                          if (secretChatsMap != null) {
-@@ -4423,19 +4423,17 @@ public class MessagesStorage extends BaseController {
+@@ -4428,19 +4428,17 @@ public class MessagesStorage extends BaseController {
                  TLGen_messages_Dialogs dialogs;
                  if (!dialogsToLoad.isEmpty()) {
                      dialogs = loadDialogsByIds(TextUtils.join(",", dialogsToLoad), usersToLoad, chatsToLoad, new ArrayList<>());
@@ -61,7 +61,7 @@ index 694fffeb3d..a89366314d 100644
                      }
                  }
                  ArrayList<TLGen_Chat> chats = new ArrayList<>();
-@@ -4444,6 +4442,20 @@ public class MessagesStorage extends BaseController {
+@@ -4449,6 +4447,20 @@ public class MessagesStorage extends BaseController {
                      for (int a = 0, N = chats.size(); a < N; a++) {
                          TLGen_Chat chat = chats.get(a);
                          chatsToLoadMap.remove(chat.id);

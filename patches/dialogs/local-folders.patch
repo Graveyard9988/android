@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ec4d4f37af..05610a62e7 100644
+index 8ce2b12ea4..16a36ca785 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -720,7 +720,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -30,10 +30,10 @@ index ec4d4f37af..05610a62e7 100644
                      }
                      continue;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 44cdfcf9a1..9f0be4055b 100644
+index d69a42279b..5f7de919a4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -4161,6 +4161,9 @@ public class MessagesStorage extends BaseController {
+@@ -4166,6 +4166,9 @@ public class MessagesStorage extends BaseController {
                  SparseArray<MessagesController.DialogFilter> filtersToDelete = new SparseArray<>();
                  for (int a = 0, N = dialogFilters.size(); a < N; a++) {
                      MessagesController.DialogFilter filter = dialogFilters.get(a);
@@ -43,7 +43,7 @@ index 44cdfcf9a1..9f0be4055b 100644
                      filtersToDelete.put(filter.id, filter);
                  }
                  ArrayList<Integer> filtersOrder = new ArrayList<>();
-@@ -4502,25 +4505,23 @@ public class MessagesStorage extends BaseController {
+@@ -4507,25 +4510,23 @@ public class MessagesStorage extends BaseController {
              anythingChanged = true;
          }
          FolderHelper.saveMeta(MessagesStorage.this, dialogFilters);
@@ -188,7 +188,7 @@ index 961b315599..2d1514b327 100644
                  }
                  ConnectionsManager.getInstance(UserConfig.selectedAccount).sendRequest(req, (response, error) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a66eb0a2bb..09eb3acbbe 100644
+index b1371d7591..edd4c05bfd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -3857,7 +3857,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -220,7 +220,7 @@ index a66eb0a2bb..09eb3acbbe 100644
                  if (UserConfig.getInstance(currentAccount).isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
-index 6397e7ccf4..89a63e466c 100644
+index 3c6c567a5d..57110e3e4a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/FilterCreateActivity.java
 @@ -143,8 +143,13 @@ public class FilterCreateActivity extends BaseFragment {

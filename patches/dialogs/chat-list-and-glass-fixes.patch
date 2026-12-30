@@ -46,7 +46,7 @@ index 0116170d4c..6387f5a762 100644
                      downsample
                  );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6c1aba15ed..c6f8c8ec2e 100644
+index 6c1aba15ed..dffff0961b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -2569,6 +2569,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -103,7 +103,7 @@ index 6c1aba15ed..c6f8c8ec2e 100644
 +        if (!walletAvailable) {
 +            TLGen_AttachMenuBots_attachMenuBots menuBots = MediaDataController.getInstance(currentAccount).getAttachMenuBots();
 +            if (menuBots != null && menuBots.bots != null) {
-+                for (TLGen_AttachMenuBot_attachMenuBot bot : menuBots.bots) {
++                for (TLGen_AttachMenuBot bot : menuBots.bots) {
 +                    if (bot.show_in_side_menu) return true;
 +                }
 +            }

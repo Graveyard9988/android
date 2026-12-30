@@ -224,8 +224,9 @@ object RichCopyHelper {
         }
         val inputs = {
             ArrayList<TLObject>().apply {
-                request.rich_message.photos?.let { addAll(it) }
-                request.rich_message.documents?.let { addAll(it) }
+                val message = request.rich_message as? TLGen_InputRichMessage_inputRichMessage
+                message?.photos?.let { addAll(it) }
+                message?.documents?.let { addAll(it) }
             }
         }
         return Runnable { send(account, source, request, inputs, asText) }

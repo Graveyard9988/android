@@ -146,10 +146,10 @@ object StickerSendHelper {
         val req: TLMethod<*> = if (ChatObject.isChannel(chat)) {
             TLMethod_channels_getMessages().apply {
                 channel = controller.getInputChannel(-dialogId)
-                id.add(messageId)
+                id.add(MessagesController.getInputMessage(messageId))
             }
         } else {
-            TLMethod_messages_getMessages().apply { id.add(messageId) }
+            TLMethod_messages_getMessages().apply { id.add(MessagesController.getInputMessage(messageId)) }
         }
         ConnectionsManager.getInstance(accountId).sendRequest(req) { response, _ ->
             val message = (response as? TLGen_messages_Messages)?.messages?.firstOrNull { it.id == messageId }

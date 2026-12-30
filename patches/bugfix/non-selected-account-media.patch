@@ -74,19 +74,14 @@ index 395b1c0095..d2a1222a6e 100644
      private String lastFoundChannel;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 9346a7ff95..338cf89f83 100644
+index 42e6da3a08..a1ce1e66bb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -527,6 +527,12 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
+@@ -528,6 +528,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
  
      public void setMessageObject(MessageObject messageObject, boolean force) {
          if (messageObject == null) return;
-+        if (currentAccount != messageObject.currentAccount) {
-+            DownloadController.getInstance(currentAccount).removeLoadingFileObserver(this);
-+            currentAccount = messageObject.currentAccount;
-+            TAG = DownloadController.getInstance(currentAccount).generateObserverTag();
-+        }
-+        imageReceiver.setCurrentAccount(currentAccount);
++        currentAccount = messageObject.currentAccount;
          if (currentMessageObject == messageObject && (serviceText.getLayout() == null || TextUtils.equals(serviceText.getLayout().getText(), messageObject.messageText)) && (hasReplyMessage || messageObject.replyMessageObject == null) && !force && !messageObject.forceUpdate) {
              return;
          }
@@ -219,7 +214,7 @@ index d998cabdac..a2fa59513a 100644
          leftImage.setCurrentAccount(currentAccount);
          rightImage.setCurrentAccount(currentAccount);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-index 1ad3abd43a..cb9be426ed 100644
+index e528617502..7eeb7b9587 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 @@ -6287,6 +6287,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica

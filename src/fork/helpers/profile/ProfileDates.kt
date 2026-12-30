@@ -149,7 +149,7 @@ internal object ProfileDates {
         if (channel && userId == 0L && created == null) {
             request(TLMethod_channels_getMessages().apply {
                 this.channel = MessagesController.getInputChannel(chat)
-                id.add(1)
+                id.add(MessagesController.getInputMessage(1))
             }) { result ->
                 fun accept(event: Event?) {
                     created = event

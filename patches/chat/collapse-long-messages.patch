@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index ee404b502b..0bc88c7901 100644
+index 3918f6a4a5..a10a9d08cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -838,6 +838,7 @@ public class MessageObject {
@@ -86,7 +86,7 @@ index d77299280d..3868c4c9b6 100644
              final boolean hadQuoteHighlight = quoteHighlight == null || !quoteHighlight.done();
              if (quoteHighlight == null || quoteHighlight.todo || quoteHighlight.poll || quoteHighlight.id != messageObject.getId() || quoteHighlight.start != start || quoteHighlight.end != end) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c51f9e6b75..01ae28e158 100644
+index 7d45890d35..14c9cf8dc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -18835,6 +18835,7 @@ public class ChatActivity extends BaseFragment implements

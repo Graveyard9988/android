@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index c5cbaec7ae..816318c093 100644
+index 3a234fb597..603a02ebef 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 @@ -7895,6 +7895,7 @@ public class MessageObject {
@@ -26,7 +26,7 @@ index c5cbaec7ae..816318c093 100644
              return false;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 977f5bb9ba..2951a76ca9 100644
+index 4dfe148441..9c4473d865 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -39775,6 +39775,15 @@ public class ChatActivity extends BaseFragment implements
