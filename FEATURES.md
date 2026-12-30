@@ -630,7 +630,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 
 every patch that ever existed on `main`, built from git history. `E` lived in the `entiny` group, `I` lived in an inugram group. patches with neither go by the first author.
 
-### patches: entinyGram (531)
+### patches: entinyGram (532)
 
 | id | patch | status | what | why / when |
 | --- | --- | --- | --- | --- |
@@ -1240,6 +1240,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
+| E616 | push-registration-writes | active | avoid full account saves during push registration | |
 
 ### patches: inugram (572)
 
