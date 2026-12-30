@@ -1,0 +1,34 @@
+name: Push registration device checks
+on:
+  push:
+    branches: [ci/push-registration-device-*]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: [0]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: sender-emulator-apk
+          run-id: 52632203334
+          github-token: ${{ github.token }}
+      - run: |
+          bash device/build.sh
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          script: bash device/run.sh
