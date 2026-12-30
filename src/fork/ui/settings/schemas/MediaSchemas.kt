@@ -18,7 +18,6 @@ internal object MediaSchemas {
 
     val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.entiny_photo_video, R.string.InuMediaAndCalls) {
         section(R.string.InuSettingsSectionSending) {
-            toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
             toggle(InuConfig.RENAME_DOCUMENTS, R.string.InuRenameDocuments)
             toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
             toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)

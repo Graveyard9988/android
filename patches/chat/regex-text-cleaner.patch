@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-index bf0c1a5922..b3f575cef9 100644
+index 49d17c11b5..ebfc86e380 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -352,6 +352,7 @@ public class MessageObject {
+@@ -356,6 +356,7 @@ public class MessageObject {
  
      public boolean forceUpdate;
      public boolean inu_spoiled;
@@ -10,7 +10,7 @@ index bf0c1a5922..b3f575cef9 100644
  
      public SendAnimationData sendAnimationData;
  
-@@ -3945,7 +3946,7 @@ public class MessageObject {
+@@ -3958,7 +3959,7 @@ public class MessageObject {
              if (type == TYPE_ARTICLE) {
                  generateLayout(null);
              } else {
@@ -19,7 +19,7 @@ index bf0c1a5922..b3f575cef9 100644
                  generateCaption();
              }
              return replyUpdated || true;
-@@ -4004,7 +4005,8 @@ public class MessageObject {
+@@ -4017,7 +4018,8 @@ public class MessageObject {
      public void applyNewText() {
          translated = false;
          summarized = false;
@@ -29,15 +29,15 @@ index bf0c1a5922..b3f575cef9 100644
      }
  
      public void applyNewText(CharSequence text) {
-@@ -4873,6 +4875,7 @@ public class MessageObject {
+@@ -4886,6 +4888,7 @@ public class MessageObject {
      }
  
-     private void updateMessageText(AbstractMap<Long, TLRPC.User> users, AbstractMap<Long, TLRPC.Chat> chats, LongSparseArray<TLRPC.User> sUsers, LongSparseArray<TLRPC.Chat> sChats) {
+     private void updateMessageText(AbstractMap<Long, TLGen_User> users, AbstractMap<Long, TLGen_Chat> chats, LongSparseArray<TLGen_User> sUsers, LongSparseArray<TLGen_Chat> sChats) {
 +        inu_rewrite = desu.inugram.helpers.chat.TextCleanerHelper.getRewrite(this);
-         TLRPC.User fromUser = null;
-         TLRPC.Chat fromChat = null;
-         if (messageOwner.from_id instanceof TLRPC.TL_peerUser) {
-@@ -6412,6 +6415,9 @@ public class MessageObject {
+         TLGen_User fromUser = null;
+         TLGen_Chat fromChat = null;
+         if (messageOwner.from_id instanceof TLGen_Peer_peerUser) {
+@@ -6425,6 +6428,9 @@ public class MessageObject {
                  } else {
                      messageText = messageOwner.message;
                  }
@@ -47,7 +47,7 @@ index bf0c1a5922..b3f575cef9 100644
              }
          }
  
-@@ -6458,7 +6464,7 @@ public class MessageObject {
+@@ -6471,7 +6477,7 @@ public class MessageObject {
          addEntitiesToText(taskText, text.entities, out, false, photoViewer, false);
          taskText = Emoji.replaceEmoji(taskText, paint.getFontMetricsInt(), false);
          taskText = replaceAnimatedEmoji(taskText, text.entities, paint.getFontMetricsInt());
@@ -55,8 +55,8 @@ index bf0c1a5922..b3f575cef9 100644
 +        return desu.inugram.helpers.chat.ZalgoFilter.display(taskText);
      }
  
-     public static CharSequence formatRichMessage(TL_iv.RichMessage richMessage, boolean isOut) {
-@@ -7965,6 +7971,11 @@ public class MessageObject {
+     public static CharSequence formatRichMessage(TLGen_RichMessage richMessage, boolean isOut) {
+@@ -8084,6 +8090,11 @@ public class MessageObject {
          captionLinksHidden = hideLinks;
          String text = messageOwner.message;
          ArrayList<TLRPC.MessageEntity> entities = messageOwner.entities;
@@ -68,7 +68,7 @@ index bf0c1a5922..b3f575cef9 100644
          boolean forceManualEntities = false;
          if (type == TYPE_STORY) {
              if (messageOwner.media != null && messageOwner.media.storyItem != null) {
-@@ -8348,6 +8359,9 @@ public class MessageObject {
+@@ -8467,6 +8478,9 @@ public class MessageObject {
                  return inu_tt != null ? inu_tt.entities : null;
              }
          }
@@ -78,7 +78,7 @@ index bf0c1a5922..b3f575cef9 100644
          return messageOwner.entities;
      }
  
-@@ -8998,6 +9012,7 @@ public class MessageObject {
+@@ -9173,6 +9187,7 @@ public class MessageObject {
      }
  
      public static StaticLayout makeStaticLayout(CharSequence text_, TextPaint paint, int width, float lineSpacingMult, float lineSpacingAdd, boolean dontIncludePad, Layout.Alignment alignment, boolean simpleBreak) {
@@ -87,7 +87,7 @@ index bf0c1a5922..b3f575cef9 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
              final CharSequence text = /* Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ?
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index c2e3c74649..c7c66c9fa6 100644
+index 485801537b..467906d086 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -401,7 +401,7 @@ public class NotificationsController extends BaseController implements Notificat
@@ -241,10 +241,10 @@ index c2e3c74649..c7c66c9fa6 100644
              if (DialogObject.isEncryptedDialog(dialogId)) {
                  builder.setLocalOnly(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index 7679ee2146..e9617c93d3 100644
+index cdf5c6b20e..71a7baf341 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -412,7 +412,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -417,7 +417,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
      }
  
      protected boolean createLayout(int width) {
@@ -254,10 +254,10 @@ index 7679ee2146..e9617c93d3 100644
          rightDrawableHidden = false;
          if (text != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
-index 93560a9518..d26fa565a9 100644
+index ae2bd08ea6..d039369f90 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
-@@ -410,6 +410,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -371,6 +371,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
      }
  
      public void setTextAndValue(String text, String value, boolean parseLinks) {
@@ -266,21 +266,21 @@ index 93560a9518..d26fa565a9 100644
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java
-index 0f089a430b..4200bdb3ea 100644
+index b009682a0c..b921eeb6ad 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AccountSelectCell.java
 @@ -120,7 +120,7 @@ public class AccountSelectCell extends FrameLayout {
-         if (object instanceof TLRPC.User) {
-             TLRPC.User user = (TLRPC.User) object;
+         if (object instanceof TLGen_User) {
+             TLGen_User user = (TLGen_User) object;
              avatarDrawable.setInfo(user);
 -            infoTextView.setText(ContactsController.formatName(user.first_name, user.last_name));
 +            infoTextView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(ContactsController.formatName(user.first_name, user.last_name)));
              imageView.setForUserOrChat(user, avatarDrawable);
          } else {
-             TLRPC.Chat chat = (TLRPC.Chat) object;
+             TLGen_Chat chat = (TLGen_Chat) object;
 @@ -134,7 +134,7 @@ public class AccountSelectCell extends FrameLayout {
          accountNumber = account;
-         TLRPC.User user = UserConfig.getInstance(accountNumber).getCurrentUser();
+         TLGen_User user = UserConfig.getInstance(accountNumber).getCurrentUser();
          avatarDrawable.setInfo(account, user);
 -        textView.setText(ContactsController.formatName(user.first_name, user.last_name));
 +        textView.setText(desu.inugram.helpers.chat.ZalgoFilter.display(ContactsController.formatName(user.first_name, user.last_name)));
@@ -310,23 +310,22 @@ index ef20962c26..84cdd46d6a 100644
          } catch (Exception e) {
              FileLog.e(e);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-index 38900df32c..3800a72411 100644
+index a1ce1e66bb..e3c4b3c566 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -1910,7 +1910,7 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
-             text = Emoji.replaceEmoji(text, paint.getFontMetricsInt(), false, null);
-         }
- 
--        textLayout = new StaticLayout(text, paint, maxWidth,
-+        textLayout = new StaticLayout(desu.inugram.helpers.chat.ZalgoFilter.display(text), paint, maxWidth,
-             isMessageActionSuggestedPostApproval() ? Layout.Alignment.ALIGN_NORMAL : Layout.Alignment.ALIGN_CENTER,
-         1.0f, 0.0f, false);
- 
+@@ -906,6 +906,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
+         paint.linkColor = paint.getColor();
+         final boolean measure = currentMessageObject == null || !currentMessageObject.isRepostPreview;
+         text = Emoji.replaceEmoji(text, paint.getFontMetricsInt(), false, null);
++        text = desu.inugram.helpers.chat.ZalgoFilter.display(text);
+         // getTextTopOffset may depend on what createTextLayout laid out
+         final StaticLayout layout = createTextLayout(text, paint, maxWidth);
+         serviceText.set(layout, text, width, dp(7) + getTextTopOffset(), maxWidth, measure, isEmojiDrawnInParent());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 5a3961b8c2..869f14941c 100644
+index 0fe7a5f828..c074644724 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -7653,7 +7653,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8287,7 +8287,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              int width = (int) Math.ceil(Theme.chat_replyNamePaint.measureText(site_name.toString()) + 1 + site_name_additionalWidth);
                              int restLines = 0;
                              if (!isSmallImage) {
@@ -335,7 +334,7 @@ index 5a3961b8c2..869f14941c 100644
                              } else {
                                  restLines = restLinesCount;
                                  siteNameLayout = generateStaticLayout(site_name, Theme.chat_replyNamePaint, linkPreviewMaxWidth, linkPreviewMaxWidth - smallImageSide - smallSideMargin, restLinesCount, 1);
-@@ -7722,7 +7722,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8356,7 +8356,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              int restLines = 0;
                              CharSequence titleCs = title;
                              try {
@@ -344,7 +343,7 @@ index 5a3961b8c2..869f14941c 100644
                              } catch (Exception ignore) {
                              }
                              int maxLines = 4;
-@@ -7769,7 +7769,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8403,7 +8403,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  totalHeight += dp(2);
                              }
                              try {
@@ -353,8 +352,8 @@ index 5a3961b8c2..869f14941c 100644
                              } catch (Exception ignore) {
                              }
                              if (restLinesCount == 3 && (!isSmallImage || description == null)) {
-@@ -10218,7 +10218,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-                 TLRPC.WebPage webPage = MessageObject.getMedia(currentMessageObject.messageOwner).webpage;
+@@ -10895,7 +10895,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 TLGen_WebPage webPage = MessageObject.getMedia(currentMessageObject.messageOwner).webpage;
                  try {
                      int width = siteNameWidth = (int) Math.ceil(Theme.chat_replyNamePaint.measureText(webPage.site_name) + 1);
 -                    siteNameLayout = new StaticLayout(webPage.site_name, Theme.chat_replyNamePaint, Math.min(width, linkPreviewMaxWidth), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
@@ -362,7 +361,7 @@ index 5a3961b8c2..869f14941c 100644
                      siteNameLeft = siteNameLayoutWidth = 0;
                      for (int i = 0; i < siteNameLayout.getLineCount(); ++i) {
                          siteNameLeft = siteNameLayout.getLineLeft(i);
-@@ -11522,7 +11522,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -12213,7 +12213,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              }
  
              CharSequence stringFinal = TextUtils.ellipsize(messageObject.getMusicTitle().replace('\n', ' '), Theme.chat_audioTitlePaint, maxWidth - dp(12), TextUtils.TruncateAt.END);
@@ -371,7 +370,7 @@ index 5a3961b8c2..869f14941c 100644
              if (audio.songLayout.getLineCount() > 0) {
                  audio.songX = -(int) Math.ceil(audio.songLayout.getLineLeft(0));
                  int songLayoutWidth = (int) audio.songLayout.getLineWidth(0);
-@@ -11532,7 +11532,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -12223,7 +12223,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              }
  
              stringFinal = TextUtils.ellipsize(messageObject.getMusicAuthor().replace('\n', ' '), Theme.chat_audioPerformerPaint, maxWidth, TextUtils.TruncateAt.END);
@@ -380,7 +379,7 @@ index 5a3961b8c2..869f14941c 100644
              if (audio.performerLayout.getLineCount() > 0) {
                  audio.performerX = -(int) Math.ceil(audio.performerLayout.getLineLeft(0));
                  int performerLayoutWidth = (int) audio.performerLayout.getLineWidth(0);
-@@ -16339,7 +16339,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17214,7 +17214,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              int additionalWidth = dp(currentMessageObject.isSponsored() ? -24 : 0);
              CharSequence nameStringFinal = AndroidUtilities.removeDiacritics(currentNameString.replace('\n', ' ').replace('\u200F', ' '));
              try {
@@ -389,7 +388,7 @@ index 5a3961b8c2..869f14941c 100644
              } catch (Exception ignore) {}
              if (currentNameStatus != null && !viaBot) {
                  nameWidth -= dp(4 + 12 + 4);
-@@ -16599,7 +16599,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17474,7 +17474,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      lastLine = stringBuilder;
                  }
                  try {
@@ -398,7 +397,7 @@ index 5a3961b8c2..869f14941c 100644
                  } catch (Exception ignore) {
                  }
                  lastLine = desu.inugram.helpers.chat.ChatHelper.maybeCompactForwardLine(lastLine, forwardedNameWidth, messageObject);
-@@ -17029,7 +17029,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17915,7 +17915,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
                      replyNameWidth = dp(4) + (needReplyImage ? dp(16) + (int) (textPaint.getTextSize() + Theme.chat_replyNamePaint.getTextSize()) : 0);
                      if (stringFinalName != null) {
@@ -407,7 +406,7 @@ index 5a3961b8c2..869f14941c 100644
                          if (replyNameLayout.getLineCount() > 0) {
                              replyNameWidth += (int) Math.ceil(replyNameLayout.getLineWidth(0)) + dp(4);
                              replyNameOffset = (int) replyNameLayout.getLineLeft(0);
-@@ -17086,6 +17086,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17975,6 +17975,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          } else {
                              stringFinalText = sb;
                          }
@@ -416,10 +415,10 @@ index 5a3961b8c2..869f14941c 100644
                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                              StaticLayout.Builder slb = StaticLayout.Builder.obtain(stringFinalText, 0, stringFinalText.length(), textPaint, maxWidth)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-index 0c22a8a6df..4500f82b40 100644
+index c54fd8267b..4857db578c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessagePoll.java
-@@ -257,7 +257,7 @@ class ChatMessagePoll {
+@@ -258,7 +258,7 @@ class ChatMessagePoll {
              questionText = MessageObject.replaceAnimatedEmoji(questionText, title.entities, Theme.chat_audioTitlePaint.getFontMetricsInt(), true);
              MessageObject.addEntitiesToText(questionText, title.entities, cell.currentMessageObject.isOutOwner(), false, false, false);
          }
@@ -428,7 +427,7 @@ index 0c22a8a6df..4500f82b40 100644
          cell.animatedEmojiPollQuestion = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell, false, cell.animatedEmojiPollQuestion, cell.titleLayout);
          boolean titleRtl = false;
          if (cell.titleLayout != null) {
-@@ -490,7 +490,7 @@ class ChatMessagePoll {
+@@ -491,7 +491,7 @@ class ChatMessagePoll {
                  button.selectorDrawable.setCallback(cell);
                  button.answer = pollAnswer;
                  final int titleMaxWidth = maxWidth - dp(48 + (withMediaInAnswers ? 48 : 0));
@@ -437,7 +436,7 @@ index 0c22a8a6df..4500f82b40 100644
                  button.moveTitleByCounter = false;
                  button.animatedEmoji = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell, false, button.animatedEmoji, button.title);
                  button.y = height + dp(52);
-@@ -697,7 +697,7 @@ class ChatMessagePoll {
+@@ -698,7 +698,7 @@ class ChatMessagePoll {
                      ((SpannableStringBuilder) answerText).setSpan(new StrikethroughSpan(), 0, answerText.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                  }
                  button.task = task;
@@ -447,10 +446,10 @@ index 0c22a8a6df..4500f82b40 100644
                  button.y = height + dp(52);
                  button.height = button.title.getHeight();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
-index 0341c011f4..00da12daca 100644
+index a58739c472..0e1aa52a92 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
-@@ -217,7 +217,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+@@ -218,7 +218,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
                  try {
                      int width = (int) Math.ceil(Theme.chat_contextResult_titleTextPaint.measureText(inlineResult.title));
                      CharSequence titleFinal = TextUtils.ellipsize(Emoji.replaceEmoji(inlineResult.title.replace('\n', ' '), Theme.chat_contextResult_titleTextPaint.getFontMetricsInt(), false), Theme.chat_contextResult_titleTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.END);
@@ -459,7 +458,7 @@ index 0341c011f4..00da12daca 100644
                  } catch (Exception e) {
                      FileLog.e(e);
                  }
-@@ -239,7 +239,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+@@ -240,7 +240,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
                  try {
                      int width = (int) Math.ceil(Theme.chat_contextResult_descriptionTextPaint.measureText(inlineResult.url));
                      CharSequence linkFinal = TextUtils.ellipsize(inlineResult.url.replace('\n', ' '), Theme.chat_contextResult_descriptionTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.MIDDLE);
@@ -469,10 +468,10 @@ index 0341c011f4..00da12daca 100644
                      FileLog.e(e);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 02ae339f6f..c39bd96b58 100644
+index 295a874a81..fd3b30f137 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -509,6 +509,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -511,6 +511,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      public boolean insideCommunityListNoDialog;
      public boolean isHiddenInCommunity;
      private int lastMessageDate;
@@ -484,7 +483,7 @@ index 02ae339f6f..c39bd96b58 100644
      private int unreadCount;
      private boolean markUnread;
      private int mentionCount;
-@@ -2524,7 +2529,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2534,7 +2539,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              if (nameString instanceof String) {
                  nameString = ((String) nameString).replace('\n', ' ');
              }
@@ -493,7 +492,7 @@ index 02ae339f6f..c39bd96b58 100644
              if (nameLayoutEllipsizeByGradient) {
                  nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
                  ellipsizeWidth += dp(48);
-@@ -2900,6 +2905,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2910,6 +2915,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          }
  
          try {
@@ -502,7 +501,7 @@ index 02ae339f6f..c39bd96b58 100644
              CharSequence messageStringFinal;
              // Removing links and bold spans to get rid of underlining and boldness
              if (messageString instanceof Spannable) {
-@@ -3443,6 +3450,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3453,6 +3460,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          groupMessages = MessagesController.getInstance(currentAccount).dialogMessage.get(dialog.id);
                          message = groupMessages != null && groupMessages.size() > 0 ? groupMessages.get(0) : null;
                          lastUnreadState = message != null && message.isUnread();
@@ -511,10 +510,10 @@ index 02ae339f6f..c39bd96b58 100644
 +                        if (message != topMessage) {
 +                            groupMessages = null;
 +                        }
-                         TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(-dialog.id);
+                         TLGen_Chat localChat = MessagesController.getInstance(currentAccount).getChat(-dialog.id);
                          boolean isForumCell = localChat != null && localChat.forum && !isTopic;
                          if (localChat != null && (localChat.forum || localChat.monoforum && ChatObject.canManageMonoForum(currentAccount, localChat))) {
-@@ -3474,7 +3486,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3484,7 +3496,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                              mentionCount = 0;
                          }
                          markUnread = dialog.unread_mark;
@@ -523,7 +522,7 @@ index 02ae339f6f..c39bd96b58 100644
                          lastMessageDate = dialog.last_message_date;
                          if (dialogsType == 7 || dialogsType == 8) {
                              MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
-@@ -3482,8 +3494,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3492,8 +3504,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                          } else {
                              drawPin = currentDialogFolderId == 0 && (dialog.pinned || desu.inugram.helpers.dialogs.PinHelper.isLocallyPinned(currentAccount, currentDialogFolderId, null, dialog.id));
                          }
@@ -534,7 +533,7 @@ index 02ae339f6f..c39bd96b58 100644
                          }
                      }
                  } else {
-@@ -6291,7 +6303,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6335,7 +6347,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  }
              }
          } else if (message.messageOwner.message != null) {
@@ -544,10 +543,10 @@ index 02ae339f6f..c39bd96b58 100644
                  if (message.messageTrimmedToHighlight != null) {
                      mess = message.messageTrimmedToHighlight;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-index 4b965aa5b5..252ea07b73 100644
+index 318cdf4112..a28a27d02d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-@@ -89,7 +89,7 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
+@@ -88,7 +88,7 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
              @Override
              public void setText(CharSequence text, BufferType type) {
                  text = Emoji.replaceEmoji(text, getPaint().getFontMetricsInt(), false);
@@ -557,7 +556,7 @@ index 4b965aa5b5..252ea07b73 100644
          };
          NotificationCenter.listenEmojiLoading(nameTextView);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
-index 58ab2195c7..334e59d597 100644
+index e259c7c4ad..fc6ea51498 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/MentionCell.java
 @@ -64,7 +64,7 @@ public class MentionCell extends LinearLayout {
@@ -579,7 +578,7 @@ index 58ab2195c7..334e59d597 100644
  
      public void setIsDarkTheme(boolean isDarkTheme) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-index 1899af6adc..4a1093db11 100644
+index 63651a86bd..038e8aa629 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 @@ -674,7 +674,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
@@ -601,7 +600,7 @@ index 1899af6adc..4a1093db11 100644
              nameTop = dp(9);
              nameLockTop -= dp(10);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
-index a33287d85a..b396d437be 100644
+index e400bcb5dd..61c3c01fb9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ShareDialogCell.java
 @@ -139,7 +139,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
@@ -688,10 +687,10 @@ index 8281c8bec1..9aa4e1618b 100644
  
                  h += captionTextView.getMeasuredHeight() + AndroidUtilities.dp(3);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
-index 8ca7175e33..2317cfd83d 100644
+index b0705a40e8..cc04961678 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedLinkCell.java
-@@ -528,7 +528,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -529,7 +529,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
              CharSequence sequence = AndroidUtilities.highlightText(caption, message.highlightedWords, null);
              if (sequence != null) {
                  sequence = TextUtils.ellipsize(AndroidUtilities.ellipsizeCenterEnd(sequence, message.highlightedWords.get(0), maxWidth, captionTextPaint, 130), captionTextPaint, maxWidth, TextUtils.TruncateAt.END);
@@ -700,7 +699,7 @@ index 8ca7175e33..2317cfd83d 100644
              }
          }
  
-@@ -547,7 +547,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
+@@ -548,7 +548,7 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
                      CharSequence link = links.get(a);
                      int width = (int) Math.ceil(descriptionTextPaint.measureText(link, 0, link.length()));
                      CharSequence linkFinal = TextUtils.ellipsize(AndroidUtilities.replaceNewLines(SpannableStringBuilder.valueOf(link)), descriptionTextPaint, Math.min(width, maxWidth), TextUtils.TruncateAt.MIDDLE);
@@ -710,10 +709,10 @@ index 8ca7175e33..2317cfd83d 100644
                      if (descriptionLayout2 != null && descriptionLayout2.getLineCount() != 0) {
                          linkY += descriptionLayout2.getLineBottom(descriptionLayout2.getLineCount() - 1) + dp(5);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index bc9720e2de..12dd4ed88b 100644
+index 6bcb162afe..af8ba2889d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -17975,6 +17975,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -18241,6 +18241,12 @@ public class ChatActivity extends BaseFragment implements
          invalidateChatListViewTopPadding();
          if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
              int scheduledRead = 0;
@@ -739,10 +738,10 @@ index 7ebbcae67f..31483e8d6e 100644
                  animated = false;
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index a5b21952e4..dae63b1f4d 100644
+index 4eb6ca396e..3b4245729f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -174,7 +174,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -175,7 +175,7 @@ public class FilterTabsView extends FrameLayout {
                  return false;
              }
              title = new SpannableStringBuilder(newTitle);
@@ -751,7 +750,7 @@ index a5b21952e4..dae63b1f4d 100644
  //            MessageObject.addEntitiesToText(title, newEntities, false, false, false, true);
              title = MessageObject.replaceAnimatedEmoji(title, newEntities, textPaint.getFontMetricsInt());
              this.noanimate = noanimate;
-@@ -1449,7 +1449,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1450,7 +1450,7 @@ public class FilterTabsView extends FrameLayout {
  
      public CharSequence text(String t, ArrayList<TLRPC.MessageEntity> e)  {
          CharSequence title = new SpannableStringBuilder(t);
@@ -818,7 +817,7 @@ index 4b4c6593dc..c0ca762356 100644
  
      public void setUseAlphaForEmoji(boolean useAlphaForEmoji) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 92c97ec9e4..233000bebd 100644
+index 715a3e6acd..4bff02c6c5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -760,7 +760,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -831,10 +830,10 @@ index 92c97ec9e4..233000bebd 100644
          textView.setEllipsize(TextUtils.TruncateAt.END);
          NotificationCenter.listenEmojiLoading(textView);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java
-index 554741a9d6..90063f4985 100644
+index 9dbe45f1f7..265c1f8825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryCaptionView.java
-@@ -1383,6 +1383,7 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
+@@ -1384,6 +1384,7 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
              if (text == null) {
                  text = "";
              }

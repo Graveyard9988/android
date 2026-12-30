@@ -14,11 +14,11 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.ColoredImageSpan
 import java.util.WeakHashMap
 import kotlin.math.ceil
+import org.telegram.tlgen.*
 
 internal object ChatMessageMetadata {
     private fun getForwardsCount(msg: MessageObject?): Int {
@@ -73,7 +73,7 @@ internal object ChatMessageMetadata {
         )
         if (InuConfig.COMPACT_EDITED.value && (msg.isEdited || msg.isEditing)) hash = hash * 31 + 7
         if (InuConfig.LINK_PREVIEW_SPOILER.value &&
-            msg.messageOwner?.let { MessageObject.getMedia(it)?.webpage } is TLRPC.TL_webPage
+            msg.messageOwner?.let { MessageObject.getMedia(it)?.webpage } is TLGen_WebPage_webPage
         ) {
             hash = hash * 31 + 8
         }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 702a012741..d176f15646 100644
+index 11f2411805..23761008aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7339,6 +7339,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7309,6 +7309,10 @@ public class ChatActivity extends BaseFragment implements
          chatActivityFadeView = new ChatActivityFadeView(context);
          chatActivityFadeView.setResourcesProvider(themeDelegate);
          chatActivityFadeView.setup(navbarContentDrawableFactory);
@@ -14,7 +14,7 @@ index 702a012741..d176f15646 100644
          chatActivityFadeView.setFadeHeightBottom(dp(48));
          contentView.addView(chatActivityFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-index 37c6808bc9..2458a05ba4 100644
+index 359425965a..a96f11d025 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 @@ -7,6 +7,7 @@ import android.graphics.Canvas;

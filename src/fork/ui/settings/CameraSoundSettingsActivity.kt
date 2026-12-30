@@ -5,8 +5,10 @@ import desu.inugram.InuConfig
 import desu.inugram.helpers.chat.RoundRecorderHelper
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.messenger.MessagesController
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -23,7 +25,16 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         listView?.adapter?.update(true)
     }
 
+    private fun storyDualEnabled() = MessagesController.getGlobalMainSettings()
+        .getBoolean("dualcam", DualCameraView.dualAvailableDefault(context, false))
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        if (DualCameraView.dualAvailableStatic(context)) {
+            items.add(mkTwoLineCheckItem(
+                TOGGLE_STORY_DUAL, R.string.InuStoryDual, R.string.InuStoryDualInfo, storyDualEnabled()
+            ))
+            items.add(UItem.asShadow(null))
+        }
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuRoundVideos)))
         items.add(
             UItem.asButton(
@@ -242,6 +253,13 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_AUDIO_SOURCE.value = which
                 listView.adapter.update(true)
             }
+            TOGGLE_STORY_DUAL -> {
+                if (DualCameraView.dualAvailableStatic(context)) {
+                    val enabled = !storyDualEnabled()
+                    MessagesController.getGlobalMainSettings().edit().putBoolean("dualcam", enabled).apply()
+                    view.updateSettingsCheck(enabled)
+                }
+            }
             TOGGLE_SHUTTER -> (view as? TextCheckCell)?.isChecked = InuConfig.MUTE_CAMERA_SHUTTER.toggle()
             TOGGLE_ROUND_RECORDER_MIRROR_FRONT ->
                 view.updateSettingsCheck(InuConfig.ROUND_RECORDER_MIRROR_FRONT.toggle())
@@ -273,6 +291,7 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         private val BUTTON_ROUND_AUDIO_SOURCE = InuUtils.generateId()
         private val TOGGLE_SHUTTER = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_MIRROR_FRONT = InuUtils.generateId()
+        private val TOGGLE_STORY_DUAL = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_DUAL_CAMERA = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_ZOOM_SLIDER = InuUtils.generateId()
 
@@ -336,6 +355,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("round-audio-bitrate", R.string.InuRoundAudioBitrate, BUTTON_ROUND_AUDIO_BITRATE),
                 SearchRegistry.Entry("round-audio-source", R.string.InuRoundAudioSource, BUTTON_ROUND_AUDIO_SOURCE),
                 SearchRegistry.Entry("round-composition", R.string.RoundVideoCompositionEnabled, TOGGLE_ROUND_COMPOSITION),
+                SearchRegistry.Entry("story-dual-camera", R.string.InuStoryDual, TOGGLE_STORY_DUAL,
+                    visible = { DualCameraView.dualAvailableStatic(ApplicationLoader.applicationContext) }),
                 SearchRegistry.Entry("mute-camera-shutter", R.string.InuMuteCameraShutter, TOGGLE_SHUTTER),
                 SearchRegistry.Entry("round-recorder-mirror-front", R.string.InuRoundRecorderMirrorFront, TOGGLE_ROUND_RECORDER_MIRROR_FRONT),
                 SearchRegistry.Entry("round-recorder-zoom-slider", R.string.InuRoundRecorderZoomSlider, TOGGLE_ROUND_RECORDER_ZOOM_SLIDER),

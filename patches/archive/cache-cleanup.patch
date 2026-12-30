@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-index fd76e5703a..6dd77ded5f 100644
+index 3ba39b96cc..41724161eb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-@@ -617,30 +617,44 @@ public class FileLog {
+@@ -636,30 +636,44 @@ public class FileLog {
      }
  
      public static void cleanupLogs() {
@@ -65,7 +65,7 @@ index fd76e5703a..6dd77ded5f 100644
  
      public static class IgnoreSentException extends Exception{
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-index 256597dbf1..91520ea5da 100644
+index 45911f2af0..0dbce4651c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 @@ -261,7 +261,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe

@@ -1,0 +1,24 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ThanosEffect.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ThanosEffect.java
+index 9d7ace888f..ea8525e74f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ThanosEffect.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ThanosEffect.java
+@@ -866,6 +866,9 @@ public class ThanosEffect extends TextureView {
+                     }
+                 }
+ 
++                // entiny: a removed row that was never laid out has no size
++                viewWidth = Math.max(1, viewWidth);
++                viewHeight = Math.max(1, viewHeight);
+                 bitmap = Bitmap.createBitmap(viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
+                 final Canvas canvas = new Canvas(bitmap);
+                 if (views.size() <= 0) return;
+@@ -1174,6 +1177,9 @@ public class ThanosEffect extends TextureView {
+                 timeScale /= 1f + (durationMultipier - 1f) / 3f;
+ //                longevity = 1.5f * Utilities.clamp(viewWidth / (float) AndroidUtilities.displaySize.x, .6f, 0.2f);
+ 
++                // entiny: a removed row that was never laid out has no size
++                viewWidth = Math.max(1, viewWidth);
++                viewHeight = Math.max(1, viewHeight);
+                 bitmap = Bitmap.createBitmap(viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
+                 final Canvas canvas = new Canvas(bitmap);
+                 int saveCount = canvas.save();

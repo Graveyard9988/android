@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index c1bbfa1174..fdabdb602e 100644
+index 364a41988b..b04a06612d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -138,7 +138,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -139,7 +139,7 @@ public class FilterTabsView extends FrameLayout {
              int width = titleWidth = FolderHelper.getContentWidth(inu_displayMode(), title, textPaint);
              int c;
              if (store) {
@@ -11,7 +11,7 @@ index c1bbfa1174..fdabdb602e 100644
                  if (c < 0) {
                      c = 0;
                  }
-@@ -1691,6 +1691,13 @@ public class FilterTabsView extends FrameLayout {
+@@ -1692,6 +1692,13 @@ public class FilterTabsView extends FrameLayout {
                  counterVisible = tabView.tabCounterVisible;
              }
          }
@@ -25,7 +25,7 @@ index c1bbfa1174..fdabdb602e 100644
          if (indicatorWidth != 0) {
              canvas.save();
              canvas.translate(listView.getTranslationX(), 0);
-@@ -1702,8 +1709,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -1703,8 +1710,8 @@ public class FilterTabsView extends FrameLayout {
                  desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, listView.getBottom(), 0f, inu_indicatorAtTop);
              } else {
                  final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
@@ -37,10 +37,10 @@ index c1bbfa1174..fdabdb602e 100644
              selectorDrawable.draw(canvas);
              canvas.restore();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6cce7a8014..526313615a 100644
+index 601669924a..c440b2fcdb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3430,7 +3430,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3428,7 +3428,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          });
          fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
  
@@ -49,7 +49,7 @@ index 6cce7a8014..526313615a 100644
              optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
              optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
              optionsItem.setOnClickListener(v -> {
-@@ -6931,6 +6931,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6928,6 +6928,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              viewPages[a].listView.setScrollEnabled(true);
              getMessagesController().selectDialogFilter(filter, viewPages[a].dialogsType == 8 ? 1 : 0);
@@ -57,7 +57,7 @@ index 6cce7a8014..526313615a 100644
          }
  
          if (viewPages.length > 1) {
-@@ -11404,10 +11405,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -11409,10 +11410,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          dialogsListFrozen = frozen;
          viewPages[0].dialogsAdapter.setDialogsListFrozen(frozen);
          if (!frozen && notify) {

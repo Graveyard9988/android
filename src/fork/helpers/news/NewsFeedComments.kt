@@ -9,6 +9,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Cells.FeedItemCell
 import org.telegram.ui.ChatActivity
@@ -30,18 +31,18 @@ internal object NewsFeedComments {
                 BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.ChannelPostDeleted)).show()
             }
         }
-        val req = TLRPC.TL_messages_getDiscussionMessage().apply {
+        val req = TLMethod_messages_getDiscussionMessage().apply {
             peer = MessagesController.getInputPeer(chat)
             msg_id = message.id
         }
         val requestId = fragment.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
-                val discussion = response as? TLRPC.TL_messages_discussionMessage
+                val discussion = response as? TLGen_messages_DiscussionMessage
                 val thread = discussion?.messages.orEmpty().filter { it !is TLRPC.TL_messageEmpty }
                 if (discussion == null || thread.isEmpty()) return@runOnUIThread fail(null)
                 controller.putUsers(discussion.users, false)
                 controller.putChats(discussion.chats, false)
-                val repliesReq = TLRPC.TL_messages_getReplies().apply {
+                val repliesReq = TLMethod_messages_getReplies().apply {
                     peer = controller.getInputPeer(thread[0].peer_id)
                     msg_id = thread[0].id
                     limit = 30
@@ -51,7 +52,7 @@ internal object NewsFeedComments {
                 val repliesId = fragment.connectionsManager.sendRequest(repliesReq) { response2, error2 ->
                     AndroidUtilities.runOnUIThread {
                         if (response2 == null && error2?.text == "CHANNEL_PRIVATE") return@runOnUIThread fail(error2.text)
-                        var history = response2 as? TLRPC.messages_Messages
+                        var history = response2 as? TLGen_messages_Messages
                         if (history != null) {
                             val replyTo = history.messages.firstOrNull()?.reply_to
                             val replyId = if (replyTo == null) 0 else if (replyTo.reply_to_top_id != 0) replyTo.reply_to_top_id else replyTo.reply_to_msg_id
@@ -71,11 +72,11 @@ internal object NewsFeedComments {
         fragment: BaseFragment,
         footer: FeedPostFooter,
         message: MessageObject,
-        chat: TLRPC.Chat,
+        chat: TLGen_Chat,
         threadMessageId: Int,
-        discussion: TLRPC.TL_messages_discussionMessage,
+        discussion: TLGen_messages_DiscussionMessage,
         thread: List<TLRPC.Message>,
-        history: TLRPC.messages_Messages?,
+        history: TLGen_messages_Messages?,
         maxReadId: Int,
     ) {
         val threadMessages = ArrayList(thread.map {

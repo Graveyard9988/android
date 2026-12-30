@@ -263,6 +263,8 @@
     <string name="InuAvatarCorners">Esquinas de avatares</string>
     <string name="InuAvatarCornersLeft">Afiladas</string>
     <string name="InuAvatarCornersRight">Redondeadas</string>
+    <string name="InuReconnectSync">Sincronizar al reconectar</string>
+    <string name="InuReconnectSyncInfo">Buscar mensajes perdidos cuando vuelve la conexión.</string>
     <string name="InuBackgroundService">Servicio en segundo plano</string>
     <string name="InuBackgroundServiceAlert">Mantiene una notificación fija y conexión activa, aumentando el uso de batería y datos. Algunos teléfonos pueden cerrarlo si no desactivas la optimización de batería.</string>
     <string name="InuBackgroundServiceEnable">Activar</string>
@@ -670,6 +672,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Informa UTC en lugar de la zona horaria real.</string>
     <string name="InuDeviceSpoofInfo">Cambia cómo aparece esta app en Ajustes → Dispositivos.</string>
     <string name="InuDeviceSpoofInvalid">Valor no válido. Usa texto sin saltos de línea (hasta %1$d caracteres).</string>
+    <string name="InuDeviceSpoofLoginHint">Elige los datos del dispositivo antes de iniciar sesión. Aplica los cambios y reinicia antes de solicitar un código o usar otro método de acceso. Las sesiones actuales conservan sus datos.</string>
     <string name="InuDeviceSpoofModel">Modelo del dispositivo</string>
     <string name="InuDeviceSpoofNotSet">Sin cambios</string>
     <string name="InuDeviceSpoofPreset">Dispositivo</string>
@@ -677,11 +680,12 @@
     <string name="InuDeviceSpoofPresetRandom">Aleatorio en cada inicio</string>
     <string name="InuDeviceSpoofPresetReal">Dispositivo real</string>
     <string name="InuDeviceSpoofPreview">Así se verá</string>
+    <string name="InuDeviceSpoofSession">Datos guardados de la sesión</string>
     <string name="InuDeviceSpoofSystem">Versión del sistema</string>
     <string name="InuDeviceSpoofVerify">Comprobar lo que ve Telegram</string>
     <string name="InuDeviceSpoofVerifyFailed">No se pudieron cargar las sesiones.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Coincide con los ajustes configurados.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Aún no coincide. Reinicia la app primero; el servidor puede conservar el nombre de cuando se creó esta sesión.</string>
+    <string name="InuDeviceSpoofVerifyMatch">El modelo y la versión del sistema coinciden con los datos guardados de esta sesión.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">El modelo o la versión del sistema difieren de los datos guardados de esta sesión.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram ve en esta sesión:
 Dispositivo: %1$s
 Sistema: %2$s
@@ -754,7 +758,7 @@ Sistema: %6$s
     <string name="InuDisableChatPreviewExpand">Vista previa de chat interactiva</string>
     <string name="InuDisableChatPreviewExpandInfo">Desactiva tocar para expandir y hace interactivas las burbujas</string>
     <string name="InuDisableChatThemes">Desactivar temas de chat personalizados</string>
-    <string name="InuDisableChatTitlePhone">No mostrar nunca el número de teléfono en el título</string>
+    <string name="InuDisableChatTitlePhone">Número en el título del chat</string>
     <string name="InuDisableContactsPermissionNag">Ocultar solicitud de permiso de contactos</string>
     <string name="InuDisableContactsPermissionNagInfo">Detiene el aviso inicial de acceso a contactos</string>
     <string name="InuDisableDraftUpload">Desactivar la subida de borradores</string>
@@ -803,7 +807,9 @@ Sistema: %6$s
     <string name="InuDonateMonobankJar">Frasco de Monobank</string>
     <string name="InuDonateRow">Apoyar el proyecto</string>
     <string name="InuDonateRowInfo">Formas de apoyar y mi insignia</string>
-    <string name="InuSupporterProfile">Esta persona ha apoyado a entinyGram.</string>
+    <string name="InuSupporterNumber">número</string>
+    <string name="InuSupporterSince">con nosotros desde</string>
+    <string name="InuSupporterCardNote">¡Gracias por el apoyo! entinyGram es gratis para todos, y la insignia es un agradecimiento, no funciones de pago.</string>
     <string name="InuSupporterInfo">entinyGram es gratis para todos. El apoyo es voluntario y no desbloquea funciones adicionales.</string>
     <string name="InuSupporterThanks">Cualquier donación desbloquea una insignia junto al nombre. Al llegar a 1 USD puede personalizarse durante 50 años.</string>
     <string name="InuSupporterMine">Mi insignia</string>
@@ -856,6 +862,15 @@ Sistema: %6$s
     <string name="InuEventLogShowDiff">Mostrar como diff</string>
     <string name="InuExportArchive">Exportar archivo</string>
     <string name="InuExportArchiveEmpty">Nada que exportar</string>
+    <string name="InuImportArchive">Importar archivo</string>
+    <string name="InuImportArchiveDone">Importados: %1$d mensajes eliminados y %2$d ediciones</string>
+    <string name="InuImportArchiveNothing">Nada nuevo que importar</string>
+    <string name="InuImportArchiveOtherAccount">Este archivo pertenece a otra cuenta</string>
+    <string name="InuImportArchiveFailed">Este fichero no es un archivo de mensajes</string>
+    <string name="InuImportArchiveMedia">Los adjuntos se guardan en una carpeta aparte, normalmente Download/AyuGram/Saved Attachments. Elígela para importarlos también.</string>
+    <string name="InuImportArchiveChooseFolder">Elegir carpeta</string>
+    <string name="InuImportArchiveTextOnly">Sin archivos</string>
+    <string name="InuImportArchiveMissing">Adjuntos no encontrados: %1$d</string>
     <string name="InuFasterDownloads">Descargas más rápidas</string>
     <string name="InuStrictDownloads">Verificación estricta de descargas</string>
     <string name="InuFasterDownloadsSection">Velocidad de descarga</string>
@@ -930,7 +945,7 @@ Sistema: %6$s
     <string name="InuFontVariableSlant">Fuente variable (%1$s)</string>
     <string name="InuForceNoVibration">Desactivar toda la vibración</string>
     <string name="InuForceNoVibrationInfo">Apaga la vibración háptica, de la app y de las notificaciones, aunque esté activada en los ajustes de Telegram.</string>
-    <string name="InuForceRelayCalls">Forzar llamadas por servidor</string>
+    <string name="InuForceRelayCalls">Ocultar dirección IP en llamadas</string>
     <string name="InuForceRelayCallsInfo">Enruta las llamadas por servidores relay de Telegram ocultando la IP real.</string>
     <string name="InuForceTranslate">Forzar traducción</string>
     <string name="InuForceTranslateInfo">Traducir incluso cuando Telegram cree que el texto es del idioma nativo o está en «No traducir».</string>
@@ -1101,7 +1116,7 @@ Toca para personalizar…</string>
     <string name="InuHideKeyboardOnScroll">Ocultar el teclado al desplazarse</string>
     <string name="InuHideMessage">Ocultar</string>
     <string name="InuHideMessageSummary">Botón de resumen de mensaje</string>
-    <string name="InuHideMyPhoneNumber">Ocultar mi número de teléfono</string>
+    <string name="InuHideMyPhoneNumber">Mi número</string>
     <string name="InuHideSystemAccount">Ocultar la cuenta en el sistema</string>
     <string name="InuHideSystemAccountInfo">Quita entinyGram de la lista de cuentas del sistema. Mientras esté activado, los contactos no se sincronizan con la agenda del teléfono.</string>
     <string name="InuHidePaidReactionUpsell">Ocultar promoción de reacciones de pago</string>
@@ -1194,6 +1209,7 @@ Toca para personalizar…</string>
     <string name="InuIosChatsTabFirstFolder">Pestaña de Chats vuelve a la primera carpeta</string>
     <string name="InuIosChatsTabFirstFolderInfo">Tocar la pestaña Chats seleccionada vuelve a la primera carpeta antes de desplazarse hacia arriba.</string>
     <string name="InuIosInputAppearance">Apariencia (iOS)</string>
+    <string name="InuIosLiquidPress">Pulsación líquida</string>
     <string name="InuIosMessageMenu">Menú de mensajes estilo iOS</string>
     <string name="InuIosUI">Diseño iOS</string>
     <string name="InuIosUIHint">Cambia la lista de chats, cabecera, barra de entrada, menú de mensajes y barra inferior al estilo iOS. Cada uno sigue configurable por separado.</string>
@@ -1203,7 +1219,6 @@ Toca para personalizar…</string>
     <string name="InuMessageMenuTriggerBoth">Toque o pulsación larga</string>
     <string name="InuMessageMenuSwipe">Elegir deslizando</string>
     <string name="InuMessageMenuSwipeInfo">Desliza el dedo hasta una acción y suéltalo para ejecutarla</string>
-    <string name="InuNewProfileDesign">Nuevo diseño del perfil</string>
     <string name="InuProfileDates">Fechas del grupo y del canal</string>
     <string name="InuProfileUpgraded">Conversión a supergrupo: %s</string>
     <string name="InuProfileEarliest">Mensaje visible más antiguo: %s</string>
@@ -1455,6 +1470,8 @@ Toca para personalizar…</string>
     <string name="InuMessageHidden">Mensaje oculto</string>
     <string name="InuMessageInput">Campo de entrada</string>
     <string name="InuMessageMenuBottomGroup">Fila de acciones rápidas</string>
+    <string name="InuMessageMenuCards">Tarjetas emergentes</string>
+    <string name="InuMessageMenuCardsInfo">Divide el menú del mensaje en tarjetas separadas que aparecen con un rebote</string>
     <string name="InuMessageMenuBottomRow">Mostrar fila de acciones rápidas</string>
     <string name="InuMessageMenuBottomRowInfo">Una fila accesible de acciones rápidas en el menú del mensaje.</string>
     <string name="InuMessageMenuItems">Elementos</string>
@@ -1530,6 +1547,7 @@ Toca para personalizar…</string>
     <string name="InuMsgDetailEdited">Editado</string>
     <string name="InuMsgDetailEmojiPackCreators">Creadores del paquete de emojis</string>
     <string name="InuMsgDetailFileArtist">Artista en las etiquetas del archivo</string>
+    <string name="InuMsgDetailChat">Conversación</string>
     <string name="InuMsgDetailFileName">Nombre del archivo</string>
     <string name="InuMsgDetailFilePath">Ruta del archivo</string>
     <string name="InuMsgDetailFileSize">Tamaño del archivo</string>
@@ -2287,6 +2305,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuRoundCameraFront">Frontal</string>
     <string name="InuRoundCameraRear">Trasera</string>
     <string name="InuRoundDefaultCamera">Cámara predeterminada de mensajes redondos</string>
+    <string name="InuStoryDual">Cámara dual en historias</string>
+    <string name="InuStoryDualInfo">Abre las historias con las cámaras delantera y trasera a la vez. Cambiar el modo dual en las historias también cambia este ajuste.</string>
     <string name="InuRoundRecorderDualCamera">Cámara dual</string>
     <string name="InuRoundRecorderDualCameraInfo">Abre las cámaras frontal y trasera a la vez para cambiar al instante. Consume más batería.</string>
     <string name="InuRoundRecorderMirrorFront">Reflejar cámara frontal</string>
@@ -2347,6 +2367,7 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuSearchFilterVideos">Vídeos</string>
     <string name="InuSearchFilterVoice">Voz</string>
     <string name="InuSearchFromGlobal">Elegir remitente globalmente</string>
+    <string name="InuSearchServerFilters">Combinar filtros de remitente, contenido y fecha en el servidor al buscar en el chat</string>
     <string name="InuSearchJoinedChannels">Incluir canales seguidos en la búsqueda de canales</string>
     <string name="InuSearchFromGlobalInfo">Al filtrar la búsqueda por remitente, incluye usuarios coincidentes globalmente</string>
     <string name="InuSearchOpenLink">Abrir %1$s</string>
@@ -2478,10 +2499,9 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuStoryGhostAlertNever">No volver a preguntar</string>
     <string name="InuStoryGhostAlertTitle">El modo fantasma no oculta esta vista</string>
     <string name="InuStoryGhostAlertWatch">Ver igualmente</string>
-    <string name="InuStripTrackingParams">Quitar parámetros de seguimiento</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Ya está instalada la versión más reciente de las reglas</string>
-    <string name="InuStripTrackingParamsOnOpen">Al abrir enlaces</string>
-    <string name="InuStripTrackingParamsOnPaste">Al pegar</string>
+    <string name="InuStripTrackingParamsOnOpen">Limpiar enlaces al abrirlos</string>
+    <string name="InuStripTrackingParamsOnPaste">Limpiar enlaces al pegarlos</string>
     <string name="InuStripTrackingParamsRevert">Volver a las reglas incluidas</string>
     <string name="InuStripTrackingParamsSource">Filtro AdGuard URL Tracking, actualizado %1$s</string>
     <string name="InuStripTrackingParamsSourceRow">Origen del filtro</string>
@@ -2750,10 +2770,10 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuPreviewPrivateChannelsInfo">El enlace de invitación abre el canal al momento y sale al cerrarlo. Los administradores ven cuándo entras y sales</string>
     <string name="InuCalculator">Calculadora en los mensajes</string>
     <string name="InuCalculatorInfo">Un mensaje como =2+2*3 se envía como 2+2*3 = 8. Se calcula en este dispositivo</string>
-    <string name="InuStreamerMode">\"Modo streamer\"</string>
-    <string name="InuStreamerModeInfo">Oculta números de teléfono y contenido de notificaciones en pantalla o directos. No bloquea capturas.</string>
-    <string name="InuHideOtherPhoneNumbers">Ocultar números de teléfono de otros</string>
-    <string name="InuHideNotificationContent">Ocultar contenido de notificaciones</string>
+    <string name="InuStreamerMode">Ocultar números y notificaciones</string>
+    <string name="InuStreamerModeInfo">Para directos, compartir pantalla y miradas indiscretas. Solo oculta lo que aparece en tu dispositivo; los demás siguen viendo todo igual. No bloquea capturas.</string>
+    <string name="InuHideOtherPhoneNumbers">Números de otras personas</string>
+    <string name="InuHideNotificationContent">Texto de las notificaciones</string>
     <string name="InuMergeMessages">Unir mis mensajes</string>
     <string name="InuMergeMessagesInfo">El texto enviado en los 2 minutos siguientes al último mensaje propio se añade editándolo</string>
     <string name="InuSendAsNewMessage">Enviar como mensaje nuevo</string>
@@ -2866,6 +2886,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuExternalEngineRestart">Reinicia entinyGram para aplicar los cambios</string>
     <string name="InuExternalEngineUnavailable">No hay ningún motor compatible</string>
     <string name="InuExternalEngineUnsupported">Los motores de plugins requieren un dispositivo ARM de 64 bits con Android 8 o posterior.</string>
+    <string name="InuPythonSettingsNotReady">El motor de exteraGram no está listo. Actívalo o reinicia la aplicación.</string>
+    <string name="InuPythonSettingsFailed">No se pudieron abrir los ajustes de exteraGram. Inténtalo de nuevo.</string>
     <string name="InuExternalEngineFailed">No se pudo instalar o iniciar el motor. Toca para reintentar.</string>
     <string name="InuExternalEnginePending">Primero instala el motor inugram en Plugins.</string>
     <string name="InuExternalEngineRemoveInfo">¿Eliminar este motor? Los plugins y sus ajustes se conservarán en el dispositivo.</string>
@@ -2915,6 +2937,8 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuWarnLinkMismatch">Avisar de enlaces engañosos</string>
     <string name="InuLinkMismatch">Comprueba el destino del enlace</string>
     <string name="InuConfirmBotCommands">Confirmar antes de enviar comandos de bots</string>
+    <string name="InuKeepDeletedNotifications">Conservar mensajes eliminados en las notificaciones</string>
+    <string name="InuKeepDeletedNotificationsInfo">Mantén los avisos de mensajes incluidos hasta leerlos o descartarlos</string>
     <string name="InuSkipDeletedBot">No conservar en los chats los mensajes borrados de bots</string>
     <string name="InuSkipDeletedBotInfo">Se siguen guardando en el archivo de mensajes borrados</string>
     <string name="InuDisableDeletedReplies">Desactivar respuesta local a mensajes eliminados</string>
@@ -2923,4 +2947,38 @@ Aunque los concedas, un plugin todavía puede:</string>
     <string name="InuMemberMessagesMenu">Ver mensajes en el menú de miembro</string>
     <string name="InuChannelBottomDiscuss">Mostrar grupo en lugar de Silenciar</string>
     <string name="InuChannelBottomDiscussInfo">En canales con un grupo de discusión vinculado, la barra inferior abre el grupo en lugar de alternar las notificaciones</string>
+    <string name="InuAnonymityOthers">Lo que otros saben</string>
+    <string name="InuAnonymityScreen">Lo que se muestra en tu pantalla</string>
+    <string name="InuAnonymityLeavesDevice">Lo que sale de tu dispositivo</string>
+    <string name="InuAnonymityLinks">Enlaces</string>
+    <string name="InuPrivacyCheck">Comprobación de privacidad</string>
+    <string name="InuPrivacyCheckInfo">Solo muestra los ajustes actuales de tu cuenta de Telegram. Toca cualquier fila para abrirla y cambiarla.</string>
+    <string name="InuPrivacyCheckFindByPhone">Encontrar por número</string>
+    <string name="InuPrivacyCheckStatusOk">Bien</string>
+    <string name="InuPrivacyCheckStatusReview">Revisar</string>
+    <string name="InuPrivacyCheckStatusUnknown">Desconocido</string>
+    <string name="InuPrivacyCheckOnlyThisDevice">Solo este dispositivo</string>
+    <string name="InuPrivacyCheckNone">Ninguno</string>
+    <string name="InuPrivacyCheckOtherSessions_one">%1$d otro dispositivo</string>
+    <string name="InuPrivacyCheckOtherSessions_few">%1$d otros dispositivos</string>
+    <string name="InuPrivacyCheckOtherSessions_many">%1$d otros dispositivos</string>
+    <string name="InuPrivacyCheckOtherSessions_other">%1$d otros dispositivos</string>
+    <string name="InuPrivacyCheckWebSites_one">%1$d sitio web</string>
+    <string name="InuPrivacyCheckWebSites_few">%1$d sitios web</string>
+    <string name="InuPrivacyCheckWebSites_many">%1$d sitios web</string>
+    <string name="InuPrivacyCheckWebSites_other">%1$d sitios web</string>
+    <string name="InuIncognitoKeyboard">Teclado de incógnito</string>
+    <string name="InuIncognitoKeyboardInfo">Pide al teclado que no aprenda ni recuerde lo que escribes en todos los chats y campos. Funciona si tu teclado lo admite.</string>
+    <string name="InuAnonymousFileNames">Nombres de archivo anónimos</string>
+    <string name="InuAnonymousFileNamesInfo">Envía fotos y vídeos adjuntos como archivos con un nombre neutro en lugar del original. Los demás archivos conservan su nombre.</string>
+    <string name="InuHideRecentsPreview">Ocultar vista previa en recientes</string>
+    <string name="InuHideRecentsPreviewInfo">Oculta los chats en el selector de aplicaciones de Android sin bloquear las capturas de pantalla.</string>
+    <string name="InuOpenUnavailable">Abrir chats no disponibles</string>
+    <string name="InuOpenUnavailableInfo">Abre chats, canales y bots ocultos tras el aviso «no disponible» y muestra el motivo en el perfil. Las restricciones de edad y los bloqueos del servidor no cambian.</string>
+    <string name="InuCopyUsernameAsHandle">Copiar enlaces de usuario como @</string>
+    <string name="InuCopyUsernameAsHandleInfo">Al tocar un nombre de usuario en un perfil se copia @nombre en vez de un enlace t.me.</string>
+    <string name="InuQuoteDeletedReplies">Citar mensajes eliminados</string>
+    <string name="InuQuoteDeletedRepliesInfo">Responder a un mensaje eliminado que se conserva lo envía como cita, y reenviarlo envía una copia.</string>
+    <string name="InuTranslateSheetSwitcher">Selector de traductor</string>
+    <string name="InuTranslateSheetSwitcherInfo">Toca el título de la ventana de traducción para elegir el traductor. Añade un botón Copiar.</string>
 </resources>

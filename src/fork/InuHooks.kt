@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.view.WindowManager
+import desu.inugram.helpers.network.ReconnectSync
 import desu.inugram.helpers.CrashReporter
 import desu.inugram.helpers.LoginHelper
 import desu.inugram.helpers.ProxyVpnHelper
@@ -43,7 +44,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedEmojiDrawable
@@ -78,8 +78,10 @@ import desu.inugram.helpers.search.SearchFromHelper
 import desu.inugram.helpers.restrictions.RestrictedFeaturesHelper
 import desu.inugram.helpers.restrictions.RestrictedReferenceSender
 import desu.inugram.helpers.security.GhostHelper
+import desu.inugram.helpers.security.RecentsPrivacyHelper
 import desu.inugram.helpers.security.SavedLastSeen
 import desu.inugram.helpers.security.PresenceHelper
+import org.telegram.tlgen.*
 
 
 object InuHooks {
@@ -184,6 +186,7 @@ object InuHooks {
     }
 
     private val slotObserver = NotificationCenter.NotificationCenterDelegate { id, account, _ ->
+        if (id == NotificationCenter.appDidLogout || id == NotificationCenter.onDatabaseReset) ReconnectSync.reset(account)
         when (id) {
             NotificationCenter.appDidLogout -> {
                 invalidateSlot(account)
@@ -260,7 +263,10 @@ object InuHooks {
         if (InuConfig.ANIMATION_SPEED.value != 1f) syncAnimationSpeed()
         syncChatInputRowHeight()
         desu.inugram.helpers.archive.ArchiveScope.init()
-        (context.applicationContext as? android.app.Application)?.let { desu.inugram.helpers.MemoryTrimHelper.init(it) }
+        (context.applicationContext as? android.app.Application)?.let {
+            desu.inugram.helpers.MemoryTrimHelper.init(it)
+            RecentsPrivacyHelper.init(it)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.registerOverlayChangeReceiver(context)
             MonetHelper.registerThemeReloadReceiver(context)
@@ -312,6 +318,7 @@ object InuHooks {
     // entiny: re-assert presence on reconnect because stock resets connection-level online state
     private val connectionStateObserver = NotificationCenter.NotificationCenterDelegate { id, acc, _ ->
         if (id != NotificationCenter.didUpdateConnectionState) return@NotificationCenterDelegate
+        ReconnectSync.onState(acc)
         if (org.telegram.tgnet.ConnectionsManager.getInstance(acc).connectionState
             != org.telegram.tgnet.ConnectionsManager.ConnectionStateConnected
         ) return@NotificationCenterDelegate
@@ -363,7 +370,7 @@ object InuHooks {
 
     @JvmStatic
     fun onUpdate(update: TLObject?, account: Int) {
-        if (update is TL_update.TL_updateUserStatus) {
+        if (update is TLGen_Update_updateUserStatus) {
             SavedLastSeen.record(account, update.user_id, update.status)
             desu.inugram.helpers.security.PresenceHelper.onStatusUpdate(update, account)
         }
@@ -424,6 +431,7 @@ object InuHooks {
     @JvmStatic
     fun onResume(launchActivity: LaunchActivity) {
         SplashScreenHelper.sync(launchActivity)
+        RecentsPrivacyHelper.sync(launchActivity)
         if (InuConfig.PILL_STACK_GHOST_UNTIL.value != 0L) desu.inugram.helpers.pillstack.PillTimers.restoreGhost()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MonetHelper.refreshMonetThemeIfChanged()

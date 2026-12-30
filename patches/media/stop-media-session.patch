@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-index ae4f28dd43..85fa705869 100644
+index 2da95bd759..3afa6da715 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-@@ -226,7 +226,8 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -227,7 +227,8 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
  
                  @Override
                  public void onStop() {
@@ -12,7 +12,7 @@ index ae4f28dd43..85fa705869 100644
                  }
              });
              mediaSession.setActive(true);
-@@ -245,12 +246,13 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -246,12 +247,13 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
          try {
              if (intent != null && (getPackageName() + ".STOP_PLAYER").equals(intent.getAction())) {
                  MediaController.getInstance().cleanupPlayer(true, true);
@@ -28,7 +28,7 @@ index ae4f28dd43..85fa705869 100644
              }
              if (supportLockScreenControls) {
                  ComponentName remoteComponentName = new ComponentName(getApplicationContext(), MusicPlayerReceiver.class.getName());
-@@ -819,6 +821,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -820,6 +822,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
          unregisterReceiver(headsetPlugReceiver);
          super.onDestroy();
          stopForeground(true);
@@ -36,7 +36,7 @@ index ae4f28dd43..85fa705869 100644
          if (remoteControlClient != null) {
              RemoteControlClient.MetadataEditor metadataEditor = remoteControlClient.editMetadata(true);
              metadataEditor.clear();
-@@ -875,4 +878,4 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -876,4 +879,4 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
              }
          }
      }

@@ -2,6 +2,7 @@ package desu.inugram.helpers.chat
 
 import android.net.Uri
 import android.os.Bundle
+import desu.inugram.helpers.security.GhostScheduleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
@@ -17,7 +18,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.Forum.ForumUtilities
@@ -93,13 +94,13 @@ object CrossAccountForwardHelper {
     private fun ensureUser(job: Job, viewer: Int, target: Int, then: () -> Unit) {
         val known = MessagesController.getInstance(viewer).getUser(UserConfig.getInstance(target).clientUserId)
         if (known != null && !known.min) return then()
-        ConnectionsManager.getInstance(target).sendRequest(TLRPC.TL_contacts_exportContactToken()) { res, err ->
-            val url = (res as? TLRPC.TL_exportedContactToken)?.url ?: return@sendRequest job.fail(err?.text)
+        ConnectionsManager.getInstance(target).sendRequest(TLMethod_contacts_exportContactToken()) { res, err ->
+            val url = (res as? TLGen_ExportedContactToken)?.url ?: return@sendRequest job.fail(err?.text)
             val uri = Uri.parse(url)
-            val req = TLRPC.TL_contacts_importContactToken()
+            val req = TLMethod_contacts_importContactToken()
             req.token = if (uri.scheme == "tg") uri.getQueryParameter("token") else uri.lastPathSegment
             ConnectionsManager.getInstance(viewer).sendRequest(req) { user, err2 ->
-                if (user !is TLRPC.User) return@sendRequest job.fail(err2?.text)
+                if (user !is TLGen_User) return@sendRequest job.fail(err2?.text)
                 AndroidUtilities.runOnUIThread {
                     MessagesController.getInstance(viewer).putUser(user, false)
                     MessagesStorage.getInstance(viewer).putUsersAndChats(arrayListOf(user), null, true, true)
@@ -141,7 +142,7 @@ object CrossAccountForwardHelper {
         }
         val controller = MessagesController.getInstance(job.source)
         val chunk = chunks[index]
-        val req = TLRPC.TL_messages_forwardMessages()
+        val req = TLMethod_messages_forwardMessages()
         req.from_peer = controller.getInputPeer(chunk[0].dialogId)
         req.to_peer = controller.getInputPeer(job.relayUserId)
         chunk.forEach {
@@ -152,8 +153,8 @@ object CrossAccountForwardHelper {
         req.drop_author = job.hideAuthor
         req.drop_media_captions = job.hideCaption
         ConnectionsManager.getInstance(job.source).sendRequest(req) { res, err ->
-            if (res !is TLRPC.Updates) return@sendRequest job.fail(err?.text)
-            val relayed = res.updates.filterIsInstance<TL_update.TL_updateNewMessage>().map { it.message }.sortedBy { it.id }
+            if (res !is TLGen_Updates) return@sendRequest job.fail(err?.text)
+            val relayed = res.updates.filterIsInstance<TLGen_Update_updateNewMessage>().map { it.message }.sortedBy { it.id }
             controller.processUpdates(res, false)
             AndroidUtilities.runOnUIThread {
                 if (relayed.isEmpty()) return@runOnUIThread job.fail(null)
@@ -170,12 +171,12 @@ object CrossAccountForwardHelper {
     // ids of a private chat message differ between its two sides, so the relay copies are matched by content
     private fun findRelayed(job: Job, relayed: List<TLRPC.Message>, attempt: Int, then: (List<Int>) -> Unit) {
         val controller = MessagesController.getInstance(job.relay)
-        val req = TLRPC.TL_messages_getHistory()
+        val req = TLMethod_messages_getHistory()
         req.peer = controller.getInputPeer(job.sourceUserId)
         req.limit = relayed.size + HISTORY_SLACK
         ConnectionsManager.getInstance(job.relay).sendRequest(req) { res, err ->
             AndroidUtilities.runOnUIThread {
-                if (res !is TLRPC.messages_Messages) {
+                if (res !is TLGen_messages_Messages) {
                     deleteRelayed(job, relayed)
                     return@runOnUIThread job.fail(err?.text)
                 }
@@ -210,7 +211,7 @@ object CrossAccountForwardHelper {
         var pending = job.targets.size
         var ok = true
         for (target in job.targets) {
-            val req = TLRPC.TL_messages_forwardMessages()
+            val req = TLMethod_messages_forwardMessages()
             req.from_peer = controller.getInputPeer(job.sourceUserId)
             req.to_peer = controller.getInputPeer(target.dialogId)
             relayIds.forEach {
@@ -224,31 +225,34 @@ object CrossAccountForwardHelper {
                 req.top_msg_id = target.topicId.toInt()
                 req.flags = req.flags or 512
             }
-            if (job.scheduleDate != 0) {
-                req.schedule_date = job.scheduleDate
+            val price = job.prices?.get(target.dialogId) ?: 0L
+            val scheduleDate = GhostScheduleHelper.forwardDate(
+                job.relay, target.dialogId, job.scheduleDate, job.scheduleRepeatPeriod, price, 0L, null
+            )
+            if (scheduleDate != 0) {
+                req.schedule_date = scheduleDate
                 req.flags = req.flags or 1024
                 if (job.scheduleRepeatPeriod != 0) {
                     req.schedule_repeat_period = job.scheduleRepeatPeriod
                     req.flags = req.flags or TLObject.FLAG_24
                 }
             }
-            val price = job.prices?.get(target.dialogId) ?: 0
             if (price > 0) {
                 req.allow_paid_stars = relayIds.size * price
                 req.flags = req.flags or 2097152
             }
             ConnectionsManager.getInstance(job.relay).sendRequest(req) { res, err ->
-                val forwardedId = (res as? TLRPC.Updates)?.updates?.mapNotNull {
+                val forwardedId = (res as? TLGen_Updates)?.updates?.mapNotNull {
                     when (it) {
-                        is TL_update.TL_updateNewMessage -> it.message.id
-                        is TL_update.TL_updateNewChannelMessage -> it.message.id
-                        is TL_update.TL_updateNewScheduledMessage -> it.message.id
+                        is TLGen_Update_updateNewMessage -> it.message.id
+                        is TLGen_Update_updateNewChannelMessage -> it.message.id
+                        is TLGen_Update_updateNewScheduledMessage -> it.message.id
                         else -> null
                     }
                 }?.minOrNull()
-                if (res is TLRPC.Updates) controller.processUpdates(res, false)
+                if (res is TLGen_Updates) controller.processUpdates(res, false)
                 AndroidUtilities.runOnUIThread {
-                    if (res !is TLRPC.Updates) {
+                    if (res !is TLGen_Updates) {
                         ok = false
                         job.fail(err?.text)
                     } else if (job.viewMessageId == 0 && forwardedId != null) {

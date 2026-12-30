@@ -2,20 +2,11 @@ package desu.inugram.helpers.chat
 
 import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.archive.EditHistoryHelper
-import android.content.Context
-import android.content.Intent
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import android.os.Bundle
-import android.text.TextUtils
-import android.view.Gravity
-import android.view.View
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import androidx.core.content.FileProvider
+import desu.inugram.ui.MessageDetailsActivity
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.ChatObject
 import org.telegram.messenger.ContactsController
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
@@ -23,26 +14,23 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
-import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
-import org.telegram.messenger.UserConfig
+import org.telegram.messenger.UserObject
 import org.telegram.messenger.Utilities
+import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.ui.ActionBar.ActionBarMenuSubItem
-import org.telegram.ui.ActionBar.ActionBarPopupWindow
-import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.ChatActivity
-import org.telegram.ui.Components.BulletinFactory
-import org.telegram.ui.Components.ItemOptions
-import org.telegram.ui.Components.LayoutHelper
-import org.telegram.ui.Components.PopupSwipeBackLayout
-import org.telegram.ui.ProfileActivity
+import org.telegram.ui.ActionBar.BaseFragment
 import java.io.File
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import org.telegram.tlgen.*
 
 object MessageDetailsHelper {
+
+    const val ITEM_CREATOR = 0
+    const val ITEM_FILE = 1
+    const val ITEM_PEER = 2
 
     data class DetailItem(
         val title: CharSequence,
@@ -52,7 +40,7 @@ object MessageDetailsHelper {
         val itemId: Int = -1,
         val ownerId: Long = 0L,
         val mimeType: String? = null,
-        val inputStickerSet: TLRPC.InputStickerSet? = null,
+        val inputStickerSet: TLGen_InputStickerSet? = null,
     )
 
     private class FileProbe(
@@ -111,275 +99,65 @@ object MessageDetailsHelper {
         return FileProbe(file, insights, sampleRate, audioChannels, bitDepth, audioBitrate, frameRate, videoBitrate, videoCodec)
     }
 
-    fun openDetailsSubmenu(
-        activity: ChatActivity,
-        popupLayout: ActionBarPopupWindow.ActionBarPopupWindowLayout,
-        anchorCell: View,
-        message: MessageObject,
-        group: MessageObject.GroupedMessages?
-    ): Boolean {
-        val swipeBack = popupLayout.swipeBack ?: return false
-        val rp = activity.resourceProvider
-        val context = popupLayout.context
+    class Source(val account: Int, private val message: MessageObject) {
+        private val owner = message.messageOwner
+        private val media = owner?.let { MessageObject.getMedia(it) }
+        private val doc = message.document ?: media?.document
+        private val mime = (message.mimeType?.takeIf { it.isNotBlank() } ?: doc?.mime_type).orEmpty().lowercase(Locale.US)
+        private val localFile = owner?.let { resolveLocalFile(account, it) }
 
-        val menuWidthPx = popupLayout.measuredWidth - popupLayout.paddingLeft - popupLayout.paddingRight
-        val minWidthDp = (menuWidthPx / AndroidUtilities.density).roundToInt().coerceAtLeast(230)
+        val json: TLObject? = message.currentEvent ?: owner
 
-        val swb = ItemOptions.swipeback(popupLayout, rp)
-        swb.setMinWidth(minWidthDp)
-
-        fun populate(sections: List<List<DetailItem>>) {
-            swb.linearLayout.removeAllViews()
-            sections.forEachIndexed { idx, items ->
-                for (item in items) addItemView(context, activity, swb.linearLayout, swipeBack, item, rp, minWidthDp)
-                if (idx < sections.lastIndex) addGap(context, swb.linearLayout)
-            }
-        }
-
-        val owner = message.messageOwner
-        val media = owner?.let { MessageObject.getMedia(it) }
-        val doc = message.document ?: media?.document
-        val mime = (message.mimeType?.takeIf { it.isNotBlank() } ?: doc?.mime_type).orEmpty().lowercase(Locale.US)
-        val audio = message.isVoice || message.isMusic
-        val video = message.isVideo || message.isRoundVideo || message.isGif
-        val attachment = media?.document != null || media?.photo != null
-        val localFile = owner?.let { resolveLocalFile(activity.currentAccount, it) }
-
-        populate(buildOrderedDetailItems(activity, message, localFile, null))
-
-        if (localFile != null && (attachment || audio || video)) {
+        fun load(onReady: (List<List<DetailItem>>) -> Unit) {
+            onReady(buildOrderedDetailItems(account, message, localFile, null))
+            val audio = message.isVoice || message.isMusic
+            val video = message.isVideo || message.isRoundVideo || message.isGif
+            val attachment = media?.document != null || media?.photo != null
+            val file = localFile ?: return
+            if (!attachment && !audio && !video) return
             Utilities.globalQueue.postRunnable {
-                val probe = probeFile(localFile, mime, audio, video)
-                AndroidUtilities.runOnUIThread {
-                    if (!popupLayout.isAttachedToWindow) return@runOnUIThread
-                    populate(buildOrderedDetailItems(activity, message, localFile, probe))
-                }
+                val probe = probeFile(file, mime, audio, video)
+                AndroidUtilities.runOnUIThread { onReady(buildOrderedDetailItems(account, message, file, probe)) }
             }
         }
-
-        val rootLayout = object : LinearLayout(context) {
-            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                val maxH = (popupLayout.measuredHeight - popupLayout.paddingTop - popupLayout.paddingBottom).takeIf { it > 0 } ?: AndroidUtilities.dp(400f)
-                val hSize = MeasureSpec.getSize(heightMeasureSpec)
-                val hSpec = MeasureSpec.makeMeasureSpec(Math.min(if (hSize > 0) hSize else maxH, maxH), MeasureSpec.AT_MOST)
-                super.onMeasure(widthMeasureSpec, hSpec)
-            }
-        }.apply {
-            orientation = LinearLayout.VERTICAL
-            minimumWidth = AndroidUtilities.dp(minWidthDp.toFloat())
-        }
-
-        val backItem = ActionBarMenuSubItem(context, false, false, rp)
-        backItem.setTextAndIcon(LocaleController.getString(R.string.Back), R.drawable.ic_ab_back)
-        backItem.setMinimumWidth(AndroidUtilities.dp(minWidthDp.toFloat()))
-        backItem.setItemHeight(48)
-        backItem.setOnClickListener {
-            swipeBack.closeForeground()
-        }
-        rootLayout.addView(backItem, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48))
-
-        val headerGap = View(context)
-        rootLayout.addView(headerGap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8))
-
-        val scrollView = object : ScrollView(context) {
-            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                val currentMaxH = (popupLayout.measuredHeight - popupLayout.paddingTop - popupLayout.paddingBottom - AndroidUtilities.dp(56f)).coerceAtLeast(AndroidUtilities.dp(100f))
-                val hSize = MeasureSpec.getSize(heightMeasureSpec)
-                val hSpec = MeasureSpec.makeMeasureSpec(Math.min(if (hSize > 0) hSize else currentMaxH, currentMaxH), MeasureSpec.AT_MOST)
-                super.onMeasure(widthMeasureSpec, hSpec)
-            }
-        }.apply {
-            isVerticalScrollBarEnabled = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            addView(swb.linearLayout, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
-        }
-
-        rootLayout.addView(scrollView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
-
-        val foregroundIndex = popupLayout.addViewToSwipeBack(rootLayout)
-        (rootLayout.layoutParams as? FrameLayout.LayoutParams)?.gravity = Gravity.TOP
-        swipeBack.inu_pinnedScrimForegroundIndex = foregroundIndex
-
-        swipeBack.inu_setForegroundOffsetY(foregroundIndex, 0)
-        swipeBack.openForeground(foregroundIndex)
-        return true
     }
 
-    private fun addGap(context: Context, layout: LinearLayout) {
-        // entiny: plain spacer because GapView draws a grey divider shadow even with null background
-        layout.addView(View(context), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8))
+    @JvmStatic
+    fun open(fragment: BaseFragment, message: MessageObject) {
+        fragment.presentFragment(MessageDetailsActivity(Source(fragment.currentAccount, message)))
     }
 
-    private fun addItemView(
-        context: Context,
-        activity: ChatActivity,
-        layout: LinearLayout,
-        swipeBack: PopupSwipeBackLayout,
-        item: DetailItem,
-        rp: Theme.ResourcesProvider?,
-        minWidthDp: Int
-    ) {
-        val subItem = ActionBarMenuSubItem(context, false, false, rp)
-        subItem.setTextAndIcon(item.title, item.iconRes)
-        subItem.setMinimumWidth(AndroidUtilities.dp(minWidthDp.toFloat()))
+    private fun peerText(name: String?, username: String?, id: Long): String =
+        listOfNotNull(name?.takeIf { it.isNotBlank() }, username?.let { "@$it" }, id.toString()).joinToString("\n")
 
-        val height: Int
-        if (!item.subtitle.isNullOrEmpty()) {
-            subItem.setSubtext(item.subtitle)
-            subItem.subtextView?.apply {
-                isSingleLine = true
-                ellipsize = if (item.iconRes == R.drawable.msg_link) TextUtils.TruncateAt.MIDDLE else TextUtils.TruncateAt.END
-            }
-            subItem.setItemHeight(56)
-            height = 56
+    private fun peerItem(account: Int, peerId: Long, title: CharSequence): DetailItem? {
+        if (peerId == 0L) return null
+        val controller = MessagesController.getInstance(account)
+        val text = if (peerId > 0) {
+            val user = controller.getUser(peerId)
+            peerText(user?.let { UserObject.getUserName(it) }, user?.let { UserObject.getPublicUsername(it) }, peerId)
         } else {
-            subItem.setItemHeight(48)
-            height = 48
+            val chat = controller.getChat(-peerId)
+            peerText(chat?.title, chat?.let { ChatObject.getPublicUsername(it) }, -peerId)
         }
-
-        if (item.itemId == 0 && item.ownerId > 0) {
-            resolveCachedOwnerAsync(activity.currentAccount, item.ownerId, item, subItem)
-        }
-
-        subItem.setOnClickListener {
-            onItemClicked(activity, swipeBack, item, close = true)
-        }
-
-        subItem.setOnLongClickListener {
-            onItemClicked(activity, swipeBack, item, close = false)
-            true
-        }
-
-        layout.addView(subItem, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, height))
+        val icon = if (peerId > 0) R.drawable.msg_contacts else R.drawable.msg_groups
+        return DetailItem(title, text, icon, itemId = ITEM_PEER, ownerId = peerId)
     }
 
-    private fun closeMenu(activity: ChatActivity, swipeBack: PopupSwipeBackLayout) {
-        swipeBack.closeForeground()
-        activity.scrimPopupWindow?.dismiss()
-    }
-
-    private fun onItemClicked(
-        activity: ChatActivity,
-        swipeBack: PopupSwipeBackLayout,
-        item: DetailItem,
-        close: Boolean
-    ) {
-        val valToCopy = item.realValue ?: item.subtitle?.toString() ?: item.title.toString()
-
-        if (close) {
-            if (item.itemId == 1 && !item.realValue.isNullOrEmpty()) {
-                closeMenu(activity, swipeBack)
-                openFile(activity, item.realValue!!, item.mimeType)
-                return
+    private fun chatTitle(account: Int, dialogId: Long): String {
+        val chat = if (dialogId < 0) MessagesController.getInstance(account).getChat(-dialogId) else null
+        return LocaleController.getString(
+            when {
+                chat == null -> R.string.InuMsgDetailChat
+                ChatObject.isChannelAndNotMegaGroup(chat) -> R.string.AccDescrChannel
+                else -> R.string.AccDescrGroup
             }
-
-            if (item.itemId == 0 && item.ownerId > 0) {
-                // entiny: avoid synchronous DB read on UI thread for sender profile navigation
-                val user = MessagesController.getInstance(activity.currentAccount)?.getUser(item.ownerId)
-                val selfId = UserConfig.getInstance(activity.currentAccount).clientUserId
-                val isValidUser = user != null && (user.access_hash != 0L || !user.username.isNullOrEmpty() || user.contact || user.id == selfId)
-                if (isValidUser) {
-                    closeMenu(activity, swipeBack)
-                    val bundle = Bundle().apply {
-                        putLong("user_id", item.ownerId)
-                        if (item.ownerId == selfId) putBoolean("my_profile", true)
-                    }
-                    activity.presentFragment(ProfileActivity(bundle))
-                    return
-                }
-            }
-
-            if (item.inputStickerSet != null) {
-                closeMenu(activity, swipeBack)
-                activity.parentActivity?.let { parentAct ->
-                    activity.showDialog(
-                        org.telegram.ui.Components.StickersAlert(
-                            parentAct, activity, item.inputStickerSet, null,
-                            activity.chatActivityEnterView, activity.resourceProvider, false,
-                        )
-                    )
-                }
-                return
-            }
-
-            closeMenu(activity, swipeBack)
-        }
-
-        try {
-            AndroidUtilities.addToClipboard(valToCopy)
-            BulletinFactory.of(activity).createCopyBulletin(LocaleController.formatString(R.string.TextCopied)).show()
-        } catch (e: Exception) {
-            FileLog.e(e)
-        }
-    }
-
-    private fun openFile(activity: ChatActivity, filePath: String, mimeType: String?) {
-        val file = File(filePath)
-        if (!file.exists()) return
-        val act = activity.parentActivity ?: return
-        try {
-            val uri = FileProvider.getUriForFile(
-                act,
-                ApplicationLoader.getApplicationId() + ".provider",
-                file
-            )
-            val mime = mimeType ?: "*/*"
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mime)
-                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-            }
-            if (act.packageManager.queryIntentActivities(intent, 0).isNotEmpty()) {
-                act.startActivity(intent)
-            } else {
-                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = mime
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-                }
-                act.startActivity(Intent.createChooser(sendIntent, LocaleController.getString(R.string.InuMsgDetailOpenFile)))
-            }
-        } catch (e: Exception) {
-            FileLog.e(e)
-        }
-    }
-
-    private fun applyOwnerUser(ownerId: Long, user: TLRPC.User, item: DetailItem, subItem: ActionBarMenuSubItem) {
-        val pubName = user.username
-        if (!pubName.isNullOrEmpty()) {
-            item.subtitle = "@$pubName ($ownerId)"
-            item.realValue = "@$pubName"
-        } else {
-            val fname = ContactsController.formatName(user.first_name, user.last_name)
-            if (fname.isNotEmpty()) item.subtitle = "$fname ($ownerId)"
-        }
-        subItem.setSubtext(item.subtitle)
-    }
-
-    private fun resolveCachedOwnerAsync(
-        account: Int,
-        ownerId: Long,
-        item: DetailItem,
-        subItem: ActionBarMenuSubItem
-    ) {
-        val mc = MessagesController.getInstance(account) ?: return
-        mc.getUser(ownerId)?.let {
-            applyOwnerUser(ownerId, it, item, subItem)
-            return
-        }
-
-        val storage = MessagesStorage.getInstance(account) ?: return
-        storage.storageQueue.postRunnable {
-            val loaded = storage.getUser(ownerId) ?: return@postRunnable
-            AndroidUtilities.runOnUIThread {
-                mc.putUser(loaded, true)
-                applyOwnerUser(ownerId, loaded, item, subItem)
-            }
-        }
+        )
     }
 
     private fun stickerPackLabel(
         account: Int,
-        inputStickerSet: TLRPC.InputStickerSet,
+        inputStickerSet: TLGen_InputStickerSet,
         doc: TLRPC.Document?,
     ): String? {
         val pack = MediaDataController.getInstance(account).getStickerSet(inputStickerSet, null, false) ?: return null
@@ -394,7 +172,7 @@ object MessageDetailsHelper {
     }
 
     private fun buildOrderedDetailItems(
-        activity: ChatActivity,
+        account: Int,
         messageObject: MessageObject,
         preResolvedFile: File? = null,
         probe: FileProbe? = null,
@@ -404,19 +182,25 @@ object MessageDetailsHelper {
         val datesItems = mutableListOf<DetailItem>()
         val middleItems = mutableListOf<DetailItem>()
 
+        val idVal = if (messageObject.currentEvent != null) messageObject.currentEvent.id.toString() else owner.id.toString()
+        headerItems.add(DetailItem("ID", idVal, R.drawable.msg_info))
+        val text = (messageObject.caption?.takeIf { it.isNotEmpty() } ?: messageObject.messageText)?.toString().orEmpty()
+        if (text.isNotEmpty()) {
+            headerItems.add(DetailItem(LocaleController.getString(R.string.Message), text, R.drawable.msg_msgbubble3))
+        }
+        peerItem(account, messageObject.dialogId, chatTitle(account, messageObject.dialogId))?.let { headerItems.add(it) }
+        peerItem(account, messageObject.fromChatId, LocaleController.getString(R.string.From))?.let { headerItems.add(it) }
+
         if (owner.views > 0) {
-            headerItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailViews), owner.views.toString(), R.drawable.msg_view_file))
+            datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailViews), owner.views.toString(), R.drawable.msg_view_file))
         }
         if (owner.forwards > 0) {
-            headerItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailForwards), owner.forwards.toString(), R.drawable.msg_forward))
+            datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailForwards), owner.forwards.toString(), R.drawable.msg_forward))
         }
-
-        val idVal = if (messageObject.currentEvent != null) messageObject.currentEvent.id.toString() else owner.id.toString()
-        datesItems.add(DetailItem("ID", idVal, R.drawable.msg_info))
 
         val media = MessageObject.getMedia(owner)
         val doc = media?.webpage?.document ?: media?.document
-        var inputStickerSet: TLRPC.InputStickerSet? = null
+        var inputStickerSet: TLGen_InputStickerSet? = null
         var associatedEmoji: String? = null
         var isAdaptiveTextColor = false
         var isCustomEmoji = false
@@ -444,14 +228,14 @@ object MessageDetailsHelper {
 
         inputStickerSet?.takeIf { it.id > 0 }?.let { set ->
             val id = set.id.toString()
-            val label = stickerPackLabel(activity.currentAccount, set, doc)
+            val label = stickerPackLabel(account, set, doc)
             if (label != null && label != id) {
                 datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailStickerSetId), id, R.drawable.msg_sticker))
             }
             val ownerId = extractStickerSetOwnerId(set.id)
             if (ownerId > 0) {
                 val ownerTitleRes = if (isCustomEmoji) R.string.InuMsgDetailEmojiPackCreators else R.string.InuMsgDetailStickerPackCreator
-                datesItems.add(DetailItem(LocaleController.getString(ownerTitleRes), ownerId.toString(), R.drawable.msg_contacts_name, itemId = 0, ownerId = ownerId))
+                datesItems.add(DetailItem(LocaleController.getString(ownerTitleRes), ownerId.toString(), R.drawable.msg_contacts_name, itemId = ITEM_CREATOR, ownerId = ownerId))
             }
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailStickerPack), label ?: id, R.drawable.msg_sticker, inputStickerSet = set))
         }
@@ -465,7 +249,7 @@ object MessageDetailsHelper {
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailDate), dateStr, R.drawable.msg_calendar2))
         }
 
-        val deleteTs = DeletedMessagesHelper.getDeletedDate(activity.currentAccount, messageObject.dialogId, messageObject.id).toInt()
+        val deleteTs = DeletedMessagesHelper.getDeletedDate(account, messageObject.dialogId, messageObject.id).toInt()
         if (deleteTs > 0) {
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailDeleteDate), formatDate(deleteTs), R.drawable.msg_delete))
         }
@@ -480,7 +264,7 @@ object MessageDetailsHelper {
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailForwardDate), formatDate(fwd.date), R.drawable.msg_recent))
         }
 
-        val isEdited = messageObject.isEdited || EditHistoryHelper.hasEditHistory(activity.currentAccount, messageObject.dialogId, messageObject.id)
+        val isEdited = messageObject.isEdited || EditHistoryHelper.hasEditHistory(account, messageObject.dialogId, messageObject.id)
         if (isEdited && owner.edit_date > 0) {
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailEdited), formatDate(owner.edit_date), R.drawable.msg_edit))
         }
@@ -490,7 +274,7 @@ object MessageDetailsHelper {
             datesItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailAutoDelete), formatDate(autoDeleteAt), R.drawable.msg_autodelete))
         }
 
-        val localFile = preResolvedFile ?: resolveLocalFile(activity.currentAccount, owner)
+        val localFile = preResolvedFile ?: resolveLocalFile(account, owner)
         val filePath = localFile?.absolutePath
         val streamSize = localFile?.length() ?: 0L
         val docSize = (doc?.size ?: messageObject.size).takeIf { it > 0 } ?: streamSize
@@ -506,6 +290,10 @@ object MessageDetailsHelper {
         val video = messageObject.isVideo || messageObject.isRoundVideo || messageObject.isGif
         val attachment = media?.document != null || media?.photo != null
         val tags = probe?.insights
+
+        doc?.attributes?.filterIsInstance<TLRPC.TL_documentAttributeFilename>()?.firstOrNull()?.file_name
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { middleItems.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailFileName), it, R.drawable.msg_log)) }
 
         when {
             audio -> {
@@ -524,7 +312,7 @@ object MessageDetailsHelper {
                 extractPollMiddleItems(middleItems, media)
             }
             action != null -> {
-                extractServiceMiddleItems(activity, middleItems, action)
+                extractServiceMiddleItems(account, middleItems, action)
             }
             else -> addMimeAndPath(middleItems, mime, filePath)
         }
@@ -543,9 +331,9 @@ object MessageDetailsHelper {
             middleItems.add(DetailItem(LocaleController.getString(R.string.InuInsFileMeta), LocaleController.getString(metaHint), R.drawable.msg_info))
         }
 
-        val messageItems = MessageInsights.items(activity.currentAccount, messageObject, media)
+        val messageItems = MessageInsights.items(account, messageObject, media)
         val mediaDc = photo?.dc_id?.takeIf { it > 0 } ?: doc?.dc_id ?: 0
-        val dcItems = dataCenters(activity.currentAccount, messageObject.fromChatId, mediaDc)
+        val dcItems = dataCenters(account, messageObject.fromChatId, mediaDc)
 
         return listOf(headerItems, datesItems, middleItems, messageItems, dcItems).filter { it.isNotEmpty() }
     }
@@ -555,7 +343,7 @@ object MessageDetailsHelper {
             items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailMimeType), mime, R.drawable.msg_media))
         }
         if (!filePath.isNullOrEmpty()) {
-            items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailFilePath), LocaleController.getString(R.string.InuMsgDetailOpenFile), R.drawable.msg_map, realValue = filePath, itemId = 1, mimeType = mime))
+            items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailFilePath), filePath, R.drawable.msg_map, realValue = filePath, itemId = ITEM_FILE, mimeType = mime))
         }
     }
 
@@ -764,7 +552,6 @@ object MessageDetailsHelper {
         )
         items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailStickerType), stkType, R.drawable.msg_sticker))
 
-        var fileName: String? = null
         var width = 0
         var height = 0
         var videoCodec: String? = null
@@ -772,16 +559,11 @@ object MessageDetailsHelper {
         if (doc != null) {
             for (attr in doc.attributes) {
                 when (attr) {
-                    is TLRPC.TL_documentAttributeFilename -> fileName = attr.file_name
                     is TLRPC.TL_documentAttributeImageSize -> { width = attr.w; height = attr.h }
                     is TLRPC.TL_documentAttributeVideo -> { width = attr.w; height = attr.h; videoCodec = attr.video_codec }
                     else -> {}
                 }
             }
-        }
-
-        if (!fileName.isNullOrEmpty()) {
-            items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailFileName), fileName, R.drawable.msg_log))
         }
 
         addMimeAndPath(items, mime, filePath)
@@ -861,14 +643,14 @@ object MessageDetailsHelper {
         }
     }
 
-    private fun extractServiceMiddleItems(activity: ChatActivity, items: MutableList<DetailItem>, action: TLRPC.MessageAction) {
+    private fun extractServiceMiddleItems(account: Int, items: MutableList<DetailItem>, action: TLGen_MessageAction) {
         items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailServiceAction), action.javaClass.simpleName, R.drawable.msg_settings))
         readField(action, "title")?.toString()?.takeIf { it.isNotEmpty() }?.let {
             items.add(DetailItem(LocaleController.getString(R.string.InuMsgDetailServiceTitle), it, R.drawable.msg_edit))
         }
         val users = readField(action, "users") ?: readField(action, "user_id")
         if (users != null) {
-            val mc = MessagesController.getInstance(activity.currentAccount)
+            val mc = MessagesController.getInstance(account)
             val userStr = when (users) {
                 is List<*> -> users.filterNotNull().joinToString(", ") { formatUserRef(mc, it) }
                 else -> formatUserRef(mc, users)

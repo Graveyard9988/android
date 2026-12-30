@@ -2,7 +2,6 @@ package desu.inugram.helpers.chat
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.os.Bundle
 import android.text.InputType
 import android.text.SpannableString
@@ -41,6 +40,7 @@ import org.telegram.messenger.UserObject
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_keyboard
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.AlertDialog
@@ -85,10 +85,10 @@ object ChatHelper {
         val peerId = replyTo.reply_to_peer_id
         val replyFrom = replyTo.reply_from
         val did = when {
-            peerId is TLRPC.TL_peerUser -> if (DialogObject.getPeerDialogId(peerId) != dialogId) return true else dialogId
+            peerId is TLGen_Peer_peerUser -> if (DialogObject.getPeerDialogId(peerId) != dialogId) return true else dialogId
             peerId != null -> DialogObject.getPeerDialogId(peerId)
             replyFrom == null -> dialogId
-            replyFrom.from_id != null -> if (replyFrom.from_id is TLRPC.TL_peerUser) return true else DialogObject.getPeerDialogId(replyFrom.from_id)
+            replyFrom.from_id != null -> if (replyFrom.from_id is TLGen_Peer_peerUser) return true else DialogObject.getPeerDialogId(replyFrom.from_id)
             replyFrom.saved_from_peer != null -> DialogObject.getPeerDialogId(replyFrom.saved_from_peer)
             else -> return true
         }
@@ -113,7 +113,6 @@ object ChatHelper {
     const val OPTION_REPEAT = 514
     const val OPTION_REPEAT_COPY = 515
     const val OPTION_REPEAT_FORWARD = 516
-    const val OPTION_SHOW_JSON = 517
     const val OPTION_EDIT_HISTORY = 518
     const val OPTION_SAVE_STICKER_TO_DOWNLOADS = 521
     const val OPTION_MARK_AS_READ = 522
@@ -443,7 +442,7 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun isEffectivelyInChat(chat: TLRPC.Chat?): Boolean {
+    fun isEffectivelyInChat(chat: TLGen_Chat?): Boolean {
         if (chat == null) return false
         if (!ChatObject.isNotInChat(chat)) return true
         if (!InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN.value) return false
@@ -453,8 +452,11 @@ object ChatHelper {
 
     @JvmStatic
     fun shouldForceHideBottomBar(activity: ChatActivity?): Boolean {
-        if (activity == null) return false
-        if (activity.isReport || ChannelPreviewHelper.isPreview(activity)) return false
+        if (activity == null || activity.isReport) return false
+        return shouldHideBottomBar(activity) && !ChannelPreviewHelper.isPreview(activity)
+    }
+
+    private fun shouldHideBottomBar(activity: ChatActivity): Boolean {
         val chatMode = activity.chatMode
         if (chatMode == ChatActivity.MODE_PINNED) return InuConfig.HIDE_BOTTOM_BAR_PINNED.value
         if (chatMode == ChatActivity.inu_MODE_ARCHIVE) return ArchiveChatHistory.buttonText(activity) == null
@@ -538,7 +540,7 @@ object ChatHelper {
     fun maybeHandleMentionLongTap(
         activity: ChatActivity,
         enterView: ChatActivityEnterView?,
-        user: TLRPC.User,
+        user: TLGen_User,
         start: Int,
         len: Int,
     ): Boolean {
@@ -635,7 +637,7 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun showChannelBottomDiscuss(chat: TLRPC.Chat?, chatInfo: TLRPC.ChatFull?): Boolean =
+    fun showChannelBottomDiscuss(chat: TLGen_Chat?, chatInfo: TLGen_ChatFull?): Boolean =
         InuConfig.CHANNEL_BOTTOM_DISCUSS.value &&
             chat != null &&
             ChatObject.isChannelAndNotMegaGroup(chat) &&
@@ -644,7 +646,7 @@ object ChatHelper {
             chatInfo.linked_chat_id != 0L
 
     @JvmStatic
-    fun openChannelBottomDiscuss(activity: ChatActivity, chat: TLRPC.Chat?, chatInfo: TLRPC.ChatFull?): Boolean {
+    fun openChannelBottomDiscuss(activity: ChatActivity, chat: TLGen_Chat?, chatInfo: TLGen_ChatFull?): Boolean {
         if (!showChannelBottomDiscuss(chat, chatInfo)) return false
         val args = android.os.Bundle()
         args.putLong("chat_id", chatInfo!!.linked_chat_id)
@@ -855,15 +857,15 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun hideServicePaints(fragment: ChatActivity): IntArray {
-        val paints = getServicePaints(fragment)
-        return IntArray(paints.size) { i -> paints[i].alpha.also { paints[i].alpha = 0 } }
+    fun hideServicePaints(fragment: ChatActivity): IntArray = IntArray(servicePaintKeys.size) { i ->
+        val paint = fragment.getThemedPaint(servicePaintKeys[i])
+        paint.alpha.also { paint.alpha = 0 }
     }
 
     @JvmStatic
     fun restoreServicePaints(fragment: ChatActivity, alphas: IntArray?) {
         alphas ?: return
-        getServicePaints(fragment).forEachIndexed { i, paint -> paint.alpha = alphas[i] }
+        servicePaintKeys.forEachIndexed { i, key -> fragment.getThemedPaint(key).alpha = alphas[i] }
     }
 
     // entiny: draw directly instead of render node because the node can re-record outside parent drawChild
@@ -879,13 +881,12 @@ object ChatHelper {
         canvas.restoreToCount(count)
     }
 
-    private fun getServicePaints(fragment: ChatActivity): Array<Paint> = arrayOf(
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackground),
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
+    private val servicePaintKeys = arrayOf(
+        Theme.key_paint_chatActionBackground,
+        Theme.key_paint_chatActionBackgroundSelected,
     )
 
-    private fun getFirstNameOrDefault(user: TLRPC.User?): String {
+    private fun getFirstNameOrDefault(user: TLGen_User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)
         val name = UserObject.getFirstName(user)
         return if (name.isNullOrBlank()) LocaleController.getString(R.string.AppName) else name

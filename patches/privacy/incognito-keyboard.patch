@@ -1,0 +1,16 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
+index dcf1d71aa0..4f56325d1a 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
+@@ -496,4 +496,11 @@ public class EditTextEffects extends EditText {
+     public CharSequence getTextToUse() {
+         return QuoteSpan.stripNewlineHacks(getText());
+     }
++
++    @Override
++    public android.view.inputmethod.InputConnection onCreateInputConnection(android.view.inputmethod.EditorInfo outAttrs) {
++        android.view.inputmethod.InputConnection ic = super.onCreateInputConnection(outAttrs);
++        desu.inugram.helpers.security.IncognitoKeyboardHelper.apply(outAttrs);
++        return ic;
++    }
+ }

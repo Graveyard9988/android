@@ -24,6 +24,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -215,7 +216,7 @@ object ArchiveChatHistory {
         ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC, ChatActivity.OPTION_SHARE, ChatActivity.OPTION_ADD_TO_STICKERS_OR_MASKS,
         ChatActivity.OPTION_ADD_TO_GIFS, ChatActivity.OPTION_ADD_STICKER_TO_FAVORITES, ChatActivity.OPTION_DELETE_STICKER_FROM_FAVORITES,
         ChatActivity.OPTION_OPEN_PROFILE, ChatActivity.OPTION_TRANSLATE,
-        ChatHelper.OPTION_TRANSLATE_REVERT, ChatHelper.OPTION_DETAILS, ChatHelper.OPTION_SHOW_JSON, ChatHelper.OPTION_SHOW_IN_CHAT,
+        ChatHelper.OPTION_TRANSLATE_REVERT, ChatHelper.OPTION_DETAILS, ChatHelper.OPTION_SHOW_IN_CHAT,
         ChatHelper.OPTION_COPY_MEDIA, ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS, ChatHelper.OPTION_SAVE_VOICE_TO_DOWNLOADS,
     )
 
@@ -529,8 +530,8 @@ object ArchiveChatHistory {
     }
 
     private class Peers(
-        val users: ArrayList<TLRPC.User>,
-        val chats: ArrayList<TLRPC.Chat>,
+        val users: ArrayList<TLGen_User>,
+        val chats: ArrayList<TLGen_Chat>,
         val encrypted: TLRPC.EncryptedChat?,
     )
 
@@ -559,8 +560,8 @@ object ArchiveChatHistory {
         }
         val userIds = users.filterTo(HashSet()) { it > 0 && controller.getUser(it) == null }
         val chatIds = chats.filterTo(HashSet()) { it > 0 && controller.getChat(it) == null }
-        val loadedUsers = ArrayList<TLRPC.User>()
-        val loadedChats = ArrayList<TLRPC.Chat>()
+        val loadedUsers = ArrayList<TLGen_User>()
+        val loadedChats = ArrayList<TLGen_Chat>()
         try {
             if (userIds.isNotEmpty()) storage.getUsersInternal(userIds, loadedUsers)
             if (chatIds.isNotEmpty()) storage.getChatsInternal(chatIds.joinToString(","), loadedChats)

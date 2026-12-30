@@ -83,7 +83,7 @@ class ExpandableBoolGroup(
             return true
         }
         val opt = options.firstOrNull { it.id == item.id } ?: return false
-        if (!enabled) return true
+        if (!enabled || pinnedValue(opt) != null) return true
         val new = opt.config.toggle()
         (view as? WrapCheckCell)?.setChecked(new, true)
         onChange(opt)

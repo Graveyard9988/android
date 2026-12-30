@@ -17,10 +17,10 @@ index 10538571ce..e3cade5f0f 100644
          isMultiline = false;
          checkBox.setChecked(checked, animated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-index 2914eead15..ac7c347ebd 100644
+index 15e609696b..965e2e3bce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-@@ -1083,7 +1083,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -1084,7 +1084,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
              case VIEW_TYPE_SWITCH:
              case VIEW_TYPE_EXPANDABLE_SWITCH:
                  TextCheckCell2 switchCell = (TextCheckCell2) holder.itemView;
@@ -30,10 +30,10 @@ index 2914eead15..ac7c347ebd 100644
                  switchCell.getCheckBox().setColors(item.intValue == 0 ? Theme.key_switchTrack : Theme.key_fill_RedNormal,
                      Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 1dfdbb44d9..010fbee200 100644
+index b22741d816..5dacf4a03b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -782,13 +782,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -799,13 +799,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              items.add(UItem.asShadow(null));
          }
  

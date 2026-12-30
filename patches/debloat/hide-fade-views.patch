@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 83a15d1368..ef28dc1233 100644
+index 3c92abb764..e9a10f90b4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -2498,7 +2498,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2499,7 +2499,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              @Override
              public void draw(@NonNull Canvas canvas) {
                  super.draw(canvas);
@@ -11,7 +11,7 @@ index 83a15d1368..ef28dc1233 100644
                      return;
                  }
                  // a fade is the sheet's content fading: inside its body, never over the dim
-@@ -9270,6 +9270,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9271,6 +9271,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
          @Override
          protected void onDraw(@NonNull Canvas canvas) {
@@ -32,10 +32,10 @@ index ed13ef0744..3093f98c2d 100644
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index d5bfb6e408..1350b6de4e 100644
+index 6ce930420d..7effed30f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -1306,6 +1306,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1307,6 +1307,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          bottomFadeView = new View(context) {
              @Override
              public void draw(@NonNull Canvas canvas) {
@@ -56,7 +56,7 @@ index 195416bb88..3d15a17f4d 100644
                      backgroundWithFadeDrawable.draw(canvas);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-index de27d8a87c..37c6808bc9 100644
+index 3dc2927ce6..359425965a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 @@ -70,6 +70,10 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
@@ -79,10 +79,10 @@ index de27d8a87c..37c6808bc9 100644
          if (Theme.isCompactMode(resourcesProvider)) {
              drawCompactFades(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 94c9e056fc..948aa30a90 100644
+index 057826a0c8..f69bb298e1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -469,7 +469,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -470,7 +470,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
  

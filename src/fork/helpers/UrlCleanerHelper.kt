@@ -49,6 +49,7 @@ import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentHashMap
+import org.telegram.tlgen.*
 
 object UrlCleanerHelper {
     private const val FILE = "adguard_url_tracking.txt"
@@ -639,7 +640,7 @@ object UrlCleanerHelper {
             val replaced = when (req) {
                 is TLRPC.TL_messages_sendMessage -> replace(req.message, req.entities, controller.getMaxMessageLength())?.also { req.message = it }
                 is TLRPC.TL_messages_sendMedia -> replace(req.message, req.entities, controller.captionMaxLengthLimit)?.also { req.message = it }
-                is TLRPC.TL_messages_sendMultiMedia -> req.multi_media.find { it.random_id == owner.random_id }?.let { single ->
+                is TLMethod_messages_sendMultiMedia -> req.multi_media.find { it.random_id == owner.random_id }?.let { single ->
                     replace(single.message, single.entities, controller.captionMaxLengthLimit)?.also { single.message = it }
                 }
                 else -> null
@@ -710,6 +711,7 @@ object UrlCleanerHelper {
 
     @JvmStatic
     fun drawPendingRedirects(editText: EditText, canvas: Canvas) {
+        if (resolving.isEmpty()) return
         val text = editText.text ?: return
         val layout = editText.layout ?: return
         val spans = text.getSpans(0, text.length, PendingRedirectSpan::class.java)

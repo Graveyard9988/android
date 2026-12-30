@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 2548838322..182143a1e6 100644
+index 846c225863..8c1ed28cc3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -1388,7 +1388,7 @@ public class Theme {
+@@ -1405,7 +1405,7 @@ public class Theme {
              if (isDark != UNKNOWN) {
                  return isDark == DARK;
              }
@@ -11,7 +11,7 @@ index 2548838322..182143a1e6 100644
                  isDark = DARK;
              } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)) {
                  isDark = LIGHT;
-@@ -3840,6 +3840,32 @@ public class Theme {
+@@ -3828,6 +3828,32 @@ public class Theme {
          themes.add(themeInfo);
          themesDict.put("Night", themeInfo);
  
@@ -44,7 +44,7 @@ index 2548838322..182143a1e6 100644
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              themeInfo = new ThemeInfo();
              themeInfo.name = "Monet Light";
-@@ -7059,6 +7085,7 @@ public class Theme {
+@@ -7036,6 +7062,7 @@ public class Theme {
      }
  
      public static File getAssetFile(String assetName) {
@@ -52,7 +52,7 @@ index 2548838322..182143a1e6 100644
          File file = new File(ApplicationLoader.getFilesDirFixed(), assetName);
          long size;
          try {
-@@ -7365,6 +7392,7 @@ public class Theme {
+@@ -7342,6 +7369,7 @@ public class Theme {
      }
  
      public static SparseIntArray getThemeFileValues(File file, String assetName, String[] wallpaperLink) {
@@ -60,7 +60,7 @@ index 2548838322..182143a1e6 100644
          FileInputStream stream = null;
          SparseIntArray stringMap = new SparseIntArray();
          try {
-@@ -7404,7 +7432,10 @@ public class Theme {
+@@ -7381,7 +7409,10 @@ public class Theme {
                                  String key = line.substring(0, idx);
                                  String param = line.substring(idx + 1);
                                  int value;

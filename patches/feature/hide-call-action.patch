@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d1c9f04f42..043a5fd255 100644
+index c67f460eaf..8cfe95d0cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4363,7 +4363,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4401,7 +4401,7 @@ public class ChatActivity extends BaseFragment implements
                  audioCallIconItem = menu.lazilyAddItem(call, R.drawable.call, themeDelegate);
                  audioCallIconItem.setContentDescription(LocaleController.getString(R.string.Call));
                  userFull = getMessagesController().getUserFull(currentUser.id);
@@ -11,7 +11,7 @@ index d1c9f04f42..043a5fd255 100644
                      showAudioCallAsIcon = !inPreviewMode;
                      audioCallIconItem.setVisibility(View.VISIBLE);
                  } else {
-@@ -25517,7 +25517,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25932,7 +25932,7 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
                  if (headerItem != null) {
@@ -20,10 +20,10 @@ index d1c9f04f42..043a5fd255 100644
                      if (userInfo.phone_calls_available) {
                          if (showAudioCallAsIcon) {
                              if (audioCallIconItem != null) {
-@@ -31471,7 +31471,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31898,7 +31898,7 @@ public class ChatActivity extends BaseFragment implements
          super.setInPreviewMode(value);
          if (currentUser != null && audioCallIconItem != null) {
-             TLRPC.UserFull userFull = getMessagesController().getUserFull(currentUser.id);
+             TLGen_UserFull userFull = getMessagesController().getUserFull(currentUser.id);
 -            if (userFull != null && userFull.phone_calls_available) {
 +            if (userFull != null && userFull.phone_calls_available && !InuConfig.HIDE_CALL_ACTION_BUTTON.getValue()) {
                  showAudioCallAsIcon = !inPreviewMode;

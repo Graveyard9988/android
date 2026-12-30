@@ -7,22 +7,17 @@ import org.json.JSONObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_account
-import org.telegram.tgnet.tl.TL_aicompose
 import org.telegram.tgnet.tl.TL_bots
 import org.telegram.tgnet.tl.TL_chatlists
-import org.telegram.tgnet.tl.TL_communities
 import org.telegram.tgnet.tl.TL_ephemeral
-import org.telegram.tgnet.tl.TL_forum
-import org.telegram.tgnet.tl.TL_fragment
 import org.telegram.tgnet.tl.TL_iv
 import org.telegram.tgnet.tl.TL_keyboard
-import org.telegram.tgnet.tl.TL_payments
 import org.telegram.tgnet.tl.TL_phone
 import org.telegram.tgnet.tl.TL_stars
 import org.telegram.tgnet.tl.TL_stats
 import org.telegram.tgnet.tl.TL_stories
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.tgnet.tl.legacy.TL_legacy_message
+import org.telegram.tlgen.TLGen_DraftMessage
 
 /**
  * Rules mirrored in `engine/inugram/types/common.d.ts`: `flags`/`flags2` are neither exposed nor accepted, cleared
@@ -34,24 +29,23 @@ object TlReflect {
     // fields inherited from TLObject that are runtime bookkeeping, not TL wire data
     private val EXCLUDED_FIELD_NAMES = setOf("networkType", "disableFree")
 
+    const val GENERATED_PACKAGE = "org.telegram.tlgen."
+
+    private val generatedByName = java.util.concurrent.ConcurrentHashMap<String, java.util.Optional<Class<out TLObject>>>()
+
+    // the hand-written half, the generated one is looked up by name
     private val containerClasses: List<Class<*>> = listOf(
         TLRPC::class.java,
         TL_account::class.java,
-        TL_aicompose::class.java,
         TL_bots::class.java,
         TL_chatlists::class.java,
-        TL_communities::class.java,
         TL_ephemeral::class.java,
-        TL_forum::class.java,
-        TL_fragment::class.java,
         TL_iv::class.java,
         TL_keyboard::class.java,
-        TL_payments::class.java,
         TL_phone::class.java,
         TL_stars::class.java,
         TL_stats::class.java,
         TL_stories::class.java,
-        TL_update::class.java,
         TL_legacy_message::class.java,
     )
 
@@ -111,7 +105,7 @@ object TlReflect {
                 hiddenInTakeover = TlFilter.hidesTakeoverField(cls, name),
                 sealedInTakeover = TlFilter.decidesRedaction(cls, name),
                 redactedInTakeover = TlFilter.canRedactField(cls, name),
-                isDraft = field.type == TLRPC.DraftMessage::class.java,
+                isDraft = field.type == TLGen_DraftMessage::class.java,
                 isInt53 = TlInt53.isInt53(cls, name) && carriesLong(field),
             )
         }
@@ -181,7 +175,34 @@ object TlReflect {
         classesByTlName
     }
 
-    fun findTlClass(tlName: String): Class<out TLObject>? = classesByTlName[tlName]
+    fun findTlClass(tlName: String): Class<out TLObject>? {
+        val generated = generatedByName.getOrPut(tlName) {
+            java.util.Optional.ofNullable(findGeneratedClass(tlName))
+        }.orElse(null)
+        val written = classesByTlName[tlName]
+        if (generated != null && (written == null || !TlNames.isLayerVariant(generated.simpleName))) return generated
+        return written ?: generated
+    }
+
+    private fun findGeneratedClass(tlName: String): Class<out TLObject>? {
+        val table = TlTables.table
+        val simple = table.idsByName[tlName].orEmpty()
+            .mapNotNull { table.generatedById[it] }
+            .sortedBy { TlNames.isLayerVariant(it) }
+        for (name in simple) {
+            val cls = loadGenerated(name) ?: continue
+            if (TlNames.classNameToTlName(cls) != tlName) continue
+            @Suppress("UNCHECKED_CAST")
+            return cls as Class<out TLObject>
+        }
+        return null
+    }
+
+    fun loadGenerated(simpleName: String): Class<*>? = try {
+        Class.forName(GENERATED_PACKAGE + simpleName)
+    } catch (_: ClassNotFoundException) {
+        null
+    }
 
     /** the other fields of a live object must stay exactly as the app had them; [written] is a plugin's non-null write */
     fun syncFlagBit(obj: TLObject, fieldName: String, written: Boolean = false) {

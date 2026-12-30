@@ -93,24 +93,30 @@ object MainTabsV2Helper {
     // entiny: the selected tab gets icon + label in one pill, the rest stay icon-only; widths follow the target selection, the animator only moves the rects
     @JvmStatic
     fun fillWidths(layout: MainTabsLayout, widths: FloatArray, available: Int) {
-        val visible = ArrayList<Int>()
+        var visibleCount = 0
+        var selectedIndex = -1
         for (a in 0 until layout.childCount) {
-            if (layout.isViewVisible(layout.getChildAt(a))) visible.add(a) else widths[a] = 0f
+            val child = layout.getChildAt(a)
+            if (!layout.isViewVisible(child)) {
+                widths[a] = 0f
+                continue
+            }
+            visibleCount++
+            if (selectedIndex < 0 && child is GlassTabView && child.isTabSelected) selectedIndex = a
         }
-        if (visible.isEmpty()) return
+        if (visibleCount == 0) return
         val customWidth = layout.inu_widthMode != 0
         val limit = (if (customWidth) available else min(available, AndroidUtilities.displaySize.x - dp(SCREEN_SIDE_RESERVE))).coerceAtLeast(0)
         var inactive = dpf2(INACTIVE_WIDTH)
-        val others = (visible.size - 1).coerceAtLeast(0)
-        val selectedIndex = visible.firstOrNull { (layout.getChildAt(it) as? GlassTabView)?.isTabSelected == true }
+        val others = visibleCount - 1
         var active = inactive
-        if (selectedIndex != null) {
+        if (selectedIndex >= 0) {
             val label = (layout.getChildAt(selectedIndex) as GlassTabView).measureTextWidth()
             active = max(inactive, pillWidth(label))
         }
         if (customWidth) {
-            val equal = limit.toFloat() / visible.size
-            if (others > 0 && selectedIndex != null) {
+            val equal = limit.toFloat() / visibleCount
+            if (others > 0 && selectedIndex >= 0) {
                 val minimum = min(dpf2(MIN_INACTIVE_WIDTH), equal)
                 active = active.coerceIn(equal, (limit - minimum * others).coerceAtLeast(equal))
                 inactive = (limit - active) / others
@@ -118,14 +124,16 @@ object MainTabsV2Helper {
                 active = equal
                 inactive = equal
             }
-        } else if (selectedIndex == null) {
-            if (inactive * visible.size > limit) inactive = limit.toFloat() / visible.size
+        } else if (selectedIndex < 0) {
+            if (inactive * visibleCount > limit) inactive = limit.toFloat() / visibleCount
         } else if (active + inactive * others > limit) {
-            val minimum = min(dpf2(MIN_INACTIVE_WIDTH), limit.toFloat() / visible.size)
+            val minimum = min(dpf2(MIN_INACTIVE_WIDTH), limit.toFloat() / visibleCount)
             inactive = max(minimum, (limit - active) / max(1, others))
             active = max(inactive, min(active, limit - inactive * others))
         }
-        for (a in visible) widths[a] = if (a == selectedIndex) active else inactive
+        for (a in 0 until layout.childCount) {
+            if (layout.isViewVisible(layout.getChildAt(a))) widths[a] = if (a == selectedIndex) active else inactive
+        }
     }
 
     // entiny: bar width follows the animated rects, otherwise the glass background snaps while the tabs slide

@@ -1,0 +1,14 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 4e29c93879..03d83a0ecf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -9652,6 +9652,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             }
+         }
+         String extL = ext.toLowerCase();
++        if (inu_uploadName == null) {
++            inu_uploadName = desu.inugram.helpers.media.AnonymousFileNameHelper.resolve(extL, forceDocument, inu_keyboardSticker);
++        }
+         String permormer = null;
+         String title = null;
+         boolean isVoice = false;

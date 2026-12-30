@@ -12,7 +12,7 @@ class FeedCategories(private val account: Int) {
     private var cachedSource: String? = null
     private var cachedOwner = 0L
     private var cachedCategories = emptyList<Category>()
-    private var cachedSelection = ""
+    private var cachedSelection: Category? = null
 
     @Synchronized
     private fun read() {
@@ -38,9 +38,8 @@ class FeedCategories(private val account: Int) {
             categories.add(Category(id, title, channels, entry.optBoolean("hidden")))
         }
         cachedCategories = categories
-        cachedSelection = state?.optString("selected").orEmpty().takeIf { id ->
-            categories.any { it.id == id && !it.hidden }
-        }.orEmpty()
+        val selectedId = state?.optString("selected").orEmpty()
+        cachedSelection = categories.firstOrNull { it.id == selectedId && !it.hidden }
     }
 
     @Synchronized
@@ -48,7 +47,7 @@ class FeedCategories(private val account: Int) {
         cachedSource = null
         cachedOwner = 0L
         cachedCategories = emptyList()
-        cachedSelection = ""
+        cachedSelection = null
     }
 
     val categories: List<Category>
@@ -60,7 +59,7 @@ class FeedCategories(private val account: Int) {
     val selected: Category?
         @Synchronized get() {
             read()
-            return cachedCategories.firstOrNull { it.id == cachedSelection }
+            return cachedSelection
         }
 
     fun select(id: String) {

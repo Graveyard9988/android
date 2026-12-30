@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-index 3984c5d5c2..d7254480e1 100644
+index a244baa670..cd2a10f6c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -962,7 +962,7 @@ public class MediaDataController extends BaseController {
+@@ -959,7 +959,7 @@ public class MediaDataController extends BaseController {
      }
  
      public void addRecentSticker(int type, Object parentObject, TLRPC.Document document, int date, boolean remove) {
@@ -12,10 +12,10 @@ index 3984c5d5c2..d7254480e1 100644
          }
          boolean found = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index f53ca33f3a..28f4e9f5fe 100644
+index 64e3390452..1a338f9ab6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2217,7 +2217,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2216,7 +2216,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              } else {
                  params = null;
              }
@@ -24,7 +24,7 @@ index f53ca33f3a..28f4e9f5fe 100644
              sendMessageParams.replyToStoryItem = storyItem;
              sendMessageParams.replyQuote = quote;
              sendMessageParams.sendMessageChatArguments = sendMessageChatArguments;
-@@ -9152,6 +9152,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9149,6 +9149,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              newMedia.document.size = sentMedia.document.size;
              newMedia.document.mime_type = sentMedia.document.mime_type;
  
@@ -33,10 +33,10 @@ index f53ca33f3a..28f4e9f5fe 100644
                  if (MessageObject.isNewGifDocument(sentMedia.document)) {
                      boolean save;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index fab8d9d68f..a88da378a2 100644
+index 43cec95994..b3fa39d96f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9148,7 +9148,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9797,7 +9797,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          flipImage = true;
                      }
                      if (messageObject.getDocument() != null) {
@@ -52,10 +52,10 @@ index fab8d9d68f..a88da378a2 100644
                                      ImageLocation.getForObject(currentPhotoObjectThumb, photoParentObject), "b1",
                                      messageObject.pathThumb,
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-index 31bd7fa2b1..f2ebd96f6b 100644
+index 71be687d90..7d29052555 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -792,6 +792,7 @@ public class ContentPreviewViewer {
+@@ -793,6 +793,7 @@ public class ContentPreviewViewer {
                  }
  
                  desu.inugram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
@@ -63,7 +63,7 @@ index 31bd7fa2b1..f2ebd96f6b 100644
  
                  if (items.isEmpty()) {
                      return;
-@@ -810,6 +811,10 @@ public class ContentPreviewViewer {
+@@ -811,6 +812,10 @@ public class ContentPreviewViewer {
                              dismissPopupWindow();
                              return;
                          }

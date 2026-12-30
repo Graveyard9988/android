@@ -12,7 +12,7 @@ import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 /** Per-account Forward Pro preferences. Only accepted destination IDs and times enter history. */
 internal class ForwardDestinations(account: Int) {
@@ -126,13 +126,13 @@ internal class ForwardDestinations(account: Int) {
         prefs.edit().putString(prefix + "log", events.takeLast(400).joinToString(";") { "${it.first}:${it.second}" }).apply()
     }
 
-    fun filter(key: String, dialogs: MutableList<TLRPC.Dialog>) {
+    fun filter(key: String, dialogs: MutableList<TLGen_Dialog>) {
         if (key == "recent") {
             val scores = history(System.currentTimeMillis()).groupBy { it.first }
                 .mapValues { (_, events) -> events.size to events.maxOf { it.second } }
             if (dialogs.any { it.id in scores }) {
                 dialogs.retainAll { it.id in scores }
-                dialogs.sortWith(compareByDescending<TLRPC.Dialog> { scores.getValue(it.id).first }
+                dialogs.sortWith(compareByDescending<TLGen_Dialog> { scores.getValue(it.id).first }
                     .thenByDescending { scores.getValue(it.id).second })
             } else {
                 dialogs.retainAll { it.id != self && it.last_message_date > 0 }

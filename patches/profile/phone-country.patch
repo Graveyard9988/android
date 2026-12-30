@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 9d4d56b252..1458f0d4a0 100644
+index 00866e2da4..7450edff64 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -14757,7 +14757,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14478,7 +14478,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              phoneNumber = null;
                          }
                          isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");

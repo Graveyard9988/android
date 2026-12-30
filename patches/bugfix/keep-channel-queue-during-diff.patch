@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index f9b09e04c2..6f015dedf6 100644
+index c6b97b4a93..7f73160bbd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -14773,6 +14773,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14883,6 +14883,10 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (anyProceed) {
                          updatesStartWaitTimeChannels.put(channelId, System.currentTimeMillis());
                      }
@@ -13,20 +13,20 @@ index f9b09e04c2..6f015dedf6 100644
                  } else {
                      if (BuildVars.LOGS_ENABLED) {
                          FileLog.d("HOLE IN CHANNEL " + channelId + " UPDATES QUEUE - getChannelDifference ");
-@@ -15213,7 +15217,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15326,7 +15330,6 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (!res.other_updates.isEmpty()) {
                                  processUpdateArray(res.other_updates, res.users, res.chats, true, 0);
                              }
 -                            processChannelsUpdatesQueue(channelId, 1);
                              getMessagesStorage().saveChannelPts(channelId, res.pts);
-                         } else if (res instanceof TLRPC.TL_updates_channelDifferenceTooLong) {
+                         } else if (res instanceof TLGen_updates_ChannelDifference_channelDifferenceTooLong) {
                              long dialogId = -channelId;
-@@ -15241,7 +15244,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15354,7 +15357,8 @@ public class MessagesController extends BaseController implements NotificationCe
                              notifyAbountDifference = false;
                          }
                          gettingDifferenceChannels.delete(channelId);
 -                        channelsPts.put(channelId, res.pts);
-+                        channelsPts.put(channelId, res instanceof TLRPC.TL_updates_channelDifferenceTooLong ? ((TLRPC.TL_updates_channelDifferenceTooLong) res).dialog.pts : res.pts);
++                        channelsPts.put(channelId, res instanceof TLGen_updates_ChannelDifference_channelDifferenceTooLong ? ((TLGen_updates_ChannelDifference_channelDifferenceTooLong) res).dialog.pts : res.pts);
 +                        processChannelsUpdatesQueue(channelId, 1);
  
                          if ((res.flags & 2) != 0) {

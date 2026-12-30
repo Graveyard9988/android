@@ -11,6 +11,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 object ArchiveScope {
     const val MODE_ALL = 0
@@ -172,12 +173,12 @@ object ArchiveScope {
         return user(account, id)?.bot == true
     }
 
-    private fun user(account: Int, id: Long): TLRPC.User? {
+    private fun user(account: Int, id: Long): TLGen_User? {
         val controller = MessagesController.getInstance(account)
         return controller.getUser(id) ?: stored(account) { it.getUser(id) }?.also { controller.putUser(it, true) }
     }
 
-    internal fun chat(account: Int, id: Long): TLRPC.Chat? {
+    internal fun chat(account: Int, id: Long): TLGen_Chat? {
         val controller = MessagesController.getInstance(account)
         return controller.getChat(id) ?: stored(account) { it.getChat(id) }?.also { controller.putChat(it, true) }
     }

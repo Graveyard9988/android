@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b6b2e85003..b179ec619e 100644
+index f998302f78..e4675269f5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9131,6 +9131,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -9093,6 +9093,8 @@ public class ChatActivity extends BaseFragment implements
                          changeChannelNews(false, false);
                      } else if (inu_showNewsChannelButton()) {
                          showChannelMembershipMenu();
@@ -11,7 +11,7 @@ index b6b2e85003..b179ec619e 100644
                      } else {
                          toggleMute(true);
                      }
-@@ -24858,6 +24860,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25273,6 +25275,9 @@ public class ChatActivity extends BaseFragment implements
                              getMessagesController().startShortPoll(chat, classGuid, false);
                          }
                      }
@@ -21,7 +21,7 @@ index b6b2e85003..b179ec619e 100644
                  }
                  boolean animated = openAnimationStartTime != 0 && SystemClock.elapsedRealtime() >= openAnimationStartTime + 150;
                  checkActionBarMenu(animated);
-@@ -30439,6 +30444,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -30866,6 +30871,9 @@ public class ChatActivity extends BaseFragment implements
                              offer ? "add_chats" : (currentChat.in_news ? "in_news" : "in_chats") + (getMessagesController().isDialogMuted(dialog_id, 0) ? "_muted" : ""));
                          // the offer uses the settled state's white glass pill
                          bottomOverlayChatText.setEnabled(!channelMembershipRequest);

@@ -10,6 +10,7 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -112,6 +113,12 @@ class Schema(
     internal val groupRows: List<Row.Group> = rows.filterIsInstance<Row.Group>()
     internal val rowsById: Map<Int, Row> = rows.associateBy { it.id }
     internal val hasReorder: Boolean = rows.any { it is Row.Reorder }
+
+    fun rowId(item: InuConfig.Item<*>): Int = rows.firstOrNull {
+        (it is Row.Toggle && it.item === item) ||
+            (it is Row.Choice && it.item === item) ||
+            (it is Row.Slider && it.item === item)
+    }?.id ?: -1
 
     private fun entry(slug: String, titleRes: Int, id: Int, visible: (() -> Boolean)? = null) =
         SearchRegistry.Entry(slug, titleRes, id, Schemas.LEGACY_ENTRY_SLUGS[slug].orEmpty(), visible)
@@ -409,7 +416,9 @@ class SchemaPageActivity(val schema: Schema = Schemas.CHATS) : SettingsPageActiv
         for (section in schema.sections) {
             if (schema.tabs.isNotEmpty() && section.tab != currentTab) continue
             if (section.visible?.invoke() == false) continue
-            val rows = section.rows.filter { it.visible?.invoke() != false }
+            val rows = if (section.rows.any { it.visible != null }) {
+                section.rows.filter { it.visible?.invoke() != false }
+            } else section.rows
             if (rows.isEmpty() && !section.notice) continue
             if (section.headerRes != 0) {
                 items.add(UItem.asHeader(section.id, LocaleController.getString(section.headerRes)))

@@ -30,6 +30,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+import org.telegram.tlgen.*
 
 object LinkPreviewSpoilerHelper {
     private class State {
@@ -49,7 +50,7 @@ object LinkPreviewSpoilerHelper {
         var blurW = 0
         var blurH = 0
         var blurDirty = true
-        var blurSrc: Bitmap? = null
+        var blurHadSource = false
     }
 
     private const val BLUR_SCALE = 0.2f
@@ -155,7 +156,7 @@ object LinkPreviewSpoilerHelper {
         state.blurBitmap?.recycle()
         state.blurBitmap = null
         state.blurCanvas = null
-        state.blurSrc = null
+        state.blurHadSource = false
         val e = state.effect2 ?: return
         state.effect2Index = e.getAttachIndex(cell)
         e.detach(cell)
@@ -343,12 +344,11 @@ object LinkPreviewSpoilerHelper {
         val w = r.width().toInt()
         val h = r.height().toInt()
         if (w <= 0 || h <= 0) return null
-        val src = cell.photoImage.bitmap
         val cached = state.blurBitmap
-        val imageJustLoaded = state.blurSrc == null && src != null
-        if (cached != null && !state.blurDirty && state.blurW == w && state.blurH == h && !imageJustLoaded) {
-            return cached
-        }
+        val reusable = cached != null && !state.blurDirty && state.blurW == w && state.blurH == h
+        if (reusable && state.blurHadSource) return cached
+        val hasSource = cell.photoImage.bitmap != null
+        if (reusable && !hasSource) return cached
 
         val bw = max(1, (w * BLUR_SCALE).toInt())
         val bh = max(1, (h * BLUR_SCALE).toInt())
@@ -375,7 +375,7 @@ object LinkPreviewSpoilerHelper {
 
         state.blurW = w
         state.blurH = h
-        state.blurSrc = src
+        state.blurHadSource = hasSource
         state.blurDirty = false
         return bmp
     }
@@ -407,12 +407,18 @@ object LinkPreviewSpoilerHelper {
 
     private fun isLinkCoveredBySpoiler(msg: MessageObject): Boolean {
         val media = MessageObject.getMedia(msg.messageOwner)
-        val webpage = media?.webpage as? TLRPC.TL_webPage ?: return false
+        val webpage = media?.webpage as? TLGen_WebPage_webPage ?: return false
         val entities = msg.messageOwner?.entities ?: return false
         val text = msg.messageOwner?.message ?: return false
-        val spoilers = entities.filterIsInstance<TLRPC.TL_messageEntitySpoiler>()
-        if (spoilers.isEmpty()) return false
-        val targets = setOfNotNull(normalizeUrl(webpage.url), normalizeUrl(webpage.display_url))
+        var spoilers: ArrayList<TLRPC.TL_messageEntitySpoiler>? = null
+        for (i in entities.indices) {
+            val spoiler = entities[i] as? TLRPC.TL_messageEntitySpoiler ?: continue
+            if (spoilers == null) spoilers = ArrayList()
+            spoilers.add(spoiler)
+        }
+        if (spoilers == null) return false
+        val target = normalizeUrl(webpage.url)
+        val displayTarget = normalizeUrl(webpage.display_url)
 
         var matchedTarget = false
         var anyUrl = false
@@ -421,7 +427,8 @@ object LinkPreviewSpoilerHelper {
             val url = getEntityUrl(e, text) ?: continue
             anyUrl = true
             val covered = isEntityCovered(e, spoilers)
-            if (normalizeUrl(url) in targets) {
+            val normalized = normalizeUrl(url)
+            if (normalized != null && (normalized == target || normalized == displayTarget)) {
                 matchedTarget = true
                 if (covered) return true
             }
@@ -442,7 +449,11 @@ object LinkPreviewSpoilerHelper {
 
     private fun isEntityCovered(entity: TLRPC.MessageEntity, spoilers: List<TLRPC.TL_messageEntitySpoiler>): Boolean {
         val end = entity.offset + entity.length
-        return spoilers.any { entity.offset >= it.offset && end <= it.offset + it.length }
+        for (i in spoilers.indices) {
+            val spoiler = spoilers[i]
+            if (entity.offset >= spoiler.offset && end <= spoiler.offset + spoiler.length) return true
+        }
+        return false
     }
 
     private fun normalizeUrl(url: String?): String? {

@@ -10,6 +10,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.LaunchActivity
@@ -90,11 +91,11 @@ internal object TranslateEngine {
         }
     }
 
-    fun page(route: Route, message: Int, page: TLRPC.TL_webPage, parts: List<Pair<Char, String>>, done: (TLRPC.TL_webPage?) -> Unit) {
+    fun page(route: Route, message: Int, page: TLGen_WebPage_webPage, parts: List<Pair<Char, String>>, done: (TLGen_WebPage_webPage?) -> Unit) {
         val source = parts.map { TLRPC.TL_textWithEntities().apply { text = it.second } }
         fields(route, message, WEB, source) { values ->
             if (values == null) return@fields done(null)
-            val out = InuUtils.cloneTLObject(page, TLRPC.WebPage::TLdeserialize) as? TLRPC.TL_webPage ?: return@fields done(null)
+            val out = InuUtils.cloneTLObject(page, TLGen_WebPage::TLdeserialize) as? TLGen_WebPage_webPage ?: return@fields done(null)
             parts.forEachIndexed { index, part ->
                 val text = values[index].text
                 when (part.first) {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index d1414bb3d0..d2cc2503f6 100644
+index baf67a7df1..1fee89a503 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1725,6 +1725,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1733,6 +1733,7 @@ public class ChatActivity extends BaseFragment implements
      private final static int chat_menu_search = -1;
      private final static int chat_menu_options = -2;
      public final static int clear_history = 15;
@@ -10,7 +10,7 @@ index d1414bb3d0..d2cc2503f6 100644
      public final static int delete_chat = 16;
      public final static int share_contact = 17;
      private final static int mute = 18;
-@@ -4030,6 +4031,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -4068,6 +4069,8 @@ public class ChatActivity extends BaseFragment implements
                              BulletinFactory.of(ChatActivity.this).createDownloadBulletin(isMusic ? BulletinFactory.FileType.AUDIOS : BulletinFactory.FileType.UNKNOWNS, count, themeDelegate).show();
                          }
                      });
@@ -19,7 +19,7 @@ index d1414bb3d0..d2cc2503f6 100644
                  } else if (id == chat_enc_timer) {
                      if (getParentActivity() == null) {
                          return;
-@@ -4632,6 +4635,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -4670,6 +4673,9 @@ public class ChatActivity extends BaseFragment implements
              if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                  headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
              }
@@ -30,12 +30,12 @@ index d1414bb3d0..d2cc2503f6 100644
                  clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
                      LocaleController.getString(UserObject.isBotForum(currentUser) ? R.string.ClearAllHistory : R.string.ClearHistory));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-index 8275cbbe12..1ee075be50 100644
+index 014daa0c69..3ebdb0c008 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FiltersListBottomSheet.java
-@@ -89,7 +89,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
+@@ -90,7 +90,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
      private final BaseFragment fragment;
-     private final TLRPC.Dialog inu_dialog;
+     private final TLGen_Dialog inu_dialog;
  
 -    public FiltersListBottomSheet(DialogsActivity baseFragment, ArrayList<Long> selectedDialogs) {
 +    public FiltersListBottomSheet(BaseFragment baseFragment, ArrayList<Long> selectedDialogs) {

@@ -16,8 +16,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.messenger.voip.VoIPService
-import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_phone
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
@@ -28,6 +26,7 @@ import org.telegram.ui.Stories.DarkThemeResourceProvider
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.WeakHashMap
+import org.telegram.tlgen.*
 
 object LiveGhostHelper {
 
@@ -53,9 +52,9 @@ object LiveGhostHelper {
         activity: Activity,
         fragment: BaseFragment?,
         accountInstance: AccountInstance,
-        chat: TLRPC.Chat,
+        chat: TLGen_Chat,
         hash: String?,
-        join: Utilities.Callback2<TLRPC.InputPeer, Boolean>,
+        join: Utilities.Callback2<TLGen_InputPeer, Boolean>,
     ): Boolean {
         if (!GhostHelper.shouldHideLive(-chat.id, accountInstance.currentAccount)) return false
         val controller = accountInstance.messagesController
@@ -71,7 +70,7 @@ object LiveGhostHelper {
             val current = controller.getGroupCall(chat.id, false)?.call?.id
             return callId == null || current == callId
         }
-        val guarded = Utilities.Callback2<TLRPC.InputPeer, Boolean> { peer, few ->
+        val guarded = Utilities.Callback2<TLGen_InputPeer, Boolean> { peer, few ->
             if (stillValid()) {
                 cancelled = true
                 join.run(peer, few)
@@ -90,7 +89,7 @@ object LiveGhostHelper {
             return true
         }
         val progress = AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER)
-        val req = TL_phone.getGroupCallJoinAs().apply { peer = inputChat }
+        val req = TLMethod_phone_getGroupCallJoinAs().apply { peer = inputChat }
         val reqId = accountInstance.connectionsManager.sendRequest(req) { res, _ ->
             AndroidUtilities.runOnUIThread {
                 try {
@@ -99,7 +98,7 @@ object LiveGhostHelper {
                     FileLog.e(e)
                 }
                 if (!stillValid()) return@runOnUIThread
-                val peers = (res as? TL_phone.joinAsPeers)?.let {
+                val peers = (res as? TLGen_phone_JoinAsPeers)?.let {
                     controller.putChats(it.chats, false)
                     controller.putUsers(it.users, false)
                     it.peers
@@ -122,10 +121,10 @@ object LiveGhostHelper {
         activity: Activity,
         fragment: BaseFragment?,
         accountInstance: AccountInstance,
-        chat: TLRPC.Chat,
+        chat: TLGen_Chat,
         hash: String?,
-        peers: List<TLRPC.Peer>?,
-        join: Utilities.Callback2<TLRPC.InputPeer, Boolean>,
+        peers: List<TLGen_Peer>?,
+        join: Utilities.Callback2<TLGen_InputPeer, Boolean>,
         rejected: Boolean = false,
     ) {
         val controller = accountInstance.messagesController
@@ -135,25 +134,27 @@ object LiveGhostHelper {
         val resources = fragment?.resourceProvider
 
         if (anonId != 0L) {
-            val input = controller.getInputPeer(anonId)
-            val name = controller.getChat(-anonId)?.title ?: ""
-            if (hash != null) {
-                confirm(
-                    activity, fragment, resources,
-                    LocaleController.getString(R.string.InuGhostLiveAnonymous),
-                    AndroidUtilities.replaceTags(LocaleController.formatString(R.string.InuGhostLiveAlertLink, name)),
-                    LocaleController.getString(R.string.VoipChatJoin),
-                    { join.run(input, hasFew) },
-                )
-            } else {
-                join.run(input, hasFew)
-                showInfo(fragment, LocaleController.formatString(R.string.InuGhostLiveJoinedAs, name))
+            val input = controller.getInputPeer(anonId)?.takeIf { it !is TLGen_InputPeer_inputPeerEmpty }
+            if (input != null) {
+                val name = controller.getChat(-anonId)?.title ?: ""
+                if (hash != null) {
+                    confirm(
+                        activity, fragment, resources,
+                        LocaleController.getString(R.string.InuGhostLiveAnonymous),
+                        AndroidUtilities.replaceTags(LocaleController.formatString(R.string.InuGhostLiveAlertLink, name)),
+                        LocaleController.getString(R.string.VoipChatJoin),
+                        { join.run(input, hasFew) },
+                    )
+                } else {
+                    join.run(input, hasFew)
+                    showInfo(fragment, LocaleController.formatString(R.string.InuGhostLiveJoinedAs, name))
+                }
+                return
             }
-            return
         }
 
         val self = controller.getInputPeer(selfId)
-        if (controller.getGroupCall(chat.id, false)?.call?.listeners_hidden == true) {
+        if ((controller.getGroupCall(chat.id, false)?.call as? TLGen_GroupCall_groupCall)?.listeners_hidden == true) {
             join.run(self, hasFew)
             showInfo(fragment, LocaleController.getString(R.string.InuGhostLiveListenersHidden))
             return
@@ -172,7 +173,7 @@ object LiveGhostHelper {
     }
 
     // entiny: the server-saved default wins, then the chat itself (anonymous admin, channel admin), then any other channel
-    private fun pickAnonymousPeer(peers: List<TLRPC.Peer>?, preferred: TLRPC.Peer?, chatId: Long, selfId: Long): Long {
+    private fun pickAnonymousPeer(peers: List<TLGen_Peer>?, preferred: TLGen_Peer?, chatId: Long, selfId: Long): Long {
         if (peers.isNullOrEmpty()) return 0L
         val ids = peers.map { MessageObject.getPeerId(it) }.filter { it != 0L && it != selfId }
         if (ids.isEmpty()) return 0L
@@ -186,16 +187,16 @@ object LiveGhostHelper {
 
     // entiny: VoIPService hangs up on JOIN_AS_PEER_INVALID; when the peer came from us, start over and let the fallback rule decide
     @JvmStatic
-    fun onJoinAsRejected(account: Int, chat: TLRPC.Chat?, call: ChatObject.Call?, peer: TLRPC.InputPeer?, hash: String?) {
+    fun onJoinAsRejected(account: Int, chat: TLGen_Chat?, call: ChatObject.Call?, peer: TLGen_InputPeer?, hash: String?) {
         if (chat == null || peer == null || !GhostHelper.shouldHideLive(-chat.id, account)) return
         val selfId = UserConfig.getInstance(account).clientUserId
-        if (peer is TLRPC.TL_inputPeerSelf || peer is TLRPC.TL_inputPeerUser && peer.user_id == selfId) return
+        if (peer is TLGen_InputPeer_inputPeerSelf || peer is TLGen_InputPeer_inputPeerUser && peer.user_id == selfId) return
         val callId = call?.call?.id ?: return
         rejectedJoinAs[account to chat.id] = callId
         retryAfterRejection(account, chat, hash, 5, InuHooks.slotGeneration(account), callId)
     }
 
-    private fun retryAfterRejection(account: Int, chat: TLRPC.Chat, hash: String?, attempts: Int, generation: Long, callId: Long) {
+    private fun retryAfterRejection(account: Int, chat: TLGen_Chat, hash: String?, attempts: Int, generation: Long, callId: Long) {
         AndroidUtilities.runOnUIThread({
             if (!InuHooks.isCurrentSlot(account, generation) || !GhostHelper.shouldHideLive(-chat.id, account) ||
                 rejectedJoinAs[account to chat.id] != callId) return@runOnUIThread
@@ -215,7 +216,7 @@ object LiveGhostHelper {
 
     // entiny: live stories only accept inputPeerSelf as join_as, so the only choice is whether to join at all
     @JvmStatic
-    fun allowLiveStoryJoin(owner: Any, context: Context, dialogId: Long, call: TLRPC.InputGroupCall?, retry: Runnable): Boolean {
+    fun allowLiveStoryJoin(owner: Any, context: Context, dialogId: Long, call: TLGen_InputGroupCall?, retry: Runnable): Boolean {
         if (call == null || !isActive(dialogId)) return true
         when (storyDecisions[owner]) {
             STORY_ALLOWED -> return true

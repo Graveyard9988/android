@@ -1,5 +1,6 @@
 package desu.inugram.helpers.profile
 
+import org.telegram.messenger.utils.tlutils.TlUtils
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -17,7 +18,6 @@ import android.widget.Toast
 import androidx.collection.LongSparseArray
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
-import androidx.core.view.children
 import desu.inugram.InuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.ActionKey
@@ -27,6 +27,7 @@ import desu.inugram.helpers.plugins.ui.PluginActions
 import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import desu.inugram.helpers.WebAppHelper
+import desu.inugram.helpers.restrictions.OpenUnavailableHelper
 import desu.inugram.helpers.archive.ArchiveExclusionHelper
 import desu.inugram.helpers.archive.ArchiveScope
 import desu.inugram.helpers.chat.BlockedMessagesHelper
@@ -71,6 +72,7 @@ import org.telegram.ui.Stars.StarsController
 import org.telegram.ui.Stories.StoriesController
 import org.telegram.ui.LaunchActivity
 import java.util.Date
+import org.telegram.tlgen.*
 
 object ProfileHelper {
     const val ACTION_TOGGLE_HIDE_WALLPAPER = 505
@@ -109,16 +111,19 @@ object ProfileHelper {
     @JvmStatic
     fun applyMaterialActionsLayout(row: LinearLayout, width: Int) {
         if (!useMaterialProfileActions()) return
-        val actions = row.children.filter { it.visibility != View.GONE }.toList()
+        var count = 0
+        for (i in 0 until row.childCount) if (row.getChildAt(i).visibility != View.GONE) count++
         val gap = AndroidUtilities.dp(7f)
-        val slots = maxOf(4, actions.size)
+        val slots = maxOf(4, count)
         val actionWidth = minOf((width - gap * (slots - 1)) / slots, AndroidUtilities.dp(112f))
-        actions.forEachIndexed { index, action ->
+        for (i in 0 until row.childCount) {
+            val action = row.getChildAt(i)
+            if (action.visibility == View.GONE) continue
             val lp = action.layoutParams as LinearLayout.LayoutParams
             lp.width = actionWidth
             lp.height = LinearLayout.LayoutParams.WRAP_CONTENT
             lp.weight = 0f
-            lp.rightMargin = if (index == actions.lastIndex) 0 else gap
+            lp.rightMargin = if (--count == 0) 0 else gap
         }
     }
 
@@ -237,7 +242,7 @@ object ProfileHelper {
         return InuConfig.PROFILE_ID_MODE.value != InuConfig.ProfileIdModeItem.OFF
     }
 
-    private fun getRawDialogWallpaper(currentAccount: Int, dialogId: Long): TLRPC.WallPaper? {
+    private fun getRawDialogWallpaper(currentAccount: Int, dialogId: Long): TLGen_WallPaper? {
         val controller = MessagesController.getInstance(currentAccount)
         return if (dialogId >= 0) controller.getUserFull(dialogId)?.wallpaper
         else controller.getChatFull(-dialogId)?.wallpaper
@@ -246,7 +251,7 @@ object ProfileHelper {
     @Suppress("DEPRECATION")
     private fun hasRawDialogTheme(currentAccount: Int, dialogId: Long): Boolean {
         val controller = MessagesController.getInstance(currentAccount)
-        val emoticon = if (dialogId >= 0) controller.getUserFull(dialogId)?.theme_emoticon
+        val emoticon = if (dialogId >= 0) TlUtils.getThemeEmoticonOrGiftTitle(controller.getUserFull(dialogId)?.theme)
         else controller.getChatFull(-dialogId)?.theme_emoticon
         return !emoticon.isNullOrEmpty()
     }
@@ -594,7 +599,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun formatId(userId: Long, chat: TLRPC.Chat?): String {
+    fun formatId(userId: Long, chat: TLGen_Chat?): String {
         val isBotApi = InuConfig.PROFILE_ID_MODE.value == InuConfig.ProfileIdModeItem.BOT_API_ID
         if (userId != 0L) {
             return userId.toString()
@@ -610,7 +615,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun getIdSubtitle(user: TLRPC.User?, chat: TLRPC.Chat?): String {
+    fun getIdSubtitle(user: TLGen_User?, chat: TLGen_Chat?): String {
         return getDcString(user, chat).ifEmpty { LocaleController.getString(R.string.InuProfileId) }
     }
 
@@ -666,7 +671,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun showStopBotAlert(fragment: BaseFragment, user: TLRPC.User) {
+    fun showStopBotAlert(fragment: BaseFragment, user: TLGen_User) {
         val activity = fragment.parentActivity ?: return
         val dialog = AlertDialog.Builder(activity, fragment.resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuStopBot))
@@ -735,12 +740,12 @@ object ProfileHelper {
         return "> " + formatShortDate(list.last().date * 1000L)
     }
 
-    private fun hasRegDate(userId: Long, chat: TLRPC.Chat?): Boolean =
+    private fun hasRegDate(userId: Long, chat: TLGen_Chat?): Boolean =
         InuConfig.SHOW_PROFILE_REG_DATE.value && (userId != 0L || chat != null && (ProfileDates.valid(chat.date) || ChatObject.isChannel(chat)))
 
     // entiny: the date lives behind an icon in the ID row, the row of its own stays only when that row is off
     @JvmStatic
-    fun shouldShowRegDateRow(userId: Long, chat: TLRPC.Chat?): Boolean =
+    fun shouldShowRegDateRow(userId: Long, chat: TLGen_Chat?): Boolean =
         !shouldShowIdRow() && hasRegDate(userId, chat)
 
     @JvmStatic
@@ -785,7 +790,21 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun getRestrictionsText(user: TLRPC.User?, full: TLRPC.UserFull?): String {
+    fun copyChatHandle(fragment: BaseFragment, chat: TLGen_Chat?): Boolean {
+        if (!InuConfig.COPY_USERNAME_AS_HANDLE.value) return false
+        val username = ChatObject.getPublicUsername(chat) ?: return false
+        AndroidUtilities.addToClipboard("@$username")
+        BulletinFactory.of(fragment).createCopyBulletin(LocaleController.getString(R.string.UsernameCopied)).show()
+        return true
+    }
+
+    @JvmStatic
+    fun getRestrictionsText(user: TLGen_User?, full: TLGen_UserFull?, chat: TLGen_Chat?): String {
+        val reasons = OpenUnavailableHelper.reasonText(user?.restriction_reason ?: chat?.restriction_reason)
+        return listOf(getLimitsText(user, full), reasons).filter { it.isNotEmpty() }.joinToString("\n")
+    }
+
+    private fun getLimitsText(user: TLGen_User?, full: TLGen_UserFull?): String {
         if (!InuConfig.PROFILE_RESTRICTIONS.value || user == null || full == null) return ""
         if (user.self || user.bot || user.deleted || UserObject.isService(user.id)) return ""
         return listOfNotNull(
@@ -798,7 +817,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun getDc(user: TLRPC.User?, chat: TLRPC.Chat?): Int {
+    fun getDc(user: TLGen_User?, chat: TLGen_Chat?): Int {
         if (user?.photo is TLRPC.TL_userProfilePhoto) {
             return (user.photo as TLRPC.TL_userProfilePhoto).dc_id
         }
@@ -812,7 +831,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun getDcString(user: TLRPC.User?, chat: TLRPC.Chat?): String {
+    fun getDcString(user: TLGen_User?, chat: TLGen_Chat?): String {
         val dc = getDc(user, chat)
         if (dc <= 0) return ""
         return when (dc) {
@@ -825,11 +844,11 @@ object ProfileHelper {
         }
     }
 
-    private fun isJoinDate(chat: TLRPC.Chat): Boolean =
+    private fun isJoinDate(chat: TLGen_Chat): Boolean =
         ChatObject.isChannel(chat) && !ChatObject.isNotInChat(chat) && !chat.creator && ProfileDates.valid(chat.date)
 
     @JvmStatic
-    fun getRegDateValue(userId: Long, chat: TLRPC.Chat?): String {
+    fun getRegDateValue(userId: Long, chat: TLGen_Chat?): String {
         if (userId != 0L) {
             return getRegDate(userId) ?: ""
         }
@@ -841,7 +860,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun getRegDateSubtitle(userId: Long, chat: TLRPC.Chat?, user: TLRPC.User?): String {
+    fun getRegDateSubtitle(userId: Long, chat: TLGen_Chat?, user: TLGen_User?): String {
         if (userId == 0L && chat != null && ChatObject.isChannel(chat) && !isJoinDate(chat)) return LocaleController.getString(R.string.Calendar)
         val joinOnly = userId == 0L && chat != null && isJoinDate(chat)
         return LocaleController.getString(if (joinOnly) R.string.InuProfileJoinDate else R.string.InuProfileRegDate)

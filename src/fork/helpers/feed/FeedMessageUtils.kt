@@ -16,13 +16,13 @@ import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.PhotoViewer
 import java.util.Calendar
 import java.util.LinkedHashMap
+import org.telegram.tlgen.*
+import org.telegram.ui.Cells.Messages.ChatItemType
 
 object FeedMessageUtils {
 
     const val SEARCH_TYPE_FEED = 4
 
-    private const val CONTENT_TYPE_ACTION = 1
-    private const val CONTENT_TYPE_UNREAD_DIVIDER = 2
     private const val PRIVATE_CHANNEL_LINK_MARKER = "/c/"
 
     @JvmStatic
@@ -30,7 +30,7 @@ object FeedMessageUtils {
         if (chatActivity == null || message == null) return
         val chat = chatActivity.getMessagesController().getChat(-message.dialogId)
         if (!ChatObject.isChannel(chat)) return
-        val request = TLRPC.TL_channels_exportMessageLink()
+        val request = TLMethod_channels_exportMessageLink()
         request.id = message.realId
         request.channel = MessagesController.getInputChannel(chat)
         chatActivity.getConnectionsManager().sendRequest(request, RequestDelegate { response, _ ->
@@ -73,7 +73,7 @@ object FeedMessageUtils {
 
         val result = MessageObject(currentAccount, header, false, false)
         result.type = MessageObject.TYPE_DATE
-        result.contentType = CONTENT_TYPE_ACTION
+        result.contentType = ChatItemType.ACTION
         result.isDateObject = true
         result.stableId = stableId
         return result
@@ -87,7 +87,7 @@ object FeedMessageUtils {
 
         val result = MessageObject(currentAccount, divider, false, false)
         result.type = MessageObject.TYPE_LOADING
-        result.contentType = CONTENT_TYPE_UNREAD_DIVIDER
+        result.contentType = ChatItemType.UNREAD
         result.stableId = stableId
         return result
     }
@@ -222,7 +222,6 @@ object FeedMessageUtils {
         ChatHelper.OPTION_SUMMARIZE,
         ChatHelper.OPTION_REMOVE_FROM_CACHE,
         ChatHelper.OPTION_COPY_MEDIA,
-        ChatHelper.OPTION_SHOW_JSON,
         ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS,
         ChatHelper.OPTION_MARK_AS_READ,
         ChatHelper.OPTION_AI_SUMMARIZE,
@@ -251,7 +250,7 @@ object FeedMessageUtils {
             !message.isSponsored
 
     private fun onPostLinkExported(response: TLObject?, chatActivity: ChatActivity) {
-        if (response !is TLRPC.TL_exportedMessageLink) return
+        if (response !is TLGen_ExportedMessageLink) return
         val link = response.link
         if (AndroidUtilities.addToClipboard(link) && BulletinFactory.canShowBulletin(chatActivity)) {
             BulletinFactory.of(chatActivity).createCopyLinkBulletin(link.contains(PRIVATE_CHANNEL_LINK_MARKER)).show()

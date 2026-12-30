@@ -38,6 +38,7 @@ import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.LaunchActivity
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import org.telegram.tlgen.*
 
 /**
  * A [ChatActivity] in `inu_MODE_PLUGIN_HISTORY` whose pages come from the plugin. Like stock's hashtag
@@ -474,7 +475,7 @@ object PluginChatHistory : SessionResource {
         ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC, ChatActivity.OPTION_SHARE, ChatActivity.OPTION_ADD_TO_STICKERS_OR_MASKS,
         ChatActivity.OPTION_ADD_TO_GIFS, ChatActivity.OPTION_ADD_STICKER_TO_FAVORITES, ChatActivity.OPTION_DELETE_STICKER_FROM_FAVORITES,
         ChatActivity.OPTION_APPLY_LOCALIZATION_OR_THEME, ChatActivity.OPTION_OPEN_PROFILE, ChatActivity.OPTION_TRANSLATE,
-        ChatHelper.OPTION_TRANSLATE_REVERT, ChatHelper.OPTION_DETAILS, ChatHelper.OPTION_SHOW_JSON, ChatHelper.OPTION_REMOVE_FROM_CACHE,
+        ChatHelper.OPTION_TRANSLATE_REVERT, ChatHelper.OPTION_DETAILS, ChatHelper.OPTION_REMOVE_FROM_CACHE,
         ChatHelper.OPTION_COPY_MEDIA, ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS, ChatHelper.OPTION_SAVE_VOICE_TO_DOWNLOADS, ChatHelper.OPTION_PLUGIN_ACTIONS,
     )
 
@@ -741,11 +742,11 @@ object PluginChatHistory : SessionResource {
             message.replyMessageObject = target
             message.applyTimestampsHighlightForReplyMsg()
             when (message.messageOwner.action) {
-                is TLRPC.TL_messageActionPinMessage -> message.generatePinMessageText(null, null)
-                is TLRPC.TL_messageActionGameScore -> message.generateGameMessageText(null)
-                is TLRPC.TL_messageActionPaymentSent -> message.generatePaymentSentMessageText(null, false)
-                is TLRPC.TL_messageActionPaymentSentMe -> message.generatePaymentSentMessageText(null, true)
-                is TLRPC.TL_messageActionSuggestedPostApproval -> message.generateSuggestionApprovalMessageText()
+                is TLGen_MessageAction_messageActionPinMessage -> message.generatePinMessageText(null, null)
+                is TLGen_MessageAction_messageActionGameScore -> message.generateGameMessageText(null)
+                is TLGen_MessageAction_messageActionPaymentSent -> message.generatePaymentSentMessageText(null, false)
+                is TLGen_MessageAction_messageActionPaymentSentMe -> message.generatePaymentSentMessageText(null, true)
+                is TLGen_MessageAction_messageActionSuggestedPostApproval -> message.generateSuggestionApprovalMessageText()
             }
             changed = true
         }
@@ -890,13 +891,13 @@ object PluginChatHistory : SessionResource {
      */
     private fun decodeEntries(screen: Screen, page: JSONObject): List<Entry> {
         val controller = MessagesController.getInstance(screen.accountId)
-        val users = ArrayList<TLRPC.User>()
-        val chats = ArrayList<TLRPC.Chat>()
+        val users = ArrayList<TLGen_User>()
+        val chats = ArrayList<TLGen_Chat>()
         page.optJSONArray("users")?.let { array ->
-            for (i in 0 until array.length()) users.add(TlJson.fromJson(array.getJSONObject(i)) as? TLRPC.User ?: throw IllegalArgumentException("'users' must hold TL users"))
+            for (i in 0 until array.length()) users.add(TlJson.fromJson(array.getJSONObject(i)) as? TLGen_User ?: throw IllegalArgumentException("'users' must hold TL users"))
         }
         page.optJSONArray("chats")?.let { array ->
-            for (i in 0 until array.length()) chats.add(TlJson.fromJson(array.getJSONObject(i)) as? TLRPC.Chat ?: throw IllegalArgumentException("'chats' must hold TL chats"))
+            for (i in 0 until array.length()) chats.add(TlJson.fromJson(array.getJSONObject(i)) as? TLGen_Chat ?: throw IllegalArgumentException("'chats' must hold TL chats"))
         }
         controller.putUsers(users, false)
         controller.putChats(chats, false)

@@ -9,6 +9,7 @@ import org.telegram.messenger.MessagesStorage
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import java.io.File
+import org.telegram.tlgen.*
 
 object NotificationDebugHelper {
     @JvmStatic
@@ -58,9 +59,9 @@ object NotificationDebugHelper {
 
     private fun describeOwner(account: Int, owner: TLObject?): String = when (owner) {
         null -> "owner=null"
-        is TLRPC.User -> "user=${owner.id} min=${owner.min} applyMinPhoto=${owner.apply_min_photo} " +
+        is TLGen_User -> "user=${owner.id} min=${owner.min} applyMinPhoto=${owner.apply_min_photo} " +
             "photo=${describePhoto(owner.photo?.photo_small)} stored=${describeStoredUser(account, owner.id)}"
-        is TLRPC.Chat -> "chat=${owner.id} min=${owner.min} photo=${describePhoto(owner.photo?.photo_small)}"
+        is TLGen_Chat -> "chat=${owner.id} min=${owner.min} photo=${describePhoto(owner.photo?.photo_small)}"
         else -> "owner=${owner.javaClass.simpleName}"
     }
 

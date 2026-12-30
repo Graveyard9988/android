@@ -1,0 +1,54 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
+index 4feae323ba..acf06e15b8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert2.java
+@@ -303,10 +303,40 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
+         buttonView.addView(buttonTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 16, 16, 16, 16));
+ 
+         containerView.addView(buttonView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
++        if (reqRichMessage == null) desu.inugram.helpers.translate.SheetTranslatorHelper.attach(this, buttonView, buttonTextView);
+ 
+         translate();
+     }
+ 
++    public desu.inugram.helpers.translate.engine.TranslationProvider inu_sheetProvider;
++    public int inu_sheetTicket;
++
++    public TextView inu_title() {
++        return headerView == null ? null : headerView.titleTextView;
++    }
++
++    public String inu_sourceText() {
++        return reqText == null ? "" : reqText.toString();
++    }
++
++    public String inu_targetLanguage() {
++        return toLanguage;
++    }
++
++    public CharSequence inu_resultText() {
++        return textView.getText().toString();
++    }
++
++    public void inu_showLoading() {
++        adapter.updateMainView(loadingTextView);
++    }
++
++    public void inu_showResult(CharSequence result) {
++        firstTranslation = false;
++        textView.setText(preprocessText(result));
++        adapter.updateMainView(textViewContainer);
++    }
++
+     private boolean hasEnoughHeight() {
+         float height = 0;
+         for (int i = 0; i < listView.getChildCount(); ++i) {
+@@ -323,6 +353,8 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
+             reqId = null;
+         }
+ 
++        if (desu.inugram.helpers.translate.SheetTranslatorHelper.intercept(this)) return;
++
+         final String method = MessagesController.getInstance(currentAccount).config.translationsManualEnabled.get();
+         if (!desu.inugram.helpers.translate.TranslationProviderHelper.isActive(inu_provider) && "alternative".equalsIgnoreCase(method)) {
+             translateAlt();

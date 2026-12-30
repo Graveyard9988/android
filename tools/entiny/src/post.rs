@@ -66,7 +66,7 @@ impl Info {
 }
 
 fn site_url() -> String {
-    std::env::var("SITE_CHANGELOG_URL").unwrap_or_else(|_| "https://entiny.tech/changelog".into())
+    std::env::var("SITE_CHANGELOG_URL").unwrap_or_else(|_| "https://entinygram.exp.dog/changelog".into())
 }
 
 fn length(text: &str) -> usize {
@@ -820,7 +820,7 @@ mod tests {
             post.first
                 .spans
                 .iter()
-                .any(|s| s.style == Style::Link("https://entiny.tech/changelog".into()))
+                .any(|s| s.style == Style::Link("https://entinygram.exp.dog/changelog".into()))
         );
         assert!(post.first.spans.iter().any(|s| s.style == Style::Quote));
     }

@@ -3,6 +3,7 @@ package desu.inugram.ui.settings.schemas
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.network.ReconnectSync
 import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.push.UnifiedPushHelper
 import desu.inugram.ui.settings.*
@@ -117,6 +118,10 @@ internal object SystemNetworkSchemas {
                     page.twoLineCheck(id, R.string.InuUnifiedPush, R.string.InuUnifiedPushInfo, UnifiedPushHelper.isEnabled(), true)
                 },
                 click = { page, _ -> PushSettingsHelper.toggleUnifiedPush(page) },
+            )
+            toggle(
+                InuConfig.RESYNC_ON_RECONNECT, R.string.InuReconnectSync, R.string.InuReconnectSyncInfo,
+                onChange = { _, _ -> ReconnectSync.resetAll() },
             )
             custom(
                 "additional-background-service", R.string.InuBackgroundService,

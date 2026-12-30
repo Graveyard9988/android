@@ -1,10 +1,13 @@
 package desu.inugram.ui.settings.schemas
 
+import android.os.Build
 import desu.inugram.InuConfig
+import desu.inugram.helpers.LauncherNameHelper
 import desu.inugram.helpers.LocalPremiumHelper
 import desu.inugram.helpers.security.BiometricHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.helpers.security.RecentsPrivacyHelper
 import desu.inugram.helpers.security.SystemAccountHelper
 import desu.inugram.ui.settings.*
 import desu.inugram.ui.spoof.DeviceSpoofSettingsActivity
@@ -15,7 +18,6 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Components.UItem
-import org.telegram.utils.twidget.WidgetMedia
 
 internal object PrivacySchemas {
     val PRIVACY = schema("privacy-freedom", R.string.InuRootPrivacy, R.drawable.entiny_privacy) {
@@ -57,40 +59,56 @@ internal object PrivacySchemas {
 
     val PRIVACY_ANONYMITY = schema("privacy-anonymity", R.string.InuPrivacyAnonymity, R.drawable.entiny_eye_off, R.string.InuRootPrivacy) {
         section {
+            link(R.string.InuPrivacyCheck, R.drawable.entiny_shield_check, slug = "privacy-check-open") { PrivacyCheckActivity() }
+        }
+        section(R.string.InuAnonymityOthers) {
             link(R.string.InuDeviceSpoof, R.drawable.entiny_device_spoof, slug = "device-spoof-open") { DeviceSpoofSettingsActivity() }
             link(R.string.InuTypingSpoof, R.drawable.entiny_typing_status, slug = "typing-spoof-open") { TypingSpoofQuickListSettingsActivity() }
+            toggle(InuConfig.FORCE_RELAY_CALLS, R.string.InuForceRelayCalls, R.string.InuForceRelayCallsInfo)
+            toggle(InuConfig.NO_JOINED_NOTIFICATIONS, R.string.InuNoJoinedNotifications, R.string.InuNoJoinedNotificationsInfo)
         }
-        section(R.string.PrivacyTitle) {
-            boolGroup(
-                "streamer-mode", R.string.InuStreamerMode,
-                R.string.InuHideMyPhoneNumber to InuConfig.HIDE_MY_PHONE_NUMBER,
-                R.string.InuHideOtherPhoneNumbers to InuConfig.HIDE_OTHER_PHONE_NUMBERS,
-                R.string.InuDisableChatTitlePhone to InuConfig.DISABLE_CHAT_TITLE_PHONE,
-                R.string.InuHideNotificationContent to InuConfig.HIDE_NOTIFICATION_CONTENT,
-                infoRes = R.string.InuStreamerModeInfo,
+        section(R.string.InuAnonymityScreen) {
+            group("streamer-mode", R.string.InuStreamerMode, R.string.InuStreamerModeInfo) { id ->
+                ExpandableBoolGroup(
+                    LocaleController.getString(R.string.InuStreamerMode),
+                    listOf(
+                        ExpandableBoolGroup.Option(R.string.InuHideMyPhoneNumber, InuConfig.HIDE_MY_PHONE_NUMBER),
+                        ExpandableBoolGroup.Option(R.string.InuHideOtherPhoneNumbers, InuConfig.HIDE_OTHER_PHONE_NUMBERS),
+                        ExpandableBoolGroup.Option(R.string.InuDisableChatTitlePhone, InuConfig.DISABLE_CHAT_TITLE_PHONE),
+                        ExpandableBoolGroup.Option(R.string.InuHideNotificationContent, InuConfig.HIDE_NOTIFICATION_CONTENT),
+                    ),
+                    sectionId = id,
+                ).apply {
+                    pinnedValue = { opt ->
+                        if (opt.config === InuConfig.DISABLE_CHAT_TITLE_PHONE && InuConfig.HIDE_OTHER_PHONE_NUMBERS.value) true else null
+                    }
+                }
+            }
+            toggle(
+                InuConfig.HIDE_RECENTS_PREVIEW, R.string.InuHideRecentsPreview, R.string.InuHideRecentsPreviewInfo,
+                visible = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU },
+                onChange = { page, _ -> RecentsPrivacyHelper.sync(page.parentActivity) },
+            )
+            toggle(
+                InuConfig.APP_NAME_TELEGRAM, R.string.InuAppNameTelegram, R.string.InuAppNameTelegramInfo,
+                onChange = { page, _ ->
+                    LauncherNameHelper.applyName()
+                    page.rebuildAll()
+                },
             )
             toggle(
                 InuConfig.HIDE_SYSTEM_ACCOUNT, R.string.InuHideSystemAccount, R.string.InuHideSystemAccountInfo,
                 onChange = { _, _ -> SystemAccountHelper.onToggled() },
             )
-            toggle(InuConfig.NO_JOINED_NOTIFICATIONS, R.string.InuNoJoinedNotifications, R.string.InuNoJoinedNotificationsInfo)
         }
-        section(R.string.InuRootChats) {
-            toggle(InuConfig.PREVIEW_PRIVATE_CHANNELS, R.string.InuPreviewPrivateChannels, R.string.InuPreviewPrivateChannelsInfo)
-            toggle(InuConfig.DISABLE_SENSITIVE, R.string.InuDisableSensitive, R.string.InuDisableSensitiveInfo)
-            toggle(
-                InuConfig.DONT_AUTOPLAY_WIDGETS, R.string.InuDontAutoplayWidgets, R.string.InuDontAutoplayWidgetsInfo,
-                onChange = { _, new -> if (new) WidgetMedia.inu_onAutoplayDisabled() },
-            )
-        }
-        section(R.string.DataSettings) {
+        section(R.string.InuAnonymityLeavesDevice) {
+            toggle(InuConfig.INCOGNITO_KEYBOARD, R.string.InuIncognitoKeyboard, R.string.InuIncognitoKeyboardInfo)
+            toggle(InuConfig.ANONYMOUS_FILE_NAMES, R.string.InuAnonymousFileNames, R.string.InuAnonymousFileNamesInfo)
+            toggle(InuConfig.CLEAN_MEDIA_METADATA, R.string.InuCleanMediaMetadata, R.string.InuCleanMediaMetadataInfo)
             toggle(InuConfig.DISABLE_DRAFT_UPLOAD, R.string.InuDisableDraftUpload, R.string.InuDisableDraftUploadInfo)
             toggle(InuConfig.DISABLE_TELEMETRY, R.string.InuDisableTelemetry, R.string.InuDisableTelemetryInfo)
         }
-        section(R.string.InuCallsSection) {
-            toggle(InuConfig.FORCE_RELAY_CALLS, R.string.InuForceRelayCalls, R.string.InuForceRelayCallsInfo)
-        }
-        section(R.string.InuStripTrackingParams) {
+        section(R.string.InuAnonymityLinks) {
             toggle(InuConfig.STRIP_TRACKING_PARAMS_ON_OPEN, R.string.InuStripTrackingParamsOnOpen, onChange = { page, _ -> page.refresh() })
             toggle(InuConfig.STRIP_TRACKING_PARAMS_ON_PASTE, R.string.InuStripTrackingParamsOnPaste, onChange = { page, _ -> page.refresh() })
             toggle(
@@ -101,6 +119,8 @@ internal object PrivacySchemas {
                 "strip-tracking-params-source", R.string.InuStripTrackingParamsSourceRow,
                 build = { page, id -> UItem.asCustom(id, SchemasActions.trackingSourceRow(page, id)) },
             )
+            toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
+            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
         }
     }
 
@@ -129,6 +149,8 @@ internal object PrivacySchemas {
             })
             toggle(InuConfig.SUPPRESS_SCREENSHOT_NOTIFICATION, R.string.InuSuppressScreenshotNotification, R.string.InuSuppressScreenshotNotificationInfo, visible = { InuConfig.ALLOW_SCREENSHOTS.value })
             toggle(InuConfig.BYPASS_GIF_RESTRICTIONS, R.string.InuBypassGifRestrictions, R.string.InuBypassGifRestrictionsInfo)
+            toggle(InuConfig.DISABLE_SENSITIVE, R.string.InuDisableSensitive, R.string.InuDisableSensitiveInfo)
+            toggle(InuConfig.OPEN_UNAVAILABLE_CHATS, R.string.InuOpenUnavailable, R.string.InuOpenUnavailableInfo)
         }
         section(R.string.InuPremiumUnlock) {
             toggle(

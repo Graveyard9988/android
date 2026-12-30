@@ -11,7 +11,7 @@ index c9496674fe..1a96b25c36 100644
          if (titleColorToSet != 0) {
              titleTextView[i].setTextColor(titleColorToSet);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-index af35858cbc..1fd37708c9 100644
+index 83e9ed7446..6b27a41a8f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 @@ -83,6 +83,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
@@ -22,7 +22,7 @@ index af35858cbc..1fd37708c9 100644
      private float scrollingOffset;
      private long lastUpdateTime;
      private int currentScrollDelay;
-@@ -253,7 +254,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -258,7 +259,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
      }
  
      public void setEllipsizeByGradient(boolean value, Boolean forceLeft) {
@@ -31,7 +31,7 @@ index af35858cbc..1fd37708c9 100644
              return;
          }
          ellipsizeByGradient = value;
-@@ -379,6 +380,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -384,6 +385,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  }
              }
              textDoesNotFit = textWidth + rightDrawableWidth > (width - paddingRight);
@@ -42,7 +42,7 @@ index af35858cbc..1fd37708c9 100644
              inu_rtlTruncated = ellipsizeByGradient && !scrollNonFitText && textDoesNotFit && layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT && (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT;
              if (inu_rtlTruncated) {
                  offsetX -= textWidth + rightDrawableWidth - (width - paddingRight);
-@@ -1104,7 +1109,11 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1109,7 +1114,11 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  } else {
                      fadePaint.setAlpha(255);
                  }
@@ -55,7 +55,7 @@ index af35858cbc..1fd37708c9 100644
                  canvas.save();
                  canvas.translate(getMaxTextWidth() - paddingRight - dp(6), 0);
                  canvas.drawRect(0, 0, 0 + dp(6), getMeasuredHeight(), fadePaintBack);
-@@ -1262,12 +1271,16 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1267,12 +1276,16 @@ public class SimpleTextView extends View implements Drawable.Callback {
      }
  
      private void updateScrollAnimation() {
@@ -74,7 +74,7 @@ index af35858cbc..1fd37708c9 100644
              dt = 17;
          }
          if (currentScrollDelay > 0) {
-@@ -1284,14 +1297,13 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -1289,14 +1302,13 @@ public class SimpleTextView extends View implements Drawable.Callback {
                  pixelsPerSecond = PIXELS_PER_SECOND;
              }
              scrollingOffset += dt / 1000.0f * dp(pixelsPerSecond);
@@ -91,10 +91,10 @@ index af35858cbc..1fd37708c9 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index d168c8e9a1..924861c07f 100644
+index a03b401642..3dade4ac68 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -279,8 +279,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -280,8 +280,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              });
          }
  
@@ -107,7 +107,7 @@ index d168c8e9a1..924861c07f 100644
          ThemeBind.textColor(titleTextView, Theme.key_actionBarDefaultTitle, resourcesProvider);
          titleTextView.setTextSize(18);
          titleTextView.setGravity(Gravity.LEFT);
-@@ -304,7 +307,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -305,7 +308,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
              addView(animatedSubtitleTextView);
          } else {
              subtitleTextView = new SimpleTextConnectedView(context, subtitleTextLargerCopyView);
@@ -117,7 +117,7 @@ index d168c8e9a1..924861c07f 100644
              ThemeBind.textColor(subtitleTextView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
              subtitleTextView.setTag(Theme.key_actionBarDefaultSubtitle);
              subtitleTextView.setTextSize(14);
-@@ -959,6 +963,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -960,6 +964,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (value != null) {
              value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
          }
@@ -127,7 +127,7 @@ index d168c8e9a1..924861c07f 100644
          titleTextView.setText(value);
          rightDrawableIsScam = false;
          if (scam || fake || spam) {
-@@ -1627,6 +1634,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1628,6 +1635,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          if (title == null) {
              if (lastSubtitle != null) {
                  if (subtitleTextView != null) {
@@ -138,10 +138,10 @@ index d168c8e9a1..924861c07f 100644
                      lastSubtitle = null;
                      if (overrideSubtitleColor != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index d4f3e38fde..ae93b60489 100644
+index c54cad7981..a20036ba8e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -6092,6 +6092,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5772,6 +5772,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          nameTextView.setPivotX(0);
          nameTextView.setPivotY(0);
          nameTextView.setScrollNonFitText(true);

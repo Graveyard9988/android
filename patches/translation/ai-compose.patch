@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-index 196afb8d20..c1822cda92 100644
+index 60a89de90a..e82dec566e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -418,6 +418,9 @@ public class ConnectionsManager extends BaseController {
+@@ -371,6 +371,9 @@ public class ConnectionsManager extends BaseController {
          if (BuildVars.LOGS_ENABLED) {
              FileLog.d("send request " + object + " with token = " + requestToken);
          }
@@ -12,7 +12,7 @@ index 196afb8d20..c1822cda92 100644
          try {
              NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
              object.serializeToStream(buffer);
-@@ -610,6 +613,12 @@ public class ConnectionsManager extends BaseController {
+@@ -572,6 +575,12 @@ public class ConnectionsManager extends BaseController {
  
      public void cancelRequest(int token, boolean notifyServer, Runnable onCancelled) {
          Utilities.stageQueue.postRunnable(() -> {
@@ -26,7 +26,7 @@ index 196afb8d20..c1822cda92 100644
                  listenCancel(token, () -> {
                      Utilities.stageQueue.postRunnable(onCancelled);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
-index 93c3f59f20..0203d650aa 100644
+index 8cf07a2260..a3e7bdbcb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AIEditorAlert.java
 @@ -1872,6 +1872,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
@@ -35,14 +35,14 @@ index 93c3f59f20..0203d650aa 100644
  
 +        desu.inugram.helpers.ai.AiComposeHelper.rememberRichSource(req, textRich);
 +
-         final TLRPC.TL_messages_composeRichMessageWithAI lastRequest = this.lastRequestRich[tab];
+         final TLMethod_messages_composeRichMessageWithAI lastRequest = this.lastRequestRich[tab];
          if (lastRequest != null && (
              lastRequest.proofread == req.proofread &&
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index b3a807ce82..6e64a8941a 100644
+index bd625dcac7..25d5d0ccf4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8778,6 +8778,22 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9169,6 +9169,22 @@ public class ChatActivityEnterView extends FrameLayout implements
          MessagesController.getGlobalMainSettings().edit().putInt("aihintshown", 3).apply();
          MessagesController.getInstance(currentAccount).getTonesController().load();
          final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
@@ -65,7 +65,7 @@ index b3a807ce82..6e64a8941a 100644
          if (richDraftActive) {
              if (richDraftMessage == null) return;
              new AIEditorAlert(getContext(), resourcesProvider)
-@@ -8859,7 +8875,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9251,7 +9267,9 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          if (shownAiButton == show) return;
          if (show) {
@@ -76,7 +76,7 @@ index b3a807ce82..6e64a8941a 100644
          }
          shownAiButton = show;
          aiButton.setVisibility(View.VISIBLE);
-@@ -8884,6 +8902,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9276,6 +9294,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
  
              if (

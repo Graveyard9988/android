@@ -50,6 +50,9 @@ class RoundZoomArc(
     private var unit = 1f
     private var current = 1f
     private var presets = floatArrayOf()
+    private var presetLabels = emptyArray<String>()
+    private var labeledZoom = Float.NaN
+    private var zoomLabel = ""
 
     private var spread = 0f
     private var spreadAnimator: ValueAnimator? = null
@@ -106,6 +109,7 @@ class RoundZoomArc(
         high = maxRatio
         unit = if (frontFacing) minRatio else 1f
         presets = buildPresets(frontFacing)
+        presetLabels = Array(presets.size) { label(presets[it], false) }
         current = (if (ratio.isNaN()) 1f else ratio).coerceIn(low, high)
         isAttachedToLens = true
         invalidate()
@@ -227,13 +231,17 @@ class RoundZoomArc(
 
     private fun label(ratio: Float, suffix: Boolean): String {
         val shown = ratio / unit
+        if (suffix && shown == labeledZoom) return zoomLabel
         val whole = shown.roundToInt()
         val text = if (abs(shown - whole) < 0.05f && whole >= 1) {
             "$whole"
         } else {
             String.format(Locale.US, "%.1f", shown).removePrefix("0")
         }
-        return if (suffix) "$text×" else text
+        if (!suffix) return text
+        labeledZoom = shown
+        zoomLabel = "$text×"
+        return zoomLabel
     }
 
     private fun nearestPreset(ratio: Float): Int =
@@ -272,7 +280,7 @@ class RoundZoomArc(
             val y = yAt(t, radius)
             val on = i == active
             val text = if (!on) {
-                label(presets[i], false)
+                presetLabels[i]
             } else {
                 label(if (abs(current - presets[i]) < presets[i] * 0.02f) presets[i] else current, true)
             }
@@ -300,10 +308,10 @@ class RoundZoomArc(
         textPaint.textSize = dpf2(10f)
         textPaint.color = ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), (190 * alpha).toInt())
         textPaint.setShadowLayer(dpf2(3f), 0f, 0f, ColorUtils.setAlphaComponent(0xFF000000.toInt(), (160 * alpha).toInt()))
-        for (preset in presets) {
-            val t = positionOf(preset)
+        for (i in presets.indices) {
+            val t = positionOf(presets[i])
             val r = radius + dpf2(28f)
-            canvas.drawText(label(preset, false), xAt(t, r), yAt(t, r) + dpf2(4f), textPaint)
+            canvas.drawText(presetLabels[i], xAt(t, r), yAt(t, r) + dpf2(4f), textPaint)
         }
         textPaint.clearShadowLayer()
 

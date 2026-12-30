@@ -1,17 +1,17 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 1ff91fe5fc..8ae3364e87 100644
+index 206706ded6..04fbed0b2e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35533,7 +35533,7 @@ public class ChatActivity extends BaseFragment implements
-                 return;
-             }
+@@ -35935,7 +35935,7 @@ public class ChatActivity extends BaseFragment implements
+             });
+             return true;
          }
 -        MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, null, null);
 +        MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, desu.inugram.helpers.media.SavedMediaNameHelper.name(messageObject, path, null, messageObject.isVideo()), null);
      }
  
      public void processSelectedOption(int option) {
-@@ -35837,7 +35837,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36241,7 +36241,7 @@ public class ChatActivity extends BaseFragment implements
                          break;
                      }
                  }
@@ -20,7 +20,7 @@ index 1ff91fe5fc..8ae3364e87 100644
                  BulletinFactory.createSaveToGalleryBulletin(this, selectedObject.isVideo() && !selectedObject.isLivePhoto(), selectedObject.isLivePhoto(), themeDelegate).show();
                  break;
              }
-@@ -35985,7 +35985,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36389,7 +36389,7 @@ public class ChatActivity extends BaseFragment implements
                              path = f.getPath();
                          }
                      }
@@ -30,10 +30,10 @@ index 1ff91fe5fc..8ae3364e87 100644
                              return;
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 0df32a97b7..96fca48a55 100644
+index 134b94a046..5085f57762 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -5079,7 +5079,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5092,7 +5092,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                  showDownloadAlert();
                              }
                          } else if (f != null && f.exists()) {
@@ -42,7 +42,7 @@ index 0df32a97b7..96fca48a55 100644
                          } else {
                              showDownloadAlert();
                          }
-@@ -5137,7 +5137,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5150,7 +5150,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                              showDownloadAlert();
                                          }
                                      } else if (f != null && f.exists()) {
@@ -51,7 +51,7 @@ index 0df32a97b7..96fca48a55 100644
                                      } else {
                                          showDownloadAlert();
                                      }
-@@ -5183,11 +5183,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5196,11 +5196,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                              if (videoFileForLivePhoto != null && videoFileForLivePhoto.exists()) {
                                                  MediaController.saveFile(f.toString(), videoFileForLivePhoto.toString(), parentActivity, uri -> AndroidUtilities.runOnUIThread(bulletin));
                                              } else {

@@ -18,6 +18,13 @@ class SettingButtonCell(
     private var multiline = false
     private var wrapTitle = false
     private var split = false
+    var valueColorKey = 0
+
+    // entiny: stock reapplies the default value colour on every theme pass, so the override has to follow it
+    override fun updateColors() {
+        super.updateColors()
+        if (valueColorKey != 0) valueTextView.setTextColor(Theme.getColor(valueColorKey, resourcesProvider))
+    }
 
     fun setMultiline(value: Boolean, wrap: Boolean) {
         if (multiline == value && wrapTitle == wrap) return

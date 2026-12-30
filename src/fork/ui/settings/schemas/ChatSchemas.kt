@@ -14,6 +14,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
+import org.telegram.utils.twidget.WidgetMedia
 
 internal object ChatSchemas {
     val CHATS = schema("chats-messages", R.string.InuRootChats, R.drawable.entiny_message_menu) {
@@ -90,7 +91,6 @@ internal object ChatSchemas {
             }
             section(R.string.InuSettingsSectionSending) {
                 toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
-                toggle(InuConfig.DISABLE_LINK_PREVIEWS, R.string.InuDisableLinkPreviews, R.string.InuDisableLinkPreviewsInfo)
                 toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
             }
         }
@@ -256,6 +256,11 @@ internal object ChatSchemas {
                 },
                 slug = "web-preview-replacements",
             ) { WebPreviewReplacementsActivity() }
+            toggle(InuConfig.PREVIEW_PRIVATE_CHANNELS, R.string.InuPreviewPrivateChannels, R.string.InuPreviewPrivateChannelsInfo)
+            toggle(
+                InuConfig.DONT_AUTOPLAY_WIDGETS, R.string.InuDontAutoplayWidgets, R.string.InuDontAutoplayWidgetsInfo,
+                onChange = { _, new -> if (new) WidgetMedia.inu_onAutoplayDisabled() },
+            )
         }
         section(R.string.InuMentionsAndSearch) {
             button(
@@ -268,6 +273,7 @@ internal object ChatSchemas {
                 visible = { InuConfig.MENTION_SEPARATOR.value.isNotEmpty() },
             )
             toggle(InuConfig.SEARCH_FROM_GLOBAL, R.string.InuSearchFromGlobal, R.string.InuSearchFromGlobalInfo)
+            toggle(InuConfig.SEARCH_SERVER_FILTERS, R.string.InuSearchServerFilters)
             toggle(InuConfig.SEARCH_JOINED_CHANNELS, R.string.InuSearchJoinedChannels)
             toggle(InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN, R.string.InuSendToDiscussWithoutJoin, R.string.InuSendToDiscussWithoutJoinInfo)
         }
@@ -351,7 +357,6 @@ internal object ChatSchemas {
         }
         section(R.string.InuLinksAndBrowser) {
             toggle(InuConfig.CONFIRM_INTERNAL_LINKS, R.string.InuConfirmInternalLinks, R.string.InuConfirmInternalLinksInfo)
-            toggle(InuConfig.WARN_LINK_MISMATCH, R.string.InuWarnLinkMismatch)
             toggle(InuConfig.SKIP_LINK_CONFIRM, R.string.InuSkipLinkConfirm, R.string.InuSkipLinkConfirmInfo)
         }
         section(R.string.InuCallsSection) {

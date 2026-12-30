@@ -21,6 +21,7 @@ import org.telegram.ui.Components.TextPaintUrlSpan
 import org.telegram.ui.Components.TextPaintWebpageUrlSpan
 import org.telegram.ui.RestrictedLanguagesSelectActivity
 import java.util.WeakHashMap
+import org.telegram.tlgen.*
 
 object InstantViewHelper {
     const val MENU_ITEM_ID = 100
@@ -42,7 +43,7 @@ object InstantViewHelper {
         return false
     }
 
-    private class State(val original: TLRPC.WebPage) {
+    private class State(val original: TLGen_WebPage) {
         val richCache = HashMap<TL_iv.RichText, CharSequence>()
         val stringCache = HashMap<String, String>()
         var applied = false
@@ -55,7 +56,7 @@ object InstantViewHelper {
 
     private val states = java.util.Collections.synchronizedMap(WeakHashMap<ArticleViewer, MutableMap<Long, State>>())
 
-    private fun stateFor(viewer: ArticleViewer, page: TLRPC.WebPage): State {
+    private fun stateFor(viewer: ArticleViewer, page: TLGen_WebPage): State {
         val map = synchronized(states) { states.getOrPut(viewer) { mutableMapOf<Long, State>() } }
         return synchronized(map) { map.getOrPut(page.id) { State(page) } }
     }
@@ -84,7 +85,7 @@ object InstantViewHelper {
     }
 
     @JvmStatic
-    fun onPageOpened(viewer: ArticleViewer?, page: TLRPC.WebPage?) {
+    fun onPageOpened(viewer: ArticleViewer?, page: TLGen_WebPage?) {
         if (viewer == null || page?.cached_page == null) return
         ensureDetected(stateFor(viewer, page))
     }
@@ -281,13 +282,13 @@ object InstantViewHelper {
         val account = viewer.currentAccount
 
         for (chunk in chunks) {
-            val req = TLRPC.TL_messages_translateText()
+            val req = TLMethod_messages_translateText()
             req.flags = req.flags or 2
             req.to_lang = toLang
             for (j in chunk) req.text.add(j.text)
             ConnectionsManager.getInstance(account).sendRequest(req) { res, _ ->
                 AndroidUtilities.runOnUIThread {
-                    if (res is TLRPC.TL_messages_translateResult && res.result.size >= chunk.size) {
+                    if (res is TLGen_messages_TranslatedText && res.result.size >= chunk.size) {
                         anySuccess[0] = true
                         for (i in chunk.indices) {
                             val translated = res.result[i]
@@ -370,7 +371,7 @@ object InstantViewHelper {
             .show()
     }
 
-    private fun collectSample(page: TLRPC.WebPage?): String {
+    private fun collectSample(page: TLGen_WebPage?): String {
         val sb = StringBuilder()
         val blocks = page?.cached_page?.blocks ?: return ""
         val visitor = object : Visitor {
@@ -410,7 +411,7 @@ object InstantViewHelper {
         }
     }
 
-    private fun collectJobs(st: State, page: TLRPC.WebPage?, out: MutableList<Job>) {
+    private fun collectJobs(st: State, page: TLGen_WebPage?, out: MutableList<Job>) {
         val blocks = page?.cached_page?.blocks ?: return
         val seenRoots = HashSet<TL_iv.RichText>()
         val seenStrings = HashSet<String>()
@@ -498,8 +499,8 @@ object InstantViewHelper {
             is TL_iv.pageBlockList -> {
                 for (item in block.items) {
                     when (item) {
-                        is TL_iv.TL_pageListItemText -> if (!visitRich(item.text, visitor)) return false
-                        is TL_iv.TL_pageListItemBlocks -> for (b in item.blocks) if (!walkBlock(b, visitor)) return false
+                        is TLGen_PageListItem_pageListItemText -> if (!visitRich(item.text, visitor)) return false
+                        is TLGen_PageListItem_pageListItemBlocks -> for (b in item.blocks) if (!walkBlock(b, visitor)) return false
                     }
                 }
                 true
@@ -508,8 +509,8 @@ object InstantViewHelper {
             is TL_iv.pageBlockOrderedList -> {
                 for (item in block.items) {
                     when (item) {
-                        is TL_iv.TL_pageListOrderedItemText -> if (!visitRich(item.text, visitor)) return false
-                        is TL_iv.TL_pageListOrderedItemBlocks -> for (b in item.blocks) if (!walkBlock(b, visitor)) return false
+                        is TLGen_PageListOrderedItem_pageListOrderedItemText -> if (!visitRich(item.text, visitor)) return false
+                        is TLGen_PageListOrderedItem_pageListOrderedItemBlocks -> for (b in item.blocks) if (!walkBlock(b, visitor)) return false
                     }
                 }
                 true
@@ -534,7 +535,7 @@ object InstantViewHelper {
         return visitor.rich(rt)
     }
 
-    private fun visitCaption(cap: TL_iv.PageCaption?, visitor: Visitor): Boolean {
+    private fun visitCaption(cap: TLGen_PageCaption?, visitor: Visitor): Boolean {
         if (cap == null) return true
         if (!visitRich(cap.text, visitor)) return false
         return visitRich(cap.credit, visitor)

@@ -1,0 +1,51 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 679fb6ec5d..e0693da926 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -20346,7 +20346,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                         }
+                     }
+                 }
+-                getNotificationsController().removeDeletedMessagesFromNotifications(deletedMessagesFinal, false);
++                getNotificationsController().removeDeletedMessagesFromNotifications(deletedMessagesFinal, false, true);
+             }
+             if (deletedQuickRepliesMessagesFinal != null) {
+                 for (int a = 0, size = deletedQuickRepliesMessagesFinal.size(); a < size; a++) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index 4d0930f47d..f1610bc0b5 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -662,6 +662,10 @@ public class NotificationsController extends BaseController implements Notificat
+     }
+ 
+     public void removeDeletedMessagesFromNotifications(LongSparseArray<ArrayList<Integer>> deletedMessages, boolean isReactions) {
++        removeDeletedMessagesFromNotifications(deletedMessages, isReactions, false);
++    }
++
++    void removeDeletedMessagesFromNotifications(LongSparseArray<ArrayList<Integer>> deletedMessages, boolean isReactions, boolean remoteDeletion) {
+         ArrayList<MessageObject> popupArrayRemove = new ArrayList<>(0);
+         notificationsQueue.postRunnable(() -> {
+             int old_unread_count = total_unread_count;
+@@ -682,6 +686,9 @@ public class NotificationsController extends BaseController implements Notificat
+                         if (isReactions && !messageObject.isReactionPush) {
+                             continue;
+                         }
++                        if (remoteDeletion && !isReactions && desu.inugram.helpers.archive.DeletedMessagesHelper.shouldKeepNotification(currentAccount, messageObject)) {
++                            continue;
++                        }
+                         long dialogId = messageObject.getDialogId();
+                         Integer currentCount = pushDialogs.get(dialogId);
+                         if (currentCount == null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
+index 760096d79a..e8ecad0965 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
+@@ -445,7 +445,7 @@ public class PushListenerController {
+                             }
+                             deletedMessages.put(-channel_id, ids);
+                             desu.inugram.helpers.archive.DeletedMessagesHelper.rescuePushMessages(currentAccount, dialogId, ids);
+-                            NotificationsController.getInstance(currentAccount).removeDeletedMessagesFromNotifications(deletedMessages, false);
++                            NotificationsController.getInstance(currentAccount).removeDeletedMessagesFromNotifications(deletedMessages, false, true);
+ 
+                             MessagesController.getInstance(currentAccount).deleteMessagesByPush(dialogId, ids, channel_id);
+                             if (BuildVars.LOGS_ENABLED) {

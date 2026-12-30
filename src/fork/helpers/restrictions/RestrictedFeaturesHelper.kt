@@ -2,6 +2,7 @@ package desu.inugram.helpers.restrictions
 
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
+import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.chat.ChatResendHelper
 import desu.inugram.helpers.security.SelfDestructHelper
 import org.telegram.messenger.AndroidUtilities
@@ -94,6 +95,37 @@ object RestrictedFeaturesHelper {
         if (!isSourceNoForwards(controller, source)) return null
         val text = (quote.text?.toString()?.takeIf { it.isNotEmpty() } ?: source.messageText?.toString()).orEmpty()
         val title = if (source.dialogId < 0) controller.getChat(-source.dialogId)?.title.orEmpty() else UserObject.getUserName(controller.getUser(source.dialogId))
+        return quotePrefix(title, text, entities)
+    }
+
+    private const val MAX_DELETED_QUOTE = 300
+    private var quotedAlbum = 0L
+
+    // entiny: the server cannot reply to a message it no longer has, so a kept one is quoted as text
+    @JvmStatic
+    fun deletedReplyPrefix(
+        account: Int,
+        replyTo: MessageObject?,
+        quote: ChatActivity.ReplyQuote?,
+        topMessage: MessageObject?,
+        params: HashMap<String, String>?,
+        entities: MutableList<TLRPC.MessageEntity>,
+    ): String? {
+        if (!InuConfig.QUOTE_DELETED_REPLIES.value) return null
+        val source = quote?.message ?: replyTo ?: return null
+        if (source.id == topMessage?.id || !DeletedMessagesHelper.isKept(source)) return null
+        val album = params?.get("groupId")?.toLongOrNull() ?: 0L
+        if (album != 0L && album == quotedAlbum) return ""
+        quotedAlbum = album
+        var text = (quote?.text?.toString()?.takeIf { it.isNotEmpty() } ?: source.messageText?.toString()).orEmpty()
+        if (text.length > MAX_DELETED_QUOTE) text = text.take(MAX_DELETED_QUOTE) + "…"
+        val controller = MessagesController.getInstance(account)
+        val sender = source.fromChatId
+        val title = if (sender < 0) controller.getChat(-sender)?.title.orEmpty() else UserObject.getUserName(controller.getUser(sender))
+        return quotePrefix(title, text, entities)
+    }
+
+    private fun quotePrefix(title: String, text: String, entities: MutableList<TLRPC.MessageEntity>): String {
         if (text.isEmpty() && title.isEmpty()) return ""
         val header = if (title.isEmpty()) "" else title + "\n"
         val body = if (text.isEmpty()) "" else text + "\n"
@@ -113,6 +145,13 @@ object RestrictedFeaturesHelper {
         while (it.hasNext()) {
             val msg = it.next()
             if (msg.id <= 0) continue
+            if (InuConfig.QUOTE_DELETED_REPLIES.value && DeletedMessagesHelper.isKept(msg)) {
+                if (restricted == null) restricted = ArrayList()
+                restricted.add(msg)
+                it.remove()
+                continue
+            }
+            if (!InuConfig.ALLOW_FORWARD_RESTRICTED.value) continue
             // entiny: cloud view-once media joins the force-forward re-upload path when the one-time gate is bypassed
             val onceView = (msg.messageOwner?.media?.ttl_seconds ?: 0) != 0 &&
                 SelfDestructHelper.shouldPreserveMedia(msg.dialogId) &&

@@ -1,0 +1,21 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index f82b7dc4fc..43dcc72e05 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -4675,6 +4675,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             } else if (position == addMemberRow) {
+                 openAddMember();
+             } else if (position == usernameRow) {
++                if (topicId == 0 && userId == 0 && ProfileHelper.copyChatHandle(this, getMessagesController().getChat(chatId))) return;
+                 processOnClickOrPress(position, view, x, y);
+             } else if (position == linkedCommunityRow) {
+                 if (currentChat != null) {
+@@ -15309,7 +15310,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         setLoadingSpan(null);
+                         String urlFinal = getMessagesController().linkPrefix + "/" + usernameRaw;
+                         if (!getMessagesController().isChatNoForwards(currentChat)) {
+-                            AndroidUtilities.addToClipboard(urlFinal);
++                            AndroidUtilities.addToClipboard(desu.inugram.InuConfig.COPY_USERNAME_AS_HANDLE.getValue() ? "@" + usernameRaw : urlFinal);
+                             undoView.showWithAction(0, UndoView.ACTION_USERNAME_COPIED, null);
+                         }
+                     }

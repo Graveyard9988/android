@@ -1,0 +1,33 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 03d83a0ecf..87a19d6f25 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2298,7 +2298,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 return 0;
+             }
+             final boolean inu_copy = messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList;
+-            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue()) {
++            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue()) {
+                 messages = new ArrayList<>(messages);
+                 ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
+                 if (inu_restricted != null) {
+@@ -4618,7 +4618,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         }
+ 
+         ArrayList<TLRPC.MessageEntity> inu_replyEntities = entities != null ? entities : new ArrayList<>();
+-        String inu_replyPrefix = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.restrictedReplyPrefix(currentAccount, replyQuote, peer, inu_replyEntities);
++        String inu_replyPrefix = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.deletedReplyPrefix(currentAccount, replyToMsg, replyQuote, replyToTopMsg, params, inu_replyEntities);
++        final boolean inu_deletedQuote = inu_replyPrefix != null;
++        if (!inu_deletedQuote) inu_replyPrefix = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.restrictedReplyPrefix(currentAccount, replyQuote, peer, inu_replyEntities);
+         if (inu_replyPrefix != null) {
+             entities = inu_replyEntities;
+             if (message != null) {
+@@ -4626,7 +4628,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             } else if (caption != null) {
+                 caption = inu_replyPrefix + caption;
+             }
+-            replyToMsg = null;
++            replyToMsg = inu_deletedQuote ? replyToTopMsg : null;
+             replyQuote = null;
+         }
+ 

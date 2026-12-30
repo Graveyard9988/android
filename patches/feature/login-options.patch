@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index 7f38e11284..29e5121db7 100644
+index c3512b184f..aa12df76d1 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -20,6 +20,7 @@
@@ -21,19 +21,19 @@ index 7f38e11284..29e5121db7 100644
              <intent-filter android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:priority="1">
                  <action android:name="android.intent.action.VIEW"/>
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index b67644fa7c..cedc0ebc7f 100644
+index 5d3ee55500..eff565bc83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -16694,6 +16694,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16819,6 +16819,7 @@ public class MessagesController extends BaseController implements NotificationCe
              if (BuildVars.LOGS_ENABLED && baseUpdate != null) {
-                 FileLog.d("process update " + baseUpdate.getClass().getSimpleName());
+                 FileLog.d("process update " + baseUpdate.getName());
              }
 +            desu.inugram.InuHooks.onUpdate(baseUpdate, currentAccount);
-             if (baseUpdate instanceof TL_update.TL_updateNewMessage || baseUpdate instanceof TL_update.TL_updateNewChannelMessage || baseUpdate instanceof TL_update.TL_updateNewScheduledMessage) {
+             if (baseUpdate instanceof TLGen_Update_updateNewMessage || baseUpdate instanceof TLGen_Update_updateNewChannelMessage || baseUpdate instanceof TLGen_Update_updateNewScheduledMessage) {
                  TLRPC.Message message;
-                 if (baseUpdate instanceof TL_update.TL_updateNewMessage) {
+                 if (baseUpdate instanceof TLGen_Update_updateNewMessage) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
-index 43eafc5e79..b6d8667bef 100644
+index aa31e69373..c24b08ed0a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PasskeysController.java
 @@ -21,6 +21,7 @@ import androidx.credentials.exceptions.GetCredentialException;
@@ -44,7 +44,7 @@ index 43eafc5e79..b6d8667bef 100644
  import org.json.JSONObject;
  import org.telegram.tgnet.ConnectionsManager;
  import org.telegram.tgnet.TLObject;
-@@ -56,10 +57,16 @@ public class PasskeysController {
+@@ -55,10 +56,16 @@ public class PasskeysController {
                  }
  
                  final String requestJson;
@@ -61,7 +61,7 @@ index 43eafc5e79..b6d8667bef 100644
                  } catch (Exception e) {
                      FileLog.e(e);
                      done.run(null, e.getMessage());
-@@ -67,7 +74,7 @@ public class PasskeysController {
+@@ -66,7 +73,7 @@ public class PasskeysController {
                  }
  
                  final CreatePublicKeyCredentialRequest credentialRequest =
@@ -70,16 +70,16 @@ index 43eafc5e79..b6d8667bef 100644
  
                  try {
                      credentialManager.createCredential(context, credentialRequest, ktxCallback((res2, err2) -> {
-@@ -102,7 +109,7 @@ public class PasskeysController {
+@@ -101,7 +108,7 @@ public class PasskeysController {
                              final JSONObject response = json.getJSONObject("response");
-                             final TL_account.inputPasskeyResponseRegister passkeyResponse = new TL_account.inputPasskeyResponseRegister();
-                             passkeyResponse.client_data = new TLRPC.TL_dataJSON();
+                             final TLGen_InputPasskeyResponse_inputPasskeyResponseRegister passkeyResponse = new TLGen_InputPasskeyResponse_inputPasskeyResponseRegister();
+                             passkeyResponse.client_data = new TLGen_DataJSON();
 -                            passkeyResponse.client_data.data = new String(Base64.decode(response.getString("clientDataJSON"), Base64.URL_SAFE));
 +                            passkeyResponse.client_data.data = clientDataJSON;
                              passkeyResponse.attestation_object = Base64.decode(response.getString("attestationObject"), Base64.URL_SAFE);
  
                              FileLog.d("AAGUID: " + bytesToHex(Arrays.copyOfRange(passkeyResponse.attestation_object, 67, 67 + 16)));
-@@ -164,20 +171,27 @@ public class PasskeysController {
+@@ -163,20 +170,27 @@ public class PasskeysController {
              }
  
              final String requestJson;
@@ -108,10 +108,10 @@ index 43eafc5e79..b6d8667bef 100644
                      .build();
  
              try {
-@@ -203,7 +217,7 @@ public class PasskeysController {
+@@ -202,7 +216,7 @@ public class PasskeysController {
                              final JSONObject response = json.getJSONObject("response");
-                             final TL_account.inputPasskeyResponseLogin passkeyResponse = new TL_account.inputPasskeyResponseLogin();
-                             passkeyResponse.client_data = new TLRPC.TL_dataJSON();
+                             final TLGen_InputPasskeyResponse_inputPasskeyResponseLogin passkeyResponse = new TLGen_InputPasskeyResponse_inputPasskeyResponseLogin();
+                             passkeyResponse.client_data = new TLGen_DataJSON();
 -                            passkeyResponse.client_data.data = new String(Base64.decode(response.getString("clientDataJSON"), Base64.URL_SAFE));
 +                            passkeyResponse.client_data.data = clientDataJSON;
  

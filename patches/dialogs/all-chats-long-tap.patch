@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index a7f7d704b3..d64b7f73db 100644
+index 82ca690825..b1371d7591 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -541,6 +541,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -539,6 +539,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private int undoViewIndex;
      private UndoView[] undoView = new UndoView[2];
      public FilterTabsView filterTabsView;
@@ -10,7 +10,7 @@ index a7f7d704b3..d64b7f73db 100644
      private boolean askingForPermissions;
      private int searchViewPagerIndex;
      @Nullable
-@@ -3164,6 +3165,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3162,6 +3163,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      @Override
      public ActionBar createActionBar(Context context) {
          ActionBar actionBar = new ActionBar(context, resourceProvider) {
@@ -36,7 +36,7 @@ index a7f7d704b3..d64b7f73db 100644
  
              @Override
              public void setTranslationY(float translationY) {
-@@ -7078,6 +7098,24 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7075,6 +7095,24 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          switchToCurrentSelectedMode(false);
      }
  
@@ -61,7 +61,7 @@ index a7f7d704b3..d64b7f73db 100644
      public MessagesController.DialogFilter inu_getCurrentFilter() {
          if (viewPages == null || viewPages.length == 0 || viewPages[0] == null) {
              return null;
-@@ -7093,13 +7131,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7090,13 +7128,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (filter == null) {
              return;
          }
@@ -80,7 +80,7 @@ index a7f7d704b3..d64b7f73db 100644
      }
  
      private void inu_applyDialogsTitle() {
-@@ -7198,10 +7240,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7195,10 +7237,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      selectWithStableId = true;
                  }
                  filterTabsView.removeTabs();
@@ -96,7 +96,7 @@ index a7f7d704b3..d64b7f73db 100644
                          filterTabsView.inu_addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked, "\uD83D\uDCAC");
                      } else {
                          final MessagesController.DialogFilter filter = filters.get(a);
-@@ -7225,11 +7271,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7222,11 +7268,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          viewPages[0].selectedType = id;
                      }
                  }
@@ -111,7 +111,7 @@ index a7f7d704b3..d64b7f73db 100644
                      if (snapped != viewPages[a].selectedType) {
                          viewPages[a].selectedType = snapped;
                          if (a == 0) updateCurrentTab = true;
-@@ -7248,6 +7296,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7245,6 +7293,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
          } else {

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index e34b998ab5..b0505732fd 100644
+index a5ed697ea8..606f5fdaee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -12193,9 +12193,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -12275,9 +12275,6 @@ public class ChatActivity extends BaseFragment implements
              protected void selectAnotherChat(boolean forward) {
                  dismiss(false);
                  if (messagePreviewParams != null) {
@@ -12,7 +12,7 @@ index e34b998ab5..b0505732fd 100644
                      int hasPoll = 0;
                      boolean hasInvoice = false;
                      if (messagePreviewParams.forwardMessages != null) {
-@@ -37381,9 +37378,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -37784,9 +37781,16 @@ public class ChatActivity extends BaseFragment implements
                  if (presentFragment(chatActivity, true)) {
                      if (fragment.isQuote && replyingMessageObject != null) {
                          if (chatActivityEnterView != null && chatActivity.chatActivityEnterView != null) {
