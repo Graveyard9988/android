@@ -8,7 +8,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.Utilities
 
 object ReleaseNotes {
-    private const val SITE_API = "https://entiny.tech/api/entinygram/changelog"
+    private const val SITE_API = "https://entinygram.exp.dog/api/entinygram/changelog"
     private const val LIMIT = 15
     private const val TIMEOUT_MS = 6000
     private const val UPDATE_TIMEOUT_MS = 3500
