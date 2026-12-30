@@ -324,6 +324,7 @@ object InuHooks {
         ) return@NotificationCenterDelegate
         GhostHelper.syncPresence(acc)
         JoinedChannelRepair.onConnected(acc)
+        desu.inugram.helpers.media.UltraLite.onConnected(acc)
     }
 
     @JvmStatic

@@ -5,6 +5,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import desu.inugram.InuConfig
+import desu.inugram.InuHooks
+import desu.inugram.helpers.archive.ArchiveScope
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DownloadController
 import org.telegram.messenger.ImageLoader
@@ -49,8 +52,11 @@ object UltraLite {
     private val retry = BooleanArray(UserConfig.MAX_ACCOUNT_COUNT)
     private val draining = BooleanArray(UserConfig.MAX_ACCOUNT_COUNT)
 
+    private fun shouldHold(account: Int, channel: Long) =
+        mute(account, -channel) && !ArchiveScope.needsChannelUpdates(account, channel)
+
     @JvmStatic fun hold(account: Int, channel: Long): Boolean {
-        if (channel <= 0L || !enabled() || !UserConfig.isValidAccount(account) || !mute(account, -channel)) return false
+        if (channel <= 0L || !enabled() || !UserConfig.isValidAccount(account) || !shouldHold(account, channel)) return false
         val waiting = ids(account, "waiting")
         val id = channel.toString()
         if (id !in waiting) prefs(account).edit().putStringSet(key(account, "waiting"), waiting + id).apply()
@@ -72,15 +78,18 @@ object UltraLite {
                 retry[account] = true
                 return@postRunnable
             }
+            val generation = InuHooks.slotGeneration(account)
             val user = UserConfig.getInstance(account).clientUserId
             val channels = ids(account, "waiting").mapNotNull { it.toLongOrNull() }.iterator()
             val controller = MessagesController.getInstance(account)
             draining[account] = true
             fun next() {
-                if (UserConfig.getInstance(account).clientUserId == user) {
+                if (InuHooks.isCurrentSlot(account, generation) && UserConfig.getInstance(account).clientUserId == user &&
+                    ConnectionsManager.getInstance(account).connectionState == ConnectionsManager.ConnectionStateConnected
+                ) {
                     while (channels.hasNext()) {
                         val channel = channels.next()
-                        if (!pending(account, channel) || mute(account, -channel)) continue
+                        if (!pending(account, channel) || shouldHold(account, channel)) continue
                         controller.inu_resumeLiteChannel(channel, Runnable { next() })
                         return
                     }
@@ -95,10 +104,12 @@ object UltraLite {
         }
     }
 
+    internal fun onConnected(account: Int) {
+        if (UserConfig.isValidAccount(account) && ids(account, "waiting").isNotEmpty()) resume(account)
+    }
+
     @JvmStatic fun restore() {
-        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            if (UserConfig.isValidAccount(account) && ids(account, "waiting").isNotEmpty()) resume(account)
-        }
+        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) onConnected(account)
     }
 
     @JvmStatic fun changed() {
