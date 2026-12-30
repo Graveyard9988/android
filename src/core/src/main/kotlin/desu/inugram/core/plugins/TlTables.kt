@@ -17,6 +17,8 @@ object TlTables {
         val updateNames: Set<String>,
         val gatesById: Map<Int, Map<String, Gate>>,
         val int53ById: Map<Int, Set<String>>,
+        /** simple names in `org.telegram.tlgen`, which cannot be enumerated at runtime */
+        val generatedById: Map<Int, String>,
     )
 
     val table: Table by lazy { parse() }
@@ -60,6 +62,7 @@ object TlTables {
         val updateNames = HashSet<String>()
         val gatesById = HashMap<Int, Map<String, Gate>>()
         val int53ById = HashMap<Int, Set<String>>()
+        val generatedById = HashMap<Int, String>()
         for (line in text.lineSequence()) {
             if (line.isEmpty() || line.startsWith('#')) continue
             val parts = line.split(' ')
@@ -90,6 +93,7 @@ object TlTables {
                                     Gate(if (second) 1 else 0, (if (second) bit.substring(1) else bit).toInt())
                             }
                             'i' -> int53.add(value)
+                            'g' -> generatedById[id] = value
                             else -> throw IllegalStateException("$RESOURCE: unknown token '$token' on constructor ${parts[0]}")
                         }
                     }
@@ -99,6 +103,6 @@ object TlTables {
                 }
             }
         }
-        return Table(flagWords, namespaces, nameOverrides, idsByName, namesById, methodNames, updateNames, gatesById, int53ById)
+        return Table(flagWords, namespaces, nameOverrides, idsByName, namesById, methodNames, updateNames, gatesById, int53ById, generatedById)
     }
 }

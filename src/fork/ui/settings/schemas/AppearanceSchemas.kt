@@ -13,7 +13,6 @@ import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.ui.Components.UItem
 
@@ -25,14 +24,6 @@ internal object AppearanceSchemas {
 
     val PROFILE = schema("profile", R.string.InuProfilePage, R.drawable.entiny_profile_accounts, R.string.InuRootInterface) {
         section(R.string.InuCategoryAppearance) {
-            custom(
-                "profile-new-design", R.string.InuNewProfileDesign,
-                build = { _, id -> UItem.asCheck(id, LocaleController.getString(R.string.InuNewProfileDesign)).setChecked(SharedConfig.profileNewDesign) },
-                click = { page, _ ->
-                    SharedConfig.toggleProfileNewDesign()
-                    page.refresh()
-                },
-            )
             toggle(InuConfig.LOCAL_PROFILE_PHOTOS, R.string.InuLocalProfilePhotos, R.string.InuLocalProfilePhotosInfo) { page, _ -> page.rebuildAll() }
             toggle(InuConfig.PROFILE_PHOTO_GRADIENT_FADE, R.string.InuProfilePhotoGradientFade)
             toggle(InuConfig.REDUCE_PROFILE_MOTION, R.string.InuReduceProfileMotion)

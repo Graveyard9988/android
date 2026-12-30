@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 23c85311d7..7183c7b933 100644
+index 0a5ed06d09..2b19c075b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7652,7 +7652,12 @@ public class AlertsCreator {
+@@ -7654,7 +7654,12 @@ public class AlertsCreator {
  
          final LinearLayout linearLayout = new LinearLayout(parentActivity);
          linearLayout.setOrientation(LinearLayout.VERTICAL);
@@ -12,11 +12,11 @@ index 23c85311d7..7183c7b933 100644
 +        }
 +        desu.inugram.helpers.dialogs.AccountOrderHelper.sort(inu_accountNumbers);
 +        for (int a : inu_accountNumbers) {
-             TLRPC.User u = UserConfig.getInstance(a).getCurrentUser();
+             TLGen_User u = UserConfig.getInstance(a).getCurrentUser();
              if (u != null) {
                  AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 9b21a95033..369a020e7c 100644
+index ea02e0adfb..c621608462 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -717,16 +717,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -38,10 +38,10 @@ index 9b21a95033..369a020e7c 100644
          ItemOptions o = ItemOptions.makeOptions(this, button);
          if (UserConfig.getActivatedAccountsCount() < UserConfig.MAX_ACCOUNT_COUNT) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 30e23a2194..0038261a29 100644
+index ee5515937f..3b76dbb806 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -279,6 +279,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -285,6 +285,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                      }
                  } else if (id == 2) {
                      presentSettingFragment(new LogoutActivity());
@@ -50,7 +50,7 @@ index 30e23a2194..0038261a29 100644
                  }
              }
          });
-@@ -311,6 +313,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -317,6 +319,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          otherItem = menu.addItem(1, R.drawable.ic_ab_other);
          otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
@@ -60,7 +60,7 @@ index 30e23a2194..0038261a29 100644
          otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
  
          search = new ProfileActivity.SearchAdapter(this, context) {
-@@ -733,16 +738,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -750,16 +755,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  accountNumbers.add(a);
              }
          }

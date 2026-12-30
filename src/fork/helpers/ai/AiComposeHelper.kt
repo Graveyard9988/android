@@ -14,8 +14,6 @@ import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_aicompose
-import org.telegram.tgnet.tl.TL_iv
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AiAlways
 import org.telegram.ui.Components.Bulletin
@@ -26,6 +24,7 @@ import java.net.URL
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
+import org.telegram.tlgen.*
 
 object AiComposeHelper {
 
@@ -228,17 +227,17 @@ object AiComposeHelper {
     private val composeRequests = ConcurrentHashMap<Long, Http.Cancellation>()
 
     // entiny: the request carries media as bare ids, the answer needs the originals
-    private val richSources = Collections.synchronizedMap(WeakHashMap<TLObject, TL_iv.RichMessage>())
+    private val richSources = Collections.synchronizedMap(WeakHashMap<TLObject, TLGen_RichMessage>())
 
     @JvmStatic
-    fun rememberRichSource(request: TLObject, source: TL_iv.RichMessage?) {
+    fun rememberRichSource(request: TLObject, source: TLGen_RichMessage?) {
         if (source != null) richSources[request] = source
     }
 
     /** answers the stock AI editor request with the user's own endpoint, false lets Telegram handle it */
     @JvmStatic
     fun maybeCompose(account: Int, token: Int, tlRequest: TLObject, onComplete: RequestDelegate?, onCompleteTimestamp: RequestDelegateTimestamp?): Boolean {
-        if (tlRequest !is TLRPC.TL_messages_composeMessageWithAI && tlRequest !is TLRPC.TL_messages_composeRichMessageWithAI) return false
+        if (tlRequest !is TLMethod_messages_composeMessageWithAI && tlRequest !is TLMethod_messages_composeRichMessageWithAI) return false
         val endpoint = activeEndpoint() ?: return false
         val entry = Http.Cancellation()
         val key = (account.toLong() shl 32) or (token.toLong() and 0xffffffffL)
@@ -284,13 +283,13 @@ object AiComposeHelper {
         AndroidUtilities.runOnUIThread {
             if (entry.cancelled || composeRequests[key] !== entry) return@runOnUIThread
             val styleMissing = { fail(LocaleController.getString(R.string.AIEditorStyleNotFound)) }
-            if (tlRequest is TLRPC.TL_messages_composeMessageWithAI) {
+            if (tlRequest is TLMethod_messages_composeMessageWithAI) {
                 val prompt = composePrompt(account, tlRequest.tone, tlRequest.translate_to_lang, tlRequest.proofread, tlRequest.emojify)
                 if (prompt.isBlank()) return@runOnUIThread styleMissing()
                 send(prompt, tlRequest.text?.text.orEmpty()) { result ->
-                    TLRPC.TL_composedMessageWithAI().apply { result_text = TLRPC.TL_textWithEntities().apply { text = result } }
+                    TLGen_messages_ComposedMessageWithAI().apply { result_text = TLRPC.TL_textWithEntities().apply { text = result } }
                 }
-            } else if (tlRequest is TLRPC.TL_messages_composeRichMessageWithAI) {
+            } else if (tlRequest is TLMethod_messages_composeRichMessageWithAI) {
                 composeRich(account, tlRequest, ::send, styleMissing, ::fail)
             }
         }
@@ -299,17 +298,17 @@ object AiComposeHelper {
 
     private fun composeRich(
         account: Int,
-        req: TLRPC.TL_messages_composeRichMessageWithAI,
+        req: TLMethod_messages_composeRichMessageWithAI,
         send: (String, String, (String) -> TLObject?) -> Unit,
         styleMissing: () -> Unit,
         fail: (String) -> Unit,
     ) {
-        fun respond(message: TL_iv.RichMessage) = TLRPC.TL_composedRichMessageWithAI().apply { result = message }
+        fun respond(message: TLGen_RichMessage) = TLGen_messages_ComposedRichMessageWithAI().apply { result = message }
 
         // entiny: no text means "write it from this prompt"
         if (req.text == null) {
             val prompt = req.tone?.let { tonePrompt(account, it) }.orEmpty()
-            val custom = (req.tone as? TL_aicompose.inputAiComposeToneSingleUse)?.custom_prompt.orEmpty()
+            val custom = (req.tone as? TLGen_InputAiComposeTone_inputAiComposeToneSingleUse)?.custom_prompt.orEmpty()
             if (custom.isBlank() && prompt.isBlank()) return styleMissing()
             send(WRITE_PROMPT, custom.ifBlank { prompt }) { respond(RichMessageConvert.fromCharSequence(it.trim())) }
             return
@@ -334,13 +333,13 @@ object AiComposeHelper {
 
     private fun composePrompt(
         account: Int,
-        inputTone: TL_aicompose.InputAiComposeTone?,
+        inputTone: TLGen_InputAiComposeTone?,
         translateTo: String?,
         proofread: Boolean,
         emojify: Boolean,
     ): String {
         val tone = inputTone?.let { tonePrompt(account, it) }.orEmpty()
-        if (inputTone is TL_aicompose.inputAiComposeToneID && tone.isEmpty()) return ""
+        if (inputTone is TLGen_InputAiComposeTone_inputAiComposeToneID && tone.isEmpty()) return ""
         val base = when {
             !translateTo.isNullOrEmpty() -> {
                 val translate = TRANSLATE_PROMPT.format(translateLangName(translateTo))
@@ -359,18 +358,18 @@ object AiComposeHelper {
     private fun translateLangName(code: String): String =
         org.telegram.ui.Components.TranslateAlert2.languageName(code) ?: code
 
-    private fun tonePrompt(account: Int, tone: TL_aicompose.InputAiComposeTone): String {
-        if (tone is TL_aicompose.inputAiComposeToneSingleUse) return tone.custom_prompt.orEmpty().trim()
-        if (tone is TL_aicompose.inputAiComposeToneDefault) {
+    private fun tonePrompt(account: Int, tone: TLGen_InputAiComposeTone): String {
+        if (tone is TLGen_InputAiComposeTone_inputAiComposeToneSingleUse) return tone.custom_prompt.orEmpty().trim()
+        if (tone is TLGen_InputAiComposeTone_inputAiComposeToneDefault) {
             return tone.tone?.takeIf { it.isNotBlank() }?.let { STYLE_PROMPT.format(it) }.orEmpty()
         }
         val controller = MessagesController.getInstance(account).tonesController
         if (controller.tones.isEmpty()) controller.load()
-        val resolved = AiAlways.findTone(account, tone) as? TL_aicompose.TL_aiComposeTone
+        val resolved = AiAlways.findTone(account, tone) as? TLGen_AiComposeTone_aiComposeTone
         resolved?.prompt?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
         val label = resolved?.title?.takeIf { it.isNotBlank() }
             ?: resolved?.slug?.takeIf { it.isNotBlank() }
-            ?: (tone as? TL_aicompose.inputAiComposeToneSlug)?.slug
+            ?: (tone as? TLGen_InputAiComposeTone_inputAiComposeToneSlug)?.slug
         return if (label.isNullOrBlank()) "" else STYLE_PROMPT.format(label)
     }
 }

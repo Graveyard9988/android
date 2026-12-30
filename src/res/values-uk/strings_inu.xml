@@ -673,6 +673,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Повідомляти UTC замість справжнього часового поясу.</string>
     <string name="InuDeviceSpoofInfo">Налаштування відображення цього застосунку в Налаштування → Пристрої.</string>
     <string name="InuDeviceSpoofInvalid">Некоректне значення. Допускається звичайний текст без переносів рядків (до %1$d символів).</string>
+    <string name="InuDeviceSpoofLoginHint">Виберіть дані пристрою до входу. Застосуйте зміни й перезапустіть застосунок до запиту коду або іншого способу входу. Поточні сеанси збережуть свої дані.</string>
     <string name="InuDeviceSpoofModel">Модель пристрою</string>
     <string name="InuDeviceSpoofNotSet">Не змінено</string>
     <string name="InuDeviceSpoofPreset">Пристрій</string>
@@ -680,11 +681,12 @@
     <string name="InuDeviceSpoofPresetRandom">Випадковий при кожному запуску</string>
     <string name="InuDeviceSpoofPresetReal">Справжній пристрій</string>
     <string name="InuDeviceSpoofPreview">Як це виглядатиме</string>
+    <string name="InuDeviceSpoofSession">Дані сеансу</string>
     <string name="InuDeviceSpoofSystem">Версія системи</string>
     <string name="InuDeviceSpoofVerify">Перевірити, що бачить Telegram</string>
     <string name="InuDeviceSpoofVerifyFailed">Не вдалося завантажити сеанси.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Збігається із заданими налаштуваннями.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Поки не збігається. Потрібен перезапуск застосунку; сервер може зберігати назву з початку цього сеансу.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Модель пристрою та версія системи збігаються зі збереженими даними сеансу.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Модель пристрою або версія системи відрізняється від збережених даних сеансу.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram бачить для цього сеансу:\nПристрій: %1$s\nСистема: %2$s\nЗастосунок: %3$s %4$s\n\nОчікується:\nПристрій: %5$s\nСистема: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Змінюються лише дані пристрою, які повідомляє застосунок. IP, активність, підпис і атестація лишаються справжніми — Telegram усе одно побачить неофіційний клієнт. Може порушувати ToS. Потрібен перезапуск.</string>
     <string name="InuDialogAvatarOpensProfile">Тап по аватарці відкриває профіль</string>
@@ -1213,7 +1215,6 @@
     <string name="InuMessageMenuTriggerBoth">Тап або утримання</string>
     <string name="InuMessageMenuSwipe">Вибір свайпом</string>
     <string name="InuMessageMenuSwipeInfo">Жест до потрібного пункту й відпускання виконують дію</string>
-    <string name="InuNewProfileDesign">Новий дизайн профілю</string>
     <string name="InuProfileDates">Дати групи та каналу</string>
     <string name="InuProfileUpgraded">Перетворення на супергрупу: %s</string>
     <string name="InuProfileEarliest">Найстаріше видиме повідомлення: %s</string>
@@ -2378,6 +2379,7 @@
     <string name="InuSearchFilterVideos">Відео</string>
     <string name="InuSearchFilterVoice">Голосові</string>
     <string name="InuSearchFromGlobal">Глобальний пошук від користувача</string>
+    <string name="InuSearchServerFilters">Поєднувати фільтри за відправником, медіа й датою на сервері під час пошуку в чаті</string>
     <string name="InuSearchJoinedChannels">Показувати підписки в пошуку каналів</string>
     <string name="InuSearchFromGlobalInfo">Включати знайдених глобально користувачів при фільтрації за відправником</string>
     <string name="InuSearchOpenLink">Відкрити %1$s</string>

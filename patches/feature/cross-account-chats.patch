@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 4ed7558b63..8ce0f15eaf 100644
+index 5d42b6d42e..e772b3e036 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2084,6 +2084,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2097,6 +2097,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          boolean check = params.checkPresentFromDelegate;
          boolean preview = params.preview;
          ActionBarPopupWindow.ActionBarPopupWindowLayout menu = params.menuView;
@@ -11,7 +11,7 @@ index 4ed7558b63..8ce0f15eaf 100644
          if (fragment == null || checkTransitionAnimation() || animationInProgress || startedTracking || delegate != null && check && !delegate.needPresentFragment(this, params) || !fragment.onFragmentCreate()) {
              return false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
-index 6d996d1fb1..3fa11361f8 100644
+index eff657073a..964ac4e232 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java
 @@ -111,7 +111,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
@@ -42,7 +42,7 @@ index 6d996d1fb1..3fa11361f8 100644
 +            isForumCell = dialog.isForum();
 +        }
 +
-         public ItemInternal(int viewTypeMeUrl, TLRPC.RecentMeUrl recentMeUrl) {
+         public ItemInternal(int viewTypeMeUrl, TLGen_RecentMeUrl recentMeUrl) {
              super(viewTypeMeUrl, true);
              this.recentMeUrl = recentMeUrl;
 @@ -426,6 +441,9 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
@@ -93,7 +93,7 @@ index 6d996d1fb1..3fa11361f8 100644
 +                break;
 +            }
              case VIEW_TYPE_DIALOG: {
-                 TLRPC.Dialog dialog = (TLRPC.Dialog) getItem(i);
+                 TLGen_Dialog dialog = (TLGen_Dialog) getItem(i);
                  Object nextObject = getItem(i + 1);
 @@ -1561,7 +1596,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                  int cellHeight = AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70);
@@ -159,10 +159,10 @@ index 6d996d1fb1..3fa11361f8 100644
                  return AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 86 : 91) + 1;
              } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-index ea99da46ac..371ba83bbe 100644
+index 8bba35e4de..aa3e3eee50 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -913,6 +913,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -914,6 +914,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              filteredRecentSearchObjects.clear();
              recentSearchObjects.clear();
              recentSearchObjectsById.clear();
@@ -170,7 +170,7 @@ index ea99da46ac..371ba83bbe 100644
              queryFilter = new StringBuilder("1");
          }
          final StringBuilder finalQueryFilter = queryFilter;
-@@ -956,6 +957,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -957,6 +958,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
      }
  
      private void setRecentSearch(ArrayList<RecentSearchObject> arrayList, LongSparseArray<RecentSearchObject> hashMap) {
@@ -178,7 +178,7 @@ index ea99da46ac..371ba83bbe 100644
          recentSearchObjects = arrayList;
          recentSearchObjectsById = hashMap;
          for (int a = 0; a < recentSearchObjects.size(); a++) {
-@@ -1072,6 +1074,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1073,6 +1075,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  }
              }
              MessagesController.getInstance(currentAccount).putUsers(encUsers, true);
@@ -188,9 +188,9 @@ index ea99da46ac..371ba83bbe 100644
              searchResult = result;
              searchResultNames = names;
           //   searchContacts = contacts;
-@@ -1765,6 +1770,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1766,6 +1771,11 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  String un = null;
-                 ArrayList<TLRPC.TL_username> usernames = null;
+                 ArrayList<TLGen_Username> usernames = null;
                  Object obj = getItem(position);
 +                desu.inugram.helpers.dialogs.LinkedChatsHelper.LinkedDialog inu_linked = obj instanceof desu.inugram.helpers.dialogs.LinkedChatsHelper.LinkedDialog ? (desu.inugram.helpers.dialogs.LinkedChatsHelper.LinkedDialog) obj : null;
 +                cell.inu_setLinkedAccount(inu_linked != null ? inu_linked.account : -1);
@@ -198,9 +198,9 @@ index ea99da46ac..371ba83bbe 100644
 +                    obj = desu.inugram.helpers.dialogs.LinkedChatsHelper.getPeer(inu_linked);
 +                }
  
-                 if (obj instanceof TLRPC.TL_sponsoredPeer) {
-                     final TLRPC.TL_sponsoredPeer sponsoredPeer = (TLRPC.TL_sponsoredPeer) obj;
-@@ -1924,7 +1934,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+                 if (obj instanceof TLGen_SponsoredPeer) {
+                     final TLGen_SponsoredPeer sponsoredPeer = (TLGen_SponsoredPeer) obj;
+@@ -1925,7 +1935,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                  }
                  cell.setChecked(false, false);
                  boolean savedMessages = false;
@@ -210,10 +210,10 @@ index ea99da46ac..371ba83bbe 100644
                      username = null;
                      savedMessages = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 31fe032798..02ae339f6f 100644
+index 02ae236cdd..295a874a81 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -243,6 +243,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -245,6 +245,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              return super.onAvatarClick(view, dialogId);
          }
  
@@ -225,7 +225,7 @@ index 31fe032798..02ae339f6f 100644
          @Override
          public void openStory(long dialogId, Runnable onDone) {
              if (delegate == null) {
-@@ -455,6 +460,42 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -457,6 +462,42 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      private int paintIndex;
  
      private int currentAccount;
@@ -268,7 +268,7 @@ index 31fe032798..02ae339f6f 100644
      private CustomDialog customDialog;
      private long currentDialogId;
      private String customMessage;
-@@ -991,6 +1032,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -995,6 +1036,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onDetachedFromWindow();
          }
@@ -278,7 +278,7 @@ index 31fe032798..02ae339f6f 100644
          if (translationDrawable != null) {
              translationDrawable.stop();
              translationDrawable.setProgress(0.0f);
-@@ -1022,6 +1066,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -1026,6 +1070,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
          for (int i = 0; i < thumbImage.length; ++i) {
              thumbImage[i].onAttachedToWindow();
          }
@@ -288,7 +288,7 @@ index 31fe032798..02ae339f6f 100644
          resetPinnedArchiveState();
          animatedEmojiStack = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStack, messageLayout);
          animatedEmojiStack2 = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStack2, messageNameLayout);
-@@ -1491,7 +1538,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -1495,7 +1542,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  }
              }
  
@@ -297,7 +297,7 @@ index 31fe032798..02ae339f6f 100644
  
              if (customDialog.unread_count != 0) {
                  drawCount = true;
-@@ -3290,6 +3337,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3300,6 +3347,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      }
  
      public void setChecked(boolean checked, boolean animated) {
@@ -307,7 +307,7 @@ index 31fe032798..02ae339f6f 100644
          if (checkBox == null && !checked) {
              return;
          }
-@@ -3365,6 +3415,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3375,6 +3425,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              } else {
                  avatarImage.setImage(null, "50_50", avatarDrawable, null, 0);
              }
@@ -317,7 +317,7 @@ index 31fe032798..02ae339f6f 100644
  
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageBitmap((BitmapDrawable) null);
-@@ -3455,6 +3508,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3465,6 +3518,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              if (dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO) {
                  drawPin = false;
              }
@@ -327,7 +327,7 @@ index 31fe032798..02ae339f6f 100644
  
              if (tags != null) {
                  final boolean tagsWereEmpty = tags.isEmpty();
-@@ -4907,6 +4963,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4917,6 +4973,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  DrawableUtils.drawCommunityCardDrawable(canvas, Theme.dialogs_communityCardsDrawable,
                      avatarImage.getCenterX(), avatarImage.getCenterY(), dp(48));
                  avatarImage.draw(canvas);
@@ -341,7 +341,7 @@ index 31fe032798..02ae339f6f 100644
                  storyParams.drawHiddenStoriesAsSegments = isShareToStoryCell || currentDialogFolderId != 0;
                  int s = storyParams.forceState;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-index dcc797d403..1c98496e6c 100644
+index 27309985bd..47854914e3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 @@ -85,6 +85,26 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
@@ -368,9 +368,9 @@ index dcc797d403..1c98496e6c 100644
 +        }
 +        inu_linkedBadge.setAccount(account);
 +    }
-     private TLRPC.TL_sponsoredPeer ad;
+     private TLGen_SponsoredPeer ad;
  
-     private TLRPC.User user;
+     private TLGen_User user;
 @@ -339,6 +359,9 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
@@ -425,10 +425,10 @@ index d25796cd01..0028d1132b 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6a7989a2df..d705906065 100644
+index dffff0961b..25d01c5b0c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -734,6 +734,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -732,6 +732,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private final static int remove_from_folder = 110;
      private final static int community_ungroup = 111;
      private final static int inu_select_all = 900;
@@ -436,7 +436,7 @@ index 6a7989a2df..d705906065 100644
  
      private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
      private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
-@@ -2411,6 +2412,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2409,6 +2410,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              return super.onInterceptTouchEvent(e);
          }
  
@@ -448,7 +448,7 @@ index 6a7989a2df..d705906065 100644
          @Override
          protected boolean allowSelectChildAtPosition(View child) {
              if (child instanceof HeaderCell && !child.isClickable()) {
-@@ -2510,6 +2516,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2508,6 +2514,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
@@ -458,7 +458,7 @@ index 6a7989a2df..d705906065 100644
              if (waitingForDialogsAnimationEnd(parentPage) || parentLayout != null && parentLayout.isInPreviewMode() || rightSlidingDialogContainer.hasFragment() || communityId != 0) {
                  return 0;
              }
-@@ -2562,7 +2571,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2560,7 +2569,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          @Override
          public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, RecyclerView.ViewHolder target) {
@@ -467,7 +467,7 @@ index 6a7989a2df..d705906065 100644
                  return false;
              }
              DialogCell dialogCell = (DialogCell) target.itemView;
-@@ -2930,6 +2939,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2928,6 +2937,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  observersGroup.add(NotificationCenter.filterSettingsUpdated);
                  observersGroup.add(NotificationCenter.dialogsUnreadCounterChanged);
              }
@@ -475,7 +475,7 @@ index 6a7989a2df..d705906065 100644
              observersGroup
                  .add(NotificationCenter.dialogsNeedReload)
                  .add(NotificationCenter.dialogFiltersUpdated)
-@@ -3111,6 +3121,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3109,6 +3119,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              observersGroup.removeAllObservers();
              observersGroup = null;
          }
@@ -486,7 +486,7 @@ index 6a7989a2df..d705906065 100644
  
          if (commentView != null) {
              commentView.onDestroy();
-@@ -8254,6 +8268,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8259,6 +8273,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (getParentActivity() == null) {
              return;
          }
@@ -496,7 +496,7 @@ index 6a7989a2df..d705906065 100644
          long dialogId = 0;
          long topicId = 0;
          int message_id = 0;
-@@ -8680,6 +8697,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8685,6 +8702,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (adapter.getItemViewType(position) == DialogsAdapter.VIEW_TYPE_FORWARD_TO_STORIES_CELL) {
              return false;
          }
@@ -506,7 +506,7 @@ index 6a7989a2df..d705906065 100644
  
          if (!actionBar.isActionModeShowed() && !AndroidUtilities.isTablet() && !onlySelect && view instanceof DialogCell && !getMessagesController().isForum(((DialogCell) view).getDialogId()) && !rightSlidingDialogContainer.hasFragment()) {
              DialogCell cell = (DialogCell) view;
-@@ -9004,6 +9024,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9009,6 +9029,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (hasFolders) {
              flags |= ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK;
          }
@@ -517,7 +517,7 @@ index 6a7989a2df..d705906065 100644
  
          final BaseFragment[] previewActivity = new BaseFragment[1];
          previewMenu[0] = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, getResourceProvider(), flags);
-@@ -9018,6 +9042,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9023,6 +9047,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              );
              previewMenu[0].addView(addToFolderItem);
              previewMenu[0].getSwipeBack().setOnHeightUpdateListener(height -> {
@@ -527,7 +527,7 @@ index 6a7989a2df..d705906065 100644
                  if (previewActivity[0] == null || previewActivity[0].getFragmentView() == null || !previewActivity[0].isInPreviewMode()) {
                      return;
                  }
-@@ -9216,6 +9243,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9221,6 +9248,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              previewMenu[0].addView(muteItem);
          }
  
@@ -538,7 +538,7 @@ index 6a7989a2df..d705906065 100644
          if (!isCommunityCell) {
              ActionBarMenuSubItem deleteItem = new ActionBarMenuSubItem(getParentActivity(), false, true);
              deleteItem.setIconColor(getThemedColor(Theme.key_text_RedRegular));
-@@ -9380,7 +9411,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9385,7 +9416,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          fragmentView.invalidate();
      }
  
@@ -547,3 +547,16 @@ index 6a7989a2df..d705906065 100644
          if (blurredView == null) {
              return;
          }
+diff --git a/TMessagesProj/src/main/tlgen/classes.tlgen b/TMessagesProj/src/main/tlgen/classes.tlgen
+index 3bc9d39070..aafb07764f 100644
+--- a/TMessagesProj/src/main/tlgen/classes.tlgen
++++ b/TMessagesProj/src/main/tlgen/classes.tlgen
+@@ -665,7 +665,7 @@ type Dialog {
+     shared unread_count, unread_mentions_count, unread_reactions_count, unread_poll_votes_count, notify_settings, pts, draft
+     shared folder_id, ttl_period, community_id, last_message_date, id, pinnedNum, isFolder
+ 
+-    constructor dialog#fc89f7f3 {
++    open constructor dialog#fc89f7f3 {
+         public flags
+         manual draft
+         custom int last_message_date

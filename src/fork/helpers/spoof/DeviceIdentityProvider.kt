@@ -16,7 +16,8 @@ object DeviceIdentityProvider {
         val hideTz: Boolean,
     )
 
-    private var active: Pin? = null
+    // ConnectionsManager reads several fields in one synchronous init per account.
+    private val active = ThreadLocal<Pin>()
 
     private val prefs
         get() = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -64,8 +65,10 @@ object DeviceIdentityProvider {
 
     // entiny: a logged-in account keeps the identity it logged in with, changing it mid-session makes the server drop the session
     @JvmStatic
+    @Synchronized
     fun begin(account: Int, userId: Long) {
-        active = try {
+        active.remove()
+        val selected = try {
             if (userId == 0L) {
                 clear("pin$account")
                 current().also { save("pending$account", it) }
@@ -78,6 +81,7 @@ object DeviceIdentityProvider {
         } catch (_: Throwable) {
             null
         }
+        if (selected != null) active.set(selected)
     }
 
     fun resolve(real: DeviceIdentity): DeviceIdentity {
@@ -90,8 +94,11 @@ object DeviceIdentityProvider {
         )
     }
 
-    fun resolveFor(account: Int, real: DeviceIdentity): DeviceIdentity {
-        val pin = load("pin$account") ?: return resolve(real)
+    @JvmStatic
+    @Synchronized
+    fun sessionIdentity(account: Int, real: DeviceIdentity): DeviceIdentity? {
+        // A newly authorized account still has a pending identity until its next init.
+        val pin = load("pin$account") ?: load("pending$account") ?: return null
         return DeviceIdentity(pin.model ?: real.deviceModel, pin.system ?: real.systemVersion, pin.app ?: real.appVersion)
     }
 
@@ -104,22 +111,26 @@ object DeviceIdentityProvider {
     }
 
     @JvmStatic
-    fun deviceModel(real: String): String = safe("device_model", real) { active?.model }
+    fun deviceModel(real: String): String = safe("device_model", real) { active.get()?.model }
 
     @JvmStatic
-    fun systemVersion(real: String): String = safe("system_version", real) { active?.system }
+    fun systemVersion(real: String): String = safe("system_version", real) { active.get()?.system }
 
     @JvmStatic
-    fun appVersion(real: String): String = safe("app_version", real) { active?.app }
+    fun appVersion(real: String): String = safe("app_version", real) { active.get()?.app }
 
     @JvmStatic
-    fun installer(real: String): String =
-        safe("installer", real) { if (active?.hideInstaller == true) "" else real }
+    fun installer(real: String): String {
+        // Last field read by the init hook.
+        val pin = active.get()
+        active.remove()
+        return if (pin?.hideInstaller == true) "" else real
+    }
 
     @JvmStatic
     fun timezoneOffset(real: Int): Int =
         try {
-            if (active?.hideTz == true) {
+            if (active.get()?.hideTz == true) {
                 0
             } else {
                 real

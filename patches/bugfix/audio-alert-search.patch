@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 1c75a65510..3f6ca610d2 100644
+index 1e5245d639..e3cdbc3e96 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -1348,6 +1348,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1349,6 +1349,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              actionBar.setAlpha(1.0f);
              actionBarBackground.setAlpha(0.0f);
              actionBarSlideProperty.set(actionBar, 0.0f);

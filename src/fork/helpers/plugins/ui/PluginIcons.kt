@@ -35,6 +35,7 @@ import org.telegram.ui.Components.RLottieDrawable
 import org.telegram.ui.Components.RLottieImageView
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
+import org.telegram.tlgen.*
 
 /**
  * Native validates the spec. [iconResolves] runs on the engine queue; [setIcon] runs on the ui thread with
@@ -269,7 +270,7 @@ object PluginIcons {
         }
 
         val (selector, slug) = animation.value.split('\n', limit = 2).takeIf { it.size == 2 } ?: return false
-        val input = TLRPC.TL_inputStickerSetShortName().apply { short_name = slug }
+        val input = TLGen_InputStickerSet_inputStickerSetShortName().apply { short_name = slug }
         MediaDataController.getInstance(UserConfig.selectedAccount).getStickerSet(input, null, false) { set ->
             val target = weakView.get() ?: return@getStickerSet
             val document = set?.let { findSticker(it, selector) }

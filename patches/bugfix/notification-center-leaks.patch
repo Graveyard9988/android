@@ -22,10 +22,10 @@ index 2ff916af7e..81fa663549 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index c87a6a6314..e08df7a5ea 100644
+index fb859dbfd1..1c58e051fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -21553,7 +21553,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21703,7 +21703,11 @@ public class MessagesController extends BaseController implements NotificationCe
              loadMessagesInternal(dialogId, 0, true, count, finalMessageId, 0, true, 0, classGuid, 2, 0, 0, 0, -1, 0, 0, 0, false, 0, true, false, false, null, 0L);
          }
  
@@ -39,10 +39,10 @@ index c87a6a6314..e08df7a5ea 100644
  
      public int getChatPendingRequestsOnClosed(long chatId) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c0aa4eb9b6..8201ae8229 100644
+index d6682d15d9..ca996993ca 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3428,6 +3428,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -3430,6 +3430,10 @@ public class ChatActivity extends BaseFragment implements
          TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
          getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
@@ -53,15 +53,15 @@ index c0aa4eb9b6..8201ae8229 100644
          ReactionsEffectOverlay.dismissByFragment(this);
          if (messageMetricsView != null) {
              messageMetricsView.finish();
-@@ -37817,6 +37821,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38262,6 +38266,7 @@ public class ChatActivity extends BaseFragment implements
      private int commentMessagesRequestId;
      private int commentLoadingMessageId;
      private boolean hideCommentLoading;
 +    private NotificationCenter.NotificationCenterDelegate commentsMessagesObserver;
      private long commentLoadingStartedAt;
-     private TLRPC.TL_messages_discussionMessage savedDiscussionMessage;
-     private TLRPC.messages_Messages savedHistory;
-@@ -37914,9 +37919,11 @@ public class ChatActivity extends BaseFragment implements
+     private TLGen_messages_DiscussionMessage savedDiscussionMessage;
+     private TLGen_messages_Messages savedHistory;
+@@ -38359,9 +38364,11 @@ public class ChatActivity extends BaseFragment implements
                                      chatActivity.didReceivedNotification(id, account, args);
                                  }, 50);
                                  NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagesDidLoad);
@@ -74,10 +74,10 @@ index c0aa4eb9b6..8201ae8229 100644
                      Utilities.stageQueue.postRunnable(() -> {
                          getMessagesController().processLoadedMessages(historyFinal, historyFinal.messages.size(), dialogId, 0, 30, (highlightMsgId > 0 ? highlightMsgId : maxReadId), 0, false, commentsClassGuid, fnidFinal, 0, 0, 0, (highlightMsgId > 0 ? 3 : 2), true, 0, arrayList.get(arrayList.size() - 1).getId(), 1, false, 0, true, isTopic, null);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
-index 7ab574eade..e1c31691c1 100644
+index c8d94eb835..f66bc0f473 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Bulletin.java
-@@ -1923,16 +1923,22 @@ public class Bulletin {
+@@ -1924,16 +1924,22 @@ public class Bulletin {
              reactionsContainerLayout.setMessage(null, null, true);
          }
  
@@ -103,10 +103,10 @@ index 7ab574eade..e1c31691c1 100644
  
          public void hideReactionsDialog() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-index 05894a8f89..bfa9260e11 100644
+index 742336ec35..93ffd1222b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiView.java
-@@ -6347,6 +6347,7 @@ public class EmojiView extends FrameLayout implements
+@@ -6087,6 +6087,7 @@ public class EmojiView extends FrameLayout implements
              colorPickerView.dismiss();
          }
          ContentPreviewViewer.getInstance().clearDelegate(contentPreviewViewerDelegate);
@@ -115,7 +115,7 @@ index 05894a8f89..bfa9260e11 100644
  
      private void checkDocuments(boolean isGif) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
-index 2b06293799..c3189eae28 100644
+index 387b6dfc87..202c575b19 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 @@ -794,6 +794,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
@@ -127,7 +127,7 @@ index 2b06293799..c3189eae28 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
-index 4c78828909..2f738cb256 100644
+index c59b4df8f9..e64179ef69 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
 @@ -126,6 +126,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
@@ -175,10 +175,10 @@ index 4c78828909..2f738cb256 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
-index 03c8b5fe48..6769429b32 100644
+index 900f06f68f..092d671d65 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
-@@ -241,6 +241,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+@@ -242,6 +242,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
      private BottomSheet cameraBottomSheet;
      private boolean hasQRPending;
      private String lastQrText;
@@ -186,7 +186,7 @@ index 03c8b5fe48..6769429b32 100644
  
      private BotBiometry biometry;
      private BotLocation location;
-@@ -1107,6 +1108,10 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+@@ -1108,6 +1109,10 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onActivityResultReceived);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onRequestPermissionResultReceived);
@@ -197,7 +197,7 @@ index 03c8b5fe48..6769429b32 100644
  
          Bulletin.removeDelegate(this);
      }
-@@ -1672,7 +1677,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+@@ -1673,7 +1678,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                      hasQRPending = true;
  
                      if (Build.VERSION.SDK_INT >= 23 && parentActivity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
@@ -206,7 +206,7 @@ index 03c8b5fe48..6769429b32 100644
                              @Override
                              public void didReceivedNotification(int id, int account, Object... args) {
                                  if (id == NotificationCenter.onRequestPermissionResultReceived) {
-@@ -1682,6 +1687,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+@@ -1683,6 +1688,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
  
                                      if (requestCode == REQUEST_CODE_QR_CAMERA_PERMISSION) {
                                          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.onRequestPermissionResultReceived);
@@ -214,7 +214,7 @@ index 03c8b5fe48..6769429b32 100644
  
                                          if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                                              openQrScanActivity();
-@@ -1691,7 +1697,8 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
+@@ -1692,7 +1698,8 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                                      }
                                  }
                              }

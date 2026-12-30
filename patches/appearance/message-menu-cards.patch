@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 10878cfc9f..8b58c6e62a 100644
+index b991728a0b..dec51e8a08 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -130,6 +130,8 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -23,10 +23,10 @@ index 10878cfc9f..8b58c6e62a 100644
                  int gapStartY = inu_pinning ? -1000000 : this.gapStartY;
                  int start = gapStartY - (scrollView == null ? 0 : scrollView.getScrollY());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index b179ec619e..3908dbc315 100644
+index e4675269f5..342fb7c28a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33960,6 +33960,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34367,6 +34367,7 @@ public class ChatActivity extends BaseFragment implements
  
              ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, themeDelegate, flags);
              popupLayout.setMinimumWidth(AndroidUtilities.dp(200));
@@ -34,7 +34,7 @@ index b179ec619e..3908dbc315 100644
              Rect backgroundPaddings = new Rect();
              Drawable shadowDrawable = getParentActivity().getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
              shadowDrawable.getPadding(backgroundPaddings);
-@@ -35277,6 +35278,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35675,6 +35676,7 @@ public class ChatActivity extends BaseFragment implements
                      );
                  }
                  scrimPopupWindow.showAtLocation(chatListView, Gravity.LEFT | Gravity.TOP, inu_column != null ? 0 : finalPopupX, inu_column != null ? 0 : scrimPopupY);

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index cedc0ebc7f..5d8439bd7f 100644
+index eff565bc83..34f1321db7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1566,6 +1566,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1568,6 +1568,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  localInstance = Instance[num];
                  if (localInstance == null) {
                      Instance[num] = localInstance = new MessagesController(num);

@@ -10,6 +10,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Cells.ChatMessageCell
 
@@ -40,10 +41,10 @@ class DeletedMessagePreviewCell(context: Context?, fragment: BaseFragment) :
         private fun buildMessages(): Array<MessageObject> {
             val account = UserConfig.selectedAccount
             val controller = MessagesController.getInstance(account)
-            controller.putUser(TLRPC.TL_user().apply {
+            controller.putUser(TLGen_User_user().apply {
                 id = MOCK_USER_ID
                 first_name = getString(R.string.InuDeletedMarkPreviewSender)
-                status = TLRPC.TL_userStatusRecently()
+                status = TLGen_UserStatus_userStatusRecently()
             }, true)
 
             val now = (System.currentTimeMillis() / 1000).toInt()
@@ -53,8 +54,8 @@ class DeletedMessagePreviewCell(context: Context?, fragment: BaseFragment) :
                 dialog_id = -1001234567890L
                 flags = 259
                 id = 1
-                from_id = TLRPC.TL_peerUser().apply { user_id = MOCK_USER_ID }
-                peer_id = TLRPC.TL_peerChannel().apply { channel_id = 1234567890L }
+                from_id = TLGen_Peer_peerUser().apply { user_id = MOCK_USER_ID }
+                peer_id = TLGen_Peer_peerChannel().apply { channel_id = 1234567890L }
                 media = TLRPC.TL_messageMediaEmpty()
                 out = false
             }

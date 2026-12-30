@@ -12,7 +12,7 @@ index 97f8dc4315..be8799131a 100644
  
      public AnimatedLinearLayout(Context context) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index 22cd0b3356..6ec3e51b0d 100644
+index f8dfc39120..3612abfd47 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 @@ -15,6 +15,7 @@ import android.graphics.drawable.Drawable;
@@ -23,7 +23,7 @@ index 22cd0b3356..6ec3e51b0d 100644
  import android.view.Gravity;
  import android.widget.FrameLayout;
  import android.widget.TextView;
-@@ -49,14 +50,15 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
+@@ -50,14 +51,15 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
  import org.telegram.ui.MainTabsLayout;
  
  import desu.inugram.helpers.theme.M3MainTabsHelper;
@@ -41,21 +41,21 @@ index 22cd0b3356..6ec3e51b0d 100644
      private BackupImageView backupImageView;
      private Theme.ResourcesProvider resourcesProvider;
      private final Paint paintCounterBackground = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -75,11 +77,12 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -76,11 +78,12 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      private boolean usePremiumCounter;
      public float inu_radiusOverride = -1;
      public boolean inu_materialTabs;
 +    public boolean inu_v2;
  
      private TabAnimation tabAnimation;
-     private TLRPC.TL_attachMenuBot tabAnimationBot;
+     private TLGen_AttachMenuBot tabAnimationBot;
  
 -    private final TextPaint defaultTextPaint;
 +    public final TextPaint defaultTextPaint;
  
      public GlassTabView(@NonNull Context context) {
          super(context);
-@@ -124,7 +127,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -125,7 +128,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          checkVisualWidth();
      }
  
@@ -68,7 +68,7 @@ index 22cd0b3356..6ec3e51b0d 100644
          if (hasVisualWidth) {
              final float offset = (visualWidth - getMeasuredWidth()) / 2f;
              imageView.setTranslationX(offset);
-@@ -139,6 +146,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -140,6 +147,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      private boolean skipDrawSelector;
  
      public void setGestureSelectedOverride(float gestureSelectedOverride, boolean allow) {
@@ -76,7 +76,7 @@ index 22cd0b3356..6ec3e51b0d 100644
          this.gestureSelectedOverride = gestureSelectedOverride;
          this.hasGestureSelectedOverride = allow;
          invalidate();
-@@ -155,7 +163,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -156,7 +164,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      protected void dispatchDraw(@NonNull Canvas canvas) {
          final float viewWidth = hasVisualWidth ? visualWidth : getWidth();
          final float selectedFactor = hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();
@@ -89,7 +89,7 @@ index 22cd0b3356..6ec3e51b0d 100644
              final float alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor);
  
              paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
-@@ -184,10 +196,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -185,10 +197,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
              canvas.save();
  
              final float gap = dpf2(1.33f);
@@ -102,7 +102,7 @@ index 22cd0b3356..6ec3e51b0d 100644
              final float rOuter = dpf2(9.333f);
              final float rInner = dpf2(8f);
              tmpRectF.set(
-@@ -241,8 +253,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -242,8 +254,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      public void setSelected(boolean selected, boolean animated) {
          isSelectedAnimator.setValue(selected, animated);
          checkPlayAnimation(animated);
@@ -113,7 +113,7 @@ index 22cd0b3356..6ec3e51b0d 100644
      }
  
      public boolean isTabSelected() {
-@@ -253,6 +266,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -254,6 +267,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      public void onFactorChanged(int id, float factor, float fraction, FactorAnimator callee) {
          if (id == ANIMATOR_ID_IS_SELECTED) {
              applyColors();
@@ -121,15 +121,15 @@ index 22cd0b3356..6ec3e51b0d 100644
          }
          invalidate();
      }
-@@ -513,6 +527,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -514,6 +528,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      }
  
      public void updateUserAvatar(int currentAccount) {
 +        if (backupImageView == null) return;
-         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).getClientUserId());
+         TLGen_User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).getClientUserId());
          AvatarDrawable avatarDrawable = new AvatarDrawable(user);
          backupImageView.setForUserOrChat(user, avatarDrawable);
-@@ -587,6 +602,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -588,6 +603,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      @Override
      protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -137,7 +137,7 @@ index 22cd0b3356..6ec3e51b0d 100644
          if (selfMeasure) {
              final int width = (int) (measureAttachTabWidth()) + additionalWidth;
              super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec);
-@@ -619,6 +635,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -620,6 +636,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      @Override
      public void setTextSizeDp(float textSizeDp) {
@@ -145,7 +145,7 @@ index 22cd0b3356..6ec3e51b0d 100644
          final float px = dp(textSizeDp);
          if (textView.getTextSize() != px) {
              textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSizeDp);
-@@ -655,6 +672,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -656,6 +673,11 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          LINK(TabAnimationType.STATIC, R.drawable.tabs_link_24),
          INU_CAMERA(TabAnimationType.STATIC, R.drawable.outline_attach_camera_24),
          INU_FEED(TabAnimationType.STATIC, R.drawable.msg_channel),
@@ -157,7 +157,7 @@ index 22cd0b3356..6ec3e51b0d 100644
          ARTICLE(R.raw.tab_article, R.raw.tab_article_reverse),
          GRAM(R.raw.gram, R.raw.gram_reverse),
  
-@@ -772,43 +794,15 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -773,43 +795,15 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      public void inu_setMaterialTabs() {
          inu_materialTabs = true;
@@ -209,10 +209,10 @@ index 22cd0b3356..6ec3e51b0d 100644
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 4ff5705c04..151d3c4d19 100644
+index 206858e17f..0a92979fd3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -288,6 +288,7 @@ import desu.inugram.helpers.dialogs.DialogsFabHelper;
+@@ -286,6 +286,7 @@ import desu.inugram.helpers.dialogs.DialogsFabHelper;
  import desu.inugram.helpers.dialogs.FolderHelper;
  import desu.inugram.helpers.dialogs.MainTabsHelper;
  import desu.inugram.helpers.menu.DialogsMenuConfig;
@@ -220,7 +220,7 @@ index 4ff5705c04..151d3c4d19 100644
  import desu.inugram.helpers.theme.NonIslandHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -876,7 +877,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -874,7 +875,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  h += storiesHeight * (1f - searchAnimationProgress) * (1f - rightSlidingProgress) * (1f - progressToActionMode);
              }
              h += storiesOverscroll;
@@ -229,7 +229,7 @@ index 4ff5705c04..151d3c4d19 100644
  
              return (int) h;
          }
-@@ -1063,7 +1064,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1061,7 +1062,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              tabsYOffset = 0;
              storiesYOffset = 0;
@@ -238,7 +238,7 @@ index 4ff5705c04..151d3c4d19 100644
              tabsYOffset -= Math.min(
                  dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0) + inu_searchFieldH + scrollYOffset,
                  progressToActionMode * (dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0) + inu_searchFieldH)
-@@ -1196,7 +1197,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1194,7 +1195,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          if (hasStories) {
                              h += dp(DialogStoriesCell.HEIGHT_IN_DP);
                          }
@@ -247,7 +247,7 @@ index 4ff5705c04..151d3c4d19 100644
                      }
                      h += actionModeAdditionalHeight;
                      if (actionBarColorAnimator == null) {
-@@ -1335,7 +1336,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1333,7 +1334,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      childTop = 0;
                  } else if (child == topPanelLayout || child == topBubblesFadeView || child == filterTabsView) {
                      childTop += actionBar.getMeasuredHeight();
@@ -256,7 +256,7 @@ index 4ff5705c04..151d3c4d19 100644
                  } else if (dialogStoriesCell != null && dialogStoriesCell.getPremiumHint() == child) {
                      continue;
                  }
-@@ -2094,7 +2095,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2092,7 +2093,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (hasStories && !actionModeFullyShowed) {
                  t += dp(DialogStoriesCell.HEIGHT_IN_DP);
              }
@@ -265,7 +265,7 @@ index 4ff5705c04..151d3c4d19 100644
                  t += dp(SEARCH_FIELD_HEIGHT);
              }
              additionalPadding = 0;
-@@ -4283,13 +4284,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4281,13 +4282,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                      viewsH += viewPage.dialogsAdapter.getItemHeight(i);
                                  }
                                  int canScrollDy = -(view.getTop() - pTop) + viewsH;
@@ -281,7 +281,7 @@ index 4ff5705c04..151d3c4d19 100644
                                      canScrollDy += dp(SEARCH_FIELD_HEIGHT);
                                  }
                                  int positiveDy = Math.abs(dy);
-@@ -5865,7 +5866,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5863,7 +5864,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private int getMaxScrollYOffset() {
@@ -290,7 +290,7 @@ index 4ff5705c04..151d3c4d19 100644
              return getMaxScrollYOffsetWithoutSearch();
          }
          if (hasStories) {
-@@ -5875,6 +5876,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5873,6 +5874,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -301,7 +301,7 @@ index 4ff5705c04..151d3c4d19 100644
      public boolean isStarsSubscriptionHintVisible() {
          if (folderId != 0 || communityId != 0) {
              return false;
-@@ -7445,7 +7450,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7442,7 +7447,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE ? filterTabsView.getMeasuredHeight() : 0) +
                      (topPanelLayout != null ? topPanelLayout.getHeight() : 0) +
                      (dialogStoriesCell != null && dialogStoriesCellVisible ? (int) ((1f - dialogStoriesCell.getCollapsedProgress()) * dp(DialogStoriesCell.HEIGHT_IN_DP)) : 0) +
@@ -310,7 +310,7 @@ index 4ff5705c04..151d3c4d19 100644
                  );
              }
  
-@@ -9366,7 +9371,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9371,7 +9376,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  viewPages[i].listView.cancelClickRunnables(true);
              }
          }
@@ -319,7 +319,7 @@ index 4ff5705c04..151d3c4d19 100644
          float finalTranslateListHeight = translateListHeight;
          actionBarColorAnimator = ValueAnimator.ofFloat(progressToActionMode, 0);
          actionBarColorAnimator.addUpdateListener(valueAnimator -> {
-@@ -9393,7 +9398,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9398,7 +9403,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (actionModeFullyShowed) {
                      actionModeFullyShowed = false;
                      fixScrollYAfterArchiveOpened = true;
@@ -328,7 +328,7 @@ index 4ff5705c04..151d3c4d19 100644
                  } else {
                      scrollAdditionalOffset = 0;
                  }
-@@ -10563,7 +10568,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10568,7 +10573,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      viewPages[i].listView.cancelClickRunnables(true);
                  }
              }
@@ -337,7 +337,7 @@ index 4ff5705c04..151d3c4d19 100644
              if (translateListHeight != 0) {
                  actionModeAdditionalHeight = (int) translateListHeight;
                  fragmentView.requestLayout();
-@@ -10589,9 +10594,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10594,9 +10599,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;
@@ -349,7 +349,7 @@ index 4ff5705c04..151d3c4d19 100644
                      } else {
                          scrollAdditionalOffset = 0;
                      }
-@@ -14341,7 +14346,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14346,7 +14351,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          final int maxScrollWithoutSearch = getMaxScrollYOffsetWithoutSearch();
@@ -359,7 +359,7 @@ index 4ff5705c04..151d3c4d19 100644
  
          final float actionModeVisible = Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue());
          final float searchFieldVisible = animatorSearchVisible.getFloatValue();
-@@ -14431,7 +14437,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14436,7 +14442,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
          final float factor = factor0 * factor1 * factor2 * factor3;
@@ -369,7 +369,7 @@ index 4ff5705c04..151d3c4d19 100644
              dialogStoriesCell.invalidate();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index d8e51cde0a..4cdcb5825f 100644
+index c5ee959fd2..91a89c1f7d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -8,9 +8,12 @@ import static org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_AC
@@ -393,7 +393,7 @@ index d8e51cde0a..4cdcb5825f 100644
  import android.widget.LinearLayout;
  import android.widget.TextView;
  
-@@ -98,7 +102,6 @@ import me.vkryl.android.animator.FactorAnimator;
+@@ -99,7 +103,6 @@ import me.vkryl.android.animator.FactorAnimator;
  public class MainTabsActivity extends ViewPagerActivity implements NotificationCenter.NotificationCenterDelegate, FactorAnimator.Target {
  
      public static final int TABS_COUNT = 4;
@@ -401,7 +401,7 @@ index d8e51cde0a..4cdcb5825f 100644
  
      private static final int INDEX_CHATS = 0;
      private static final int INDEX_CONTACTS = 1;
-@@ -106,6 +109,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -107,6 +110,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private static final int INDEX_CALLS = 3;
      private static final int INDEX_PROFILE = 4;
      private static final int inu_INDEX_FEED = 5;
@@ -410,7 +410,7 @@ index d8e51cde0a..4cdcb5825f 100644
  
      private static int indexToPosition(int index) {
          return MainTabsHelper.indexToPosition(index);
-@@ -122,6 +127,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -123,6 +128,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private FrameLayout tabsViewWrapper;
      public MainTabsLayout tabsView;
      private BlurredBackgroundDrawable tabsViewBackground;
@@ -418,7 +418,7 @@ index d8e51cde0a..4cdcb5825f 100644
      private View fadeView;
  
      public MainTabsActivity() {
-@@ -250,7 +256,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -251,7 +257,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          return ColorUtils.blendARGB(
                  getThemedColor(Theme.key_windowBackgroundGray),
                  (dialogsActivity != null ? dialogsActivity : this).getThemedColor(Theme.key_windowBackgroundWhite),
@@ -427,7 +427,7 @@ index d8e51cde0a..4cdcb5825f 100644
      }
  
      /** The fade over the content behind the tabs; a menu's item lifted out of the content passes under it too. */
-@@ -301,7 +307,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -302,7 +308,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              @Override
              public int getBottomOffset(int tag) {
                  if (MainTabsHelper.isHidden()) return navigationBarHeight;
@@ -436,7 +436,7 @@ index d8e51cde0a..4cdcb5825f 100644
              }
          };
  
-@@ -338,27 +344,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -339,27 +345,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      public View createView(Context context) {
          super.createView(context);
          tabletLayout = false;
@@ -468,7 +468,7 @@ index d8e51cde0a..4cdcb5825f 100644
          tabs[inu_INDEX_FEED].setOnLongClickListener(this::openNewsSettings);
          tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
          tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
-@@ -371,10 +365,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -372,10 +366,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
  
@@ -479,7 +479,7 @@ index d8e51cde0a..4cdcb5825f 100644
  
          final int[] inu_visualOrder = MainTabsHelper.visualOrder();
          for (int inu_oi = 0; inu_oi < inu_visualOrder.length; inu_oi++) {
-@@ -390,7 +380,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -391,7 +381,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                      return;
                  }
  
@@ -490,7 +490,7 @@ index d8e51cde0a..4cdcb5825f 100644
  
                  if (viewPager.getCurrentPosition() == position) {
                      final BaseFragment fragment = getCurrentVisibleFragment();
-@@ -404,8 +396,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -405,8 +397,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                  viewPager.scrollToPosition(position);
              });
  
@@ -503,7 +503,7 @@ index d8e51cde0a..4cdcb5825f 100644
          }
  
          selectTab(viewPager.getCurrentPosition(), false);
-@@ -440,12 +434,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -441,12 +435,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewWrapper = new FrameLayout(context) {
              @Override
              public boolean onTouchEvent(android.view.MotionEvent event) {
@@ -518,7 +518,7 @@ index d8e51cde0a..4cdcb5825f 100644
          tabsViewWrapper.setClipToPadding(false);
          M3MainTabsHelper.applyTabsWrapper(tabsViewWrapper);
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
-@@ -468,13 +462,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -469,13 +463,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              return;
          }
  

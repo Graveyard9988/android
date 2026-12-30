@@ -14,6 +14,7 @@ import org.telegram.ui.Components.ShareAlert
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
 import java.io.File
+import org.telegram.tlgen.*
 
 object SharePicker {
     fun shareFile(
@@ -53,7 +54,7 @@ object SharePicker {
         val account = fragment.accountInstance
         fragment.showDialog(object : ShareAlert(context, null, null, false, null, false) {
             override fun onSend(
-                dids: LongSparseArray<TLRPC.Dialog>,
+                dids: LongSparseArray<TLGen_Dialog>,
                 count: Int,
                 topic: TLRPC.TL_forumTopic?,
                 showToast: Boolean,

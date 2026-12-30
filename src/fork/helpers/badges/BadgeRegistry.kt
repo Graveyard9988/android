@@ -11,10 +11,10 @@ import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
-import org.telegram.tgnet.TLRPC
 import java.io.BufferedReader
 import java.net.HttpURLConnection
 import java.net.URL
+import org.telegram.tlgen.*
 
 object BadgeRegistry {
 
@@ -32,10 +32,12 @@ object BadgeRegistry {
 
     private class Manifest(val holders: Map<Long, Badge>, val tickets: Map<Long, Ticket>)
 
-    private const val ENDPOINT = "https://entaytion.is-a.dev/api/entinygram/badges"
+    private const val ENDPOINT = "https://entiny-api.pages.dev/api/entinygram/badges"
 
     private const val KV_MANIFEST = "badges:manifest"
     private const val KV_ETAG = "badges:etag"
+    private const val KV_CHECKED_AT = "badges:checked_at"
+    private const val REFRESH_INTERVAL_MS = 60 * 60 * 1000L
 
     // entiny: retain all historical badge emoji ids so revoked badges can still be recognized and cleared
     private const val KV_OWNED_IDS = "badges:owned_ids"
@@ -101,13 +103,13 @@ object BadgeRegistry {
     }
 
     @JvmStatic
-    fun applyTo(user: TLRPC.User?) {
+    fun applyTo(user: TLGen_User?) {
         if (user == null) return
         user.bot_verification_icon = resolveIcon(user.id, user.bot_verification_icon)
     }
 
     @JvmStatic
-    fun applyTo(chat: TLRPC.Chat?) {
+    fun applyTo(chat: TLGen_Chat?) {
         if (chat == null) return
         chat.bot_verification_icon = resolveIcon(-chat.id, chat.bot_verification_icon)
     }
@@ -155,6 +157,9 @@ object BadgeRegistry {
                 addAll(emojiIds(cached?.holders.orEmpty()))
             }
             publish(cached, cachedOwned)
+            val checkedAt = db?.let { runCatching { InuDatabaseHelper.readKv(it, KV_CHECKED_AT) }.getOrNull() }?.toLongOrNull() ?: 0L
+            // entiny: every process start lands here, and a negative age means the clock moved back
+            if (cached != null && System.currentTimeMillis() - checkedAt in 0 until REFRESH_INTERVAL_MS) return@postRunnable
             Utilities.globalQueue.postRunnable {
                 refresh(storage, cachedBody, etag, cachedOwned)
             }
@@ -162,7 +167,13 @@ object BadgeRegistry {
     }
 
     private fun refresh(storage: MessagesStorage, cachedBody: String?, etag: String?, cachedOwned: Set<Long>) {
-        val (body, newEtag) = runCatching { fetch(etag) }.getOrNull() ?: return
+        val response = runCatching { fetch(etag) }.getOrNull()
+        // entiny: stamp 304s and failures too, or they would be retried on every start
+        storage.storageQueue.postRunnable {
+            val db = storage.database ?: return@postRunnable
+            runCatching { InuDatabaseHelper.writeKv(db, KV_CHECKED_AT, System.currentTimeMillis().toString()) }
+        }
+        val (body, newEtag) = response ?: return
         if (body == cachedBody && newEtag == etag) return
         val parsed = parse(body) ?: return
         val owned = cachedOwned + emojiIds(parsed.holders)

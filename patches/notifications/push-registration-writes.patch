@@ -1,0 +1,51 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
+index e8ecad0965..a4752d4621 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
+@@ -64,8 +64,7 @@ public class PushListenerController {
+             SharedConfig.pushType = pushType;
+             for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                 UserConfig userConfig = UserConfig.getInstance(a);
+-                userConfig.registeredForPush = false;
+-                userConfig.saveConfig(false);
++                userConfig.resetPushRegistration();
+                 if (userConfig.getClientUserId() != 0) {
+                     final int currentAccount = a;
+                     if (sendStat) {
+@@ -87,12 +86,12 @@ public class PushListenerController {
+ 
+                         sendStat = false;
+                         SharedConfig.pushStatSent = true;
+-                        SharedConfig.saveConfig();
+                         ConnectionsManager.getInstance(currentAccount).sendRequest(req, null);
+                     }
+                     AndroidUtilities.runOnUIThread(() -> MessagesController.getInstance(currentAccount).registerForPush(pushType, token));
+                 }
+             }
++            SharedConfig.saveConfig();
+         });
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
+index 49d9abde77..b924bdd615 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java
+@@ -134,6 +134,18 @@ public class UserConfig extends BaseController {
+         return id;
+     }
+ 
++    void resetPushRegistration() {
++        synchronized (sync) {
++            if (!registeredForPush) {
++                return;
++            }
++            registeredForPush = false;
++            if (configLoaded) {
++                getPreferences().edit().putBoolean("registeredForPush", false).apply();
++            }
++        }
++    }
++
+     public void saveConfig(boolean withFile) {
+         NotificationCenter.getInstance(currentAccount).doOnIdle(() -> {
+             if (!configLoaded) {

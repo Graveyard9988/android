@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-index 7276603abf..c22a2bfaf8 100644
+index d8011406b2..49e29cd41d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileChannelCell.java
-@@ -48,7 +48,7 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -49,7 +49,7 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
  
      private final Theme.ResourcesProvider resourcesProvider;
  
@@ -11,41 +11,41 @@ index 7276603abf..c22a2bfaf8 100644
      private final AnimatedTextView subscribersView;
  
      public final DialogCell dialogCell;
-@@ -345,12 +345,23 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
+@@ -342,12 +342,23 @@ public class ProfileChannelCell extends FrameLayout implements Theme.Colorable {
                          }
                      }
  
--                    final TLRPC.TL_channels_getMessages req = new TLRPC.TL_channels_getMessages();
+-                    final TLMethod_channels_getMessages req = new TLMethod_channels_getMessages();
 -                    req.channel = MessagesController.getInstance(currentAccount).getInputChannel(channel_id);
 -                    for (int i = 10; i >= 0; --i) {
 -                        final int id = message_id - i;
 -                        if (id >= 0)
--                            req.id.add(id);
-+                    final org.telegram.tgnet.TLObject req;
+-                            req.id.add(MessagesController.getInputMessage(id));
++                    final org.telegram.tgnet.TLMethod<?> req;
 +                    if (message_id <= 0) {
 +                        // inu: caller wants latest message; channels.getMessages can't pick "latest"
-+                        final TLRPC.TL_messages_getHistory historyReq = new TLRPC.TL_messages_getHistory();
++                        final TLMethod_messages_getHistory historyReq = new TLMethod_messages_getHistory();
 +                        historyReq.peer = MessagesController.getInstance(currentAccount).getInputPeer(-channel_id);
 +                        historyReq.limit = 10;
 +                        req = historyReq;
 +                    } else {
 +                        // stock
-+                        final TLRPC.TL_channels_getMessages getMessagesReq = new TLRPC.TL_channels_getMessages();
++                        final TLMethod_channels_getMessages getMessagesReq = new TLMethod_channels_getMessages();
 +                        getMessagesReq.channel = MessagesController.getInstance(currentAccount).getInputChannel(channel_id);
 +                        for (int i = 10; i >= 0; --i) {
 +                            final int id = message_id - i;
 +                            if (id >= 0)
-+                                getMessagesReq.id.add(id);
++                                getMessagesReq.id.add(MessagesController.getInputMessage(id));
 +                        }
 +                        req = getMessagesReq;
                      }
                      ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, err) -> AndroidUtilities.runOnUIThread(() -> {
-                         if (response instanceof TLRPC.messages_Messages) {
+                         if (response instanceof TLGen_messages_Messages) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 5f94996489..dc24695247 100644
+index d0e43014de..dfbdccb6f2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -5137,9 +5137,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4795,9 +4795,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              } else if (position == bizLocationRow) {
                  openLocation(false);
              } else if (position == channelRow) {
@@ -60,7 +60,7 @@ index 5f94996489..dc24695247 100644
                  presentFragment(new ChatActivity(args));
              } else if (position == birthdayRow) {
                  if (birthdayEffect != null && birthdayEffect.start()) {
-@@ -10171,6 +10174,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9785,6 +9788,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      getMediaDataController().getMediaCount(mergeDialogId, topicId, MediaDataController.MEDIA_PHOTOVIDEO, classGuid, true);
                  }
                  fetchUsersFromChannelInfo();
@@ -68,7 +68,7 @@ index 5f94996489..dc24695247 100644
                  if (avatarsViewPager != null && !isTopic) {
                      avatarsViewPager.setChatInfo(chatInfo);
                  }
-@@ -11504,6 +11508,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11195,6 +11199,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              avatarImage.setHasStories(needInsetForStories());
          }
          fetchUsersFromChannelInfo();
@@ -76,7 +76,7 @@ index 5f94996489..dc24695247 100644
          if (chatId != 0) {
              boolean gift = !BuildVars.IS_BILLING_UNAVAILABLE && !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
              otherItem.setSubItemShown(gift_premium, gift);
-@@ -11513,6 +11518,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11204,6 +11209,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -92,13 +92,13 @@ index 5f94996489..dc24695247 100644
      private boolean needInsetForStories() {
          return getMessagesController().getStoriesController().hasStories(getDialogId()) && !isTopic;
      }
-@@ -12030,6 +12044,26 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11738,6 +11752,26 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  sharedMediaRow = rowCount++;
              }
          } else if (chatId != 0) {
-+            TLRPC.Chat inu_linkedChannel = null;
++            TLGen_Chat inu_linkedChannel = null;
 +            if (currentChat != null && currentChat.megagroup && chatInfo != null && chatInfo.linked_chat_id != 0) {
-+                final TLRPC.Chat candidate = getMessagesController().getChat(chatInfo.linked_chat_id);
++                final TLGen_Chat candidate = getMessagesController().getChat(chatInfo.linked_chat_id);
 +                if (candidate != null && (ChatObject.isPublic(candidate) || !ChatObject.isNotInChat(candidate))) {
 +                    if (profileChannelMessageFetcher == null || !profileChannelMessageFetcher.loaded || !profileChannelMessageFetcher.messageObjects.isEmpty()) {
 +                        inu_linkedChannel = candidate;
@@ -116,10 +116,10 @@ index 5f94996489..dc24695247 100644
 +                channelRow = rowCount++;
 +                channelDividerRow = rowCount++;
 +            }
-             if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat)) {
+             if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLGen_ChannelLocation_channelLocation) || ChatObject.isPublic(currentChat)) {
                  if (emptyRow < 0 && emptyRow2 < 0) {
                      if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
-@@ -15213,8 +15247,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14947,8 +14981,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      hoursCell.set(userInfo != null ? userInfo.business_work_hours : null, hoursExpanded, hoursShownMine, notificationsDividerRow < 0 && !myProfile || bizLocationRow >= 0);
                      break;
                  case VIEW_TYPE_CHANNEL:

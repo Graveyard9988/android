@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-index 90eba45652..a93caafb28 100644
+index c212966e24..2835724b7a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -5509,6 +5509,12 @@ public class AndroidUtilities {
+@@ -5513,6 +5513,12 @@ public class AndroidUtilities {
      public static void setLightNavigationBar(View view, boolean enable) {
          if (view != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
              changeSetSystemUiVisibility(view, View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR, enable);
@@ -16,10 +16,10 @@ index 90eba45652..a93caafb28 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 1ef441857d..fdc26d48c0 100644
+index b7c10239d0..29ee818cc7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -762,7 +762,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -764,7 +764,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
              }
          });
  

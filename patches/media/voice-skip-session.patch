@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-index dca0160315..ae4f28dd43 100644
+index adc3472c6e..2da95bd759 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MusicPlayerService.java
-@@ -136,7 +136,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -137,7 +137,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                  @Override
                  public void onSkipToNext() {
                      MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
@@ -11,7 +11,7 @@ index dca0160315..ae4f28dd43 100644
                          MediaController.getInstance().playNextMessage();
                      }
                  }
-@@ -144,7 +144,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -145,7 +145,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                  @Override
                  public void onSkipToPrevious() {
                      MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
@@ -20,7 +20,7 @@ index dca0160315..ae4f28dd43 100644
                          MediaController.getInstance().playPreviousMessage();
                      }
                  }
-@@ -489,6 +489,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -490,6 +490,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
                  }
              } else {
                  long actions = PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_SEEK_TO | PlaybackStateCompat.ACTION_SET_REPEAT_MODE | PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE;
@@ -28,7 +28,7 @@ index dca0160315..ae4f28dd43 100644
                  if (messageObject.isMusic()) {
                      actions |= PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS | PlaybackStateCompat.ACTION_SKIP_TO_NEXT;
                  }
-@@ -732,6 +733,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
+@@ -733,6 +734,7 @@ public class MusicPlayerService extends Service implements NotificationCenter.No
          } else {
              long actions = PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_SEEK_TO | PlaybackStateCompat.ACTION_SET_REPEAT_MODE | PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE;
              MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();

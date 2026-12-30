@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-index 83f7ad8ded..67c973c118 100644
+index a6f0811c88..5a4035f63a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/HintDialogCell.java
-@@ -121,6 +121,14 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
+@@ -120,6 +120,14 @@ public class HintDialogCell extends FrameLayout implements Theme.Colorable {
              checkBox.setChecked(false, false);
              setWillNotDraw(false);
          }

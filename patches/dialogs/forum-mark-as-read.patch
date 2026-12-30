@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index f3c8941bab..cd09b7ba1f 100644
+index bda623b262..31ecf9d5fe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2300,7 +2300,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2298,7 +2298,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                          } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                                              ArrayList<Long> selectedDialogs = new ArrayList<>();
                                              selectedDialogs.add(dialogId);
@@ -11,7 +11,7 @@ index f3c8941bab..cd09b7ba1f 100644
                                              performSelectedDialogsAction(selectedDialogs, read, true, false);
                                          } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_MUTE) {
                                              if (!getMessagesController().isDialogMuted(dialogId, 0)) {
-@@ -2640,7 +2640,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2638,7 +2638,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (!getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                      ArrayList<Long> selectedDialogs = new ArrayList<>();
                      selectedDialogs.add(dialogId);
@@ -20,7 +20,7 @@ index f3c8941bab..cd09b7ba1f 100644
                      performSelectedDialogsAction(selectedDialogs, read, true, false);
                      return;
                  }
-@@ -10514,7 +10514,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10519,7 +10519,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              long selectedDialog = dialog.id;
              boolean pinned = isDialogPinned(dialog);
