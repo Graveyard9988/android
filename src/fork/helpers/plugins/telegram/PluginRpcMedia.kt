@@ -25,7 +25,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 
 internal object PluginRpcMedia {
@@ -48,8 +48,8 @@ internal object PluginRpcMedia {
     }
 
     private class SendFields(
-        val peer: TLRPC.InputPeer?,
-        val replyTo: TLRPC.InputReplyTo?,
+        val peer: TLGen_InputPeer?,
+        val replyTo: TLGen_InputReplyTo?,
         val silent: Boolean,
         val scheduleDate: Int,
     )
@@ -86,12 +86,12 @@ internal object PluginRpcMedia {
             optimisticMessagesByRequest.remove(request).also { hasOptimistic = optimisticMessagesByRequest.isNotEmpty() }
         }
 
-    fun getDialogId(account: Int, peer: TLRPC.InputPeer?): Long =
-        if (peer is TLRPC.TL_inputPeerSelf) UserConfig.getInstance(account).clientUserId else DialogObject.getPeerDialogId(peer)
+    fun getDialogId(account: Int, peer: TLGen_InputPeer?): Long =
+        if (peer is TLGen_InputPeer_inputPeerSelf) UserConfig.getInstance(account).clientUserId else DialogObject.getPeerDialogId(peer)
 
     private fun readSendFields(request: TLObject): SendFields? = when (request) {
         is TLRPC.TL_messages_sendMedia -> SendFields(request.peer, request.reply_to, request.silent, request.schedule_date)
-        is TLRPC.TL_messages_sendMultiMedia -> SendFields(request.peer, request.reply_to, request.silent, request.schedule_date)
+        is TLMethod_messages_sendMultiMedia -> SendFields(request.peer, request.reply_to, request.silent, request.schedule_date)
         else -> null
     }
 
@@ -100,7 +100,7 @@ internal object PluginRpcMedia {
         if (dialogId == 0L) return null
         val threadId = getDraftThreadId(message.messageOwner)
         val existing = MediaDataController.getInstance(account).getDraft(dialogId, threadId) ?: return null
-        return if (existing is TLRPC.TL_draftMessageEmpty) null else DraftKey(dialogId, threadId)
+        return if (existing is TLGen_DraftMessage_draftMessageEmpty) null else DraftKey(dialogId, threadId)
     }
 
     private fun getDraftThreadId(message: TLRPC.Message?): Long {
@@ -275,7 +275,7 @@ internal object PluginRpcMedia {
         val caption = text.getString("text")
         val entities = PluginCompose.readEntities(text.optJSONArray("entities"))
         val drawn = optimisticMessages.drawn
-        val captions = (request as? TLRPC.TL_messages_sendMultiMedia)?.multi_media?.map { it.message to it.entities }
+        val captions = (request as? TLMethod_messages_sendMultiMedia)?.multi_media?.map { it.message to it.entities }
         val used = HashSet<Int>()
         val singles = outcome.items.mapIndexed { at, item ->
             if (item.json.optString("_") == "localMedia") {
@@ -283,7 +283,7 @@ internal object PluginRpcMedia {
             }
             val from = item.from
             val slot = if (from >= 0) drawnAt[from] else -1
-            TLRPC.TL_inputSingleMedia().apply {
+            TLGen_InputSingleMedia().apply {
                 if (slot >= 0 && PluginCompose.isSameJson(item.json, originalItems[from]) && used.add(slot)) {
                     media = drawn[slot].first
                     random_id = drawn[slot].second
@@ -310,7 +310,7 @@ internal object PluginRpcMedia {
         }
         val paid = when (request) {
             is TLRPC.TL_messages_sendMedia -> request.allow_paid_stars
-            is TLRPC.TL_messages_sendMultiMedia -> request.allow_paid_stars
+            is TLMethod_messages_sendMultiMedia -> request.allow_paid_stars
             else -> 0L
         }
         if (paid != 0L && singles.size != drawn.size) {
@@ -321,18 +321,18 @@ internal object PluginRpcMedia {
         if (silent != original.optBoolean("silent")) {
             when (swapped) {
                 is TLRPC.TL_messages_sendMedia -> swapped.silent = silent
-                is TLRPC.TL_messages_sendMultiMedia -> swapped.silent = silent
+                is TLMethod_messages_sendMultiMedia -> swapped.silent = silent
             }
             AndroidUtilities.runOnUIThread { for (message in optimisticMessages.messages) message.messageOwner.silent = silent }
         }
         return swapped
     }
 
-    private fun createMediaRequest(request: TLObject, singles: List<TLRPC.TL_inputSingleMedia>): TLObject {
+    private fun createMediaRequest(request: TLObject, singles: List<TLGen_InputSingleMedia>): TLObject {
         val single = singles.singleOrNull()
         if (single != null) {
             val media = request as? TLRPC.TL_messages_sendMedia ?: TLRPC.TL_messages_sendMedia().apply {
-                val album = request as TLRPC.TL_messages_sendMultiMedia
+                val album = request as TLMethod_messages_sendMultiMedia
                 silent = album.silent
                 background = album.background
                 clear_draft = album.clear_draft
@@ -355,7 +355,7 @@ internal object PluginRpcMedia {
             media.flags = if (single.entities.isNullOrEmpty()) media.flags and TLObject.FLAG_3.inv() else media.flags or TLObject.FLAG_3
             return media
         }
-        val album = request as? TLRPC.TL_messages_sendMultiMedia ?: TLRPC.TL_messages_sendMultiMedia().apply {
+        val album = request as? TLMethod_messages_sendMultiMedia ?: TLMethod_messages_sendMultiMedia().apply {
             val media = request as TLRPC.TL_messages_sendMedia
             silent = media.silent
             background = media.background
@@ -378,7 +378,7 @@ internal object PluginRpcMedia {
 
     private fun readDrawnMedia(request: TLObject): List<Pair<TLRPC.InputMedia, Long>>? = when (request) {
         is TLRPC.TL_messages_sendMedia -> listOf(request.media to request.random_id)
-        is TLRPC.TL_messages_sendMultiMedia -> request.multi_media.map { it.media to it.random_id }
+        is TLMethod_messages_sendMultiMedia -> request.multi_media.map { it.media to it.random_id }
         else -> null
     }
 
@@ -391,17 +391,17 @@ internal object PluginRpcMedia {
         }
     }
 
-    fun settleRestructured(optimisticMessages: OptimisticMessages, restructure: Restructure, request: TLObject, response: TLRPC.Updates) {
+    fun settleRestructured(optimisticMessages: OptimisticMessages, restructure: Restructure, request: TLObject, response: TLGen_Updates) {
         val account = optimisticMessages.account
         val randomIds = readDrawnMedia(request)?.map { it.second } ?: return
         val ids = HashMap<Long, Int>()
         val sentById = HashMap<Int, TLRPC.Message>()
         for (update in response.updates) {
             when (update) {
-                is TL_update.TL_updateMessageID -> ids[update.random_id] = update.id
-                is TL_update.TL_updateNewMessage -> sentById[update.message.id] = update.message
-                is TL_update.TL_updateNewChannelMessage -> sentById[update.message.id] = update.message
-                is TL_update.TL_updateNewScheduledMessage -> sentById[update.message.id] = update.message
+                is TLGen_Update_updateMessageID -> ids[update.random_id] = update.id
+                is TLGen_Update_updateNewMessage -> sentById[update.message.id] = update.message
+                is TLGen_Update_updateNewChannelMessage -> sentById[update.message.id] = update.message
+                is TLGen_Update_updateNewScheduledMessage -> sentById[update.message.id] = update.message
             }
         }
         val sentBySlot = randomIds.map { ids[it]?.let(sentById::get) }
@@ -410,12 +410,12 @@ internal object PluginRpcMedia {
         val controller = MessagesController.getInstance(account)
         response.updates.removeAll { update ->
             when (update) {
-                is TL_update.TL_updateMessageID -> update.id in settledIds
-                is TL_update.TL_updateNewMessage -> (update.message.id in settledIds).also { if (it) Utilities.stageQueue.postRunnable { controller.processNewDifferenceParams(-1, update.pts, -1, update.pts_count) } }
-                is TL_update.TL_updateNewChannelMessage -> (update.message.id in settledIds).also {
+                is TLGen_Update_updateMessageID -> update.id in settledIds
+                is TLGen_Update_updateNewMessage -> (update.message.id in settledIds).also { if (it) Utilities.stageQueue.postRunnable { controller.processNewDifferenceParams(-1, update.pts, -1, update.pts_count) } }
+                is TLGen_Update_updateNewChannelMessage -> (update.message.id in settledIds).also {
                     if (it) Utilities.stageQueue.postRunnable { controller.processNewChannelDifferenceParams(update.pts, update.pts_count, update.message.peer_id.channel_id) }
                 }
-                is TL_update.TL_updateNewScheduledMessage -> update.message.id in settledIds
+                is TLGen_Update_updateNewScheduledMessage -> update.message.id in settledIds
                 else -> false
             }
         }
@@ -466,7 +466,7 @@ internal object PluginRpcMedia {
     }
 
     fun resolveAlbumMedia(account: Int, request: TLObject, done: (TLRPC.TL_error?) -> Unit) {
-        val album = request as? TLRPC.TL_messages_sendMultiMedia ?: return done(null)
+        val album = request as? TLMethod_messages_sendMultiMedia ?: return done(null)
         val pending = album.multi_media.filter {
             it.media is TLRPC.TL_inputMediaUploadedPhoto || it.media is TLRPC.TL_inputMediaUploadedDocument ||
                 it.media is TLRPC.TL_inputMediaPhotoExternal || it.media is TLRPC.TL_inputMediaDocumentExternal
@@ -475,7 +475,7 @@ internal object PluginRpcMedia {
         val left = AtomicInteger(pending.size)
         val failure = AtomicReference<TLRPC.TL_error?>()
         for (single in pending) {
-            val upload = TLRPC.TL_messages_uploadMedia().apply {
+            val upload = TLMethod_messages_uploadMedia().apply {
                 peer = album.peer
                 media = single.media
             }
@@ -483,7 +483,7 @@ internal object PluginRpcMedia {
                 val uploaded = single.media
                 when (response) {
                     is TLRPC.TL_messageMediaPhoto -> single.media = TLRPC.TL_inputMediaPhoto().apply {
-                        id = TLRPC.TL_inputPhoto().apply {
+                        id = TLGen_InputPhoto_inputPhoto().apply {
                             id = response.photo.id
                             access_hash = response.photo.access_hash
                             file_reference = response.photo.file_reference
@@ -492,7 +492,7 @@ internal object PluginRpcMedia {
                         TlReflect.syncFlags(this)
                     }
                     is TLRPC.TL_messageMediaDocument -> single.media = TLRPC.TL_inputMediaDocument().apply {
-                        id = TLRPC.TL_inputDocument().apply {
+                        id = TLGen_InputDocument_inputDocument().apply {
                             id = response.document.id
                             access_hash = response.document.access_hash
                             file_reference = response.document.file_reference
@@ -510,14 +510,14 @@ internal object PluginRpcMedia {
     fun refreshRandomIds(request: TLObject) {
         when (request) {
             is TLRPC.TL_messages_sendMedia -> request.random_id = Utilities.random.nextLong()
-            is TLRPC.TL_messages_sendMultiMedia -> request.multi_media.forEach { it.random_id = Utilities.random.nextLong() }
+            is TLMethod_messages_sendMultiMedia -> request.multi_media.forEach { it.random_id = Utilities.random.nextLong() }
         }
     }
 
     private fun collectTexts(request: TLObject): List<OptimisticText>? = when (request) {
         is TLRPC.TL_messages_sendMessage -> listOf(OptimisticText(request.message, ArrayList(request.entities)))
         is TLRPC.TL_messages_sendMedia -> listOf(OptimisticText(request.message.orEmpty(), ArrayList(request.entities)))
-        is TLRPC.TL_messages_sendMultiMedia -> request.multi_media.map { OptimisticText(it.message, ArrayList(it.entities)) }
+        is TLMethod_messages_sendMultiMedia -> request.multi_media.map { OptimisticText(it.message, ArrayList(it.entities)) }
         else -> null
     }
 

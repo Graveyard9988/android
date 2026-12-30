@@ -1,12 +1,12 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
-index b94759646e..a83a6651a3 100644
+index b94759646e..1b5a656cbe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileActionsView.java
 @@ -72,6 +72,7 @@ public class ProfileActionsView extends View {
      private int activeCount = 0;
      private final int targetHeight;
      private final boolean inu_materialLayout;
-+    private final boolean inu_entinyIcons = SharedConfig.profileNewDesign;
++    private final boolean inu_entinyIcons = SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH;
      private float currentHeight = 0;
  
      private OnActionClickListener onActionClickListener = null;
@@ -108,7 +108,7 @@ index b94759646e..a83a6651a3 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
-index c492784df5..545a0f9d85 100644
+index c492784df5..0ae8888a83 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileMusicView.java
 @@ -81,7 +81,7 @@ public class ProfileMusicView extends View {
@@ -116,7 +116,7 @@ index c492784df5..545a0f9d85 100644
          this.resourcesProvider = resourcesProvider;
  
 -        icon = context.getResources().getDrawable(R.drawable.files_music).mutate();
-+        icon = context.getResources().getDrawable(SharedConfig.profileNewDesign ? R.drawable.entiny_music : R.drawable.files_music).mutate();
++        icon = context.getResources().getDrawable(SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH ? R.drawable.entiny_music : R.drawable.files_music).mutate();
  
          arrowPaint.setStyle(Paint.Style.STROKE);
          arrowPaint.setStrokeCap(Paint.Cap.ROUND);

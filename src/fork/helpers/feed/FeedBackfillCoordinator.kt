@@ -3,7 +3,7 @@ package desu.inugram.helpers.feed
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 internal class FeedBackfillCoordinator(
     private val currentAccount: Int,
@@ -43,7 +43,7 @@ internal class FeedBackfillCoordinator(
 
     fun onLoadingMessagesFailed(args: Array<out Any?>) {
         if (guid == 0 || args.getOrNull(0) != guid) return
-        val request = args.getOrNull(1) as? TLRPC.TL_messages_getHistory ?: return
+        val request = args.getOrNull(1) as? TLMethod_messages_getHistory ?: return
         val peer = request.peer ?: return
         val dialogId = -(if (peer.channel_id != 0L) peer.channel_id else peer.chat_id)
         if (dialogId !in pending) return
@@ -72,7 +72,7 @@ internal class FeedBackfillCoordinator(
             val dialogId = candidate[0]
             if (!seen.add(dialogId)) continue
             val inputPeer = messagesController.getInputPeer(dialogId)
-            if (inputPeer == null || inputPeer is TLRPC.TL_inputPeerEmpty) {
+            if (inputPeer == null || inputPeer is TLGen_InputPeer_inputPeerEmpty) {
                 exhausted.add(dialogId)
                 continue
             }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 5be54418ae..c7f5a00397 100644
+index 68c951e368..7086a62367 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -7239,7 +7239,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7366,7 +7366,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                  getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) onBackInvokedCallback);
              }
          }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6778cbb169..3407e68106 100644
+index 5b0e83733b..2cda4a7df7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -472,7 +472,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -473,7 +473,7 @@ public class ChatActivity extends BaseFragment implements
      private ComposeDrawable otherIcon;
      private ActionBarMenu.LazyItem attachItem;
      private ActionBarMenuItem.Item savedChatsItem, savedChatsGap;;
@@ -11,7 +11,7 @@ index 6778cbb169..3407e68106 100644
      protected ActionBarMenuItem searchItem;
      protected ActionBarMenuItem topicCreateItem;
      private ActionBarMenuItem topicsPanelItem;
-@@ -779,13 +779,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -782,13 +782,13 @@ public class ChatActivity extends BaseFragment implements
  
      private Runnable checkPaddingsRunnable;
  
@@ -27,7 +27,7 @@ index 6778cbb169..3407e68106 100644
      private int maxPinnedMessageId;
      private HashMap<Integer, MessageObject> pinnedMessageObjects = new HashMap<>();
      private SparseArray<Boolean> loadingPinnedMessages = new SparseArray<>();
-@@ -12329,6 +12329,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12411,6 +12411,7 @@ public class ChatActivity extends BaseFragment implements
          ThemeBind.selectorBackground(pinnedListButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_inappPlayerClose) & 0x19ffffff), null, ThemeBind.alpha(Theme.key_inappPlayerClose, 0x19), getResourceProvider());
          pinnedMessageView.addView(pinnedListButton, LayoutHelper.createFrame(36, 48, Gravity.RIGHT | Gravity.TOP, 0, 0, 7, 0));
          pinnedListButton.setOnClickListener(v -> openPinnedMessagesList(false));
@@ -35,7 +35,7 @@ index 6778cbb169..3407e68106 100644
  
          closePinned = new ImageView(getContext());
          closePinned.setImageResource(R.drawable.miniplayer_close);
-@@ -12381,6 +12382,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -12463,6 +12464,7 @@ public class ChatActivity extends BaseFragment implements
                  updatePinnedMessageView(true);
              }
          });
@@ -43,7 +43,7 @@ index 6778cbb169..3407e68106 100644
  
          updatePinnedListButton(false);
      }
-@@ -29924,7 +29926,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30351,7 +30353,7 @@ public class ChatActivity extends BaseFragment implements
          return false;
      }
  
@@ -52,7 +52,7 @@ index 6778cbb169..3407e68106 100644
          updatePinnedMessageView(animated, 0);
      }
  
-@@ -30043,6 +30045,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30470,6 +30472,7 @@ public class ChatActivity extends BaseFragment implements
          if (currentEncryptedChat != null || chatMode != 0) {
              return;
          }

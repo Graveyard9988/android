@@ -23,9 +23,11 @@ import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.QuickAckDelegate
 import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.RequestDelegateTimestamp
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.WriteToSocketDelegate
+import org.telegram.tlgen.*
 
 object PluginRpc : SessionResource {
     private class Interceptor(val session: PluginSession, val callbackId: Int, val strict: Boolean)
@@ -117,7 +119,7 @@ object PluginRpc : SessionResource {
     fun bindOptimisticMessages(request: TLObject, account: Int, messages: ArrayList<MessageObject>) =
         PluginRpcMedia.bindOptimisticMessages(request, account, messages)
 
-    internal fun getDialogId(account: Int, peer: TLRPC.InputPeer?): Long =
+    internal fun getDialogId(account: Int, peer: TLGen_InputPeer?): Long =
         PluginRpcMedia.getDialogId(account, peer)
 
     @JvmStatic
@@ -235,7 +237,7 @@ object PluginRpc : SessionResource {
                 operation.completed = true
                 Utilities.stageQueue.postRunnable { PluginCompose.onSent(request) }
                 val restructure = operation.restructured
-                val restructured = (chainResponse as? TLRPC.Updates)?.takeIf { restructure != null && chainError == null }
+                val restructured = (chainResponse as? TLGen_Updates)?.takeIf { restructure != null && chainError == null }
                 val dropped = operation.dropped
                 if (restructured != null && restructure != null && optimisticMessages != null) {
                     PluginRpcMedia.settleRestructured(optimisticMessages, restructure, operation.request, restructured)
@@ -256,7 +258,7 @@ object PluginRpc : SessionResource {
                     when {
                         onComplete != null -> onComplete.run(response, error)
                         onCompleteTimestamp != null -> onCompleteTimestamp.run(response, error, responseTime)
-                        response is TLRPC.Updates -> {
+                        response is TLGen_Updates -> {
                             KeepAliveJob.finishJob()
                             MessagesController.getInstance(currentAccount).processUpdates(response, false)
                         }
@@ -428,7 +430,7 @@ object PluginRpc : SessionResource {
         onDone: (TLObject?, TLRPC.TL_error?) -> Unit,
     ) {
         markBypassed(request)
-        ConnectionsManager.getInstance(account).sendRequest(request, { response, error ->
+        ConnectionsManager.getInstance(account).sendRequest(request as TLMethod<*>, { response, error ->
             releaseBypass(request)
             onDone(response, error)
         }, flags)
@@ -667,7 +669,7 @@ object PluginRpc : SessionResource {
             }
             sent.reachedNative = true
             connectionsManager.sendRequestInternal(
-                sent.request,
+                sent.request as TLMethod<*>,
                 null,
                 RequestDelegateTimestamp { response, error, responseTime ->
                     response?.disableFree = true

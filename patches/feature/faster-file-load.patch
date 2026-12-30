@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-index 1ab09faf4f..5349cffa70 100644
+index 74cd1b6f60..14d5d0b6be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -299,7 +299,7 @@ public class FileLoadOperation {
+@@ -302,7 +302,7 @@ public class FileLoadOperation {
      }
  
      private void updateParams() {
@@ -12,10 +12,10 @@ index 1ab09faf4f..5349cffa70 100644
              maxDownloadRequests = 8;
              maxDownloadRequestsBig = 8;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-index fd34edeba8..4164c37400 100644
+index 2c9988d717..0845f2ed78 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -328,7 +328,8 @@ public class FileUploadOperation {
+@@ -334,7 +334,8 @@ public class FileUploadOperation {
                  if (AccountInstance.getInstance(currentAccount).getUserConfig().isPremium() && totalFileSize > FileLoader.DEFAULT_MAX_FILE_SIZE) {
                      maxUploadParts = MessagesController.getInstance(currentAccount).config.uploadMaxFilePartsPremium.get();
                  }

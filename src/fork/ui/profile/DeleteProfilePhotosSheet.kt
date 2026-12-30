@@ -27,6 +27,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
@@ -255,7 +256,7 @@ class DeleteProfilePhotosSheet(
             }
         }
 
-        val req = TLRPC.TL_photos_getUserPhotos().apply {
+        val req = TLMethod_photos_getUserPhotos().apply {
             this.user_id = MessagesController.getInstance(currentAccount).getInputUser(user)
             this.offset = 0
             this.limit = 100
@@ -265,7 +266,7 @@ class DeleteProfilePhotosSheet(
         ConnectionsManager.getInstance(currentAccount).sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
                 progressView.visibility = View.GONE
-                if (error == null && response is TLRPC.photos_Photos) {
+                if (error == null && response is TLGen_photos_Photos) {
                     photosList.clear()
                     photosList.addAll(response.photos.filterNotNull())
                     if (photosList.isEmpty()) {
@@ -332,9 +333,9 @@ class DeleteProfilePhotosSheet(
         var pendingRequests = chunks.size
 
         for (chunk in chunks) {
-            val req = TLRPC.TL_photos_deletePhotos().apply {
+            val req = TLMethod_photos_deletePhotos().apply {
                 for (p in chunk) {
-                    val input = TLRPC.TL_inputPhoto().apply {
+                    val input = TLGen_InputPhoto_inputPhoto().apply {
                         this.id = p.id
                         this.access_hash = p.access_hash
                         this.file_reference = p.file_reference ?: ByteArray(0)

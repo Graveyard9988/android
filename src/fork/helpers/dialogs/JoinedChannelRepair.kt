@@ -6,7 +6,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 object JoinedChannelRepair {
     private val retryGeneration = LongArray(UserConfig.MAX_ACCOUNT_COUNT) { -1L }
@@ -25,7 +25,7 @@ object JoinedChannelRepair {
             if (!InuHooks.isCurrentSlot(account, generation)) return@postRunnable
             val db = storage.database ?: return@postRunnable
             val ids = HashSet<Long>()
-            val chats = ArrayList<TLRPC.Chat>()
+            val chats = ArrayList<TLGen_Chat>()
             try {
                 db.queryFinalized("SELECT did FROM dialogs WHERE folder_id = -1 AND did < 0").useCursor { cursor ->
                     while (cursor.next()) ids.add(-cursor.longValue(0))

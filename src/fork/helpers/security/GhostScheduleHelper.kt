@@ -20,6 +20,7 @@ import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.BulletinFactory
 import java.util.WeakHashMap
+import org.telegram.tlgen.*
 
 object GhostScheduleHelper {
     private const val AHEAD = 12
@@ -269,8 +270,8 @@ object GhostScheduleHelper {
 
     internal fun prepareRichRequest(account: Int, request: TLObject) {
         if (!InuConfig.GHOST_SCHEDULE_SEND.value) return
-        fun schedule(peer: TLRPC.InputPeer?, reply: TLRPC.InputReplyTo?, current: Int, repeat: Int, stars: Long): Int {
-            if (repeat != 0 || stars != 0L || reply?.monoforum_peer_id != null || reply is TLRPC.TL_inputReplyToStory || peer == null) return 0
+        fun schedule(peer: TLGen_InputPeer?, reply: TLGen_InputReplyTo?, current: Int, repeat: Int, stars: Long): Int {
+            if (repeat != 0 || stars != 0L || reply?.monoforum_peer_id != null || reply is TLGen_InputReplyTo_inputReplyToStory || peer == null) return 0
             val id = DialogObject.getPeerDialogId(peer)
             val next = if (current == 0 && suits(account, id)) date(account, id) else current
             track(account, id, next, current == 0, request)
@@ -291,7 +292,7 @@ object GhostScheduleHelper {
                     request.flags = request.flags or 1024
                 }
             }
-            is TLRPC.TL_messages_sendMultiMedia -> {
+            is TLMethod_messages_sendMultiMedia -> {
                 val next = schedule(request.peer, request.reply_to, request.schedule_date, 0, request.allow_paid_stars)
                 if (next != 0) {
                     request.schedule_date = next
@@ -326,8 +327,8 @@ object GhostScheduleHelper {
             when (request) {
                 is TLRPC.TL_messages_sendMessage -> request.schedule_date = target
                 is TLRPC.TL_messages_sendMedia -> request.schedule_date = target
-                is TLRPC.TL_messages_sendMultiMedia -> request.schedule_date = target
-                is TLRPC.TL_messages_sendInlineBotResult -> request.schedule_date = target
+                is TLMethod_messages_sendMultiMedia -> request.schedule_date = target
+                is TLMethod_messages_sendInlineBotResult -> request.schedule_date = target
                 else -> return
             }
             for (message in messages) {

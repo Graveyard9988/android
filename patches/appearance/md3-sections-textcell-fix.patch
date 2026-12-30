@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-index 3612d5a88b..d1627a061d 100644
+index f5cadaed69..9fbeeeea18 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -194,18 +194,26 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -195,21 +195,29 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          }
          lastWidth = width;
  
@@ -27,7 +27,10 @@ index 3612d5a88b..d1627a061d 100644
 +            int availableValueWidth = Math.max(0, width - dp(leftPadding) - valueImageInset);
 +            valueTextView.measure(MeasureSpec.makeMeasureSpec(availableValueWidth, LocaleController.isRTL ? MeasureSpec.AT_MOST : MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
 +            valueSpoilersTextView.measure(MeasureSpec.makeMeasureSpec(availableValueWidth, LocaleController.isRTL ? MeasureSpec.AT_MOST : MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
-             valueWidth = Math.max(valueTextView.width(), valueSpoilersTextView.getTextWidth());
+             valueWidth = Math.max(
+                 valueTextView.getVisibility() == VISIBLE ? valueTextView.width() : 0,
+                 valueSpoilersTextView.getVisibility() == VISIBLE ? valueSpoilersTextView.getTextWidth() : 0
+             );
 -            textView.measure(MeasureSpec.makeMeasureSpec(Math.max(0, width - dp(71 + leftPadding) - valueWidth), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
 -            subtitleView.measure(MeasureSpec.makeMeasureSpec(width - dp(71 + leftPadding) - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
 +            textView.measure(MeasureSpec.makeMeasureSpec(Math.max(0, width - dp(71 + leftPadding) - valueWidth - valueImageInset), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
@@ -35,7 +38,7 @@ index 3612d5a88b..d1627a061d 100644
          }
          if (imageView.getVisibility() == VISIBLE) {
              if (!forceStockColorfulIcon && desu.inugram.helpers.theme.M3SectionsHelper.isCircleIconsEnabled()) {
-@@ -231,9 +239,6 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -235,9 +243,6 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
                  imageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
              }
          }
@@ -45,7 +48,7 @@ index 3612d5a88b..d1627a061d 100644
          if (checkBox != null) {
              checkBox.measure(MeasureSpec.makeMeasureSpec(dp(37), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(desu.inugram.InuConfig.MATERIAL3_SWITCHES.getValue() ? 24 : 20), MeasureSpec.EXACTLY));
          }
-@@ -279,12 +284,25 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -283,12 +288,25 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          int width = right - left;
  
          int viewTop = (height - Math.max(valueSpoilersTextView.getTextHeight(), valueTextView.getTextHeight())) / 2 + 1;
@@ -75,7 +78,7 @@ index 3612d5a88b..d1627a061d 100644
          valueSpoilersTextView.layout(viewLeft, viewTop, viewLeft + valueSpoilersTextView.getMeasuredWidth(), viewTop + valueSpoilersTextView.getMeasuredHeight());
  
          if (LocaleController.isRTL) {
-@@ -300,9 +318,6 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -304,9 +322,6 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              subtitleView.layout(viewLeft, viewTop, viewLeft + subtitleView.getMeasuredWidth(), viewTop + subtitleView.getMeasuredHeight());
          } else {
              viewTop = (height - textView.getTextHeight()) / 2 + dp(1);

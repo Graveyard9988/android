@@ -14,6 +14,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 // entiny: behavior follows gettele/android "merge consecutive messages" (GPL-2)
 object MergeMessagesHelper {
@@ -197,7 +198,7 @@ object MergeMessagesHelper {
 
         val account = chain.key.account
         val controller = MessagesController.getInstance(account)
-        val request = TLRPC.TL_messages_editMessage()
+        val request = TLMethod_messages_editMessage()
         request.peer = controller.getInputPeer(chain.key.dialogId)
         request.id = chain.messageId
         request.message = text.toString()
@@ -219,7 +220,7 @@ object MergeMessagesHelper {
         }
 
         ConnectionsManager.getInstance(account).sendRequest(request) { response, _ ->
-            val updates = response as? TLRPC.Updates
+            val updates = response as? TLGen_Updates
             if (updates != null && UserConfig.getInstance(account).clientUserId == chain.key.userId) controller.processUpdates(updates, false)
             AndroidUtilities.runOnUIThread { onEdited(chain, updates != null, text.toString(), entities) }
         }

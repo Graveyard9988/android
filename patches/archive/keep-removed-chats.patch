@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 133d6377c6..30a4cbc237 100644
+index 71abc648d8..2f2d4a8d11 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -8247,6 +8247,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8275,6 +8275,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
-     protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLRPC.InputPeer peer, long taskId) {
+     protected void deleteDialog(long did, int first, int onlyHistory, int max_id, boolean revoke, TLGen_InputPeer peer, long taskId) {
 +        desu.inugram.helpers.archive.KeepRemovedChats.forget(currentAccount, did, onlyHistory);
          if (onlyHistory == 2) {
              if (did == getUserConfig().getClientUserId()) {
                  getSavedMessagesController().deleteAllDialogs();
-@@ -11850,14 +11851,14 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11957,14 +11958,14 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (!chat.megagroup) {
                              allowCheck = false;
                          }
@@ -21,65 +21,65 @@ index 133d6377c6..30a4cbc237 100644
                      }
                      channelsPts.put(-d.id, d.pts);
                  } else if (DialogObject.isChatDialog(d.id)) {
-                     TLRPC.Chat chat = chatsDict.get(-d.id);
+                     TLGen_Chat chat = chatsDict.get(-d.id);
 -                    if (chat != null && (chat.migrated_to != null || ChatObject.isNotInChat(chat))) {
 +                    if (chat != null && (chat.migrated_to != null || desu.inugram.helpers.archive.KeepRemovedChats.notInChat(currentAccount, chat))) {
                          continue;
                      }
                  }
-@@ -12468,12 +12469,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12575,12 +12576,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != message.dialog_id) {
                      if (message.peer_id != null && message.peer_id.channel_id != 0) {
-                         TLRPC.Chat chat = chatsDict.get(message.peer_id.channel_id);
+                         TLGen_Chat chat = chatsDict.get(message.peer_id.channel_id);
 -                        if (chat != null && ChatObject.isNotInChat(chat)) {
 +                        if (chat != null && desu.inugram.helpers.archive.KeepRemovedChats.notInChat(currentAccount, chat)) {
                              continue;
                          }
                      } else if (message.peer_id != null && message.peer_id.chat_id != 0) {
-                         TLRPC.Chat chat = chatsDict.get(message.peer_id.chat_id);
+                         TLGen_Chat chat = chatsDict.get(message.peer_id.chat_id);
 -                        if (chat != null && (chat.migrated_to != null || ChatObject.isNotInChat(chat))) {
 +                        if (chat != null && (chat.migrated_to != null || desu.inugram.helpers.archive.KeepRemovedChats.notInChat(currentAccount, chat))) {
                              continue;
                          }
                      }
-@@ -12496,12 +12497,12 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12603,12 +12604,12 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (promoDialogId == 0 || promoDialogId != d.id) {
                      if (DialogObject.isChannel(d)) {
-                         TLRPC.Chat chat = chatsDict.get(-d.id);
+                         TLGen_Chat chat = chatsDict.get(-d.id);
 -                        if (chat != null && ChatObject.isNotInChat(chat)) {
 +                        if (chat != null && desu.inugram.helpers.archive.KeepRemovedChats.notInChat(currentAccount, chat)) {
                              continue;
                          }
                      } else if (DialogObject.isChatDialog(d.id)) {
-                         TLRPC.Chat chat = chatsDict.get(-d.id);
+                         TLGen_Chat chat = chatsDict.get(-d.id);
 -                        if (chat != null && (chat.migrated_to != null || ChatObject.isNotInChat(chat))) {
 +                        if (chat != null && (chat.migrated_to != null || desu.inugram.helpers.archive.KeepRemovedChats.notInChat(currentAccount, chat))) {
                              continue;
                          }
                      }
-@@ -19278,7 +19279,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19387,7 +19388,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (chat != null) {
-                             if (dialog == null && chat instanceof TLRPC.TL_channel && !chat.left) {
+                             if (dialog == null && chat instanceof TLGen_Chat_channel && !chat.left) {
                                  Utilities.stageQueue.postRunnable(() -> getChannelDifference(update.channel_id, 1, 0, null));
 -                            } else if (ChatObject.isNotInChat(chat) && dialog != null && !isNewsOnlyDialog(dialog.id) && (promoDialog == null || promoDialog.id != dialog.id)) {
 +                            } else if (ChatObject.isNotInChat(chat) && dialog != null && !isNewsOnlyDialog(dialog.id) && (promoDialog == null || promoDialog.id != dialog.id) && !desu.inugram.helpers.archive.KeepRemovedChats.keep(currentAccount, chat)) {
                                  deleteDialog(dialog.id, 0);
                              }
-                             if (chat instanceof TLRPC.TL_channelForbidden || chat.kicked) {
-@@ -19317,7 +19318,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                             if (chat instanceof TLGen_Chat_channelForbidden || chat.kicked) {
+@@ -19424,7 +19425,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                  }
                              }
-                             TLRPC.Dialog dialog = dialogs_dict.get(-chat.id);
+                             TLGen_Dialog dialog = dialogs_dict.get(-chat.id);
 -                            if (dialog != null) {
 +                            if (dialog != null && !desu.inugram.helpers.archive.KeepRemovedChats.keep(currentAccount, chat)) {
                                  deleteDialog(dialog.id, 0);
                              }
                          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8d74da0cff..702a012741 100644
+index 36f45b84af..11f2411805 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24779,6 +24779,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25194,6 +25194,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.chatInfoCantLoad) {
              long chatId = (Long) args[0];
              if (currentChat != null && currentChat.id == chatId) {

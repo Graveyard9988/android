@@ -12,10 +12,10 @@ index 65f4a435c5..449329d890 100644
  
          // check cache created in file load queue only for high devices
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-index 28c27e3241..3abc9ed46b 100644
+index b8429462a0..df8eec9200 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-@@ -1244,7 +1244,6 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1235,7 +1235,6 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
          if (cacheGenerateDecoder == null) {
              return -1;
          }
@@ -23,7 +23,7 @@ index 28c27e3241..3abc9ed46b 100644
          if (generatingCacheBitmap == null) {
              generatingCacheBitmap = Bitmap.createBitmap(metaData[0], metaData[1], Bitmap.Config.ARGB_8888);
          }
-@@ -1259,12 +1258,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1250,12 +1249,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
              }
          }
          lastMetadata = metaData[3];
@@ -37,7 +37,7 @@ index 28c27e3241..3abc9ed46b 100644
          cacheGenerateTimestamp = metaData[3];
          return 1;
      }
-@@ -1274,8 +1268,6 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1265,8 +1259,6 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
          if (bitmap == null) {
              bitmap = Bitmap.createBitmap(renderingWidth, renderingHeight, Bitmap.Config.ARGB_8888);
          }
@@ -46,7 +46,7 @@ index 28c27e3241..3abc9ed46b 100644
          AnimatedFileNative tempDecoder = AnimatedFileNative.createDecoderFrom(path.getAbsolutePath(), metaData, currentAccount, streamFileSize, stream, false);
          if (tempDecoder == null) {
              return bitmap;
-@@ -1285,14 +1277,25 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1276,14 +1268,25 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
          }
          tempDecoder.getVideoFrame(generatingCacheBitmap, false, startTime, endTime, true);
          tempDecoder.recycle();

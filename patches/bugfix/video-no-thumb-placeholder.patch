@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 9d7f289178..9e19d93928 100644
+index 70e919e8f3..0553e8680e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -17216,6 +17216,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17252,6 +17252,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          if (currentThumb != null) {
                              imageReceiver.setOrientation(currentThumb.orientation, false);
                          }

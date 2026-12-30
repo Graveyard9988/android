@@ -22,6 +22,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 class PluginRepo(val channelId: Long, val username: String, val title: String)
 
@@ -107,7 +108,7 @@ object PluginRepos {
     }
 
     /** access hashes are per account, so a repo added on another one is resolved again; the id guards against a resold username */
-    fun loadChat(account: Int, repo: PluginRepo, callback: (TLRPC.Chat?) -> Unit) {
+    fun loadChat(account: Int, repo: PluginRepo, callback: (TLGen_Chat?) -> Unit) {
         val mc = MessagesController.getInstance(account)
         mc.getChat(repo.channelId)?.takeIf { !it.min }?.let { return callback(it) }
         mc.userNameResolver.resolve(repo.username) { peerId ->
@@ -115,7 +116,7 @@ object PluginRepos {
         }
     }
 
-    private fun resolvePeer(account: Int, repo: PluginRepo, callback: (TLRPC.InputPeer?) -> Unit) {
+    private fun resolvePeer(account: Int, repo: PluginRepo, callback: (TLGen_InputPeer?) -> Unit) {
         loadChat(account, repo) { chat ->
             callback(chat?.let { MessagesController.getInstance(account).getInputPeer(-it.id) })
         }
@@ -133,7 +134,7 @@ object PluginRepos {
     fun loadPage(account: Int, repo: PluginRepo, offsetId: Int, minId: Int = 0, callback: (Page?) -> Unit) {
         resolvePeer(account, repo) { peer ->
             if (peer == null) return@resolvePeer callback(null)
-            val req = TLRPC.TL_messages_getHistory().apply {
+            val req = TLMethod_messages_getHistory().apply {
                 this.peer = peer
                 offset_id = offsetId
                 min_id = minId
@@ -141,7 +142,7 @@ object PluginRepos {
             }
             ConnectionsManager.getInstance(account).sendRequest(req) { response, _ ->
                 AndroidUtilities.runOnUIThread {
-                    val res = response as? TLRPC.messages_Messages ?: return@runOnUIThread callback(null)
+                    val res = response as? TLGen_messages_Messages ?: return@runOnUIThread callback(null)
                     val mc = MessagesController.getInstance(account)
                     mc.putUsers(res.users, false)
                     mc.putChats(res.chats, false)
@@ -244,8 +245,8 @@ object PluginRepos {
         refreshed: Boolean = false,
         onDone: (ByteArray?) -> Unit,
     ) {
-        val req = TLRPC.TL_upload_getFile().apply {
-            location = TLRPC.TL_inputDocumentFileLocation().apply {
+        val req = TLMethod_upload_getFile().apply {
+            location = TLGen_InputFileLocation_inputDocumentFileLocation().apply {
                 id = document.id
                 access_hash = document.access_hash
                 file_reference = document.file_reference ?: ByteArray(0)
@@ -256,7 +257,7 @@ object PluginRepos {
         }
         ConnectionsManager.getInstance(account).sendRequest(req, RequestDelegateTimestamp { response, error, _ ->
             // the response buffer goes back to a pool once this returns
-            val bytes = (response as? TLRPC.TL_upload_file)?.bytes?.let { buffer ->
+            val bytes = (response as? TLGen_upload_File_file)?.bytes?.let { buffer ->
                 buffer.position(0)
                 ByteArray(buffer.limit()).also { buffer.readBytes(it, true) }
             }
@@ -285,12 +286,12 @@ object PluginRepos {
     }
 
     private fun refreshDocument(account: Int, post: PluginRepoPost, callback: (TLRPC.Document?) -> Unit) {
-        val req = TLRPC.TL_channels_getMessages().apply {
+        val req = TLMethod_channels_getMessages().apply {
             channel = MessagesController.getInstance(account).getInputChannel(post.repo.channelId)
-            id.add(post.messageId)
+            id.add(MessagesController.getInputMessage(post.messageId))
         }
         ConnectionsManager.getInstance(account).sendRequest(req) { response, _ ->
-            val document = (response as? TLRPC.messages_Messages)?.messages?.firstOrNull()?.let { findDocument(it, post.document.id) }
+            val document = (response as? TLGen_messages_Messages)?.messages?.firstOrNull()?.let { findDocument(it, post.document.id) }
             Utilities.globalQueue.postRunnable { callback(document) }
         }
     }

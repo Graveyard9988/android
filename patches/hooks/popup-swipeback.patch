@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 76e330bffa..5105dc1085 100644
+index 8048db1d56..7f865a9612 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -2845,6 +2845,11 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2846,6 +2846,11 @@ public class ActionBarMenuItem extends FrameLayout {
          item.swipeBackViewFactory = viewFactory;
          return putLazyItem(item);
      }
@@ -15,7 +15,7 @@ index 76e330bffa..5105dc1085 100644
          return lazilyAddSubItem(id, icon, null, text, true, false);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 2b0f93ece2..a2700114ee 100644
+index 2d34c42e7a..f8456b7163 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -112,6 +112,7 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -45,10 +45,10 @@ index 2b0f93ece2..a2700114ee 100644
                      backgroundDrawable.draw(canvas);
                      if (clipChildren) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9a77b5a232..182910b5b8 100644
+index 0dd0ac2623..87800c1115 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34338,6 +34338,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -34736,6 +34736,9 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7313bab899..a25f63fabe 100644
+index 9ffc20022d..5dfe27ca6c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -27957,6 +27957,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -28381,6 +28381,10 @@ public class ChatActivity extends BaseFragment implements
                      needAnimateToMessage = obj;
                  }
                  if (obj.isOut() && obj.wasJustSent) {
@@ -13,12 +13,12 @@ index 7313bab899..a25f63fabe 100644
                      scrollToLastMessage(true, false);
                      return;
                  }
-@@ -28228,7 +28232,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28652,7 +28656,7 @@ public class ChatActivity extends BaseFragment implements
                      minDate[0] = obj.messageOwner.date;
                  }
  
--                if (obj.isOut() && !(obj.messageOwner.action instanceof TLRPC.TL_messageActionTodoCompletions || obj.messageOwner.action instanceof TLRPC.TL_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled) {
-+                if (obj.isOut() && !(obj.messageOwner.action instanceof TLRPC.TL_messageActionTodoCompletions || obj.messageOwner.action instanceof TLRPC.TL_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled && !desu.inugram.helpers.chat.ChatHelper.keepsPositionAfterReply(obj, newUnreadMessageCount, threadMessageId)) {
+-                if (obj.isOut() && !(obj.messageOwner.action instanceof TLGen_MessageAction_messageActionTodoCompletions || obj.messageOwner.action instanceof TLGen_MessageAction_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled) {
++                if (obj.isOut() && !(obj.messageOwner.action instanceof TLGen_MessageAction_messageActionTodoCompletions || obj.messageOwner.action instanceof TLGen_MessageAction_messageActionTodoAppendTasks) && !obj.messageOwner.from_scheduled && !desu.inugram.helpers.chat.ChatHelper.keepsPositionAfterReply(obj, newUnreadMessageCount, threadMessageId)) {
                      removeUnreadPlane(true);
                      hideInfoView();
                      hasFromMe = true;

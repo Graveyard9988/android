@@ -6,6 +6,7 @@ import desu.inugram.InuConfig
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AlertsCreator
 import org.telegram.ui.ContentPreviewViewer
@@ -24,7 +25,7 @@ object ConfirmSendHelper {
         if (viewer.inu_isSending) return false
         if (activity == null || delegate == null) return false
         if (viewer.isVisible && !viewer.inu_confirmMode) return false
-        val inlineResult = media as? TLRPC.BotInlineResult
+        val inlineResult = media as? TLGen_BotInlineResult
         val document = media as? TLRPC.Document ?: inlineResult?.document
         if (inlineResult != null && document == null && inlineResult.content == null) return false
         val isGif = inlineResult != null || document?.let { MessageObject.isGifDocument(it) } == true

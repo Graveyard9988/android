@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index b78261f65c..60b8564323 100644
+index d64a787780..7a2fb3ecb5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -152,7 +152,7 @@ public class ImageLoader {
+@@ -154,7 +154,7 @@ public class ImageLoader {
      private String ignoreRemoval = null;
  
      private volatile long lastCacheOutTime = 0;
@@ -11,7 +11,7 @@ index b78261f65c..60b8564323 100644
  
      private File telegramPath = null;
  
-@@ -873,29 +873,32 @@ public class ImageLoader {
+@@ -875,29 +875,32 @@ public class ImageLoader {
                      FileLog.e(e);
                  }
                  final BitmapDrawable bitmapDrawable = new BitmapDrawable(originalBitmap);
@@ -62,7 +62,7 @@ index b78261f65c..60b8564323 100644
      }
  
      public static String decompressGzip(File file) {
-@@ -2876,6 +2879,16 @@ public class ImageLoader {
+@@ -2878,6 +2881,16 @@ public class ImageLoader {
          lottieMemCache.evictAll();
      }
  
@@ -79,7 +79,7 @@ index b78261f65c..60b8564323 100644
      private void removeFromWaitingForThumb(int TAG, ImageReceiver imageReceiver) {
          String location = waitingForQualityThumbByTag.get(TAG);
          if (location != null) {
-@@ -2948,7 +2961,7 @@ public class ImageLoader {
+@@ -2950,7 +2963,7 @@ public class ImageLoader {
                  }
                  int TAG = imageReceiver.getTag(type);
                  if (TAG != 0) {
@@ -88,7 +88,7 @@ index b78261f65c..60b8564323 100644
                          removeFromWaitingForThumb(TAG, imageReceiver);
                      }
                      CacheImage ei = imageLoadingByTag.get(TAG);
-@@ -3068,7 +3081,7 @@ public class ImageLoader {
+@@ -3070,7 +3083,7 @@ public class ImageLoader {
              imageReceiver.setTag(TAG = lastImageNum, type);
              lastImageNum++;
              if (lastImageNum == Integer.MAX_VALUE) {
@@ -97,7 +97,7 @@ index b78261f65c..60b8564323 100644
              }
          }
  
-@@ -3081,6 +3094,9 @@ public class ImageLoader {
+@@ -3083,6 +3096,9 @@ public class ImageLoader {
          final boolean currentKeyQuality = type == ImageReceiver.TYPE_IMAGE && imageReceiver.isCurrentKeyQuality();
  
          final Runnable loadOperationRunnable = () -> {
@@ -107,7 +107,7 @@ index b78261f65c..60b8564323 100644
              boolean added = false;
              if (thumb != 2) {
                  CacheImage alreadyLoadingUrl = imageLoadingByUrl.get(url);
-@@ -3828,7 +3844,7 @@ public class ImageLoader {
+@@ -3830,7 +3846,7 @@ public class ImageLoader {
              ThumbGenerateInfo info = waitingForQualityThumb.get(location);
              if (info != null && info.parentDocument != null) {
                  generateThumb(mediaType, finalFile, info);
@@ -117,10 +117,10 @@ index b78261f65c..60b8564323 100644
              CacheImage img = imageLoadingByUrl.get(location);
              if (img == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 87ab4dda66..0ef9b6b261 100644
+index cc63847275..28f64ab72d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -2790,6 +2790,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2804,6 +2804,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  }
                  onFragmentStackChanged("closeLastFragment");
              } else {
@@ -130,7 +130,7 @@ index 87ab4dda66..0ef9b6b261 100644
                  currentFragment.onTransitionAnimationEnd(false, true);
                  previousFragment.onTransitionAnimationEnd(true, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 128da8b225..10878cfc9f 100644
+index 2271df0bab..b991728a0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -192,13 +192,13 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -167,10 +167,10 @@ index d53e84a7e2..1eea02d687 100644
          mPathes.clear();
          mPathesCount = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 54fa4b2ab3..123f63cd08 100644
+index bf92fbd962..f291b3d317 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -1867,6 +1867,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1868,6 +1868,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      private ChatActivity parentChatActivity;
      private BaseFragment parentFragment;
@@ -178,7 +178,7 @@ index 54fa4b2ab3..123f63cd08 100644
  //    private MentionsAdapter mentionsAdapter;
  //    private RecyclerListView mentionListView;
  //    private LinearLayoutManager mentionLayoutManager;
-@@ -4831,6 +4832,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4844,6 +4845,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          Activity activity = inActivity != null ? inActivity : fragment.getParentActivity();
          Theme.createChatResources(activity, false);
@@ -186,7 +186,7 @@ index 54fa4b2ab3..123f63cd08 100644
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;
          currentAccount = fragment != null ? fragment.getCurrentAccount() : UserConfig.selectedAccount;
-@@ -4852,6 +4854,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4865,6 +4867,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              updateColors();
              return;
          }
@@ -197,7 +197,7 @@ index 54fa4b2ab3..123f63cd08 100644
          inBubbleMode = activity instanceof BubbleActivity;
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
-@@ -17966,6 +17972,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18002,6 +18008,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          } catch (Exception e) {
              FileLog.e(e);
@@ -205,7 +205,7 @@ index 54fa4b2ab3..123f63cd08 100644
              return false;
          }
  
-@@ -19245,6 +19252,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19281,6 +19288,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              Instance = null;
          }
          onHideView();
@@ -219,7 +219,7 @@ index 54fa4b2ab3..123f63cd08 100644
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
-@@ -19312,7 +19326,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19348,7 +19362,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          leftBlur.destroy();
          rightImage.setImageBitmap((Bitmap) null);
          rightBlur.destroy();
@@ -229,7 +229,7 @@ index 54fa4b2ab3..123f63cd08 100644
              animatingImageView.setImageBitmap(null);
              if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
                  object.animatingImageView.setImageBitmap(null);
-@@ -19325,13 +19341,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19361,13 +19377,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              } catch (Exception e) {
                  FileLog.e(e);
@@ -247,10 +247,10 @@ index 54fa4b2ab3..123f63cd08 100644
          if (placeProvider != null) {
              placeProvider.willHidePhotoViewer();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 1458f0d4a0..267c09e8d9 100644
+index 7450edff64..c21e61cb54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -455,6 +455,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -453,6 +453,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private int listContentHeight;
      private boolean openingAvatar;
      private boolean fragmentViewAttached;
@@ -258,13 +258,12 @@ index 1458f0d4a0..267c09e8d9 100644
 +        checkPagesVisibleOverscan();
 +        updateHeaderBlurHeight();
 +        updateHeaderBlurViews();
-+        updateHeaderButtonsColors();
 +        return true;
 +    };
  
      private boolean doNotSetForeground;
      public boolean hasMainTabs;
-@@ -3979,6 +3986,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3627,6 +3633,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              protected void onAttachedToWindow() {
                  super.onAttachedToWindow();
                  fragmentViewAttached = true;
@@ -272,7 +271,7 @@ index 1458f0d4a0..267c09e8d9 100644
                  if (emojiStatusDrawable != null) {
                      emojiStatusDrawable.attach();
                  }
-@@ -3990,6 +3998,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3638,6 +3645,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              @Override
              protected void onDetachedFromWindow() {
                  super.onDetachedFromWindow();
@@ -280,7 +279,7 @@ index 1458f0d4a0..267c09e8d9 100644
                  fragmentViewAttached = false;
                  if (emojiStatusDrawable != null) {
                      emojiStatusDrawable.detach();
-@@ -8895,15 +8904,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8540,13 +8548,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          // under the tabs of the media, so it is in their layout, up over the header when the media reach it
          headerFadeView = new View(getContext());
          headerFadeView.setAlpha(0);
@@ -289,10 +288,8 @@ index 1458f0d4a0..267c09e8d9 100644
 -            checkPagesVisibleOverscan();
 -            updateHeaderBlurHeight();
 -            updateHeaderBlurViews();
--            // the colours come in with the open animation
--            updateHeaderButtonsColors();
 -            return true;
 -        });
          sharedMediaLayout.addPagesOverlay(headerFadeView, 0);
          if (!desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(headerFadeView, null, resourcesProvider, glass, desu.inugram.helpers.theme.NonIslandHelper.profileHeaders())) {
-             headerFadeColor.setColor(getThemedColor(Theme.key_windowBackgroundGray));
+             headerFadeView.setBackground(glass.createActionBarFadeDrawable(headerFadeView));

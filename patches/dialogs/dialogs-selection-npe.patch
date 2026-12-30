@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 6016d703ff..a7f7d704b3 100644
+index 821a4f9bfd..82ca690825 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -4166,7 +4166,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4164,7 +4164,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      }
                      updateVisibleRows(MessagesController.UPDATE_MASK_SELECT_DIALOG);
                      updateCounters(false);
@@ -11,7 +11,7 @@ index 6016d703ff..a7f7d704b3 100644
                  } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                      performSelectedDialogsAction(selectedDialogs, id, true, false);
                  }
-@@ -6978,7 +6978,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6975,7 +6975,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void createActionMode(String tag) {
@@ -20,7 +20,7 @@ index 6016d703ff..a7f7d704b3 100644
              return;
          }
          final ActionBarMenu actionMode = actionBar.createActionMode(false, tag);
-@@ -10809,7 +10809,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10814,7 +10814,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
          updateCounters(false);

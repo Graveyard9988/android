@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
-index cf1bb20283..04eba10821 100644
+index ab648f04d7..9db4d10f24 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
-@@ -998,7 +998,7 @@ final class RoundVideoOverlayRenderer {
+@@ -1143,7 +1143,7 @@ final class RoundVideoOverlayRenderer {
          int atlasHeight = logoAtlasHeight + textSize;
  
          RLottieNative lottie = RLottieNative.createFromRawJson(
@@ -11,7 +11,7 @@ index cf1bb20283..04eba10821 100644
          );
          if (lottie == null) throw new IllegalStateException("Unable to load watermark animation");
          Bitmap frameBitmap = Bitmap.createBitmap(logoSize, logoSize, Bitmap.Config.ARGB_8888);
-@@ -1011,7 +1011,7 @@ final class RoundVideoOverlayRenderer {
+@@ -1156,7 +1156,7 @@ final class RoundVideoOverlayRenderer {
              canvas.drawBitmap(frameBitmap, frameSize * x - logoOffset, frameSize * y - logoOffset, null);
          }
  

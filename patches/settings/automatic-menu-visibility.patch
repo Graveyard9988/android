@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-index 3c30c59358..7adb3e889a 100644
+index f4c13d13db..f748a14147 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -182,7 +182,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -183,7 +183,7 @@ public class ActionBarMenuItem extends FrameLayout {
          void onItemClick(int id);
      }
  
@@ -11,7 +11,7 @@ index 3c30c59358..7adb3e889a 100644
      private ActionBarMenu parentMenu;
      private ActionBarPopupWindow popupWindow;
      private EditTextBoldCursor searchField;
-@@ -221,7 +221,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -222,7 +222,7 @@ public class ActionBarMenuItem extends FrameLayout {
      private int additionalXOffset;
      private boolean longClickEnabled;
      private boolean animateClear = true;
@@ -20,7 +20,7 @@ index 3c30c59358..7adb3e889a 100644
      private boolean forceSmoothKeyboard;
      private boolean showSubmenuByMove = true;
      private ArrayList<FiltersView.MediaFilterData> currentSearchFilters = new ArrayList<>();
-@@ -493,6 +493,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -494,6 +494,7 @@ public class ActionBarMenuItem extends FrameLayout {
          rect = new Rect();
          location = new int[2];
          popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getContext(), R.drawable.popup_fixed_alert4, resourcesProvider, ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_USE_SWIPEBACK);
@@ -28,7 +28,7 @@ index 3c30c59358..7adb3e889a 100644
  
          if (subMenuFactory != null) {
              popupLayout.setBackground(subMenuFactory.create(popupLayout, true)
-@@ -520,6 +521,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -521,6 +522,7 @@ public class ActionBarMenuItem extends FrameLayout {
      }
  
      public void removeAllSubItems() {
@@ -36,7 +36,7 @@ index 3c30c59358..7adb3e889a 100644
          if (popupLayout == null) {
              return;
          }
-@@ -562,6 +564,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -563,6 +565,7 @@ public class ActionBarMenuItem extends FrameLayout {
              }
          });
          view.setBackgroundDrawable(Theme.getSelectorDrawable(false));
@@ -44,7 +44,7 @@ index 3c30c59358..7adb3e889a 100644
      }
  
      public TextView addSubItem(int id, CharSequence text) {
-@@ -607,6 +610,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -608,6 +611,7 @@ public class ActionBarMenuItem extends FrameLayout {
                  delegate.onItemClick((Integer) view.getTag());
              }
          });
@@ -52,7 +52,7 @@ index 3c30c59358..7adb3e889a 100644
          return textView;
      }
  
-@@ -691,6 +695,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -692,6 +696,7 @@ public class ActionBarMenuItem extends FrameLayout {
                  delegate.onItemClick((Integer) view.getTag());
              }
          });
@@ -60,7 +60,7 @@ index 3c30c59358..7adb3e889a 100644
          return cell;
      }
  
-@@ -714,6 +719,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -715,6 +720,7 @@ public class ActionBarMenuItem extends FrameLayout {
                  delegate.onItemClick((Integer) view.getTag());
              }
          });
@@ -68,7 +68,7 @@ index 3c30c59358..7adb3e889a 100644
          return cell;
      }
  
-@@ -746,6 +752,13 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -747,6 +753,13 @@ public class ActionBarMenuItem extends FrameLayout {
          return cell;
      }
  
@@ -82,7 +82,7 @@ index 3c30c59358..7adb3e889a 100644
      public View addDivider(int color) {
          createPopupLayout();
  
-@@ -899,6 +912,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -900,6 +913,7 @@ public class ActionBarMenuItem extends FrameLayout {
          if (subMenuDelegate != null) {
              subMenuDelegate.onShowSubMenu();
          }
@@ -90,7 +90,7 @@ index 3c30c59358..7adb3e889a 100644
          overlay.open(host, this, getPopupLayout());
          return true;
      }
-@@ -959,6 +973,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -960,6 +974,7 @@ public class ActionBarMenuItem extends FrameLayout {
          if (subMenuDelegate != null) {
              subMenuDelegate.onShowSubMenu();
          }
@@ -98,7 +98,7 @@ index 3c30c59358..7adb3e889a 100644
          if (popupLayout.getParent() != null) {
              ((ViewGroup) popupLayout.getParent()).removeView(popupLayout);
          }
-@@ -2175,6 +2190,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2176,6 +2191,7 @@ public class ActionBarMenuItem extends FrameLayout {
      }
  
      public void hideSubItem(int id) {
@@ -106,7 +106,7 @@ index 3c30c59358..7adb3e889a 100644
          Item lazyItem = findLazyItem(id);
          if (lazyItem != null) {
              lazyItem.setVisibility(GONE);
-@@ -2183,7 +2199,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2184,7 +2200,7 @@ public class ActionBarMenuItem extends FrameLayout {
              return;
          }
          View view = popupLayout.findViewWithTag(id);
@@ -115,7 +115,7 @@ index 3c30c59358..7adb3e889a 100644
              view.setVisibility(GONE);
              measurePopup = true;
          }
-@@ -2221,9 +2237,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2222,9 +2238,7 @@ public class ActionBarMenuItem extends FrameLayout {
          if (popupLayout == null) {
              return;
          }
@@ -126,7 +126,7 @@ index 3c30c59358..7adb3e889a 100644
          measurePopup = true;
          checkHideMenuItem();
      }
-@@ -2244,6 +2258,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2245,6 +2259,7 @@ public class ActionBarMenuItem extends FrameLayout {
          return popupLayout.findViewWithTag(id);
      }
      public void showSubItem(int id, boolean animated) {
@@ -134,7 +134,7 @@ index 3c30c59358..7adb3e889a 100644
          Item lazyItem = findLazyItem(id);
          if (lazyItem != null) {
              lazyItem.setVisibility(VISIBLE);
-@@ -2258,15 +2273,36 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2259,15 +2274,36 @@ public class ActionBarMenuItem extends FrameLayout {
              view.setVisibility(VISIBLE);
              measurePopup = true;
          }
@@ -171,7 +171,7 @@ index 3c30c59358..7adb3e889a 100644
      public int getVisibleSubItemsCount() {
          int count = 0;
          for (int i = 0; i < popupLayout.getItemsCount(); ++i) {
-@@ -2954,7 +2990,12 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2955,7 +2991,12 @@ public class ActionBarMenuItem extends FrameLayout {
              desu.inugram.helpers.chat.ChatActionsHelper.reorder(lazyList);
          }
          for (int i = 0; i < lazyList.size(); ++i) {
@@ -186,7 +186,7 @@ index 3c30c59358..7adb3e889a 100644
          lazyList.clear();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java
-index b254770c8c..07cd06ef68 100644
+index 9cdb6aae1a..67433c4e2d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuSubItem.java
 @@ -33,6 +33,29 @@ import org.telegram.ui.Components.RLottieImageView;
@@ -220,7 +220,7 @@ index b254770c8c..07cd06ef68 100644
      public AnimatedEmojiSpan.TextViewEmojis textView;
      public TextView subtextView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 2a689d6ca0..fc636b12ba 100644
+index 26161b9eed..b7ce3676f3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -101,6 +101,13 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -274,10 +274,10 @@ index 2a689d6ca0..fc636b12ba 100644
          unregisterListener();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-index f33b338aa7..1450c24ae7 100644
+index 6fc28ec0ed..fd7c36a510 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -492,6 +492,7 @@ public abstract class BaseFragment {
+@@ -495,6 +495,7 @@ public abstract class BaseFragment {
              if (parentLayout != null && useSimpleActionBar()) {
                  if (simpleActionBar == null) {
                      simpleActionBar = createSimpleActionBar(parentLayout.getView().getContext());
@@ -286,7 +286,7 @@ index f33b338aa7..1450c24ae7 100644
                  }
              } else if (parentLayout != null && actionBar == null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
-index 88902056f0..9c1e312196 100644
+index 5a4e263fa2..d54363e8d6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
 @@ -64,6 +64,7 @@ import me.vkryl.android.animator.FactorAnimator;
@@ -357,10 +357,10 @@ index 5ea17379b1..5ed4a11f64 100644
          if (text != null) {
              item.textView.setText(text);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 76fc0a4000..345a3e5772 100644
+index e3dc3c81cf..99be8075f8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10545,9 +10545,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -10629,9 +10629,11 @@ public class ChatActivity extends BaseFragment implements
      private void showSidebarMenu(View button) {
          if (headerItem == null || topicsPanel == null) return;
          headerItem.prepareSubMenu();
@@ -373,10 +373,10 @@ index 76fc0a4000..345a3e5772 100644
          for (int i = 0; i < layout.getItemsCount(); i++) {
              final View child = layout.getItemAt(i);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 38ad0f8ecd..e8347e5004 100644
+index e8e7942e3f..caf7e24660 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7803,7 +7803,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8193,7 +8193,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
              });
              aiItem = true;
@@ -386,10 +386,10 @@ index 38ad0f8ecd..e8347e5004 100644
                  if (messageSendPreview != null) {
                      messageSendPreview.dismiss(false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index 4db5c59416..5ab96fd646 100644
+index 2618b6446f..70179f972c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -131,6 +131,8 @@ public class ItemOptions {
+@@ -132,6 +132,8 @@ public class ItemOptions {
      private ViewGroup container;
      private ViewGroup pointContainer;
      private BaseFragment fragment;
@@ -398,7 +398,7 @@ index 4db5c59416..5ab96fd646 100644
      private Theme.ResourcesProvider resourcesProvider;
  
      private Context context;
-@@ -357,6 +359,7 @@ public class ItemOptions {
+@@ -358,6 +360,7 @@ public class ItemOptions {
                  dismiss();
              }
          });
@@ -406,7 +406,7 @@ index 4db5c59416..5ab96fd646 100644
          layout = lastLayout;
      }
  
-@@ -371,6 +374,7 @@ public class ItemOptions {
+@@ -372,6 +375,7 @@ public class ItemOptions {
      }
  
      public void openSwipeback(ItemOptions options) {
@@ -414,7 +414,7 @@ index 4db5c59416..5ab96fd646 100644
          dontDismiss();
          lastLayout.getSwipeBack().openForeground(options.foregroundIndex);
      }
-@@ -532,6 +536,19 @@ public class ItemOptions {
+@@ -533,6 +537,19 @@ public class ItemOptions {
          }
      }
  
@@ -434,7 +434,7 @@ index 4db5c59416..5ab96fd646 100644
      public ItemOptions addCheckedIf(boolean condition, boolean checked, CharSequence text, Runnable onClickListener) {
          if (!condition) return this;
          return addChecked(checked, text, onClickListener);
-@@ -668,6 +685,7 @@ public class ItemOptions {
+@@ -669,6 +686,7 @@ public class ItemOptions {
          final int textColorKey = Theme.key_actionBarDefaultSubmenuItem;
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
@@ -442,23 +442,23 @@ index 4db5c59416..5ab96fd646 100644
          subItem.setPadding(dp(18), 0, dp(18), 0);
  
          CharSequence text;
-@@ -738,6 +756,7 @@ public class ItemOptions {
+@@ -739,6 +757,7 @@ public class ItemOptions {
          final int iconColorKey = Theme.key_actionBarDefaultSubmenuItemIcon;
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
 +        subItem.inu_skipMenuVisibility = true;
          subItem.setPadding(dp(18), 0, dp(18), 0);
          NotificationCenter.listenEmojiLoading(subItem.textView);
-         if (obj instanceof TLRPC.Chat) {
-@@ -816,6 +835,7 @@ public class ItemOptions {
-         final TLRPC.User user = UserConfig.getInstance(account).getCurrentUser();
+         if (obj instanceof TLGen_Chat) {
+@@ -817,6 +836,7 @@ public class ItemOptions {
+         final TLGen_User user = UserConfig.getInstance(account).getCurrentUser();
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
 +        subItem.inu_skipMenuVisibility = true;
          subItem.setPadding(dp(18), 0, dp(18), 0);
          NotificationCenter.listenEmojiLoading(subItem.textView);
          subItem.setText(Emoji.replaceEmoji(UserObject.getUserName(user), subItem.textView.getPaint().getFontMetricsInt(), false));
-@@ -1004,6 +1024,7 @@ public class ItemOptions {
+@@ -1005,6 +1025,7 @@ public class ItemOptions {
              layout.addView(lastLayout, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, maxHeight > 0 ? maxHeight / AndroidUtilities.density : LayoutHelper.WRAP_CONTENT, Gravity.TOP));
          }
          lastLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(context, R.drawable.popup_fixed_alert4, resourcesProvider, !vertical ? ActionBarPopupWindow.ActionBarPopupWindowLayout.FLAG_DONT_USE_SCROLLVIEW : 0);
@@ -466,7 +466,7 @@ index 4db5c59416..5ab96fd646 100644
          lastLayout.setDispatchKeyEventListener(keyEvent -> {
              if (keyEvent.getKeyCode() == KeyEvent.KEYCODE_BACK && keyEvent.getRepeatCount() == 0 && actionBarPopupWindow != null && actionBarPopupWindow.isShowing()) {
                  dismiss();
-@@ -1041,6 +1062,7 @@ public class ItemOptions {
+@@ -1042,6 +1063,7 @@ public class ItemOptions {
  
      /** Detaches the rows built so far, for a host that lays them out itself instead of showing the popup. */
      public java.util.ArrayList<View> takeItems() {
@@ -474,7 +474,7 @@ index 4db5c59416..5ab96fd646 100644
          final java.util.ArrayList<View> items = new java.util.ArrayList<>();
          if (linearLayout != null) {
              for (int i = 0; i < linearLayout.getChildCount(); ++i) {
-@@ -1389,6 +1411,7 @@ public class ItemOptions {
+@@ -1390,6 +1412,7 @@ public class ItemOptions {
      }
  
      public ViewGroup getLayout() {
@@ -482,7 +482,7 @@ index 4db5c59416..5ab96fd646 100644
          return layout;
      }
  
-@@ -1517,6 +1540,8 @@ public class ItemOptions {
+@@ -1518,6 +1541,8 @@ public class ItemOptions {
              return this;
          }
  
@@ -492,10 +492,10 @@ index 4db5c59416..5ab96fd646 100644
              return this;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index b36c9b500f..29a9e445be 100644
+index 18829a4adb..93426d362d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -603,6 +603,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -601,6 +601,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private final static int add_member = 18;
      private final static int statistics = 19;
      private final static int start_secret_chat = 20;
@@ -503,7 +503,7 @@ index b36c9b500f..29a9e445be 100644
      private final static int gallery_menu_save = 21;
      private final static int view_discussion = 22;
      private final static int delete_topic = 23;
-@@ -8719,6 +8720,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8368,6 +8369,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              simpleActionBar.setAlpha(0f);
          }
          simpleActionBar.setOccupyStatusBar(actionBar.getOccupyStatusBar());
@@ -511,7 +511,7 @@ index b36c9b500f..29a9e445be 100644
          simpleActionBar.setMenuOverlayProvider(this::getSimpleMenuOverlay);
          if (hasMainTabs) {
              simpleActionBar.setBackButtonImage(R.drawable.outline_header_qr_24);
-@@ -10261,7 +10263,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9875,7 +9877,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (chatId != 0) {
                      boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -520,7 +520,7 @@ index b36c9b500f..29a9e445be 100644
                      if (actionsView != null) {
                          actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
                      }
-@@ -11636,7 +11638,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11327,7 +11329,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          inu_fetchLinkedChannelMessage();
          if (chatId != 0) {
              boolean gift = !getMessagesController().premiumPurchaseBlocked() && chatInfo != null && chatInfo.stargifts_available;
@@ -529,7 +529,7 @@ index b36c9b500f..29a9e445be 100644
              if (actionsView != null) {
                  actionsView.set(ProfileActionsView.KEY_GIFT, gift && desu.inugram.InuConfig.SHOW_PROFILE_GIFT_BUTTON.getValue() && !desu.inugram.InuConfig.HIDE_PROFILE_GIFT_BUTTON.getValue());
              }
-@@ -13458,9 +13460,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13164,9 +13166,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
                      if (!user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -539,7 +539,7 @@ index b36c9b500f..29a9e445be 100644
                          giftAction = true;
                      }
                      if (getMessagesController().config.walletAvailable.get() && !MessagesController.isSupportUser(user) && !UserObject.isService(user.id)) {
-@@ -13516,13 +13516,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13222,13 +13222,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      callItemVisible = call != null;
                      voiceChatAction = call != null || voiceChatAction;
                  }
@@ -553,7 +553,7 @@ index b36c9b500f..29a9e445be 100644
                      otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
                  }
                  if (chat.megagroup) {
-@@ -13555,10 +13552,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13261,10 +13258,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      }
                      if (!getMessagesController().premiumPurchaseBlocked()) {
                          StarsController.getInstance(currentAccount).loadStarGifts();
@@ -564,7 +564,7 @@ index b36c9b500f..29a9e445be 100644
                          giftAction = true;
                      }
                      if (chatInfo != null && chatInfo.linked_chat_id != 0) {
-@@ -13701,7 +13696,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -13407,7 +13402,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              ttl = userInfo != null ? userInfo.ttl_period : chatInfo.ttl_period;
          }
          autoDeleteItemDrawable = TimerDrawable.getTtlIcon(ttl);
