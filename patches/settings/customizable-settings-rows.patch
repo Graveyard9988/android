@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index bd50d31ed0..cc0751ec33 100644
+index 12ac7d4d6c..6af80a7cde 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -10613,6 +10613,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10231,6 +10231,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (listAdapter != null) {
              // saveScrollPosition();
              firstLayout = true;
@@ -10,7 +10,7 @@ index bd50d31ed0..cc0751ec33 100644
              listAdapter.notifyDataSetChanged();
          }
          if (!parentLayout.isInPreviewMode() && blurredView != null && blurredView.getVisibility() == View.VISIBLE) {
-@@ -11945,6 +11946,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11641,6 +11642,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      }
                  }
                  infoStartRow = rowCount;
@@ -36,7 +36,7 @@ index bd50d31ed0..cc0751ec33 100644
                  if (!isBot && (hasPhone || !hasInfo)) {
                      phoneRow = rowCount++;
                  }
-@@ -11956,6 +11976,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11652,6 +11672,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (ProfileHelper.shouldShowIdRow()) inu_idRow = rowCount++;
                  if (ProfileHelper.shouldShowRegDateRow(userId, currentChat)) inu_regDateRow = rowCount++;
@@ -45,10 +45,10 @@ index bd50d31ed0..cc0751ec33 100644
                      if (userInfo.birthday != null) {
                          birthdayRow = rowCount++;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 21ab3b6494..87e430835d 100644
+index 9a3c7fc378..e5f383c03c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -798,6 +798,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -815,6 +815,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          // inu: the accounts list is hidden entirely - switching happens from the drawer/avatar
          // (ported from inugram PR #34, made unconditional)
  
@@ -59,7 +59,7 @@ index 21ab3b6494..87e430835d 100644
          if (!desu.inugram.helpers.security.ParanoiaHelper.shouldHideSettings()) {
              items.add(SettingCell.Factory.of(99, IconBackgroundColors.ENTINY.top, IconBackgroundColors.ENTINY.bottom, R.drawable.icon_settings_inu, getString(R.string.InuSettings), getString(R.string.InuSettingsInfo)));
              items.add(UItem.asShadow(null));
-@@ -864,6 +868,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -884,6 +888,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              items.add(SettingCell.Factory.of(22, 0xFFF45255, 0xFFDF3955, 0, getString(R.string.DebugClearLogs)));
          }
  

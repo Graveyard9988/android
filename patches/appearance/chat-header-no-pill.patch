@@ -28,10 +28,10 @@ index 7e79ef317d..8a8ca4fdfb 100644
                  int titleWidth = (int) Math.ceil(titleTextView[0].getTextWidth()) + p * 2 + dp(48);
                  int titleLeft = (getWidth() - titleWidth) / 2 + Math.round(titleTextView[0].getTranslationX());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index c11be2b433..8d4aa263b4 100644
+index 383285a50f..82b078f854 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18962,6 +18962,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19296,6 +19296,7 @@ public class ChatActivity extends BaseFragment implements
              }
              invalidateAllGlassAttachedViews();
              checkSystemBarColors();
@@ -39,7 +39,7 @@ index c11be2b433..8d4aa263b4 100644
          }
  
          int inputFieldHeight = 0;
-@@ -45802,22 +45803,23 @@ public class ChatActivity extends BaseFragment implements
+@@ -46316,22 +46317,23 @@ public class ChatActivity extends BaseFragment implements
                      return compactColor;
                  }
              }
@@ -76,10 +76,10 @@ index c11be2b433..8d4aa263b4 100644
  
          @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index ac39eb0b85..43fcc3ae90 100644
+index 415cbae63c..9a9e29380a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -1723,7 +1723,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1724,7 +1724,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      }
  
      private int getThemedColor(int key) {
@@ -88,7 +88,7 @@ index ac39eb0b85..43fcc3ae90 100644
      }
  
      // updateColors runs on every theme frame: reuse the filters while their color is unchanged
-@@ -1741,6 +1741,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -1742,6 +1742,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      /** also called on every theme update (Theme.Colorable) */
      @Override
      public void updateColors() {

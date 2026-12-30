@@ -8,7 +8,7 @@ import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 object UserInfoSaverHelper {
     private data class StoredInfo(
@@ -112,7 +112,7 @@ object UserInfoSaverHelper {
     }
 
     @JvmStatic
-    fun onSavePeerSettings(account: Int, dialogId: Long, settings: TLRPC.PeerSettings?) {
+    fun onSavePeerSettings(account: Int, dialogId: Long, settings: TLGen_PeerSettings?) {
         if (!isEnabled() || settings == null || !InuHooks.isSlotReady(account)) return
         val generation = InuHooks.slotGeneration(account)
         val new = StoredInfo(
@@ -143,7 +143,7 @@ object UserInfoSaverHelper {
     }
 
     @JvmStatic
-    fun onGetPeerSettings(account: Int, dialogId: Long, current: TLRPC.PeerSettings?): TLRPC.PeerSettings? {
+    fun onGetPeerSettings(account: Int, dialogId: Long, current: TLGen_PeerSettings?): TLGen_PeerSettings? {
         if (!isEnabled() || current == null || !InuHooks.isSlotReady(account)) return current
         ensureAccountLoaded(account)
         val info = getFromCache(account, dialogId) ?: return current

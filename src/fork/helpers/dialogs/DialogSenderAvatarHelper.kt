@@ -14,7 +14,7 @@ import org.telegram.messenger.ImageReceiver
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.Components.AvatarDrawable
 
 object DialogSenderAvatarHelper {
@@ -25,7 +25,7 @@ object DialogSenderAvatarHelper {
     fun reserve(): Int = dp(SIZE_DP + GAP_DP)
 
     @JvmStatic
-    fun senderUser(account: Int, message: MessageObject?, chat: TLRPC.Chat?, blocked: Boolean): TLRPC.User? {
+    fun senderUser(account: Int, message: MessageObject?, chat: TLGen_Chat?, blocked: Boolean): TLGen_User? {
         if (blocked || !InuConfig.CHAT_LIST_SENDER_AVATAR.value || LocaleController.isRTL) return null
         if (message == null || chat == null || message.isOutOwner) return null
         if (ChatObject.isChannelAndNotMegaGroup(chat)) return null
@@ -45,7 +45,7 @@ object DialogSenderAvatarHelper {
         @JvmField var active = false
         @JvmField var separate = false
 
-        fun update(account: Int, user: TLRPC.User?, separateName: Boolean) {
+        fun update(account: Int, user: TLGen_User?, separateName: Boolean) {
             active = user != null
             separate = active && separateName
             if (user == null) return

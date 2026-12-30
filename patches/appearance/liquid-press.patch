@@ -14,10 +14,10 @@ index e5004d10ad..ca365cacff 100644
          if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay() && !inu_nonIsland) {
              glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 0ef9b6b261..7b904787c9 100644
+index 28f64ab72d..2d2b805dd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -3551,6 +3551,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -3550,6 +3550,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
      private boolean tabsEvents;
      @Override
      public boolean dispatchTouchEvent(MotionEvent ev) {

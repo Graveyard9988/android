@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index f0fc4d4f27..3635b00799 100755
+index 08c89b9131..2b6c65f438 100755
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -798,8 +798,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -796,8 +796,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  		}
  
  		synchronized public void swap() {
@@ -13,7 +13,7 @@ index f0fc4d4f27..3635b00799 100755
  				background = null;
  			}
  		}
-@@ -4063,10 +4063,22 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4059,10 +4059,22 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  
  	public void switchToSpeaker() {
  		AndroidUtilities.runOnUIThread(() -> {
@@ -38,7 +38,7 @@ index f0fc4d4f27..3635b00799 100755
  			vam.setSpeakerphoneOn(true);
  			vam.isBluetoothAndSpeakerOnAsync((isBluetoothOn, isSpeakerOn) -> {
  				updateOutputGainControlState();
-@@ -4123,6 +4135,16 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4119,6 +4131,16 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				systemCallConnection.setAudioRoute(systemCallConnection.getCallAudioState().getRoute() == CallAudioState.ROUTE_BLUETOOTH ? CallAudioState.ROUTE_WIRED_OR_EARPIECE : CallAudioState.ROUTE_BLUETOOTH);
  			}
  		} else if (audioConfigured && !USE_CONNECTION_SERVICE) {
@@ -56,10 +56,10 @@ index f0fc4d4f27..3635b00799 100755
  			if (hasEarpiece()) {
  				vam.setSpeakerphoneOn(!vam.isSpeakerphoneOn());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-index d489708192..f9aee5950f 100644
+index 420a446573..15679d0fe9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/VoIPFragment.java
-@@ -1459,21 +1459,19 @@ public class VoIPFragment implements
+@@ -1460,21 +1460,19 @@ public class VoIPFragment implements
      }
  
      public void switchToPip() {

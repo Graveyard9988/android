@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 9b25bb0edc..de52eb0cf0 100644
+index 361f7e21db..3b73d89119 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -10322,7 +10322,7 @@ public class RichMessageLayout {
+@@ -10431,7 +10431,7 @@ public class RichMessageLayout {
              @Override
              public PreviewView createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
                  final PreviewView cell = new PreviewView(context, currentAccount, resourcesProvider);
@@ -37,10 +37,10 @@ index bcdfdbbc0b..4953bc26ff 100644
              if (child instanceof TextView) {
                  ((TextView) child).setTextColor(color);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/AutoDeleteMessagesActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/AutoDeleteMessagesActivity.java
-index 8d45a83f9b..cc931dc2e2 100644
+index ecc5f12574..4b873b0c16 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/AutoDeleteMessagesActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/AutoDeleteMessagesActivity.java
-@@ -113,7 +113,6 @@ public class AutoDeleteMessagesActivity extends BaseFragment implements Notifica
+@@ -114,7 +114,6 @@ public class AutoDeleteMessagesActivity extends BaseFragment implements Notifica
  
          checkBoxContainer = new LinearLayout(getContext());
          checkBoxContainer.setOrientation(LinearLayout.VERTICAL);
@@ -49,10 +49,10 @@ index 8d45a83f9b..cc931dc2e2 100644
  
          HeaderCell headerCell = new HeaderCell(getContext());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java
-index 31e1a7a437..2a60dfbd80 100644
+index af93870c20..a86a6bb87a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/BoostsActivity.java
-@@ -161,10 +161,12 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
+@@ -162,10 +162,12 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
                  case HEADER_VIEW_TYPE:
                      view = new ChartHeaderView(getContext());
                      view.setPadding(view.getPaddingLeft(), AndroidUtilities.dp(16), view.getRight(), AndroidUtilities.dp(16));
@@ -65,7 +65,7 @@ index 31e1a7a437..2a60dfbd80 100644
                      break;
                  case HEADER_VIEW_TYPE_TABS:
                      boostsTabs = new ScrollSlidingTextTabStrip(getContext(), resourceProvider);
-@@ -175,6 +177,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
+@@ -177,6 +179,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
                          @Override
                          protected void dispatchDraw(Canvas canvas) {
                              super.dispatchDraw(canvas);
@@ -73,7 +73,7 @@ index 31e1a7a437..2a60dfbd80 100644
                              dividerPaint.setColor(Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider));
                              canvas.drawRect(0, getHeight() - 2, getWidth(), getHeight(), dividerPaint);
                          }
-@@ -197,6 +200,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
+@@ -199,6 +202,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
                          }
                      });
                      frameLayoutWrapper.addView(boostsTabs, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48));
@@ -81,7 +81,7 @@ index 31e1a7a437..2a60dfbd80 100644
                      view = frameLayoutWrapper;
                      break;
                  case SHOW_BOOST_BY_GIFTS:
-@@ -286,6 +290,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
+@@ -288,6 +292,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
                  userCell.setData(user, ContactsController.formatName(user), str, 0, !items.get(position).isLast);
                  userCell.setStatus(booster);
                  userCell.setAvatarPadding(5);
@@ -130,23 +130,24 @@ index f814c6ee50..27a86cf9bf 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-index 4a9ee15392..a16337c14e 100644
+index cbc84ba375..a55c8cd547 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -62,9 +62,10 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -62,10 +62,11 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
      private ImageView valueImageView;
      public int leftPadding;
      private boolean needDivider;
 -    public int offsetFromImage = 71;
--    public int heightDp = 50;
 +    public int offsetFromImage = desu.inugram.helpers.theme.M3SectionsHelper.isEnabled() ? 60 : 71;
+     private boolean valueImageAlignedToValue;
+-    public int heightDp = 50;
 +    public int heightDp = desu.inugram.helpers.theme.M3SectionsHelper.isEnabled() ? 56 : 50;
      public int imageLeft = 21;
 +    public int inu_m3IconSize = 22;
      private boolean inDialogs;
      private boolean prioritizeTitleOverValue;
      private Theme.ResourcesProvider resourcesProvider;
-@@ -117,7 +118,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -118,7 +119,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          valueTextView.setTextSize(dp(16));
          valueTextView.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
          valueTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -155,7 +156,7 @@ index 4a9ee15392..a16337c14e 100644
          addView(valueTextView);
  
          valueSpoilersTextView = new SimpleTextView(context);
-@@ -206,7 +207,21 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -210,7 +211,21 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              subtitleView.measure(MeasureSpec.makeMeasureSpec(width - dp(71 + leftPadding) - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
          }
          if (imageView.getVisibility() == VISIBLE) {
@@ -177,7 +178,7 @@ index 4a9ee15392..a16337c14e 100644
          }
          if (valueImageView.getVisibility() == VISIBLE) {
              valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
-@@ -269,7 +284,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -273,7 +288,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          } else {
              viewLeft = dp(imageView.getVisibility() == VISIBLE ? offsetFromImage : leftPadding);
          }
@@ -186,7 +187,7 @@ index 4a9ee15392..a16337c14e 100644
              int margin = heightDp > 50 ? 4 : 2;
              viewTop = (height - textView.getTextHeight() - subtitleView.getTextHeight() - dp(margin)) / 2 + dp(1);
              textView.layout(viewLeft, viewTop, viewLeft + textView.getMeasuredWidth(), viewTop + textView.getMeasuredHeight());
-@@ -277,11 +292,19 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -281,11 +296,19 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              subtitleView.layout(viewLeft, viewTop, viewLeft + subtitleView.getMeasuredWidth(), viewTop + subtitleView.getMeasuredHeight());
          } else {
              viewTop = (height - textView.getTextHeight()) / 2 + dp(1);
@@ -207,7 +208,7 @@ index 4a9ee15392..a16337c14e 100644
              imageView.layout(viewLeft, viewTop, viewLeft + imageView.getMeasuredWidth(), viewTop + imageView.getMeasuredHeight());
          }
  
-@@ -678,6 +701,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -683,6 +706,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          drawable.setColor(colorTop, colorBottom);
          drawable.setDrawBorder(border);
          imageView.setBackground(drawable);
@@ -215,7 +216,7 @@ index 4a9ee15392..a16337c14e 100644
      }
  
      public void setTextAndCheck(CharSequence text, boolean checked, boolean divider) {
-@@ -882,6 +906,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -895,6 +919,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
      }
  
      protected int getOffsetFromImage(boolean colourful) {
@@ -328,10 +329,10 @@ index 2f40038765..774c1e8e36 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java
-index 59a0da681a..7aab57983c 100644
+index d968a32b42..9763ddb4f4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelBoostLayout.java
-@@ -135,10 +135,12 @@ public class ChannelBoostLayout extends FrameLayout {
+@@ -136,10 +136,12 @@ public class ChannelBoostLayout extends FrameLayout {
                  case HEADER_VIEW_TYPE:
                      view = new ChartHeaderView(getContext());
                      view.setPadding(view.getPaddingLeft(), AndroidUtilities.dp(16), view.getRight(), AndroidUtilities.dp(16));
@@ -344,7 +345,7 @@ index 59a0da681a..7aab57983c 100644
                      break;
                  case HEADER_VIEW_TYPE_TABS:
                      boostsTabs = new ScrollSlidingTextTabStrip(fragment.getContext(), resourcesProvider);
-@@ -149,6 +151,7 @@ public class ChannelBoostLayout extends FrameLayout {
+@@ -151,6 +153,7 @@ public class ChannelBoostLayout extends FrameLayout {
                          @Override
                          protected void dispatchDraw(Canvas canvas) {
                              super.dispatchDraw(canvas);
@@ -352,7 +353,7 @@ index 59a0da681a..7aab57983c 100644
                              dividerPaint.setColor(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider));
                              canvas.drawRect(0, getHeight() - 2, getWidth(), getHeight(), dividerPaint);
                          }
-@@ -171,6 +174,7 @@ public class ChannelBoostLayout extends FrameLayout {
+@@ -173,6 +176,7 @@ public class ChannelBoostLayout extends FrameLayout {
                          }
                      });
                      frameLayoutWrapper.addView(boostsTabs, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48));
@@ -360,7 +361,7 @@ index 59a0da681a..7aab57983c 100644
                      view = frameLayoutWrapper;
                      break;
                  case SHOW_BOOST_BY_GIFTS:
-@@ -261,6 +265,7 @@ public class ChannelBoostLayout extends FrameLayout {
+@@ -263,6 +267,7 @@ public class ChannelBoostLayout extends FrameLayout {
                  userCell.setData(user, ContactsController.formatName(user), str, 0, !items.get(position).isLast);
                  userCell.setStatus(booster);
                  userCell.setAvatarPadding(5);
@@ -369,10 +370,10 @@ index 59a0da681a..7aab57983c 100644
                  TextInfoPrivacyCell privacyCell = (TextInfoPrivacyCell) holder.itemView;
                  privacyCell.setText(items.get(position).title);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatLinkActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatLinkActivity.java
-index d9716d0e87..66a6927b68 100644
+index 3e14caa97c..84797a0827 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatLinkActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatLinkActivity.java
-@@ -993,6 +993,7 @@ public class ChatLinkActivity extends BaseFragment implements NotificationCenter
+@@ -994,6 +994,7 @@ public class ChatLinkActivity extends BaseFragment implements NotificationCenter
                              return true;
                          }
                      };
@@ -381,10 +382,10 @@ index d9716d0e87..66a6927b68 100644
                  case 3:
                  default:
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatReactionsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatReactionsEditActivity.java
-index bec50be8af..360457b1be 100644
+index e456b5b388..7ba7f0c59d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatReactionsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatReactionsEditActivity.java
-@@ -119,7 +119,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
+@@ -120,7 +120,7 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
          HeaderCell headerCell = new HeaderCell(context);
          headerCell.setText(LocaleController.getString(R.string.AvailableReactions));
  
@@ -393,7 +394,7 @@ index bec50be8af..360457b1be 100644
          contorlsLayout.setOrientation(LinearLayout.VERTICAL);
          contorlsLayout.setClickable(true);
          allReactions = new RadioCell(context);
-@@ -164,13 +164,17 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
+@@ -165,13 +165,17 @@ public class ChatReactionsEditActivity extends BaseFragment implements Notificat
                          return new RecyclerListView.Holder(infoCell);
                      }
                      case TYPE_HEADER: {
@@ -413,7 +414,7 @@ index bec50be8af..360457b1be 100644
  
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
-index 80f770d1b0..6147245466 100644
+index 66f8ff8f40..0a56810fc0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatRightsEditActivity.java
 @@ -1941,6 +1941,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
@@ -427,10 +428,10 @@ index 80f770d1b0..6147245466 100644
                  case VIEW_TYPE_EXPANDABLE_SWITCH:
                  case VIEW_TYPE_SWITCH_CELL:
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
-index 14b2db7210..e2284b09c4 100644
+index 7974830ccf..869ecf3607 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
-@@ -3742,6 +3742,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3741,6 +3741,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                      } else {
                          checkCell.setIcon(0);
                      }
@@ -440,7 +441,7 @@ index 14b2db7210..e2284b09c4 100644
                      break;
                  case 8:
                      GraySectionCell sectionCell = (GraySectionCell) holder.itemView;
-@@ -3817,6 +3820,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+@@ -3816,6 +3819,9 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
                      } else
                      //  checkBoxCell.setText(getCheckBoxTitle(item.headerName, percents[item.index < 0 ? 8 : item.index], item.index < 0), AndroidUtilities.formatFileSize(item.size), selected, item.index < 0 ? !collapsed : !item.last);
                      checkBoxCell.setPad(1);
@@ -451,10 +452,10 @@ index 14b2db7210..e2284b09c4 100644
                  case VIEW_TYPE_CHECK:
                      TextCheckCell checkCell2 = (TextCheckCell) holder.itemView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java
-index a5df987bf0..f8b42c8d46 100644
+index 5c3dfcb8b7..46f5c9ede9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java
-@@ -147,6 +147,9 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -143,6 +143,9 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
      public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
          if (!isSectionItem(view)) return;
          outRect.left = outRect.right = padding;
@@ -464,7 +465,7 @@ index a5df987bf0..f8b42c8d46 100644
          final RecyclerView.ViewHolder holder = recyclerView.getChildViewHolder(view);
          final RecyclerView.Adapter adapter = recyclerView.getAdapter();
          if (holder == null || adapter == null) return;
-@@ -160,6 +163,11 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -156,6 +159,11 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
      public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
          if (recyclerView != parent) return;
          updateBackgroundColor();
@@ -476,7 +477,7 @@ index a5df987bf0..f8b42c8d46 100644
          if (!drawBackground) {
              drawSectionsBackgrounds(canvas);
              return;
-@@ -199,7 +207,8 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -195,7 +203,8 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
          try {
              canvas.clipRect(position);
              capturingSections = true;
@@ -486,20 +487,20 @@ index a5df987bf0..f8b42c8d46 100644
          } finally {
              capturingSections = false;
              canvas.restore();
-@@ -687,7 +696,7 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -643,7 +652,7 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
  
      @Override
      public void onDrawOver(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
--        if (recyclerView != parent || radius <= 0.0f || ownCorners) return;
-+        if (recyclerView != parent || radius <= 0.0f || ownCorners || desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) return;
+-        if (recyclerView != parent || radius <= 0.0f) return;
++        if (recyclerView != parent || radius <= 0.0f || desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) return;
          updateBackgroundColor();
          ensureBitmaps();
          final int inu_restoreCount = canvas.save();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index e78598b690..fca7d6006f 100644
+index 461b161171..1c0ca9b46a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -1567,6 +1567,13 @@ public class ItemOptions {
+@@ -1568,6 +1568,13 @@ public class ItemOptions {
              scrimBlur3SourceBitmap = new GlassSourceBitmap();
          }
  
@@ -513,7 +514,7 @@ index e78598b690..fca7d6006f 100644
          ViewGroup container = pointContainer = this.container == null ? fragment.getParentLayout().getOverlayContainerView() : this.container;
  
          if (context == null || container == null) {
-@@ -2849,6 +2856,7 @@ public class ItemOptions {
+@@ -2865,6 +2872,7 @@ public class ItemOptions {
                      } else {
                          canvas.save();
                      }
@@ -522,7 +523,7 @@ index e78598b690..fca7d6006f 100644
                          ((ScrimView) scrimView).drawScrim(canvas, dimProgress);
                      } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinToSendSettingsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinToSendSettingsView.java
-index 26d7442d3e..02059b217a 100644
+index 99e268586e..824f196e4e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinToSendSettingsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/JoinToSendSettingsView.java
 @@ -4,6 +4,7 @@ import android.animation.Animator;
@@ -567,7 +568,7 @@ index 26d7442d3e..02059b217a 100644
  
      private int calcHeight() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index 425e264215..cad087ffb2 100644
+index f9f18fb384..6c635aade6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -216,7 +216,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
@@ -645,16 +646,7 @@ index 425e264215..cad087ffb2 100644
      private int sectionPadding;
      private boolean sectionTopPadding;
      public boolean applyPaddingToSections = false;
-@@ -3521,7 +3541,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
-         }
-     }
- 
--    private boolean ownSectionsBackground;
-+    public boolean ownSectionsBackground;
- 
-     /**
-      * The cards of the sections drawn by drawer, with their own rounded corners (canvas, rect, top radius, bottom radius,
-@@ -3549,7 +3569,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3530,7 +3550,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          final Utilities.CallbackReturn<View, Boolean> isSectionView =
                  view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
                          view instanceof FiltersSetupActivity.HintInnerCell || view instanceof GraySectionCell ||
@@ -663,7 +655,7 @@ index 425e264215..cad087ffb2 100644
          final Pair<Utilities.CallbackReturn<View, Boolean>, Utilities.CallbackReturn<Integer, Boolean>> callbacks =
                  cachedIsViewTypeShadow(this, isSectionView);
          setSections(callbacks.first, callbacks.second, padding, roundRadius, topPadding);
-@@ -3682,6 +3702,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3662,6 +3682,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                          if (last) outRect.bottom = padding;
                      }
                  }
@@ -673,7 +665,7 @@ index 425e264215..cad087ffb2 100644
              }
          }
  
-@@ -3761,6 +3784,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3741,6 +3764,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
      private void drawSectionsBackgroundsInternal(Canvas canvas) {
  
@@ -685,7 +677,7 @@ index 425e264215..cad087ffb2 100644
          if (isAnimating()) {
              if (sections == null) {
                  sections = new ArrayList<>();
-@@ -3900,6 +3928,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3880,6 +3908,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
      }
  
      private void clipChild(Canvas canvas, View child) {
@@ -699,7 +691,7 @@ index 425e264215..cad087ffb2 100644
          if (bitmapSectionsItemDecoration != null || child == null || !shouldClipChildToSection(child) || !sectionsItemDecoration.isSectionItem.run(child) || !isVisualSectionItem(child))
              return;
  
-@@ -3963,6 +3998,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3943,6 +3978,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
      public Drawable getClipBackground(View child, boolean forceRound) {
          if (child.getParent() != this || !hasSections() || !isVisualSectionItem(child)) return null;
  
@@ -711,7 +703,7 @@ index 425e264215..cad087ffb2 100644
          boolean prev, next;
          int position = getChildAdapterPosition(child);
          if (position == RecyclerView.NO_POSITION) {
-@@ -4051,7 +4091,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -4001,7 +4041,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          };
      }
  
@@ -807,10 +799,10 @@ index 2e1926dad7..eab2cee4e7 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java
-index 885137826e..0d793a4ca5 100644
+index dfe10f2136..d302672c40 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranslateAlert3.java
-@@ -578,6 +578,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
+@@ -576,6 +576,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              anotherExampleIcon.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), PorterDuff.Mode.SRC_IN));
              anotherExampleText.setTextColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider));
              anotherExample.setBackground(Theme.createRadSelectorDrawable(Theme.multAlpha(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), .10f), dp(8), dp(8)));
@@ -818,7 +810,7 @@ index 885137826e..0d793a4ca5 100644
          }
          @Override
          public void addColorKeys(HashSet<Integer> colors) {
-@@ -699,7 +700,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
+@@ -697,7 +698,7 @@ public class TranslateAlert3 extends BottomSheetWithRecyclerListView {
              this.resourcesProvider = resourcesProvider;
  
              setClipToPadding(false);
@@ -828,10 +820,10 @@ index 885137826e..0d793a4ca5 100644
              shortTextView = new SpoilersTextView(context) {
                  private GradientClip clip = new GradientClip();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-index 229d06fe8f..096c7ee590 100644
+index 47f340330e..3ea4e6cddc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-@@ -608,12 +608,14 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -609,12 +609,14 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
      }
  
      private boolean hasDivider(int position) {
@@ -846,7 +838,7 @@ index 229d06fe8f..096c7ee590 100644
          if (viewType >= UItem.factoryViewTypeStartsWith) {
              UItem.UItemFactory<?> factory = UItem.findFactory(viewType);
              return factory != null && factory.isShadow();
-@@ -639,6 +641,13 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -640,6 +642,13 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
          final int viewType = holder.getItemViewType();
          final boolean divider = hasDivider(position);
          updateColors(holder);
@@ -860,7 +852,7 @@ index 229d06fe8f..096c7ee590 100644
          if (viewType >= UItem.factoryViewTypeStartsWith) {
              UItem.UItemFactory<?> factory = UItem.findFactory(viewType);
              if (factory != null) {
-@@ -650,6 +659,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -651,6 +660,9 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
              case VIEW_TYPE_LARGE_HEADER:
                  ((HeaderCell) holder.itemView).setText(item.text);
                  ((HeaderCell) holder.itemView).setEnabled(item.enabled, true);
@@ -870,7 +862,7 @@ index 229d06fe8f..096c7ee590 100644
                  break;
              case VIEW_TYPE_ANIMATED_HEADER:
                  HeaderCell animatedHeaderCell = (HeaderCell) holder.itemView;
-@@ -772,7 +784,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -773,7 +785,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                  if (viewType == VIEW_TYPE_SHADOW || viewType == VIEW_TYPE_LARGE_SHADOW) {
                      TextInfoPrivacyCell cell2 = (TextInfoPrivacyCell) holder.itemView;
                      if (TextUtils.isEmpty(item.text)) {
@@ -879,7 +871,7 @@ index 229d06fe8f..096c7ee590 100644
                          cell2.setText("");
                      } else {
                          cell2.setFixedSize(0);
-@@ -1193,6 +1205,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -1194,6 +1206,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                  viewType == VIEW_TYPE_ICON_TEXT_CHECK ||
                  viewType == VIEW_TYPE_RIGHT_ICON_TEXT ||
                  viewType == VIEW_TYPE_CHECK ||
@@ -947,10 +939,10 @@ index ef688278d3..e1fbedc66b 100644
                  if (needDivider) {
                      canvas.drawLine(dp(64) + textView.getTranslationX(), getMeasuredHeight() - 1, getMeasuredWidth(), getMeasuredHeight() - 1, Theme.dividerPaint);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
-index 09edbb4c22..1c6b4254e3 100644
+index 9165f29dab..57044157d6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
-@@ -311,7 +311,9 @@ public class LogoutActivity extends BaseFragment {
+@@ -313,7 +313,9 @@ public class LogoutActivity extends BaseFragment {
              switch (viewType) {
                  case 0: {
                      view = new HeaderCell(mContext);
@@ -962,10 +954,10 @@ index 09edbb4c22..1c6b4254e3 100644
                  }
                  case 1: {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
-index 91d8c10890..c02ca311d7 100644
+index 4916ab5705..4a25d53429 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MessageStatisticActivity.java
-@@ -1005,10 +1005,12 @@ public class MessageStatisticActivity extends BaseFragment implements Notificati
+@@ -998,10 +998,12 @@ public class MessageStatisticActivity extends BaseFragment implements Notificati
                          headerCell.setTopMargin(9);
                          headerCell.setPadding(0, 0, 0, AndroidUtilities.dp(8));
                          headerCell.setText(LocaleController.formatString("StatisticOverview", R.string.StatisticOverview));
@@ -979,7 +971,7 @@ index 91d8c10890..c02ca311d7 100644
                      break;
                  case 4:
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-index a31f2dcb44..3067906ef1 100644
+index 0842e3b634..679cfe5d67 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 @@ -2530,10 +2530,13 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
@@ -999,19 +991,6 @@ index a31f2dcb44..3067906ef1 100644
              buttonText.draw(canvas, textX, getMeasuredHeight() / 2f);
              if (lock != null) {
                  int x = (int) (textX + buttonText.getWidth() + dp(6));
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index dc7fe59404..5f94996489 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1293,7 +1293,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
- 
-         @Override
-         public Paint getPaint(String paintKey) {
--            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey)) {
-+            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey) && Theme.dividerPaint.getAlpha() > 0) {
-                 contentDividerPaint.setColor(getContentColor(Theme.key_divider));
-                 return contentDividerPaint;
-             }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 index 271182cc7d..5321fd3f6d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
@@ -1045,10 +1024,10 @@ index 271182cc7d..5321fd3f6d 100644
              }
              view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index f4ce7a1b1d..c30f4d6444 100644
+index 06a3514229..eb7fe8aa52 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1327,6 +1327,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1350,6 +1350,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              titleView.setTranslationX(icon == 0 ? dp(2) : 0);
              subtitleView.setTranslationX(icon == 0 ? dp(2) : 0);
  
@@ -1057,7 +1036,7 @@ index f4ce7a1b1d..c30f4d6444 100644
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
-@@ -1343,6 +1345,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1366,6 +1368,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1071,7 +1050,7 @@ index f4ce7a1b1d..c30f4d6444 100644
              super.onMeasure(
                  MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
                  MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
-@@ -1371,8 +1380,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1394,8 +1403,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  this.border = drawBorder;
              }
  
@@ -1090,7 +1069,7 @@ index f4ce7a1b1d..c30f4d6444 100644
                  AndroidUtilities.rectTmp.set(getBounds());
                  matrix.reset();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java
-index 541696ef65..0b581e01aa 100644
+index 2f43306117..ce272007bd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/StatisticActivity.java
 @@ -1223,6 +1223,7 @@ public class StatisticActivity extends BaseFragment implements NotificationCente
@@ -1102,15 +1081,14 @@ index 541696ef65..0b581e01aa 100644
              } else if (viewType == 14) {
                  v = new OverviewCell(parent.getContext(), isMegagroup ? 2 : 4);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometrySettings.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometrySettings.java
-index 872bdf92e8..dbd4270035 100644
+index c1083787d4..e5c34d0be7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometrySettings.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometrySettings.java
-@@ -52,6 +52,10 @@ public class BotBiometrySettings extends BaseFragment {
-         ThemeBind.backgroundColor(contentView, Theme.key_windowBackgroundGray, resourceProvider);
+@@ -67,6 +67,9 @@ public class BotBiometrySettings extends BaseFragment {
  
          listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
+         listView.setSections();
 +        if (desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) {
-+            listView.setSections();
 +            actionBar.setAdaptiveBackground(listView);
 +        }
          contentView.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));

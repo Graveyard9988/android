@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3908dbc315..dc21351dfc 100644
+index 342fb7c28a..3975f1bbc6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4206,6 +4206,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -4244,6 +4244,8 @@ public class ChatActivity extends BaseFragment implements
                      getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                  } else if (id == bot_settings) {
                      getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
@@ -11,7 +11,7 @@ index 3908dbc315..dc21351dfc 100644
                  } else if (id == search) {
                      openSearchWithText(isSupportedTags() ? "" : null);
                  } else if (id == translate) {
-@@ -4635,6 +4637,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4673,6 +4675,11 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
  

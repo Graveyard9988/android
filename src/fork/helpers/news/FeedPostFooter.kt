@@ -1,5 +1,6 @@
 package desu.inugram.helpers.news
 
+import org.telegram.ui.ActionBar.ServiceFill
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -31,7 +32,7 @@ import org.telegram.ui.Components.LoadingDrawable
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble
 
 class FeedPostFooter(private val cell: FeedItemCell, private val resourcesProvider: Theme.ResourcesProvider?) {
-    val reactions = ReactionsLayoutInBubble(cell)
+    val reactions = ReactionsLayoutInBubble(cell, ServiceFill(resourcesProvider))
     private val accentColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider)
     private val commentsIcon = ImageView(cell.context).apply {
         setImageDrawable(tinted(R.drawable.msg_msgbubble))

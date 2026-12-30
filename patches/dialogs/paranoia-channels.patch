@@ -1,26 +1,26 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
-index acda553f4d..e15b30a9ef 100644
+index 2586e03b34..f73600ecf8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java
-@@ -65,7 +65,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
-         ArrayList<TLRPC.Dialog> dialogs = MessagesController.getInstance(currentAccount).getAllDialogs();
-         for (TLRPC.Dialog d : dialogs) {
-             TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-d.id);
+@@ -66,7 +66,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+         ArrayList<TLGen_Dialog> dialogs = MessagesController.getInstance(currentAccount).getAllDialogs();
+         for (TLGen_Dialog d : dialogs) {
+             TLGen_Chat chat = MessagesController.getInstance(currentAccount).getChat(-d.id);
 -            if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat) || !ChatObject.isPublic(chat) || ChatObject.isNotInChat(chat)) continue;
 +            if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat) || !ChatObject.isPublic(chat) || ChatObject.isNotInChat(chat) || desu.inugram.helpers.security.ParanoiaHelper.isHidden(currentAccount, -chat.id)) continue;
              channels.add(chat);
              if (channels.size() >= 100)
                  break;
-@@ -96,7 +96,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
-                     if (obj instanceof TLRPC.Chat) {
-                         final TLRPC.Chat chat = (TLRPC.Chat) obj;
-                         TLRPC.Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
+@@ -97,7 +97,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+                     if (obj instanceof TLGen_Chat) {
+                         final TLGen_Chat chat = (TLGen_Chat) obj;
+                         TLGen_Chat localChat = MessagesController.getInstance(currentAccount).getChat(chat.id);
 -                        if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
 +                        if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)) && !desu.inugram.helpers.security.ParanoiaHelper.isHidden(currentAccount, -chat.id))
                              chats.add(chat);
                      }
                  }
-@@ -130,6 +130,9 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -131,6 +131,9 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                  if (ChatObject.isNotInChat(chat) && (localChat == null || ChatObject.isNotInChat(localChat)))
                      foundChannels.add(chat);
              }
@@ -30,7 +30,7 @@ index acda553f4d..e15b30a9ef 100644
              if (!foundChannels.isEmpty()) {
                  if (foundChannels.size() > 5 && !messages.isEmpty()) {
                      items.add(UItem.asGraySection(getString(R.string.SearchChannels), getString(expandedSearchChannels ? R.string.ShowLess : R.string.ShowMore), this::toggleExpandedSearchChannels));
-@@ -236,6 +239,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
+@@ -237,6 +240,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                      for (TLRPC.Message message : response.messages) {
                          MessageObject messageObject = new MessageObject(currentAccount, message, false, true);
                          messageObject.setQuery(query);

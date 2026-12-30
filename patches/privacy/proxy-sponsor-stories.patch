@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 34e49f5c71..4e9aae1768 100644
+index f9611262d4..4623c1d36f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -288,6 +288,7 @@ public class StoriesController {
+@@ -289,6 +289,7 @@ public class StoriesController {
  
      public boolean hasStories() {
          if (desu.inugram.InuConfig.HIDE_STORIES.getValue() || desu.inugram.InuConfig.HIDE_STORY_AVATARS.getValue()) return false;
@@ -11,7 +11,7 @@ index 34e49f5c71..4e9aae1768 100644
      }
  
 @@ -476,6 +477,7 @@ public class StoriesController {
-             TL_stories.PeerStories userStories = storiesResponse.peer_stories.get(i);
+             TLGen_PeerStories userStories = storiesResponse.peer_stories.get(i);
              final long dialogId = DialogObject.getPeerDialogId(userStories.peer);
              if (desu.inugram.helpers.security.ParanoiaHelper.isHidden(currentAccount, dialogId)) continue;
 +            if (desu.inugram.helpers.dialogs.SuggestionFilter.hidesStoriesOf(currentAccount, dialogId)) continue;
@@ -21,23 +21,23 @@ index 34e49f5c71..4e9aae1768 100644
 @@ -729,6 +731,7 @@ public class StoriesController {
      }
  
-     public ArrayList<TL_stories.PeerStories> getDialogListStories() {
+     public ArrayList<TLGen_PeerStories> getDialogListStories() {
 +        desu.inugram.helpers.dialogs.SuggestionFilter.pruneStories(currentAccount, dialogListStories);
          return dialogListStories;
      }
  
 @@ -1049,6 +1052,7 @@ public class StoriesController {
  
-     private void applyToList(TL_stories.PeerStories currentUserStory) {
+     private void applyToList(TLGen_PeerStories currentUserStory) {
          long dialogId = DialogObject.getPeerDialogId(currentUserStory.peer);
 +        if (desu.inugram.helpers.dialogs.SuggestionFilter.hidesStoriesOf(currentAccount, dialogId)) return;
-         TLRPC.User user = null;
-         TLRPC.Chat chat = null;
+         TLGen_User user = null;
+         TLGen_Chat chat = null;
          if (dialogId > 0) {
 @@ -1744,6 +1748,7 @@ public class StoriesController {
      }
  
-     public ArrayList<TL_stories.PeerStories> getHiddenList() {
+     public ArrayList<TLGen_PeerStories> getHiddenList() {
 +        desu.inugram.helpers.dialogs.SuggestionFilter.pruneStories(currentAccount, hiddenListStories);
          return hiddenListStories;
      }

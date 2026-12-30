@@ -23,10 +23,15 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
     private var active = 0
     private var ratio = 0.5f
     private var generation = -1L
+    private var owner = 0L
+
+    private fun valid() = owner != 0L && InuHooks.isCurrentSlot(currentAccount, generation) &&
+        UserConfig.getInstance(currentAccount).clientUserId == owner
 
     override fun onFragmentCreate(): Boolean {
         generation = InuHooks.slotGeneration(currentAccount)
-        return super.onFragmentCreate()
+        owner = UserConfig.getInstance(currentAccount).clientUserId
+        return valid() && super.onFragmentCreate()
     }
 
     companion object {
@@ -34,6 +39,7 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
             val account = chat.currentAccount
             val generation = InuHooks.slotGeneration(account)
             val first = chat.dialogId
+            if (first == 0L || DialogObject.isEncryptedDialog(first)) return
             val picker = DialogsActivity(Bundle().apply {
                 putBoolean("onlySelect", true)
                 putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD)
@@ -60,6 +66,12 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
 
     override fun createView(context: Context): View {
         dispose()
+        if (!valid()) {
+            val empty = View(context)
+            fragmentView = empty
+            empty.post { if (!isFinished && fragmentView === empty) finishFragment() }
+            return empty
+        }
         val root = LinearLayout(context)
         root.orientation = if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
             LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
@@ -80,7 +92,10 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
             panes.add(layout)
             val box = object : LinearLayout(context) {
                 override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-                    if (ev.actionMasked == MotionEvent.ACTION_DOWN) active = index
+                    if (ev.actionMasked == MotionEvent.ACTION_DOWN && active != index) {
+                        panes.getOrNull(active)?.view?.findFocus()?.clearFocus()
+                        active = index
+                    }
                     return super.dispatchTouchEvent(ev)
                 }
             }
@@ -94,7 +109,7 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
                 root.post { if (fragmentView === root && !isFinished) finishFragment() }
                 break
             }
-            layout.showLastFragment()
+            // addFragmentToStack already attaches, resumes and shows its child.
         }
         fun resize() {
             if (root.childCount != 3) return
@@ -137,6 +152,7 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
         }
         panes.forEachIndexed { index, pane ->
             pane.setRemoveActionBarExtraHeight(vertical && index == 1)
+            pane.lastFragment?.actionBar?.setOccupyStatusBar(!vertical || index == 0)
             pane.lastFragment?.onConfigurationChanged(newConfig)
         }
         root.requestLayout()
@@ -144,15 +160,15 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
 
     override fun onResume() {
         super.onResume()
-        if (!InuHooks.isCurrentSlot(currentAccount, generation)) {
+        if (!valid()) {
             finishFragment()
             return
         }
-        panes.forEach { it.onResume() }
+        panes.forEach { if (it.lastFragment?.isPaused == true) it.onResume() }
     }
 
     override fun onPause() {
-        panes.forEach { it.onPause() }
+        panes.forEach { if (it.lastFragment?.isPaused == false) it.onPause() }
         super.onPause()
     }
 
@@ -165,11 +181,11 @@ class SplitConversation private constructor(private val ids: LongArray) : BaseFr
     }
 
     override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
-        panes.getOrNull(active)?.lastFragment?.onActivityResultFragment(requestCode, resultCode, data)
+        if (valid()) panes.getOrNull(active)?.lastFragment?.onActivityResultFragment(requestCode, resultCode, data)
     }
 
     override fun onRequestPermissionsResultFragment(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        panes.getOrNull(active)?.lastFragment?.onRequestPermissionsResultFragment(requestCode, permissions, grantResults)
+        if (valid()) panes.getOrNull(active)?.lastFragment?.onRequestPermissionsResultFragment(requestCode, permissions, grantResults)
     }
 
     private fun dispose() {

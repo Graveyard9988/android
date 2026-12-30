@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 9e9f7a8073..9de87b5f9d 100644
+index 722be1973d..c8fd97e8cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1354,6 +1354,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1362,6 +1362,7 @@ public class ChatActivity extends BaseFragment implements
          }
      };
      private int chatEmojiViewPadding;
@@ -10,7 +10,7 @@ index 9e9f7a8073..9de87b5f9d 100644
      private int fixedKeyboardHeight = -1;
      private Runnable cancelFixedPositionRunnable;
      private boolean invalidateMessagesVisiblePart;
-@@ -19810,8 +19811,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20161,8 +20162,7 @@ public class ChatActivity extends BaseFragment implements
              if (actionBar.getVisibility() == VISIBLE) {
                  heightSize -= actionBarHeight;
              }
@@ -20,7 +20,7 @@ index 9e9f7a8073..9de87b5f9d 100644
              if (lastHeight != allHeight) {
                  measureKeyboardHeight();
              }
-@@ -19827,7 +19827,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -20178,7 +20178,11 @@ public class ChatActivity extends BaseFragment implements
              }
              setEmojiKeyboardHeight(chatEmojiViewPadding);
  
@@ -33,7 +33,7 @@ index 9e9f7a8073..9de87b5f9d 100644
              boolean waitingChatListItemAnimator = false;
              if (MediaController.getInstance().getPlayingMessageObject() != null && MediaController.getInstance().getPlayingMessageObject().isRoundVideo() && keyboardVisibleOld != keyboardVisible) {
                  for (int i = 0; i < chatListView.getChildCount(); i++) {
-@@ -19838,7 +19842,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -20189,7 +20193,16 @@ public class ChatActivity extends BaseFragment implements
                          if (messageObject.isRoundVideo() && MediaController.getInstance().isPlayingMessage(messageObject)) {
                              int p = chatListView.getChildAdapterPosition(child);
                              if (p >= 0) {
@@ -51,7 +51,7 @@ index 9e9f7a8073..9de87b5f9d 100644
                                  chatAdapter.notifyItemChanged(p);
                                  adjustPanLayoutHelper.delayAnimation();
                                  waitingChatListItemAnimator = true;
-@@ -22980,6 +22993,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -23350,6 +23363,26 @@ public class ChatActivity extends BaseFragment implements
                      createUnreadMessageAfterId = 0;
                      if (!universalNotify && !chatAdapter.isFiltered) {
                          chatAdapter.notifyItemRemoved(chatAdapter.loadingDownRow);
@@ -78,7 +78,7 @@ index 9e9f7a8073..9de87b5f9d 100644
                      }
                  }
                  startLoadFromMessageId = 0;
-@@ -24504,7 +24537,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24919,7 +24952,7 @@ public class ChatActivity extends BaseFragment implements
                                  if (MediaController.getInstance().isPlayingMessage(messageObject1)) {
                                      boolean keyboardIsVisible = contentView.getKeyboardHeight() >= AndroidUtilities.dp(20);
                                      float topPadding = chatListViewPaddingTop - (contentPanTranslation);
@@ -125,10 +125,10 @@ index c24d13cd16..14e4adf5af 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-index 5c88c8b405..50592d929f 100644
+index 734a7a8b2e..f137d6a7fe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-@@ -140,6 +140,12 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -144,6 +144,12 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
          final Insets inputInsets = Insets.max(imeInsets, inAppInsets);
          final Insets maxInsets = Insets.max(systemInsets, inputInsets);
  
@@ -141,7 +141,7 @@ index 5c88c8b405..50592d929f 100644
          if (animated) {
              final boolean changed = keyboardVisibility.differs(inputInsets.bottom > 0 ? 1f : 0f)
                  || insetsMaxRect.differs(maxInsets.left, maxInsets.top, maxInsets.right, maxInsets.bottom)
-@@ -200,7 +206,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -204,7 +210,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
  
      @Override
      public float getAnimatedMaxBottomInset() {
@@ -150,7 +150,7 @@ index 5c88c8b405..50592d929f 100644
              return Math.max(animatedImeInset, insetsMaxRect.getBottom());
          }
  
-@@ -209,16 +215,22 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -213,16 +219,22 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
  
      @Override
      public int getCurrentMaxBottomInset() {
@@ -176,7 +176,7 @@ index 5c88c8b405..50592d929f 100644
              return Math.max(animatedImeInset, insetsImeRect.getBottom());
          }
  
-@@ -289,6 +301,17 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -293,6 +305,17 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
      private @Nullable View animatedInsetsProviderTarget;
      private int animatedImeInset;
  
@@ -194,7 +194,7 @@ index 5c88c8b405..50592d929f 100644
      public void setupAnimatedInsetsProvider(WindowAnimatedInsetsProvider provider, View target) {
          animatedInsetsProvider = provider;
          animatedInsetsProviderTarget = target;
-@@ -311,6 +334,9 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -315,6 +338,9 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
  
      @Override
      public void onAnimatedInsetsStarted() {
@@ -204,7 +204,7 @@ index 5c88c8b405..50592d929f 100644
          activeAnimations++;
      }
  
-@@ -324,6 +350,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -328,6 +354,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
          inAppKeyboardHeight = 0;
          inAppKeyboardViewHeight = 0;
          activeAnimations = 0;
@@ -212,7 +212,7 @@ index 5c88c8b405..50592d929f 100644
          animatedImeInset = 0;
          lastInsets = null;
          setInsets(null, false);
-@@ -349,6 +376,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
+@@ -353,6 +380,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
                  }
                  activeAnimations--;
                  if (activeAnimations == 0) {

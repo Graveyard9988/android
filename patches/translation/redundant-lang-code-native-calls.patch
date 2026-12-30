@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index dbabe4881f..df13bf3549 100644
+index dd492f408b..a61787f7dd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -3610,9 +3610,7 @@ public class LocaleController {
+@@ -3613,9 +3613,7 @@ public class LocaleController {
                      }), ConnectionsManager.RequestFlagWithoutLogin);
                      request.token = requestId;
                  } else {
@@ -11,5 +11,5 @@ index dbabe4881f..df13bf3549 100644
 -                    }
 +                    ConnectionsManager.setLangCode(localeInfo.getLangCode());
                      FileLog.d("applyRemoteLanguage getLangPack");
-                     TLRPC.TL_langpack_getLangPack req = new TLRPC.TL_langpack_getLangPack();
-                     req.lang_code = localeInfo.getLangCode();
+                     TLMethod_langpack_getLangPack req = new TLMethod_langpack_getLangPack();
+                     req.lang_pack = "android";

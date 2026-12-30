@@ -5,8 +5,7 @@ import org.telegram.messenger.ContactsController
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_account
+import org.telegram.tlgen.*
 import org.telegram.ui.PrivacySettingsActivity
 
 object PrivacyCheckHelper {
@@ -36,25 +35,25 @@ object PrivacyCheckHelper {
         return RowState(if (ok) Status.OK else Status.REVIEW, detail)
     }
 
-    private fun classifyLevel(type: Int, rules: ArrayList<TLRPC.PrivacyRule>): Level {
+    private fun classifyLevel(type: Int, rules: ArrayList<TLGen_PrivacyRule>): Level {
         var hasDisallowTarget = false
         var hasAllowTarget = false
         for (rule in rules) {
             when (rule) {
-                is TLRPC.TL_privacyValueAllowAll -> return Level.EVERYBODY
-                is TLRPC.TL_privacyValueAllowContacts -> return Level.CONTACTS
-                is TLRPC.TL_privacyValueDisallowAll -> return Level.NOBODY
-                is TLRPC.TL_privacyValueDisallowUsers,
-                is TLRPC.TL_privacyValueDisallowChatParticipants -> hasDisallowTarget = true
-                is TLRPC.TL_privacyValueAllowUsers,
-                is TLRPC.TL_privacyValueAllowChatParticipants -> hasAllowTarget = true
+                is TLGen_PrivacyRule_privacyValueAllowAll -> return Level.EVERYBODY
+                is TLGen_PrivacyRule_privacyValueAllowContacts -> return Level.CONTACTS
+                is TLGen_PrivacyRule_privacyValueDisallowAll -> return Level.NOBODY
+                is TLGen_PrivacyRule_privacyValueDisallowUsers,
+                is TLGen_PrivacyRule_privacyValueDisallowChatParticipants -> hasDisallowTarget = true
+                is TLGen_PrivacyRule_privacyValueAllowUsers,
+                is TLGen_PrivacyRule_privacyValueAllowChatParticipants -> hasAllowTarget = true
             }
         }
         if (type == ContactsController.PRIVACY_RULES_TYPE_ADDED_BY_PHONE) return Level.EVERYBODY
         return if (hasDisallowTarget && !hasAllowTarget) Level.EVERYBODY else Level.NOBODY
     }
 
-    private fun formatRule(account: Int, type: Int, rules: ArrayList<TLRPC.PrivacyRule>, level: Level): String {
+    private fun formatRule(account: Int, type: Int, rules: ArrayList<TLGen_PrivacyRule>, level: Level): String {
         if (type == ContactsController.PRIVACY_RULES_TYPE_ADDED_BY_PHONE && rules.isEmpty()) {
             return LocaleController.getString(
                 when (level) {
@@ -67,7 +66,7 @@ object PrivacyCheckHelper {
         return PrivacySettingsActivity.formatRulesString(AccountInstance.getInstance(account), type)
     }
 
-    fun evaluatePassword(state: AsyncState<TL_account.Password>): RowState = when (state) {
+    fun evaluatePassword(state: AsyncState<TLGen_account_Password>): RowState = when (state) {
         is AsyncState.Loaded -> if (state.value.has_password) {
             RowState(Status.OK, LocaleController.getString(R.string.PasswordOn))
         } else {
@@ -76,7 +75,7 @@ object PrivacyCheckHelper {
         else -> RowState(Status.UNKNOWN, null)
     }
 
-    fun countOtherSessions(res: TL_account.authorizations): Int =
+    fun countOtherSessions(res: TLGen_account_Authorizations): Int =
         res.authorizations.count { !it.current && (it.flags and 1) == 0 }
 
     fun evaluateSessions(state: AsyncState<Int>): RowState = when (state) {

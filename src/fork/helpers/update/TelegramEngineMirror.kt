@@ -14,6 +14,8 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import org.telegram.tgnet.TLMethod
+import org.telegram.tlgen.*
 
 private val CATALOG_TAG = Regex("#eg[0-9a-f]{40}")
 
@@ -27,7 +29,7 @@ internal class TelegramEngineMirror {
     private fun active() = user != 0L && UserConfig.getInstance(account).clientUserId == user &&
         UserConfig.selectedAccount == account
 
-    private fun messages(request: () -> TLObject): List<TLRPC.Message> {
+    private fun messages(request: () -> TLMethod<*>): List<TLRPC.Message> {
         val result = CompletableFuture<List<TLRPC.Message>>()
         val manager = ConnectionsManager.getInstance(account)
         var token = 0
@@ -38,7 +40,7 @@ internal class TelegramEngineMirror {
             }
             try {
                 token = manager.sendRequest(request()) { response, error ->
-                    if (error == null && response is TLRPC.messages_Messages) result.complete(response.messages)
+                    if (error == null && response is TLGen_messages_Messages) result.complete(response.messages)
                     else result.completeExceptionally(IOException("Telegram engine lookup failed"))
                 }
             } catch (error: Exception) {
@@ -67,10 +69,10 @@ internal class TelegramEngineMirror {
     private fun lookup(query: String): TLRPC.Message {
         resolveChannel()
         return messages {
-            TLRPC.TL_messages_search().apply {
+            TLMethod_messages_search().apply {
                 peer = controller.getInputPeer(peerId)
                 q = query
-                filter = TLRPC.TL_inputMessagesFilterEmpty()
+                filter = TLGen_MessagesFilter_inputMessagesFilterEmpty()
                 limit = 10
             }
         }.filter { it.message?.substringBefore('\n') == query }.maxByOrNull { it.id }
@@ -91,7 +93,7 @@ internal class TelegramEngineMirror {
     fun <T> catalog(abi: String, verify: (ByteArray, ByteArray) -> T): T {
         resolveChannel()
         val posts = messages {
-            TLRPC.TL_messages_getHistory().apply {
+            TLMethod_messages_getHistory().apply {
                 peer = controller.getInputPeer(peerId)
                 limit = 50
             }
@@ -121,9 +123,9 @@ internal class TelegramEngineMirror {
     fun download(entry: EnginePackRepository.Entry, progress: EnginePackIntegrity.Progress): File {
         val messageId = documents.getValue(entry.engine.id)
         val message = messages {
-            TLRPC.TL_channels_getMessages().apply {
+            TLMethod_channels_getMessages().apply {
                 channel = controller.getInputChannel(-peerId)
-                id.add(messageId)
+                id.add(MessagesController.getInputMessage(messageId))
             }
         }.single { it.id == messageId }
         val doc = (message.media as? TLRPC.TL_messageMediaDocument)?.document

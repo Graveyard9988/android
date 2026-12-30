@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-index a307bab37a..d59b689baf 100644
+index ab19ba3a0a..e76038b15c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -2141,7 +2141,13 @@ public class ImageLoader {
+@@ -2143,7 +2143,13 @@ public class ImageLoader {
      public ImageLoader() {
          thumbGeneratingQueue.setPriority(Thread.MIN_PRIORITY);
  

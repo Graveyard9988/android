@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index aba8e3d271..76fc0a4000 100644
+index 30fbd09622..e3dc3c81cf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -49639,17 +49639,32 @@ public class ChatActivity extends BaseFragment implements
+@@ -50148,17 +50148,32 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -35,7 +35,7 @@ index aba8e3d271..76fc0a4000 100644
                  if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
                      FileLog.d("InuRx[" + classGuid + "] jump result did=" + dialog_id + " mid=" + messageId + " count=" + reactionsMentionCount + " pending=" + inu_pendingJumpReactionsMid);
                  }
-@@ -49801,6 +49816,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -50310,6 +50325,11 @@ public class ChatActivity extends BaseFragment implements
                  }
              };
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {

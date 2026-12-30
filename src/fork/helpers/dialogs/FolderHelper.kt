@@ -18,7 +18,6 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
@@ -29,6 +28,7 @@ import org.telegram.ui.FilterCreateActivity
 import org.telegram.ui.ProfileActivity
 import org.telegram.ui.Stories.recorder.HintView2
 import kotlin.math.ceil
+import org.telegram.tlgen.*
 
 object FolderHelper {
     @JvmStatic
@@ -113,13 +113,13 @@ object FolderHelper {
             fragment.isLastFragment && !fragment.isPaused && !fragment.isFinished && !fragment.isInPreviewMode
 
     // a creator rejoining an empty channel gets no join service message, so the dialog row may not exist yet
-    private fun joinedDialog(controller: MessagesController, chatId: Long): TLRPC.Dialog =
-        controller.dialogs_dict[-chatId] ?: TLRPC.TL_dialog().apply {
+    private fun joinedDialog(controller: MessagesController, chatId: Long): TLGen_Dialog =
+        controller.dialogs_dict[-chatId] ?: TLGen_Dialog_dialog().apply {
             id = -chatId
             peer = controller.getPeer(id)
         }
 
-    private fun showJoinSuggestion(fragment: BaseFragment, account: Int, chat: TLRPC.Chat) {
+    private fun showJoinSuggestion(fragment: BaseFragment, account: Int, chat: TLGen_Chat) {
         val text = if (ChatObject.isChannelAndNotMegaGroup(chat)) {
             R.string.InuAddChannelToFolderSuggestion
         } else {
@@ -401,7 +401,7 @@ object FolderHelper {
 
     @JvmStatic
     @JvmOverloads
-    fun shouldExcludeFromCounter(currentAccount: Int, dialogId: Long, user: TLRPC.User? = null): Boolean {
+    fun shouldExcludeFromCounter(currentAccount: Int, dialogId: Long, user: TLGen_User? = null): Boolean {
         if (ParanoiaHelper.isHidden(currentAccount, dialogId)) return true
         val mode = InuConfig.FOLDERS_UNREAD_COUNTER_MODE.value
         if (mode == InuConfig.FoldersUnreadCounterModeItem.EXCLUDE_MUTED_NON_DMS && dialogId > 0) {

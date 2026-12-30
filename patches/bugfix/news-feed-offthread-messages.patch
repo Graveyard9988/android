@@ -1,16 +1,16 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 5ed729da52..be9d11f2f3 100644
+index 5f7de919a4..e1f4b87094 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -1930,6 +1930,7 @@ public class MessagesStorage extends BaseController {
-         public TL_feed.FeedPosition offset;
-         public TL_feed.FeedPosition readPosition;
+@@ -2006,6 +2006,7 @@ public class MessagesStorage extends BaseController {
+         public TLGen_FeedPosition offset;
+         public TLGen_FeedPosition readPosition;
          public long updatedAt;
 +        public java.util.Map<TLRPC.Message, MessageObject> inu_messageObjects;
      }
  
-     public void putNewsFeedCache(int feedType, ArrayList<TLRPC.Message> messages, TL_feed.FeedPosition offset, TL_feed.FeedPosition readPosition) {
-@@ -2094,6 +2095,7 @@ public class MessagesStorage extends BaseController {
+     public void putNewsFeedCache(int feedType, ArrayList<TLRPC.Message> messages, TLGen_FeedPosition offset, TLGen_FeedPosition readPosition) {
+@@ -2170,6 +2171,7 @@ public class MessagesStorage extends BaseController {
              } finally {
                  if (cursor != null) cursor.dispose();
              }
@@ -19,27 +19,35 @@ index 5ed729da52..be9d11f2f3 100644
          });
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index f2f9faab16..f843793e50 100644
+index 9d0e084543..8ef17eab0e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -203,6 +203,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -66,6 +66,7 @@ import org.telegram.messenger.NotificationCenter;
+ import org.telegram.messenger.R;
+ import org.telegram.messenger.SharedConfig;
+ import org.telegram.tgnet.TLMethod;
++import org.telegram.tgnet.TLObject;
+ import org.telegram.tgnet.TLRPC;
+ import org.telegram.tlgen.*;
+ import org.telegram.ui.ActionBar.ActionBar;
+@@ -205,6 +206,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private String timedLink;
      private boolean wasSelected;
      public boolean inu_standalone;
 +    private java.util.Map<TLRPC.Message, MessageObject> inu_prebuilt;
      private int lastSelectedPage = -1;
-     // [NEWS-SETTINGS] the tab News shows (FeedSettings.open_added); a switch by the user is saved with feed.setSelectedTab
-     private int shownTab;
-@@ -1097,7 +1098,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     // [NEWS-OPEN] when For you was last on screen, ms (0: not known)
+     private long forYouViewedAt;
+@@ -1116,7 +1118,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              req.offset_position = refresh ? null : state.offset;
              request = req;
          }
 -        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
 +        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> inu_runWithMessageObjects(response, () -> {
              if (destroyed) return;
-             if (response instanceof TL_feed.FeedMessages) NewsSettings.apply(currentAccount, NewsSettings.settingsOf((TL_feed.FeedMessages) response));
+             if (response instanceof TLGen_feed_FeedMessages) NewsSettings.apply(currentAccount, NewsSettings.settingsOf((TLGen_feed_FeedMessages) response));
              state.loading = false;
-@@ -1299,11 +1300,26 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1344,11 +1346,26 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          return addMessage(state, message, -1);
      }
  
@@ -67,10 +75,10 @@ index f2f9faab16..f843793e50 100644
          if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
          FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
          if (message.grouped_id != 0 && addToAlbum(state, messageObject)) return true;
-@@ -4130,9 +4146,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
-                 if (!cache.users.isEmpty()) getMessagesController().putUsers(cache.users, true);
-                 if (!cache.chats.isEmpty()) getMessagesController().putChats(cache.chats, true);
-                 if (state.items.isEmpty() && !cache.messages.isEmpty()) {
+@@ -4173,9 +4190,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 final boolean startOver = page == 0 && !cache.messages.isEmpty() && forYouAway() >= FOR_YOU_START_OVER_MS;
+                 if (startOver && !state.loaded) state.askNew = true;
+                 if (state.items.isEmpty() && !cache.messages.isEmpty() && !startOver) {
 +                    inu_prebuilt = cache.inu_messageObjects;
                      for (TLRPC.Message message : cache.messages) {
                          addMessage(state, message);
@@ -79,12 +87,12 @@ index f2f9faab16..f843793e50 100644
                      state.offset = cache.offset;
                      state.readPosition = cache.readPosition;
                      state.loaded = true;
-@@ -4205,7 +4223,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
-             req.offset_position = null;
-             request = req;
-         }
+@@ -4372,7 +4391,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         TLMethod_feed_getFeed request = new TLMethod_feed_getFeed();
+         request.limit = PAGE_SIZE;
+         request.offset_position = null;
 -        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
 +        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> inu_runWithMessageObjects(response, () -> {
              if (destroyed) return;
-             if (response instanceof TL_feed.FeedMessages) NewsSettings.apply(currentAccount, NewsSettings.settingsOf((TL_feed.FeedMessages) response));
+             if (response instanceof TLGen_feed_FeedMessages) NewsSettings.apply(currentAccount, NewsSettings.settingsOf((TLGen_feed_FeedMessages) response));
              state.openRefreshInFlight = false;

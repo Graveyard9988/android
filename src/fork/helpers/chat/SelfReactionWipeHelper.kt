@@ -11,11 +11,12 @@ import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
 import java.lang.ref.WeakReference
+import org.telegram.tgnet.TLMethod
+import org.telegram.tlgen.*
 
 object SelfReactionWipeHelper {
 
@@ -72,7 +73,7 @@ object SelfReactionWipeHelper {
         private var requestId = 0
         private var timer: Runnable? = null
 
-        private fun send(request: TLObject, callback: RequestDelegate) {
+        private fun send(request: TLMethod<*>, callback: RequestDelegate) {
             if (!InuHooks.isCurrentSlot(account, generation)) return
             requestId = ConnectionsManager.getInstance(account).sendRequest(request, callback)
         }
@@ -104,7 +105,7 @@ object SelfReactionWipeHelper {
                 nextTarget()
                 return
             }
-            val req = TLRPC.TL_messages_getHistory().apply {
+            val req = TLMethod_messages_getHistory().apply {
                 this.peer = peer
                 offset_id = offsetId
                 limit = PAGE_SIZE
@@ -118,7 +119,7 @@ object SelfReactionWipeHelper {
                         later(wait * 1000L) { scan(offsetId) }
                         return@runOnUIThread
                     }
-                    if (response !is TLRPC.messages_Messages) {
+                    if (response !is TLGen_messages_Messages) {
                         failed = true
                         FileLog.e("SelfReactionWipeHelper: history failed for $did: ${error?.text}")
                         nextTarget()
@@ -141,8 +142,8 @@ object SelfReactionWipeHelper {
             }
         }
 
-        private fun scanReactions(did: Long, peer: TLRPC.InputPeer, ids: ArrayList<Int>, nextOffset: Int) {
-            val req = TLRPC.TL_messages_getMessagesReactions().apply {
+        private fun scanReactions(did: Long, peer: TLGen_InputPeer, ids: ArrayList<Int>, nextOffset: Int) {
+            val req = TLMethod_messages_getMessagesReactions().apply {
                 this.peer = peer
                 id = ids
             }
@@ -156,14 +157,14 @@ object SelfReactionWipeHelper {
                         return@runOnUIThread
                     }
                     val updates = when (response) {
-                        is TLRPC.TL_updateShort -> listOf(response.update)
-                        is TLRPC.Updates -> response.updates
+                        is TLGen_Updates_updateShort -> listOf(response.update)
+                        is TLGen_Updates -> response.updates
                         else -> {
                             failed = true
                             emptyList()
                         }
                     }
-                    for (update in updates.filterIsInstance<TL_update.TL_updateMessageReactions>()) {
+                    for (update in updates.filterIsInstance<TLGen_Update_updateMessageReactions>()) {
                         if (update.msg_id in ids && hasOwnReaction(update.reactions)) found.add(did to update.msg_id)
                     }
                     continueScan(nextOffset)
@@ -192,12 +193,12 @@ object SelfReactionWipeHelper {
                 remove(index + 1)
                 return
             }
-            val req = TLRPC.TL_messages_sendReaction().apply {
+            val req = TLMethod_messages_sendReaction().apply {
                 this.peer = peer
                 msg_id = msgId
             }
             send(req) { response, error ->
-                if (response is TLRPC.Updates && InuHooks.isCurrentSlot(account, generation)) controller.processUpdates(response, false)
+                if (response is TLGen_Updates && InuHooks.isCurrentSlot(account, generation)) controller.processUpdates(response, false)
                 AndroidUtilities.runOnUIThread {
                     if (!InuHooks.isCurrentSlot(account, generation)) return@runOnUIThread
                     requestId = 0
@@ -206,7 +207,7 @@ object SelfReactionWipeHelper {
                         later(wait * 1000L) { remove(index) }
                         return@runOnUIThread
                     }
-                    if (response is TLRPC.Updates) removed++ else failed = true
+                    if (response is TLGen_Updates) removed++ else failed = true
                     later(REMOVE_DELAY_MS) { remove(index + 1) }
                 }
             }
@@ -224,7 +225,7 @@ object SelfReactionWipeHelper {
         }
     }
 
-    private fun hasOwnReaction(reactions: TLRPC.MessageReactions): Boolean =
+    private fun hasOwnReaction(reactions: TLGen_MessageReactions): Boolean =
         reactions.results.any { it.chosen && it.reaction !is TLRPC.TL_reactionPaid }
 
     private fun floodWait(error: TLRPC.TL_error?): Int {

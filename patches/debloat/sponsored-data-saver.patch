@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
-index 55de2fd4b2..b445e7d769 100644
+index cf33cdad8c..e358e87d2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
 @@ -616,9 +616,6 @@ public class DownloadController extends BaseController implements NotificationCe
@@ -33,10 +33,10 @@ index 55de2fd4b2..b445e7d769 100644
              return 0;
          return canDownloadMediaInternal(messageObject, overrideSize);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index a4f9e0f49b..ea8fd5a6a5 100644
+index b81bbbf2a8..3ed320e1f1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -8288,7 +8288,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -8937,7 +8937,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              } else {
                                  boolean photoExist = messageObject.mediaExists;
                                  String fileName = FileLoader.getAttachFileName(currentPhotoObject);

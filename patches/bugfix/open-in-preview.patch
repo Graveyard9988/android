@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 8201ae8229..8cd8172569 100644
+index ca996993ca..56cbd022cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13382,7 +13382,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13482,7 +13482,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -11,7 +11,7 @@ index 8201ae8229..8cd8172569 100644
          if (getParentActivity() == null || getContext() == null) {
              return;
          }
-@@ -21872,6 +21872,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -22228,6 +22228,7 @@ public class ChatActivity extends BaseFragment implements
                  ((ChatAttachAlertRichLayout) chatAttachAlert.getCurrentAttachLayout()).onExternalDocumentPicked(data);
                  return;
              } else if (requestCode == 1) {
@@ -20,10 +20,10 @@ index 8201ae8229..8cd8172569 100644
                      showAttachmentError();
                      return;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index ad8553f85c..8e968b9022 100644
+index c25fd3b3f2..2ef05a6cde 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -1543,7 +1543,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -1544,7 +1544,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      public boolean restrictEphemeralMessageTypes;
  
@@ -33,10 +33,10 @@ index ad8553f85c..8e968b9022 100644
      protected boolean openWithFrontFaceCamera;
      private float captionEditTextTopOffset;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index d5e15a2063..c23e2c827e 100644
+index 372b15245a..8f68824ddb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -197,8 +197,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -207,8 +207,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      private TextView tooltipTextView;
      private ImageView switchCameraButton;
      private boolean takingPhoto;
@@ -48,7 +48,7 @@ index d5e15a2063..c23e2c827e 100644
      public static HashMap<Object, Object> selectedPhotos = new HashMap<>();
      public static ArrayList<Object> selectedPhotosOrder = new ArrayList<>();
      public static int lastImageId = -1;
-@@ -2173,7 +2174,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2259,7 +2260,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          AndroidUtilities.unlockOrientation(AndroidUtilities.findActivity(getContext()));
      }
  
@@ -59,7 +59,7 @@ index d5e15a2063..c23e2c827e 100644
          if (entry != null) {
              cameraPhotos.add(entry);
              selectedPhotos.put(entry.imageId, entry);
-@@ -2238,6 +2241,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2324,6 +2327,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              arrayList = getAllPhotosArray();
              index = cameraPhotos.size() - 1;
          }
@@ -69,7 +69,7 @@ index d5e15a2063..c23e2c827e 100644
          if (parentAlert.getAvatarFor() != null && entry != null) {
              parentAlert.getAvatarFor().isVideo = entry.isVideo;
          }
-@@ -3708,6 +3714,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3805,6 +3811,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  parentAlert.getPhotoPreviewLayout().invalidateGroupsView();
              }
          } else if (id == open_in) {

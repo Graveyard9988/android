@@ -12,10 +12,10 @@ index 5692bc0ae8..98741f47e4 100644
                          snowflakesEffect = new SnowflakesEffect(0);
                      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-index 182143a1e6..f9c5e5e6a7 100644
+index 8c1ed28cc3..112d496bb4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -4375,13 +4375,18 @@ public class Theme {
+@@ -4363,13 +4363,18 @@ public class Theme {
                  canStartHolidayAnimation = false;
              }
              if (dialogs_holidayDrawable == null) {
@@ -36,10 +36,10 @@ index 182143a1e6..f9c5e5e6a7 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-index 47ef9bb0b8..aadd4f8a71 100644
+index 12e130c177..600046644c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java
-@@ -664,7 +664,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
+@@ -701,7 +701,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
      }
  
      private void checkSnowflake(Canvas canvas) {

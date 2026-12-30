@@ -39,7 +39,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
@@ -66,7 +66,7 @@ object ForwardProHelper {
         SEARCH(InuConfig.FORWARD_PRO_SEARCH),
     }
 
-    private fun unrestricted(controller: MessagesController, user: TLRPC.User): Boolean {
+    private fun unrestricted(controller: MessagesController, user: TLGen_User): Boolean {
         if (user.min || user.deleted || user.contact_require_premium || user.send_paid_messages_stars != 0L) return false
         if (controller.blockePeers.indexOfKey(user.id) >= 0) return false
         val full = controller.getUserFull(user.id)
@@ -173,7 +173,7 @@ object ForwardProHelper {
         private val controller get() = MessagesController.getInstance(account)
         // entiny: a single rich post has no text to edit, so it opens the rich editor and goes out as a copy
         private val richSource = messages.singleOrNull()?.takeIf { it.messageOwner?.rich_message != null }
-        private var richEdit: TL_iv.RichMessage? = null
+        private var richEdit: TLGen_RichMessage? = null
         private val canEdit = !across && (richSource != null || messages.any { editable(it) })
         private val accountPrefs = MessagesController.getMainSettings(account)
         private val optionPrefix = "forward_pro_${UserConfig.getInstance(account).clientUserId}_"
@@ -210,9 +210,9 @@ object ForwardProHelper {
 
         fun bulkEnabled() = destinations != null && InuConfig.FORWARD_PRO_DESTINATIONS.value
 
-        fun allowsBulkUser(user: TLRPC.User) = unrestricted(controller, user)
+        fun allowsBulkUser(user: TLGen_User) = unrestricted(controller, user)
 
-        fun allowsBulkChat(chat: TLRPC.Chat): Boolean =
+        fun allowsBulkChat(chat: TLGen_Chat): Boolean =
             !chat.min && chat.send_paid_messages_stars == 0L &&
                 messages.all { SendMessagesHelper.canSendMessageToChat(chat, it) == 0 }
 
@@ -515,7 +515,7 @@ object ForwardProHelper {
             return content
         }
 
-        fun filter(dialogs: MutableList<TLRPC.Dialog>) {
+        fun filter(dialogs: MutableList<TLGen_Dialog>) {
             val selected = folders.firstOrNull { tabKey == "folder:${it.id}" }
             if (selected == null) {
                 destinations?.filter(tabKey, dialogs)
@@ -693,7 +693,7 @@ object ForwardProHelper {
         }
     }
 
-    class Batch(val messages: ArrayList<MessageObject>, val copy: Boolean, val rich: TL_iv.RichMessage? = null)
+    class Batch(val messages: ArrayList<MessageObject>, val copy: Boolean, val rich: TLGen_RichMessage? = null)
 
     class CopyList(source: Collection<MessageObject>) : ArrayList<MessageObject>(source)
 
@@ -803,7 +803,7 @@ object ForwardProHelper {
         }
 
         fun sendAcross(
-            dialogs: LongSparseArray<TLRPC.Dialog>, topics: Map<TLRPC.Dialog, TLRPC.TL_forumTopic>,
+            dialogs: LongSparseArray<TLGen_Dialog>, topics: Map<TLGen_Dialog, TLRPC.TL_forumTopic>,
             prices: Map<Long, Long>?, notify: Boolean, commentAfter: Boolean,
         ): Boolean {
             val targets = ArrayList<MessagesStorage.TopicKey>()

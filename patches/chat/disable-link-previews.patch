@@ -1,19 +1,19 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 2f4dfd56a1..f53ca33f3a 100644
+index bdb4363953..64e3390452 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -3649,7 +3649,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3645,7 +3645,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+         req.peer = getMessagesController().getInputPeer(messageObject.getDialogId());
          if (message != null) {
              req.message = message;
-             req.flags |= 2048;
 -            req.no_webpage = !searchLinks;
 +            req.no_webpage = !searchLinks || desu.inugram.InuConfig.DISABLE_LINK_PREVIEWS.getValue();
          }
          if (messageObject.messageOwner != null && (messageObject.messageOwner.flags & 1073741824) != 0) {
              req.quick_reply_shortcut_id = messageObject.messageOwner.quick_reply_shortcut_id;
-@@ -4539,6 +4539,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4531,6 +4531,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          PollSendParams pollSendParams = sendMessageParams.pollSendParams;
-         TL_iv.RichMessage richMessage = sendMessageParams.richMessage;
+         TLGen_RichMessage richMessage = sendMessageParams.richMessage;
  
 +        if (desu.inugram.InuConfig.DISABLE_LINK_PREVIEWS.getValue()) {
 +            searchLinks = false;
@@ -25,10 +25,10 @@ index 2f4dfd56a1..f53ca33f3a 100644
              peer = -sendMessageChatArguments.welcomeMessageChatId;
              user = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6181747b14..8a3a93c6b1 100644
+index b259199b79..ef6d3e1b46 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15162,6 +15162,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -15266,6 +15266,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {

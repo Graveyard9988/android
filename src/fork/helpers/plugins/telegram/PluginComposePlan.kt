@@ -20,6 +20,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AlertsCreator
 import org.telegram.ui.LaunchActivity
@@ -291,13 +292,13 @@ internal object PluginComposePlan {
                 reply_to = replyTo
             }
         } else {
-            TLRPC.TL_messages_sendMultiMedia().apply {
+            TLMethod_messages_sendMultiMedia().apply {
                 this.peer = peer
                 silent = !target.notify
                 schedule_date = target.scheduleDate
                 reply_to = replyTo
                 for ((at, media) in medias.withIndex()) {
-                    multi_media.add(TLRPC.TL_inputSingleMedia().apply {
+                    multi_media.add(TLGen_InputSingleMedia().apply {
                         this.media = media
                         random_id = Utilities.random.nextLong()
                         message = if (at == 0) caption else ""
@@ -320,18 +321,18 @@ internal object PluginComposePlan {
     private fun sendPlain(account: Int, request: TLObject, done: () -> Unit = {}) {
         val flags = ConnectionsManager.RequestFlagCanCompress or ConnectionsManager.RequestFlagInvokeAfter
         PluginRpc.sendWithoutInterceptors(account, request, flags) { response, error ->
-            if (response is TLRPC.Updates) MessagesController.getInstance(account).processUpdates(response, false)
+            if (response is TLGen_Updates) MessagesController.getInstance(account).processUpdates(response, false)
             if (error != null) AndroidUtilities.runOnUIThread { AlertsCreator.processError(account, error, null, request) }
             done()
         }
     }
 
-    fun createReplyTo(account: Int, target: PluginCompose.Target): TLRPC.InputReplyTo? {
+    fun createReplyTo(account: Int, target: PluginCompose.Target): TLGen_InputReplyTo? {
         val replied = target.replyToMsg ?: target.replyToTopMsg ?: return null
         val controller = MessagesController.getInstance(account)
         val peer = controller.getInputPeer(target.dialogId)
         val replyTo = SendMessagesHelper.getInstance(account).createReplyInput(peer, replied.id, target.replyToTopMsg?.id ?: 0, target.quote)
-        if (replyTo is TLRPC.TL_inputReplyToMessage && replyTo.reply_to_peer_id == null && replied.dialogId != target.dialogId) {
+        if (replyTo is TLGen_InputReplyTo_inputReplyToMessage && replyTo.reply_to_peer_id == null && replied.dialogId != target.dialogId) {
             replyTo.reply_to_peer_id = controller.getInputPeer(replied.dialogId)
         }
         return replyTo
@@ -408,7 +409,7 @@ internal object PluginComposePlan {
     private fun sendPlainForward(account: Int, sourceDialogId: Long, ids: List<Int>, target: PluginCompose.Target, mode: String) {
         val controller = MessagesController.getInstance(account)
         for (batch in ids.chunked(FORWARD_BATCH)) {
-            val request = TLRPC.TL_messages_forwardMessages()
+            val request = TLMethod_messages_forwardMessages()
             request.from_peer = controller.getInputPeer(sourceDialogId)
             request.to_peer = controller.getInputPeer(target.dialogId)
             request.id.addAll(batch)
@@ -437,7 +438,7 @@ internal object PluginComposePlan {
         val scheduleDate = message.optInt("scheduleDate")
         val controller = MessagesController.getInstance(account)
         val reply = message.optJSONObject("reply")
-        val input = TLRPC.TL_inputReplyToMessage()
+        val input = TLGen_InputReplyTo_inputReplyToMessage()
         val dialogId = try {
             val dialogId = readCachedPeer(controller, message.opt("peer"), "peer")
             input.top_msg_id = if (message.isNull("topicId")) 0 else readMessageId(message.opt("topicId"), "topicId")
@@ -477,7 +478,7 @@ internal object PluginComposePlan {
     private fun resolveReply(
         account: Int,
         dialogId: Long,
-        reply: TLRPC.TL_inputReplyToMessage,
+        reply: TLGen_InputReplyTo_inputReplyToMessage,
         done: (MessageObject, MessageObject?, ChatActivity.ReplyQuote?) -> Unit,
     ) {
         val generation = InuHooks.slotGeneration(account)

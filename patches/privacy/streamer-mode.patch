@@ -14,7 +14,7 @@ index 40846f7363..4c0db3b376 100644
          return currentSecureReasons != null && currentSecureReasons.get(window) != null;
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index c7c66c9fa6..9666975bdb 100644
+index 467906d086..a14bf3eb76 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -397,7 +397,7 @@ public class NotificationsController extends BaseController implements Notificat
@@ -108,7 +108,7 @@ index c7c66c9fa6..9666975bdb 100644
                      for (int r = 0, rc = rows.size(); r < rc; r++) {
                          TL_keyboard.KeyboardInlineButtonRow row = rows.get(r);
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java
-index 1514086609..836fdc1c7a 100644
+index 4f989cd9f9..206d47c044 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java
 @@ -80,6 +80,9 @@ public class UserObject {
@@ -122,10 +122,10 @@ index 1514086609..836fdc1c7a 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 6dbef7eb66..05d9673094 100644
+index 412b54e149..5761285da3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21462,7 +21462,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21812,7 +21812,7 @@ public class ChatActivity extends BaseFragment implements
                  final boolean spam = isSpamMarkedDialog();
                  final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
                  final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
@@ -135,10 +135,10 @@ index 6dbef7eb66..05d9673094 100644
                  } else {
                      avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 7f3a44702a..ef84854046 100644
+index 25b4db8ae5..d8be3115dc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8263,6 +8263,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7912,6 +7912,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null) {
                  return false;
              }
@@ -147,8 +147,8 @@ index 7f3a44702a..ef84854046 100644
 +            }
  
              if (position == phoneRow && user.phone.startsWith("888")) {
-                 final TL_fragment.TL_inputCollectiblePhone input = new TL_fragment.TL_inputCollectiblePhone();
-@@ -14733,6 +14736,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 final TLGen_InputCollectible_inputCollectiblePhone input = new TLGen_InputCollectible_inputCollectiblePhone();
+@@ -14454,6 +14457,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                              text = LocaleController.getString(R.string.PhoneHidden);
                              phoneNumber = null;
                          }
@@ -159,9 +159,9 @@ index 7f3a44702a..ef84854046 100644
                          isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
                          detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), false);
                      } else if (position == inu_idRow) {
-@@ -14825,7 +14832,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14546,7 +14553,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      } else if (position == numberRow) {
-                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
+                         TLGen_User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                          String value;
 -                        if (user != null && user.phone != null && user.phone.length() != 0) {
 +                        if (desu.inugram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue()) {
@@ -171,10 +171,10 @@ index 7f3a44702a..ef84854046 100644
                          } else {
                              value = LocaleController.getString(R.string.NumberUnknown);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-index 2abf36c2d4..8c931030c2 100644
+index 137e5a97a8..30d188932a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -772,7 +772,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -789,7 +789,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  }
              ));
              items.add(UItem.asShadow(null));
