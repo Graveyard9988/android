@@ -13,7 +13,9 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Components.TranslateAlert2
 import java.io.IOException
+import java.net.CookieManager
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.net.URLEncoder
 import java.util.concurrent.atomic.AtomicInteger
@@ -641,9 +643,11 @@ object BingProvider : TranslationProvider {
             "Chrome/160.0.0.0 Safari/537.36 Edg/160.0.0.0"
 
     private const val MAX_CHUNK_CHARS = 2500
+    private const val DENIAL_COOLDOWN_NS = 30_000_000_000L
 
     private class BingConfig(
         val origin: String,
+        val cookies: CookieManager,
         val ig: String,
         val iid: String,
         val key: String,
@@ -651,11 +655,20 @@ object BingProvider : TranslationProvider {
         val expiresAt: Long,
     ) {
         val sequence = AtomicInteger()
+        val endpoint = URI.create("$origin/ttranslatev3")
+
+        fun headers(): Map<String, String> {
+            val result = mutableMapOf("User-Agent" to USER_AGENT, "Referer" to "$origin/translator", "Origin" to origin)
+            val cookie = cookies.get(endpoint, emptyMap())["Cookie"]?.joinToString("; ")
+            if (!cookie.isNullOrBlank()) result["Cookie"] = cookie
+            return result
+        }
     }
 
-    private class SessionRejected : IOException()
+    private class SessionRejected(val status: Int) : IOException()
 
     private var config: BingConfig? = null
+    private var deniedUntil: Long? = null
 
     override fun translate(text: String, toLang: String): String {
         if (text.length <= MAX_CHUNK_CHARS) return translateChunk(text, toLang)
@@ -678,22 +691,24 @@ object BingProvider : TranslationProvider {
                 "&key=" + encodeURIComponent(cfg.key) +
                 "&tryFetchingGenderDebiasedTranslations=true"
             var genderView = false
+            var rejection = 0
             fun request(form: String): String = httpJson(
-                cfg.origin + "/ttranslatev3?isVertical=1&IG=" + encodeURIComponent(cfg.ig) +
+                cfg.endpoint.toString() + "?isVertical=1&IG=" + encodeURIComponent(cfg.ig) +
                     "&IID=" + encodeURIComponent(cfg.iid) + "&SFX=" + cfg.sequence.incrementAndGet() +
                     "&ref=TThis&edgepdftranslator=1",
                 method = "POST",
                 body = form,
                 contentType = "application/x-www-form-urlencoded",
-                headers = mapOf("User-Agent" to USER_AGENT, "Referer" to cfg.origin + "/translator"),
+                headers = cfg.headers(),
                 followRedirects = false,
                 response = { conn ->
                     val status = conn.responseCode
                     if (status == 401 || status == 403) {
-                        throw SessionRejected()
+                        throw SessionRejected(status)
                     } else if (status !in 200..299 && status != 429) {
                         throw IOException("Bing HTTP $status")
                     }
+                    if (status in 200..299) cfg.cookies.put(cfg.endpoint, conn.headerFields)
                     genderView = conn.getHeaderField("isgenderdebiasedtranslation") != null &&
                         conn.contentType?.startsWith("application/json", true) != true
                 },
@@ -702,12 +717,13 @@ object BingProvider : TranslationProvider {
                 val first = request(body)
                 val result = if (genderView) request("$body&isGenderDebiasViewPresent=true") else first
                 JSONTokener(result).nextValue()
-            } catch (_: SessionRejected) {
+            } catch (e: SessionRejected) {
+                rejection = e.status
                 null
             } catch (e: JSONException) {
                 throw IOException("Bing returned an unreadable response")
             }
-            val code = (root as? JSONObject)?.optInt("statusCode", 0) ?: 0
+            val code = (root as? JSONObject)?.optInt("statusCode", 0) ?: rejection
             if (code == 429) throw ProviderRateLimitException("Bing: too many requests")
             if (root != null && code != 401 && code != 403 && code != 400) {
                 val translated = when (root) {
@@ -718,14 +734,17 @@ object BingProvider : TranslationProvider {
                 return (translated as? String)?.takeIf { it.isNotBlank() }
                     ?: throw IOException("Bing returned no translation")
             }
-            invalidateConfig(cfg)
-            if (++attempt > 1) throw ProviderConfigException("Bing session rejected")
+            val exhausted = ++attempt > 1
+            invalidateConfig(cfg, exhausted && code == 403)
+            if (exhausted) throw ProviderConfigException("Bing session rejected ($code)")
         }
     }
 
     @Synchronized
-    private fun invalidateConfig(stale: BingConfig) {
-        if (config === stale) config = null
+    private fun invalidateConfig(stale: BingConfig, denied: Boolean) {
+        if (config !== stale) return
+        config = null
+        if (denied) deniedUntil = System.nanoTime() + DENIAL_COOLDOWN_NS
     }
 
     private val IG_RE = Regex("IG:\\s*\"([^\"]+)\"")
@@ -734,19 +753,29 @@ object BingProvider : TranslationProvider {
 
     @Synchronized
     private fun ensureConfig(): BingConfig {
+        deniedUntil?.let {
+            if (System.nanoTime() < it) throw ProviderConfigException("Bing HTTP 403")
+            deniedUntil = null
+        }
         config?.let { if (System.nanoTime() < it.expiresAt) return it }
+        val cookies = CookieManager()
         var origin = "https://www.bing.com"
         val html = httpJson(
             "$origin/translator",
-            headers = mapOf("User-Agent" to USER_AGENT),
+            headers = mapOf("User-Agent" to USER_AGENT, "Cache-Control" to "no-cache"),
             response = { conn ->
                 val url = conn.url
                 val host = url.host.lowercase()
                 if (url.protocol != "https" || url.port !in listOf(-1, 443) ||
                     (host != "bing.com" && !host.endsWith(".bing.com"))
                 ) throw IOException("Unexpected Bing origin")
+                if (conn.responseCode == 403) {
+                    deniedUntil = System.nanoTime() + DENIAL_COOLDOWN_NS
+                    throw ProviderConfigException("Bing HTTP 403")
+                }
                 if (conn.responseCode !in 200..299 && conn.responseCode != 429) throw IOException("Bing HTTP ${conn.responseCode}")
                 origin = "https://$host"
+                cookies.put(URI.create("$origin/translator"), conn.headerFields)
             },
         )
         val ig = IG_RE.find(html)?.groupValues?.get(1)
@@ -763,7 +792,7 @@ object BingProvider : TranslationProvider {
             throw IOException("Bing config parse failed")
         }
         val expiry = System.nanoTime() + ttl.coerceAtMost(3_600_000L) * 1_000_000L
-        return BingConfig(origin, ig, iid, key.toString(), token, expiry).also { config = it }
+        return BingConfig(origin, cookies, ig, iid, key.toString(), token, expiry).also { config = it }
     }
 
     private fun normalizeToLang(code: String): String = when (code.lowercase()) {
