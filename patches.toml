@@ -4067,6 +4067,11 @@ author = "Codex codex@openai.com"
 date = "2026-12-27T18:53:44+03:30"
 message = "Keep eligible notifications on remote message deletion."
 
+[patches."notifications/push-registration-writes.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-30T08:58:30Z"
+message = "Avoid full account saves when resetting push registration."
+
 [patches."privacy/incognito-keyboard.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T13:58:13+02:00"
@@ -4101,8 +4106,3 @@ message = "Switch the translator and copy the result from the translation window
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-29T11:04:40+02:00"
 message = "Give the delete effect a nonzero bitmap when the removed row has no size."
-
-[patches."notifications/push-registration-writes.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-30T08:58:30Z"
-message = "Avoid full account saves when resetting push registration."

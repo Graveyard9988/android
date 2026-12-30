@@ -1233,6 +1233,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E605 | liquid-press | active | swell and stretch round buttons under the finger, with the header glass following | |
 | E606 | message-menu-cards | active | split the message menu into separate cards that spring into place | |
 | E607 | keep-deleted-notifications | active | keep eligible alerts on remote deletion until read or dismissed | |
+| E622 | push-registration-writes | active | avoid full account saves during push registration | |
 | E609 | incognito-keyboard | active | set the no-personalized-learning flag on every text field when the toggle is on | |
 | E610 | anonymous-file-names | active | replace the upload name of photos and videos sent as files when the toggle is on | |
 | E611 | open-unavailable | active | ignore non-sensitive restriction reasons and show them in the profile when the toggle is on | |
@@ -1240,7 +1241,6 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
-| E616 | push-registration-writes | active | avoid full account saves during push registration | |
 
 ### patches: inugram (572)
 
