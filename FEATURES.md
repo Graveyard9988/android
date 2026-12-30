@@ -161,6 +161,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE070 | wide channel posts | active | posts and albums stretch to chat width with adjustable side padding - *inspired by [exteraless](https://github.com/exteraless/exteraless)* |
 | FE071 | tablet mode | active | force tablet layout on or off, or follow screen size |
 | FE072 | settings screen | active | related entinyGram settings are grouped into sections, accent-colored row icons, compact rows without descriptions, reorder and hide rows, hide the accounts list, custom my profile rows, downloads button mode, expandable app icon grid with direct selection and a Telegram launcher preset, launch splash that follows the chosen icon, clock format independent of telegram language |
+| FE278 | additional interface languages | active | Urdu, Sorani Kurdish, Swahili, Nepali, Turkmen, Pashto, Vietnamese, Turkish, Kazakh, Uzbek, Tajik, Bengali, Filipino, Korean and Japanese for entinyGram controls, with right-to-left layout for Urdu, Sorani and Pashto |
 | FE073 | menu shortcuts | active | clear cache and restart in the chats menu, restart and plugin settings in the side menu |
 | FE074 | **disable vibration** across the app | active | **disable vibration** across the app, calls and notifications |
 | FE075 | sticker shape | active | crop stickers in chat to default, rounded or message-bubble corners |
@@ -639,6 +640,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E003 | mutual-contact-icon | active | show mutual contact icon in user lists and chat member lists with auto-shifted tags |  |
 | E004 | branding | active | entinyGram branding |  |
 | E005 | translator | active | translation providers, language controls and banner preferences |  |
+| E621 | interface-locales | active | register additional built-in interface languages and handle right-to-left layout and Sorani plurals | |
 | E006 | two-finger-select | active | swipe with two fingers to select messages |  |
 | E007 | attach-preview-caption-reorder | merged | fix attach caption handling when reordering photos in preview | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E008 | regex-filter | removed | add custom regex and adblock content filter | the patch was empty (2026-08-15, bc450df86) |

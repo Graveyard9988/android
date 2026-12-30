@@ -78,7 +78,10 @@ fn res(source: &str, folder: &str) -> Link {
 }
 
 // entiny: a new locale needs strings_inu.xml, an entry here and localeFilters in TMessagesProj_App/build.gradle
-const LOCALES: &[&str] = &["ru", "uk", "ja", "zh-rCN", "tr", "ar", "fa", "es", "it"];
+const LOCALES: &[&str] = &[
+    "ru", "uk", "ja", "zh-rCN", "tr", "ar", "fa", "es", "it", "ur", "ckb", "sw", "ne", "tk", "ps",
+    "vi", "kk", "uz", "tg", "bn", "fil", "ko",
+];
 
 pub fn fork_links() -> Vec<Link> {
     let mut links = vec![

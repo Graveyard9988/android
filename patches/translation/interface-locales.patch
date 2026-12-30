@@ -1,0 +1,55 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index ae33cce298..faa1660704 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -574,6 +574,17 @@ public class LocaleController {
+         return localInstance;
+     }
+ 
++    private void inu_addBuiltInLanguage(String code, String nativeName, String englishName, boolean rtl) {
++        LocaleInfo info = new LocaleInfo();
++        info.name = nativeName;
++        info.nameEnglish = englishName;
++        info.shortName = info.pluralLangCode = code;
++        info.builtIn = true;
++        info.isRtl = rtl;
++        languages.add(info);
++        languagesDict.put(code, info);
++    }
++
+     public LocaleController() {
+         addRules(new String[]{"bem", "brx", "da", "de", "el", "en", "eo", "es", "et", "fi", "fo", "gl", "he", "iw", "it", "nb",
+                 "nl", "nn", "no", "sv", "af", "bg", "bn", "ca", "eu", "fur", "fy", "gu", "ha", "is", "ku",
+@@ -690,6 +701,22 @@ public class LocaleController {
+         languages.add(localeInfo);
+         languagesDict.put(localeInfo.shortName, localeInfo);
+ 
++        addRules(new String[]{"ckb", "kk", "uz", "tg"}, new PluralRules_One());
++        inu_addBuiltInLanguage("ur", "اردو", "Urdu", true);
++        inu_addBuiltInLanguage("ckb", "کوردیی ناوەندی", "Central Kurdish (Sorani)", true);
++        inu_addBuiltInLanguage("sw", "Kiswahili", "Swahili", false);
++        inu_addBuiltInLanguage("ne", "नेपाली", "Nepali", false);
++        inu_addBuiltInLanguage("tk", "Türkmençe", "Turkmen", false);
++        inu_addBuiltInLanguage("ps", "پښتو", "Pashto", true);
++        inu_addBuiltInLanguage("vi", "Tiếng Việt", "Vietnamese", false);
++        inu_addBuiltInLanguage("tr", "Türkçe", "Turkish", false);
++        inu_addBuiltInLanguage("kk", "Қазақ тілі", "Kazakh", false);
++        inu_addBuiltInLanguage("uz", "Oʻzbekcha", "Uzbek", false);
++        inu_addBuiltInLanguage("tg", "Тоҷикӣ", "Tajik", false);
++        inu_addBuiltInLanguage("bn", "বাংলা", "Bengali", false);
++        inu_addBuiltInLanguage("fil", "Filipino", "Filipino", false);
++        inu_addBuiltInLanguage("ja", "日本語", "Japanese", false);
++
+         loadOtherLanguages();
+         if (remoteLanguages.isEmpty()) {
+             AndroidUtilities.runOnUIThread(() -> loadRemoteLanguages(UserConfig.selectedAccount));
+@@ -2726,7 +2753,8 @@ public class LocaleController {
+             lang = "en";
+         }
+         lang = lang.toLowerCase();
+-        isRTL = lang.length() == 2 && (lang.equals("ar") || lang.equals("fa") || lang.equals("he") || lang.equals("iw")) ||
++        isRTL = lang.equals("ur") || lang.equals("ckb") || lang.equals("ps") ||
++                lang.length() == 2 && (lang.equals("ar") || lang.equals("fa") || lang.equals("he") || lang.equals("iw")) ||
+                 lang.startsWith("ar_") || lang.startsWith("fa_") || lang.startsWith("he_") || lang.startsWith("iw_")
+                 || currentLocaleInfo != null && currentLocaleInfo.isRtl;
+         nameDisplayOrder = lang.equals("ko") ? 2 : 1;

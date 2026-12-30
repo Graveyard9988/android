@@ -27,6 +27,12 @@ const SAME_SPELLING: &[(&str, &str)] = &[
         InuTypingSpoofChats InuVersionBetaSuffix",
     ),
     (
+        "fil",
+        "
+        InuBetaPill InuMessageDesignStickerSender InuMsgDetailMono InuPillStackProxy
+        InuVersionBetaSuffix",
+    ),
+    (
         "it",
         "
         InuAiProviderTagChat InuAiRoleDefaultEditor InuBetaPill InuChatExportMediaProgress
@@ -40,6 +46,19 @@ const SAME_SPELLING: &[(&str, &str)] = &[
     ("ja", "InuAiChatTitle"),
     ("ru", "InuPluginsDevChip"),
     (
+        "sw",
+        "
+        InuBetaPill InuCallInfoVideo InuMessageDesignStickerSender InuMsgDetailVideoStandard
+        InuVersionBetaSuffix",
+    ),
+    (
+        "tk",
+        "
+        InuAiTranscribeModel InuBetaPill InuChatExportSectionFormat
+        InuMessageDesignStickerSender InuMsgDetailMono InuMsgDetailStereo InuTranslateLlmModel
+        InuVersionBetaSuffix",
+    ),
+    (
         "tr",
         "
         InuAiTranscribeModel InuBetaPill InuClownAvatarEmoji
@@ -47,6 +66,18 @@ const SAME_SPELLING: &[(&str, &str)] = &[
         InuMsgDetailVideoStandard InuPillStackProxy InuTranslateLlmModel InuVersionBetaSuffix",
     ),
     ("uk", "InuAiChatTitle InuPluginsDevChip"),
+    (
+        "uz",
+        "
+        InuAiProviderTagChat InuAiTranscribeModel InuBetaPill InuChatExportSectionFormat
+        InuCallInfoVideo InuMsgDetailChat InuMsgDetailMono InuMsgDetailStereo
+        InuMsgDetailVideoStandard InuTranslateLlmModel InuVersionBetaSuffix",
+    ),
+    (
+        "vi",
+        "
+        InuCallInfoVideo InuMessageDesignStickerSender InuMsgDetailVideoStandard",
+    ),
     ("zh-rCN", "InuAiChatTitle"),
 ];
 
