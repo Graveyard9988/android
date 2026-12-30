@@ -673,6 +673,7 @@
     <string name="InuDeviceSpoofHideTzInfo">Сообщать UTC вместо настоящего часового пояса.</string>
     <string name="InuDeviceSpoofInfo">Настройка отображения этого приложения в Настройки → Устройства.</string>
     <string name="InuDeviceSpoofInvalid">Некорректное значение. Допускается обычный текст без переносов строк (до %1$d символов).</string>
+    <string name="InuDeviceSpoofLoginHint">Выберите данные устройства до входа. Примените изменения и перезапустите приложение до запроса кода или другого способа входа. Текущие сеансы сохранят свои данные.</string>
     <string name="InuDeviceSpoofModel">Модель устройства</string>
     <string name="InuDeviceSpoofNotSet">Не изменено</string>
     <string name="InuDeviceSpoofPreset">Устройство</string>
@@ -680,11 +681,12 @@
     <string name="InuDeviceSpoofPresetRandom">Случайно при каждом запуске</string>
     <string name="InuDeviceSpoofPresetReal">Реальное устройство</string>
     <string name="InuDeviceSpoofPreview">Как это будет выглядеть</string>
+    <string name="InuDeviceSpoofSession">Данные сеанса</string>
     <string name="InuDeviceSpoofSystem">Версия системы</string>
     <string name="InuDeviceSpoofVerify">Проверить, что видит Telegram</string>
     <string name="InuDeviceSpoofVerifyFailed">Не удалось загрузить сессии.</string>
-    <string name="InuDeviceSpoofVerifyMatch">Совпадает с заданными настройками.</string>
-    <string name="InuDeviceSpoofVerifyMismatch">Пока не совпадает. Нужен перезапуск приложения; сервер может хранить название с начала этой сессии.</string>
+    <string name="InuDeviceSpoofVerifyMatch">Модель устройства и версия системы совпадают с сохранёнными данными сеанса.</string>
+    <string name="InuDeviceSpoofVerifyMismatch">Модель устройства или версия системы отличается от сохранённых данных сеанса.</string>
     <string name="InuDeviceSpoofVerifyResult">Telegram видит для этой сессии:\nУстройство: %1$s\nСистема: %2$s\nПриложение: %3$s %4$s\n\nОжидается:\nУстройство: %5$s\nСистема: %6$s\n\n%7$s</string>
     <string name="InuDeviceSpoofWarning">Меняются только сообщаемые данные устройства. IP, активность, подпись приложения и аттестация остаются настоящими — Telegram всё равно увидит неофициальный клиент. Может нарушать ToS. Нужен перезапуск.</string>
     <string name="InuDialogAvatarOpensProfile">Нажатие на аватар открывает профиль</string>
