@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 06354cf890..8eeab9d421 100644
+index 177cc3d733..fe24b8c7cb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7958,6 +7958,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8348,6 +8348,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                      if (TextUtils.isEmpty(command)) {
                          return;
                      }
@@ -12,13 +12,13 @@ index 06354cf890..8eeab9d421 100644
                      if (isInScheduleMode()) {
                          AlertsCreator.createScheduleDatePickerDialog(parentActivity, dialog_id, (notify, scheduleDate, scheduleRepeatPeriod) -> {
                              final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(command, dialog_id, replyingMessageObject, getThreadMessage(), null, false, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
-@@ -14790,6 +14793,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16448,6 +16451,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
                  return;
              }
 +            if (desu.inugram.helpers.chat.BotCommandConfirm.intercept(parentFragment, command, () -> setCommand(messageObject, command, false, username))) {
 +                return;
 +            }
-             TLRPC.User user = messageObject != null && DialogObject.isChatDialog(dialog_id) ? accountInstance.getMessagesController().getUser(messageObject.messageOwner.from_id.user_id) : null;
+             TLGen_User user = messageObject != null && DialogObject.isChatDialog(dialog_id) ? accountInstance.getMessagesController().getUser(messageObject.messageOwner.from_id.user_id) : null;
              SendMessagesHelper.SendMessageParams sendMessageParams;
              if ((botCount != 1 || username) && user != null && user.bot && !command.contains("@")) {

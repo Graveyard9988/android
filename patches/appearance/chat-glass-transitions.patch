@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenuOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenuOverlay.java
-index 933b63d17c..dec6018f88 100644
+index f4eb90e766..7117b742b3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenuOverlay.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBarMenuOverlay.java
-@@ -163,6 +163,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -164,6 +164,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
  
      private boolean opened;
      private boolean startFromPill;
@@ -10,7 +10,7 @@ index 933b63d17c..dec6018f88 100644
      /** The pill the menu grows out of is glass: it becomes the menu's glass (a title has none, the glass fades in). */
      private boolean pillGlass;
      private float glassAlpha;
-@@ -175,6 +176,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -176,6 +177,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
      // the springs: two factors, the width and the height of the shape, 0 = the button, 1 = the menu
      private long animStart;
      private float animFrom, menuW, menuH, wobble;
@@ -18,7 +18,7 @@ index 933b63d17c..dec6018f88 100644
      private boolean animating;
      // the notifications wait while the menu moves: a list updated under it would drop frames
      private final AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
-@@ -270,8 +272,9 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -271,8 +273,9 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
          reportShown(true);
          startAnimation();
          bar.setMenuOverlay(this, item);
@@ -29,7 +29,7 @@ index 933b63d17c..dec6018f88 100644
              item.getIconView().setAlpha(0f); // the overlay draws it (a pill is left to the overlay as a whole)
          }
          // the keys (back, menu) come to the focused overlay; a text field keeps its focus and its keyboard,
-@@ -349,7 +352,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -350,7 +353,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
              wasBar.setMenuOverlay(null, null);
          }
          if (wasItem != null) {
@@ -38,7 +38,7 @@ index 933b63d17c..dec6018f88 100644
              wasItem.onOverlayMenuClosed();
          }
          reportShown(false);
-@@ -478,6 +481,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -479,6 +482,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
      }
  
      private void startAnimation() {
@@ -46,7 +46,7 @@ index 933b63d17c..dec6018f88 100644
          animFrom = Math.max(menuW, menuH);
          lastMenuH = menuH;
          lastStepTime = 0;
-@@ -526,7 +530,12 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -527,7 +531,12 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
          }
          final float t = animationTime();
          final float f = animFrom;
@@ -60,7 +60,7 @@ index 933b63d17c..dec6018f88 100644
              wobble = 0;
              menuW = t > 0.7f ? 1f : f + (1f - f) * (float) springStep(t, 0.78, 0.30);        // ≈2% overshoot
              menuH = t > 0.7f ? 1f : f + (1f - f) * (float) springStep(t - 0.02, 0.80, 0.34); // ≈1.5%
-@@ -537,6 +546,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -538,6 +547,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
              final float u = Utilities.clamp01(t / 0.2f), uw = Utilities.clamp01(t / 0.17f);
              menuW = f * (1f - uw * uw * (3f - 2f * uw));
              menuH = f * (1f - u * u * (3f - 2f * u));
@@ -68,7 +68,7 @@ index 933b63d17c..dec6018f88 100644
              // the button settles after the menu pours back: a small squash, ~0.35 s
              final float tw = t - 0.2f;
              wobble = tw > 0 && pillGlass ? 0.07f * f * (float) Math.exp(-tw / 0.11f) * (float) Math.sin(2 * Math.PI * tw / 0.17f) : 0f;
-@@ -810,7 +820,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
+@@ -825,7 +835,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
          final boolean textPill = startFromPill && bar.isMenuContentFadeByShape();
          final float fadeEnd = textPill ? 0.5f : 0.3f;
          final float ia = 1f - Utilities.clamp01(cm / (opened ? fadeEnd : textPill ? 0.45f : 0.7f)); // closing: back once the items are gone
@@ -78,10 +78,10 @@ index 933b63d17c..dec6018f88 100644
              computeViewRect(icon, tmpRect);
              final float s = 1f - 0.15f * Utilities.clamp01(cm / fadeEnd);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index e8347e5004..2741765bdf 100644
+index caf7e24660..cf354023d9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -3027,7 +3027,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -3291,7 +3291,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          public float iconScale;
  
          BlobDrawable tinyWaveDrawable = new BlobDrawable(11, LiteMode.FLAGS_CHAT);
@@ -90,7 +90,7 @@ index e8347e5004..2741765bdf 100644
  
          private float circleRadius = dpf2(41);
          private float circleRadiusAmplitude = dp(30);
-@@ -3770,14 +3770,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4062,14 +4062,14 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
  
          // [VOICE-RIM-WAVES] this frame's strength of the island rim light (read by ChatInputViewsContainer's drawer)
@@ -108,7 +108,7 @@ index e8347e5004..2741765bdf 100644
              return org.telegram.ui.Components.voice.VoiceRimWaves.supported()
                  && org.telegram.ui.Components.voice.NewVoice.isEnabled()
                  && controlsView != null && controlsView.useGlassDesign
-@@ -3788,10 +3788,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4080,10 +4080,13 @@ public class ChatActivityEnterView extends FrameLayout implements
  
          private void rimFrame(float out) {
              final long now = SystemClock.uptimeMillis();
@@ -124,7 +124,7 @@ index e8347e5004..2741765bdf 100644
                  rimK = 0f;
                  rimStartMs = 0;
                  return;
-@@ -3799,13 +3802,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4091,13 +4094,13 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (rimStartMs == 0 || now - rimFrameMs > 300) { // a new recording (or the circle was away): fresh enter
                  rimStartMs = now;
                  rimDictK = 1f;
@@ -140,7 +140,7 @@ index e8347e5004..2741765bdf 100644
              rimK = k;
              rimFrameMs = now;
          }
-@@ -5824,7 +5827,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6177,7 +6180,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          }
      }
  
@@ -149,7 +149,7 @@ index e8347e5004..2741765bdf 100644
          android.view.ViewParent p = getParent();
          while (p != null) {
              if (p instanceof org.telegram.ui.Components.chat.ChatInputViewsContainer) {
-@@ -9507,7 +9510,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9906,7 +9909,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  rimWaves.update(level, now);
                  rimRect.set(island);
                  rimWaves.draw(canvas, rimRect, Math.min(dp(org.telegram.ui.Components.chat.ChatInputViewsContainer.INPUT_BUBBLE_RADIUS), rimRect.height() / 2f), rc.rimK, level, now, slideDelta); // [VOICE-RIM-FOLLOW]
@@ -158,7 +158,7 @@ index e8347e5004..2741765bdf 100644
              };
          }
          return rimWaves;
-@@ -11128,6 +11131,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11541,6 +11544,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      public void onDestroy() {
@@ -166,7 +166,7 @@ index e8347e5004..2741765bdf 100644
          aiAlwaysCancel(false); // [AI-ALWAYS]
          desu.inugram.helpers.translate.OutgoingTranslateHelper.cancel(this);
          if (voiceLive != null) { // [VOICE-LIVE]
-@@ -13768,6 +13772,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14377,6 +14381,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
              //ENTER TRANSITION
              final boolean iosRecordHandoff = isIosInputAppearance() && !dictHold();
@@ -175,7 +175,7 @@ index e8347e5004..2741765bdf 100644
              AnimatorSet iconChanges = new AnimatorSet();
              AnimatorSet recordIndicators = iosRecordHandoff ? new AnimatorSet() : iconChanges;
              iconChanges.playTogether(
-@@ -13889,7 +13895,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14504,7 +14510,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                  }
              });
@@ -185,7 +185,7 @@ index e8347e5004..2741765bdf 100644
              runningAnimationAudio.start();
              recordTimerView.start(millisecondsRecorded);
          } else {
-@@ -14000,8 +14007,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -14615,8 +14622,10 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  recordIsCanceled = true;
                  isRecordingStateChanged();
@@ -196,7 +196,7 @@ index e8347e5004..2741765bdf 100644
                  createRecordAudioPanel();
                  createRecordCircle();
                  applyNewVoiceStyle(animated);
-@@ -14454,6 +14463,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15073,6 +15082,8 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  iconsAnimator.setDuration(150);
                  iconsAnimator.setStartDelay(dictCancelling ? 0 : iosTrashHandoff ? vtSeq.getDuration() : 700); // [DICTATION] no wait for a trash animation
@@ -205,7 +205,7 @@ index e8347e5004..2741765bdf 100644
  
                  recordTimer.setDuration(dictCancelling ? 110 : vtSeq != null ? 140 : 200);
                  recordTimer.setStartDelay(dictCancelling || vtSeq != null ? 0 : 200);
-@@ -14482,8 +14493,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15101,8 +15112,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  messageEditTextAniamtor.setDuration(200);
                  if (vtSeq != null) {
                      // [VOICE-TRASH] the placeholder comes in as the dust clears the field
@@ -217,7 +217,7 @@ index e8347e5004..2741765bdf 100644
                      messageEditTextAniamtor.setInterpolator(CubicBezierInterpolator.EASE_OUT);
                      runningAnimationAudio.playTogether(vtSeq);
                      final Animator mic = vtMicIn();
-@@ -14580,6 +14592,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15200,6 +15212,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
                  iconsAnimator.setDuration(150);
                  iconsAnimator.setStartDelay(200);
@@ -225,7 +225,7 @@ index e8347e5004..2741765bdf 100644
  
                  AnimatorSet recordTimer = new AnimatorSet();
                  recordTimer.playTogether(
-@@ -14639,6 +14652,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -15259,6 +15272,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      private void cancelRecordInterfaceInternal() {
@@ -234,10 +234,10 @@ index e8347e5004..2741765bdf 100644
              recordPanel.setVisibility(GONE);
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 29a9e445be..9d4d56b252 100644
+index 93426d362d..00866e2da4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -7261,7 +7261,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6873,7 +6873,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) avatarContainer.getLayoutParams();
          avatarX = listView.getMeasuredWidth() / 2f - (params.width * avatarScale * 0.5f);
          if (openAnimationInProgress && !Float.isNaN(prevAvatarTranslation)) {
@@ -246,7 +246,7 @@ index 29a9e445be..9d4d56b252 100644
          }
          avatarContainer.setTranslationX(avatarX);
      }
-@@ -9374,7 +9374,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8984,7 +8984,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  + actionBar.getTranslationY();
  
          avatarScale = lerp(42f / 100f, backwardInitialValues[0], backwardDiff);
@@ -255,7 +255,7 @@ index 29a9e445be..9d4d56b252 100644
          avatarY = lerp(startAvatarY, backwardInitialValues[2], backwardDiff);
          pullUpProgress = lerp(backwardInitialValues[11], 0f, backwardDiff);
          avatarContainer.setScaleX(avatarScale);
-@@ -9428,6 +9428,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9038,6 +9038,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          nameY = AndroidUtilities.lerp(minNameY, backwardInitialValues[8], backwardDiff);
          onlineY = AndroidUtilities.lerp(minOnlineY, backwardInitialValues[9], backwardDiff);
@@ -265,7 +265,7 @@ index 29a9e445be..9d4d56b252 100644
  
          final float nameX = lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, inu_headerTransition.startTitleX(prevAvatarTranslation)), backwardInitialValues[12], backwardDiff);
          final float onlineX = lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, inu_headerTransition.startSubtitleX(prevAvatarTranslation, customPhotoOffset)) - customPhotoOffset, backwardInitialValues[13], backwardDiff);
-@@ -9896,6 +9899,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9507,6 +9510,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -277,7 +277,7 @@ index 29a9e445be..9d4d56b252 100644
                  final float minimizedX = openAnimationInProgress ? inu_headerTransition.startTitleX(prevAvatarTranslation) : -dpf2(42 + 4);
                  final float minimizedOnlineX = openAnimationInProgress ? inu_headerTransition.startSubtitleX(prevAvatarTranslation, 0) : -dpf2(42 + 4);
  
-@@ -10092,6 +10100,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9706,6 +9714,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          final int titleSide = (int) Math.max(dp(64), pillWidth + dp(6 + 12));
          int minOnlineWidth = viewWidth - titleSide * 2;
          int minWidth = (int) (minOnlineWidth / (startWidth != 0 ? 1f : minScale));
@@ -289,7 +289,7 @@ index 29a9e445be..9d4d56b252 100644
          int maxOnlineWidth = startWidth != 0 ? startWidth : viewWidth - AndroidUtilities.dp(18) * 2;
          int maxWidth = startWidth != 0 ? startWidth : (int) (maxOnlineWidth / maxScale);
  
-@@ -10104,7 +10117,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9718,7 +9731,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              float x = layoutParams.leftMargin + nameTextView.getTranslationX();
              layoutParams.width = Math.min(layoutParams.width, (int) ((viewWidth - AndroidUtilities.dp(18f)) / nameTextView.getScaleX() - x));
          }
@@ -298,7 +298,7 @@ index 29a9e445be..9d4d56b252 100644
              nameTextView.requestLayout();
          }
  
-@@ -11164,7 +11177,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10783,7 +10796,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              updateStar();
          }
          final AnimatorSet animatorSet = new AnimatorSet();
@@ -308,7 +308,7 @@ index 29a9e445be..9d4d56b252 100644
          listView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
          // no stand-in for the chat's menu in the old action bar: the glass header comes in with the transition
  
-@@ -11178,6 +11192,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10797,6 +10811,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (isOpen) {
              final FrameLayout.LayoutParams onlineLayoutParams = (FrameLayout.LayoutParams) onlineTextView.getLayoutParams();
              onlineLayoutParams.rightMargin = (int) (-21 * AndroidUtilities.density + AndroidUtilities.dp(8));
@@ -316,7 +316,7 @@ index 29a9e445be..9d4d56b252 100644
              onlineTextView.setLayoutParams(onlineLayoutParams);
  
              if (playProfileAnimation != 2) {
-@@ -11189,6 +11204,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10808,6 +10823,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      layoutParams.width = LayoutHelper.WRAP_CONTENT;
                  }
@@ -324,7 +324,7 @@ index 29a9e445be..9d4d56b252 100644
                  nameTextView.setLayoutParams(layoutParams);
  
                  initialAnimationExtraHeight = getHeaderExtraHeight();
-@@ -11487,7 +11503,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11119,7 +11135,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  fragmentView.invalidate();
              }
          });

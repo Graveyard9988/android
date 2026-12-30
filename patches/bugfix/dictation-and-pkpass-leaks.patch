@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java
-index a4bff10bbc..22a49fef61 100644
+index c56301c95b..f5b5e88662 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java
-@@ -1661,7 +1661,36 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
+@@ -1705,7 +1705,36 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
  
      public void onDestroy() {
          DictationAsr.removeListener(downloadsChanged);
@@ -40,10 +40,10 @@ index a4bff10bbc..22a49fef61 100644
          if (container != null) container.dictationDrawer = null;
          AndroidUtilities.removeFromParent(controls);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java
-index f305b5e11e..4f2da341a4 100644
+index d190e8b79e..7ec0e908ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java
-@@ -298,10 +298,11 @@ final class DictationModels {
+@@ -299,10 +299,11 @@ final class DictationModels {
                  raw.mark(2);
                  final boolean gzipped = raw.read() == 0x1f && raw.read() == 0x8b;
                  raw.reset();
@@ -59,7 +59,7 @@ index f305b5e11e..4f2da341a4 100644
              }
              if (!tmp.renameTo(f)) {
                  FileLog.d("Dictation: speech models: couldn't store " + f.getName());
-@@ -367,9 +368,11 @@ final class DictationModels {
+@@ -368,9 +369,11 @@ final class DictationModels {
              }
          } catch (InterruptedException ignore) {
          } finally {
@@ -228,10 +228,10 @@ index fddbafa0bd..250c06296f 100644
                  }
                  s.endSentence();
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java b/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java
-index d77839af18..f371e66937 100644
+index 4119d710b2..50d0a029c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java
-@@ -120,6 +120,7 @@ public class PkPassParser {
+@@ -121,6 +121,7 @@ public class PkPassParser {
  
      private void readArchive(InputStream raw) throws IOException, PkPassException {
          ZipInputStream zip = new ZipInputStream(raw);
@@ -239,7 +239,7 @@ index d77839af18..f371e66937 100644
          HashSet<String> names = new HashSet<>();
          byte[] buffer = new byte[16 * 1024];
          long inflated = 0;
-@@ -173,6 +174,9 @@ public class PkPassParser {
+@@ -174,6 +175,9 @@ public class PkPassParser {
                  files.put(name, out.toByteArray());
              }
          }

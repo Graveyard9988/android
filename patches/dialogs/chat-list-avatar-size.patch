@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index c39bd96b58..8bde741389 100644
+index fd3b30f137..152b89b0fc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2585,7 +2585,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2595,7 +2595,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  avatarLeft = dp(avatarStart);
                  thumbLeft = avatarLeft + dp(56 + 13);
              }
@@ -12,7 +12,7 @@ index c39bd96b58..8bde741389 100644
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(31) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(18), dp(18));
              }
-@@ -2608,7 +2609,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -2618,7 +2619,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  avatarLeft = dp(avatarStart);
                  thumbLeft = avatarLeft + dp(56 + 11);
              }
@@ -22,7 +22,7 @@ index c39bd96b58..8bde741389 100644
              for (int i = 0; i < thumbImage.length; ++i) {
                  thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(30) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(thumbSize), dp(thumbSize));
              }
-@@ -3895,7 +3897,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -3905,7 +3907,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  avatarRadius = dp(28);
              }
  

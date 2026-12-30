@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 002cca273b..c750ddb95e 100644
+index a64b289cb4..683e1facbb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -2493,9 +2493,12 @@ public class MessagesStorage extends BaseController {
+@@ -2570,9 +2570,12 @@ public class MessagesStorage extends BaseController {
  
                      SQLitePreparedStatement state_holes = database.executeFast("REPLACE INTO messages_holes_topics VALUES(?, ?, ?, ?)");
                      SQLitePreparedStatement state_media_holes = database.executeFast("REPLACE INTO media_holes_topics VALUES(?, ?, ?, ?, ?)");
@@ -18,7 +18,7 @@ index 002cca273b..c750ddb95e 100644
                  }
              }
              resetAllUnreadCounters(false);
-@@ -2663,6 +2666,7 @@ public class MessagesStorage extends BaseController {
+@@ -2740,6 +2743,7 @@ public class MessagesStorage extends BaseController {
  
                  if (topics != null && !topics.isEmpty()) {
                      SQLiteCursor cursor2 = database.queryFinalized("SELECT mid, data, replydata FROM messages_v2 WHERE uid = " + dialogId + " AND mid IN (" + TextUtils.join(",", topMessageIds) + ")");
@@ -26,7 +26,7 @@ index 002cca273b..c750ddb95e 100644
                      while (cursor2.next()) {
                          int messageId = cursor2.intValue(0);
                          NativeByteBuffer data = cursor2.byteBufferValue(1);
-@@ -2706,7 +2710,9 @@ public class MessagesStorage extends BaseController {
+@@ -2783,7 +2787,9 @@ public class MessagesStorage extends BaseController {
                          }
                      }
  
@@ -37,7 +37,7 @@ index 002cca273b..c750ddb95e 100644
                      if (!topMessageIds.isEmpty()) {
                          cursor2 = database.queryFinalized("SELECT mid, data FROM messages_topics WHERE uid = " + dialogId + " AND mid IN (" + TextUtils.join(",", topMessageIds) + ")");
                          try {
-@@ -2733,6 +2739,8 @@ public class MessagesStorage extends BaseController {
+@@ -2810,6 +2816,8 @@ public class MessagesStorage extends BaseController {
                              }
                          } catch (Exception e) {
                              checkSQLException(e);
@@ -46,7 +46,7 @@ index 002cca273b..c750ddb95e 100644
                          }
                      }
                      for (TLRPC.TL_forumTopic topic : topics) {
-@@ -2812,18 +2820,29 @@ public class MessagesStorage extends BaseController {
+@@ -2889,18 +2897,29 @@ public class MessagesStorage extends BaseController {
                  SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM messages_v2 WHERE uid = %s AND group_id = %s ORDER BY +date DESC, +mid DESC", topicsToUpdate.get(0).dialogId, groupId));
  
                  ArrayList<MessageObject> messageObjects = null;
@@ -86,7 +86,7 @@ index 002cca273b..c750ddb95e 100644
                  for (int k = 0; k < topicsToUpdate.size(); k++) {
                      topicsToUpdate.get(k).groupedMessages = messageObjects;
                  }
-@@ -2862,18 +2881,29 @@ public class MessagesStorage extends BaseController {
+@@ -2939,18 +2958,29 @@ public class MessagesStorage extends BaseController {
                  SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM messages_v2 WHERE uid = %s AND group_id = %s ORDER BY +date DESC, +mid DESC", dialogId, groupId));
  
                  ArrayList<MessageObject> messageObjects = null;
@@ -126,7 +126,7 @@ index 002cca273b..c750ddb95e 100644
                  for (int k = 0; k < topicsToUpdate.size(); k++) {
                      topicsToUpdate.get(k).groupedMessages = messageObjects;
                  }
-@@ -14644,6 +14674,7 @@ public class MessagesStorage extends BaseController {
+@@ -14780,6 +14810,7 @@ public class MessagesStorage extends BaseController {
                  state_topics_update.dispose();
              }
              if (cursor != null) {
@@ -134,7 +134,7 @@ index 002cca273b..c750ddb95e 100644
                  cursor = null;
              }
              if (reportMessagesDelivery != null) {
-@@ -15120,36 +15151,16 @@ public class MessagesStorage extends BaseController {
+@@ -15256,36 +15287,16 @@ public class MessagesStorage extends BaseController {
      }
  
      public void markMessageAsSendErrorWithParams(TLRPC.Message msg, long errorAllowedPriceStars, long errorNewPriceStars) {
@@ -172,7 +172,7 @@ index 002cca273b..c750ddb95e 100644
              }
          });
      }
-@@ -18054,6 +18065,10 @@ public class MessagesStorage extends BaseController {
+@@ -18362,6 +18373,10 @@ public class MessagesStorage extends BaseController {
                      }
                      state_media.dispose();
                      state_media = null;
@@ -183,7 +183,7 @@ index 002cca273b..c750ddb95e 100644
                      if (state_webpage != null) {
                          state_webpage.dispose();
                          state_webpage = null;
-@@ -18129,6 +18144,9 @@ public class MessagesStorage extends BaseController {
+@@ -18437,6 +18452,9 @@ public class MessagesStorage extends BaseController {
                  if (state_media != null) {
                      state_media.dispose();
                  }
@@ -194,13 +194,13 @@ index 002cca273b..c750ddb95e 100644
                      state_polls.dispose();
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java b/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java
-index a12a81af51..846e8c9f21 100644
+index 6812972a85..1f9fea4cb1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java
-@@ -285,10 +285,11 @@ public class TelegramMediaSession {
+@@ -286,10 +286,11 @@ public class TelegramMediaSession {
              ArrayList<Long> loadedDialogs = new ArrayList<>();
-             LongSparseArray<TLRPC.User> loadedUsers = new LongSparseArray<>();
-             LongSparseArray<TLRPC.Chat> loadedChats = new LongSparseArray<>();
+             LongSparseArray<TLGen_User> loadedUsers = new LongSparseArray<>();
+             LongSparseArray<TLGen_Chat> loadedChats = new LongSparseArray<>();
 +            SQLiteCursor cursor = null;
              try {
                  ArrayList<Long> usersToLoad = new ArrayList<>();
@@ -210,15 +210,15 @@ index a12a81af51..846e8c9f21 100644
                  while (cursor.next()) {
                      long dialogId = cursor.longValue(0);
                      if (DialogObject.isEncryptedDialog(dialogId)) {
-@@ -302,6 +303,7 @@ public class TelegramMediaSession {
+@@ -303,6 +304,7 @@ public class TelegramMediaSession {
                      }
                  }
                  cursor.dispose();
 +                cursor = null;
  
                  if (!usersToLoad.isEmpty()) {
-                     ArrayList<TLRPC.User> usersArrayList = new ArrayList<>();
-@@ -319,6 +321,10 @@ public class TelegramMediaSession {
+                     ArrayList<TLGen_User> usersArrayList = new ArrayList<>();
+@@ -320,6 +322,10 @@ public class TelegramMediaSession {
                  }
              } catch (Exception e) {
                  FileLog.e(e);
@@ -229,7 +229,7 @@ index a12a81af51..846e8c9f21 100644
              }
  
              AndroidUtilities.runOnUIThread(() -> {
-@@ -371,17 +377,24 @@ public class TelegramMediaSession {
+@@ -372,17 +378,24 @@ public class TelegramMediaSession {
          messagesStorage.getStorageQueue().postRunnable(() -> {
              ArrayList<MessageObject> arrayList = new ArrayList<>();
              ArrayList<MediaSessionCompat.QueueItem> queueList = new ArrayList<>();
@@ -259,7 +259,7 @@ index a12a81af51..846e8c9f21 100644
                          continue;
                      }
  
-@@ -396,10 +409,15 @@ public class TelegramMediaSession {
+@@ -397,10 +410,15 @@ public class TelegramMediaSession {
                      queueList.add(new MediaSessionCompat.QueueItem(builder.build(), queueList.size()));
                  }
                  cursor.dispose();

@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 17faaaa359..8c57f01eb5 100644
+index 8a51fa6603..d31302c020 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -41169,7 +41169,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41613,7 +41613,7 @@ public class ChatActivity extends BaseFragment implements
                      arrayList = new ArrayList<>();
                      arrayList.add(messageObject);
                  }
@@ -12,10 +12,10 @@ index 17faaaa359..8c57f01eb5 100644
                      { includeStoryFromMessage = includeStory; }
                      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 52638cf0e5..d0cc391a1b 100644
+index 27edf0861c..7f3206786c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -6317,7 +6317,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -6437,7 +6437,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
  
      @Override
      public boolean canSelectStories() {
@@ -25,10 +25,10 @@ index 52638cf0e5..d0cc391a1b 100644
  
      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-index 3e0b6b5bad..a2c8763495 100644
+index 26b6207023..72d1861236 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
-@@ -281,6 +281,7 @@ public class StoriesController {
+@@ -282,6 +282,7 @@ public class StoriesController {
      }
  
      public boolean hasStories() {

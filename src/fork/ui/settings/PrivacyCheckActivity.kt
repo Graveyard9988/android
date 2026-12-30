@@ -14,7 +14,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.tl.TL_account
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCell
 import org.telegram.ui.Components.AlertsCreator
@@ -32,7 +32,7 @@ class PrivacyCheckActivity : SettingsPageActivity(), NotificationCenter.Notifica
     private var destroyed = false
     private var generation = 0
 
-    private var passwordState: AsyncState<TL_account.Password> = AsyncState.Loading
+    private var passwordState: AsyncState<TLGen_account_Password> = AsyncState.Loading
     private var otherSessionsState: AsyncState<Int> = AsyncState.Loading
     private var webSessionsState: AsyncState<Int> = AsyncState.Loading
 
@@ -103,14 +103,14 @@ class PrivacyCheckActivity : SettingsPageActivity(), NotificationCenter.Notifica
     }
 
     private fun loadPassword(account: Int, gen: Int) {
-        val req = TL_account.getPassword()
+        val req = TLMethod_account_getPassword()
         val cm = ConnectionsManager.getInstance(account)
         val reqId = cm.sendRequest(
             req,
             { response, error ->
                 AndroidUtilities.runOnUIThread {
                     if (destroyed || gen != generation || account != currentAccount) return@runOnUIThread
-                    passwordState = if (error == null && response is TL_account.Password) {
+                    passwordState = if (error == null && response is TLGen_account_Password) {
                         TwoStepVerificationActivity.initPasswordNewAlgo(response)
                         AsyncState.Loaded(response)
                     } else {
@@ -125,12 +125,12 @@ class PrivacyCheckActivity : SettingsPageActivity(), NotificationCenter.Notifica
     }
 
     private fun loadAuthorizations(account: Int, gen: Int) {
-        val req = TL_account.getAuthorizations()
+        val req = TLMethod_account_getAuthorizations()
         val cm = ConnectionsManager.getInstance(account)
         val reqId = cm.sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
                 if (destroyed || gen != generation || account != currentAccount) return@runOnUIThread
-                otherSessionsState = if (error == null && response is TL_account.authorizations) {
+                otherSessionsState = if (error == null && response is TLGen_account_Authorizations) {
                     AsyncState.Loaded(PrivacyCheckHelper.countOtherSessions(response))
                 } else {
                     AsyncState.Error
@@ -142,12 +142,12 @@ class PrivacyCheckActivity : SettingsPageActivity(), NotificationCenter.Notifica
     }
 
     private fun loadWebAuthorizations(account: Int, gen: Int) {
-        val req = TL_account.getWebAuthorizations()
+        val req = TLMethod_account_getWebAuthorizations()
         val cm = ConnectionsManager.getInstance(account)
         val reqId = cm.sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
                 if (destroyed || gen != generation || account != currentAccount) return@runOnUIThread
-                webSessionsState = if (error == null && response is TL_account.webAuthorizations) {
+                webSessionsState = if (error == null && response is TLGen_account_WebAuthorizations) {
                     AsyncState.Loaded(response.authorizations.size)
                 } else {
                     AsyncState.Error

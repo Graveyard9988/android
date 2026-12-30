@@ -1,11 +1,11 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-index 7e4279d430..2bfb8c5fd7 100644
+index cb56f19c90..3d4de762db 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-@@ -2629,11 +2629,19 @@ public class ChatObject {
+@@ -2626,11 +2626,19 @@ public class ChatObject {
      }
  
-     public static boolean areTabsEnabled(TLRPC.Chat chat) {
+     public static boolean areTabsEnabled(TLGen_Chat chat) {
 +        final int inuOverride = chat == null ? 0 : desu.inugram.helpers.chat.ForumDisplayHelper.getOverride(chat.id);
 +        if (inuOverride != 0) {
 +            return inuOverride == desu.inugram.helpers.chat.ForumDisplayHelper.MODE_TABS;
@@ -14,7 +14,7 @@ index 7e4279d430..2bfb8c5fd7 100644
      }
  
      /** The topics in a panel that slides in from the right: a forum's own choice, apart from its tabs; always in direct messages. */
-     public static boolean isSidebarEnabled(TLRPC.Chat chat) {
+     public static boolean isSidebarEnabled(TLGen_Chat chat) {
 +        final int inuOverride = chat == null || !chat.forum ? 0 : desu.inugram.helpers.chat.ForumDisplayHelper.getOverride(chat.id);
 +        if (inuOverride != 0) {
 +            return inuOverride == desu.inugram.helpers.chat.ForumDisplayHelper.MODE_SIDEBAR;
@@ -23,11 +23,11 @@ index 7e4279d430..2bfb8c5fd7 100644
      }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 11f50564a2..5bd193ae4e 100644
+index 035dd51dfd..9f77307dd6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20402,7 +20402,7 @@ public class MessagesStorage extends BaseController {
-                 TLRPC.Chat chat = getChat(-dialogId);
+@@ -20772,7 +20772,7 @@ public class MessagesStorage extends BaseController {
+                 TLGen_Chat chat = getChat(-dialogId);
                  if (chat != null && chat.forum) {
                      value |= FORUM_TYPE_CHAT;
 -                    if (chat.forum_tabs) {
@@ -35,7 +35,7 @@ index 11f50564a2..5bd193ae4e 100644
                          value |= FORUM_TYPE_CHAT_TABS;
                      }
                  }
-@@ -20434,7 +20434,7 @@ public class MessagesStorage extends BaseController {
+@@ -20804,7 +20804,7 @@ public class MessagesStorage extends BaseController {
          return (value & type) != 0;
      }
  

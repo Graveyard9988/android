@@ -142,10 +142,10 @@ index a1e43a3070..e01038e5bf 100644
          return undoStore.canUndo();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
-index beb72ef62c..49adf4c909 100644
+index 2f08808899..362484666e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/StickerMakerView.java
-@@ -788,6 +788,12 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
+@@ -789,6 +789,12 @@ public class StickerMakerView extends FrameLayout implements NotificationCenter.
          if (inputBitmap == null || inputBitmap.isRecycled() || srcBitmap == null || srcBitmap.isRecycled()) {
              return null;
          }
@@ -159,10 +159,10 @@ index beb72ef62c..49adf4c909 100644
          Bitmap bluredBitmap = Bitmap.createBitmap(srcBitmap.getWidth(), srcBitmap.getHeight(), Bitmap.Config.ARGB_8888);
          Canvas canvas = new Canvas(bluredBitmap);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 42ccb45150..3b5cc72214 100644
+index b42ce13593..49a0aba67b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -11715,6 +11715,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11735,6 +11735,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              photoPaintView.onCleanupEntities();
          } else if (currentEditMode == EDIT_MODE_STICKER_MASK) {

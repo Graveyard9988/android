@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index f138e83d54..33bf671e27 100644
+index a627db5d0c..43f7796288 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3106,7 +3106,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3001,7 +3001,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
      
      // saved music lists are stored top to bottom, while chat playlists are stored oldest first
@@ -12,10 +12,10 @@ index f138e83d54..33bf671e27 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-index 7275a4e11f..849c4f80b6 100644
+index 27ede13b02..2221c60cfd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -1631,7 +1631,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1632,7 +1632,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      idx++;
                  }
                  if (idx >= 0) {

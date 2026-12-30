@@ -29,6 +29,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.DrawerLayoutContainer
 import org.telegram.ui.ActionBar.SimpleTextView
 import org.telegram.ui.ActionBar.Theme
@@ -61,7 +62,7 @@ class DrawerProfileCell(
     private val badge: AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable
 
     private var lastAccount = -1
-    private var lastUser: TLRPC.User? = null
+    private var lastUser: TLGen_User? = null
     private var premiumStar: Drawable? = null
 
     init {
@@ -224,7 +225,7 @@ class DrawerProfileCell(
         setArrowState(animated)
     }
 
-    fun setUser(user: TLRPC.User?, accounts: Boolean) {
+    fun setUser(user: TLGen_User?, accounts: Boolean) {
         val account = UserConfig.selectedAccount
         if (account != lastAccount) {
             if (lastAccount >= 0) {
@@ -276,7 +277,7 @@ class DrawerProfileCell(
         avatarImageView.setForUserOrChat(user, AvatarDrawable(user))
     }
 
-    private fun updateBadge(user: TLRPC.User) {
+    private fun updateBadge(user: TLGen_User) {
         BadgeRegistry.applyTo(user)
         val icon = if (InuConfig.DRAWER_SHOW_BADGE.value) user.bot_verification_icon else 0L
         if (icon != 0L) {
@@ -331,7 +332,7 @@ class DrawerProfileCell(
                 invalidate()
             }
 
-            NotificationCenter.userEmojiStatusUpdated -> setUser(args[0] as TLRPC.User, accountsShown)
+            NotificationCenter.userEmojiStatusUpdated -> setUser(args[0] as TLGen_User, accountsShown)
             NotificationCenter.currentUserPremiumStatusChanged -> setUser(
                 UserConfig.getInstance(UserConfig.selectedAccount).currentUser,
                 accountsShown

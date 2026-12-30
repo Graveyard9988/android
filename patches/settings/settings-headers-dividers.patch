@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index 78bf5f5bd8..2a689d6ca0 100644
+index 23b1a788db..26161b9eed 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -1209,6 +1209,10 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -22,10 +22,10 @@ index 78bf5f5bd8..2a689d6ca0 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-index ac7c347ebd..b454846d8b 100644
+index 965e2e3bce..4e3c07f782 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/UniversalAdapter.java
-@@ -608,6 +608,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -609,6 +609,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
      }
  
      private boolean hasDivider(int position) {
@@ -33,7 +33,7 @@ index ac7c347ebd..b454846d8b 100644
          if (desu.inugram.helpers.theme.M3SectionsHelper.isEnabled() && listView != null && listView.hasSections()) return false;
          UItem item = getItem(position);
          UItem nextItem = getItem(position + 1);
-@@ -615,7 +616,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -616,7 +617,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
      }
  
      public static boolean isShadow(int viewType) {
@@ -42,7 +42,7 @@ index ac7c347ebd..b454846d8b 100644
          if (viewType >= UItem.factoryViewTypeStartsWith) {
              UItem.UItemFactory<?> factory = UItem.findFactory(viewType);
              return factory != null && factory.isShadow();
-@@ -645,7 +646,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
+@@ -646,7 +647,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
              desu.inugram.helpers.theme.M3SectionsHelper.markMerged(
                  holder.itemView,
                  item.pad > 0,

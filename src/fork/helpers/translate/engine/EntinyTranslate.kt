@@ -17,6 +17,7 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.LaunchActivity
 import java.util.concurrent.atomic.AtomicInteger
+import org.telegram.tlgen.*
 
 object EntinyTranslate {
     private val draftId = AtomicInteger(1)
@@ -109,9 +110,9 @@ object EntinyTranslate {
             TranslateEngine.poll(route, msgId, poll) { callback.run(msgId, it, toLang) }
         }
 
-    fun handleWebPage(account: Int, dialogId: Long, msgId: Int, original: TLRPC.TL_webPage,
+    fun handleWebPage(account: Int, dialogId: Long, msgId: Int, original: TLGen_WebPage_webPage,
                       parts: List<Pair<Char, String>>, toLang: String,
-                      callback: Utilities.Callback4<Boolean, Int, TLRPC.TL_webPage, String>): Boolean =
+                      callback: Utilities.Callback4<Boolean, Int, TLGen_WebPage_webPage, String>): Boolean =
         route(account, dialogId, toLang, { callback.run(false, msgId, null, toLang) }) { route ->
             TranslateEngine.page(route, msgId, original, parts) { callback.run(false, msgId, it, toLang) }
         }

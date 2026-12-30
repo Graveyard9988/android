@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index cf26597caa..0db89d7363 100644
+index c588974a32..93a2bee0db 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -140,7 +140,7 @@
@@ -457,10 +457,10 @@ index 0b3309d64c..bb317ba528 100644
              this.background = background;
              this.foreground = foreground;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-index a81181732e..337af1b196 100644
+index 6a8a48a26c..f975696224 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java
-@@ -2197,7 +2197,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
+@@ -2519,7 +2519,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
              int type = holder.getItemViewType();
              return type == 0 || type == TYPE_TEXT_SETTING || type == TYPE_THEME_TYPE || type == TYPE_TEXT_CHECK ||
                      type == TYPE_NIGHT_THEME || type == TYPE_THEME_LIST || type == TYPE_THEME_ACCENT_LIST ||

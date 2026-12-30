@@ -11,9 +11,11 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.SendMessagesHelper
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 
 // entiny: sends copies by server reference (no download, no re-upload) and leaves the rest to the download path, idea from NagramXTurbo (@temporaryna)
 internal object RestrictedReferenceSender {
@@ -161,7 +163,7 @@ internal object RestrictedReferenceSender {
         if (photo != null) {
             if (photo.id == 0L || photo.access_hash == 0L || photo.file_reference == null || photo.file_reference.isEmpty()) return null
             return TLRPC.TL_inputMediaPhoto().apply {
-                id = TLRPC.TL_inputPhoto().also {
+                id = TLGen_InputPhoto_inputPhoto().also {
                     it.id = photo.id
                     it.access_hash = photo.access_hash
                     it.file_reference = photo.file_reference
@@ -172,7 +174,7 @@ internal object RestrictedReferenceSender {
         if (document == null) return null
         if (document.id == 0L || document.access_hash == 0L || document.file_reference == null || document.file_reference.isEmpty()) return null
         return TLRPC.TL_inputMediaDocument().apply {
-            id = TLRPC.TL_inputDocument().also {
+            id = TLGen_InputDocument_inputDocument().also {
                 it.id = document.id
                 it.access_hash = document.access_hash
                 it.file_reference = document.file_reference
@@ -187,18 +189,18 @@ internal object RestrictedReferenceSender {
         else -> null
     }
 
-    private fun replyTo(account: Int, threadMsg: MessageObject?, mono: Long): TLRPC.InputReplyTo? {
+    private fun replyTo(account: Int, threadMsg: MessageObject?, mono: Long): TLGen_InputReplyTo? {
         val controller = MessagesController.getInstance(account)
         if (mono != 0L) {
             val monoPeer = controller.getInputPeer(mono)
             if (threadMsg != null) {
-                return TLRPC.TL_inputReplyToMessage().apply {
+                return TLGen_InputReplyTo_inputReplyToMessage().apply {
                     reply_to_msg_id = threadMsg.id
                     monoforum_peer_id = monoPeer
                     flags = flags or 32
                 }
             }
-            return TLRPC.TL_inputReplyToMonoForum().apply { monoforum_peer_id = monoPeer }
+            return TLGen_InputReplyTo_inputReplyToMonoForum().apply { monoforum_peer_id = monoPeer }
         }
         return threadMsg?.let { SendMessagesHelper.getInstance(account).createReplyInput(it.id) }
     }
@@ -209,7 +211,7 @@ internal object RestrictedReferenceSender {
         unit: List<MessageObject>,
         references: List<Reference>,
         copies: Boolean,
-        peer: TLRPC.InputPeer,
+        peer: TLGen_InputPeer,
         notify: Boolean,
         scheduleDate: Int,
         threadMsg: MessageObject?,
@@ -222,7 +224,7 @@ internal object RestrictedReferenceSender {
         val helper = SendMessagesHelper.getInstance(account)
         val invert = unit[0].messageOwner?.invert_media == true
         val reply = replyTo(account, threadMsg, mono)
-        val request: TLObject = if (unit.size == 1) {
+        val request: TLMethod<*> = if (unit.size == 1) {
             TLRPC.TL_messages_sendMedia().also {
                 it.peer = peer
                 it.media = inputs[0]
@@ -245,13 +247,13 @@ internal object RestrictedReferenceSender {
                 }
             }
         } else {
-            TLRPC.TL_messages_sendMultiMedia().also {
+            TLMethod_messages_sendMultiMedia().also {
                 it.peer = peer
                 it.silent = !notify
                 it.invert_media = invert
                 unit.forEachIndexed { i, msg ->
                     it.multi_media.add(
-                        TLRPC.TL_inputSingleMedia().also { single ->
+                        TLGen_InputSingleMedia().also { single ->
                             single.media = inputs[i]
                             single.random_id = helper.nextRandomId
                             single.message = if (hideCaption) "" else msg.messageOwner?.message.orEmpty()
@@ -299,7 +301,7 @@ internal object RestrictedReferenceSender {
         return false
     }
 
-    private fun send(account: Int, generation: Long, request: TLObject, transfers: ForwardTransfers?, scheduleDate: Int): Outcome {
+    private fun send(account: Int, generation: Long, request: TLMethod<*>, transfers: ForwardTransfers?, scheduleDate: Int): Outcome {
         if (!InuHooks.isCurrentSlot(account, generation)) return Outcome(false, null)
         val latch = CountDownLatch(1)
         var sent = false
@@ -309,7 +311,7 @@ internal object RestrictedReferenceSender {
             val target = transfers.date(scheduleDate)
             when (request) {
                 is TLRPC.TL_messages_sendMedia -> request.schedule_date = target
-                is TLRPC.TL_messages_sendMultiMedia -> request.schedule_date = target
+                is TLMethod_messages_sendMultiMedia -> request.schedule_date = target
             }
         }
         val requestId = connection.sendRequest(request) { response, error ->
@@ -317,7 +319,7 @@ internal object RestrictedReferenceSender {
                 latch.countDown()
                 return@sendRequest
             }
-            if (error == null && response is TLRPC.Updates) {
+            if (error == null && response is TLGen_Updates) {
                 MessagesController.getInstance(account).processUpdates(response, false)
                 sent = true
             } else {

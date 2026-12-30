@@ -7,7 +7,7 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AlertsCreator
@@ -24,17 +24,17 @@ object ChannelPreviewHelper {
     private fun key(account: Int, chatId: Long) = "${UserConfig.getInstance(account).clientUserId}:$chatId"
 
     @JvmStatic
-    fun offer(account: Int, invite: TLRPC.ChatInvite, hash: String, fragment: BaseFragment): Boolean {
+    fun offer(account: Int, invite: TLGen_ChatInvite, hash: String, fragment: BaseFragment): Boolean {
         if (!InuConfig.PREVIEW_PRIVATE_CHANNELS.value || account != UserConfig.selectedAccount) return false
-        if (invite !is TLRPC.TL_chatInvite || invite.chat != null || !invite.channel || invite.megagroup) return false
+        if (invite !is TLGen_ChatInvite_chatInvite || invite.chat != null || !invite.channel || invite.megagroup) return false
         if (invite.request_needed || invite.subscription_pricing != null) return false
         val userId = UserConfig.getInstance(account).clientUserId
         val pending = userId to hash
         if (!joining.add(pending)) return true
 
-        val request = TLRPC.TL_messages_importChatInvite().apply { this.hash = hash }
+        val request = TLMethod_messages_importChatInvite().apply { this.hash = hash }
         ConnectionsManager.getInstance(account).sendRequest(request, { response, error ->
-            val updates = (response as? TLRPC.TL_chatInviteJoinResultOk)?.updates
+            val updates = (response as? TLGen_messages_ChatInviteJoinResult_chatInviteJoinResultOk)?.updates
             if (updates != null && UserConfig.getInstance(account).clientUserId == userId) {
                 MessagesController.getInstance(account).processUpdates(updates, false)
             }
@@ -57,7 +57,7 @@ object ChannelPreviewHelper {
         return true
     }
 
-    private fun open(account: Int, target: BaseFragment?, updates: TLRPC.Updates, chat: TLRPC.Chat) {
+    private fun open(account: Int, target: BaseFragment?, updates: TLGen_Updates, chat: TLGen_Chat) {
         chat.left = false
         chat.kicked = false
         val controller = MessagesController.getInstance(account)
@@ -117,14 +117,14 @@ object ChannelPreviewHelper {
     private fun leave(account: Int, chatId: Long, accessHash: Long) {
         val userId = UserConfig.getInstance(account).clientUserId
         val record = key(account, chatId)
-        val request = TLRPC.TL_channels_leaveChannel().apply {
-            channel = TLRPC.TL_inputChannel().apply {
+        val request = TLMethod_channels_leaveChannel().apply {
+            channel = TLGen_InputChannel_inputChannel().apply {
                 channel_id = chatId
                 access_hash = accessHash
             }
         }
         ConnectionsManager.getInstance(account).sendRequest(request) { response, error ->
-            if (response is TLRPC.Updates && UserConfig.getInstance(account).clientUserId == userId) {
+            if (response is TLGen_Updates && UserConfig.getInstance(account).clientUserId == userId) {
                 MessagesController.getInstance(account).processUpdates(response, false)
             }
             if (response == null && error?.text != "USER_NOT_PARTICIPANT" && error?.text != "CHANNEL_PRIVATE") return@sendRequest

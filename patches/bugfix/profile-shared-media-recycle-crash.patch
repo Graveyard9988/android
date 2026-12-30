@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index e2cbbbcdbf..7f3a44702a 100644
+index fabdf09a4e..25b4db8ae5 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -632,6 +632,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -630,6 +630,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private TextCell setAvatarCell;
  
      private int rowCount;
@@ -10,7 +10,7 @@ index e2cbbbcdbf..7f3a44702a 100644
  
      private int setAvatarRow;
      private int setAvatarSectionRow;
-@@ -12397,6 +12398,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12105,6 +12106,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (sharedMediaRow == -1) {
              bottomPaddingRow = rowCount++;
          }
@@ -18,7 +18,7 @@ index e2cbbbcdbf..7f3a44702a 100644
          final int actionBarHeight = actionBar != null ? ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) : 0;
          if (listView == null || prevRowsCount > rowCount || listContentHeight != 0 && listContentHeight + actionBarHeight + getHeaderExtraHeight() < listView.getMeasuredHeight()) {
              lastMeasuredContentWidth = 0;
-@@ -14345,6 +14347,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14053,6 +14055,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          public ListAdapter(Context context) {
              mContext = context;
@@ -38,7 +38,7 @@ index e2cbbbcdbf..7f3a44702a 100644
          }
  
          @Override
-@@ -16969,6 +16984,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16718,6 +16733,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              put(++pointer, languageRow, sparseIntArray);
              put(++pointer, premiumRow, sparseIntArray);
              put(++pointer, starsRow, sparseIntArray);

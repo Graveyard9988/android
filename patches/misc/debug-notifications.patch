@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index d28e9cd890..5ec0e7dd66 100644
+index 41c84d61f4..0373fafc42 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -1221,6 +1221,7 @@ public class NotificationsController extends BaseController implements Notificat
@@ -56,10 +56,10 @@ index d28e9cd890..5ec0e7dd66 100644
          }
          return personBuilder;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-index 856ace4aba..74b8c99508 100644
+index cb6db83335..c0af104b3b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -473,6 +473,8 @@ public class PushListenerController {
+@@ -492,6 +492,8 @@ public class PushListenerController {
                                  }
                                  if (msg_id > currentReadValue) {
                                      processNotification = true;

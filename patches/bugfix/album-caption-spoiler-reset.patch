@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 471038b5e6..b582b644b7 100644
+index af0e26f97f..5b3fd67e81 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -3650,7 +3650,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3837,7 +3837,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              isSpoilerRevealing = true;
              spoilerPressed.setOnRippleEndCallback(() -> post(() -> {
                  isSpoilerRevealing = false;

@@ -1,5 +1,5 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-index 7b4ee8251f..62ef39854a 100644
+index c0927dc08b..6cf6ece4b7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 @@ -854,6 +854,9 @@ public class RichMessageLayout {
@@ -82,7 +82,7 @@ index 7b4ee8251f..62ef39854a 100644
          }
  
          private void toggle() {
-@@ -7320,7 +7352,9 @@ public class RichMessageLayout {
+@@ -7329,7 +7361,9 @@ public class RichMessageLayout {
                      }
                  }
              } else {
@@ -93,7 +93,7 @@ index 7b4ee8251f..62ef39854a 100644
                  float setProgress = 0;
                  if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
                      buttonState = 1;
-@@ -7368,7 +7402,12 @@ public class RichMessageLayout {
+@@ -7377,7 +7411,12 @@ public class RichMessageLayout {
          @Override
          protected void onDetachedFromWindow() {
              imageReceiver.onDetachedFromWindow();
@@ -106,7 +106,7 @@ index 7b4ee8251f..62ef39854a 100644
              blurSource = null;
              DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
          }
-@@ -7774,6 +7813,7 @@ public class RichMessageLayout {
+@@ -7783,6 +7822,7 @@ public class RichMessageLayout {
          @Override
          protected void onDetachedFromWindow() {
              imageReceiver.onDetachedFromWindow();
@@ -114,7 +114,7 @@ index 7b4ee8251f..62ef39854a 100644
          }
      }
  
-@@ -7940,7 +7980,9 @@ public class RichMessageLayout {
+@@ -7985,7 +8025,9 @@ public class RichMessageLayout {
                  }
                  radialProgress.setIcon(getIconForCurrentState(), false, animated);
              } else {
@@ -125,7 +125,7 @@ index 7b4ee8251f..62ef39854a 100644
                  if (canStream()) {
                      final boolean playing = MediaController.getInstance().isPlayingMessage(currentMessageObject);
                      buttonState = playing && !MediaController.getInstance().isMessagePaused() ? 1 : 0;
-@@ -8162,6 +8204,8 @@ public class RichMessageLayout {
+@@ -8247,6 +8289,8 @@ public class RichMessageLayout {
          @Override
          protected void onDetachedFromWindow() {
              radialProgress.onDetachedFromWindow();
@@ -134,7 +134,7 @@ index 7b4ee8251f..62ef39854a 100644
              DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
              NotificationCenter.getInstance(root.currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidStart);
              NotificationCenter.getInstance(root.currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidReset);
-@@ -8325,7 +8369,9 @@ public class RichMessageLayout {
+@@ -8410,7 +8454,9 @@ public class RichMessageLayout {
                  buttonState = 0;
                  radialProgress.setIcon(hasPreview ? MediaActionDrawable.ICON_NONE : MediaActionDrawable.ICON_FILE, false, animated);
              } else if (!TextUtils.isEmpty(fileName)) {
@@ -145,7 +145,7 @@ index 7b4ee8251f..62ef39854a 100644
                  if (FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
                      buttonState = 2;
                      final Float progress = ImageLoader.getInstance().getFileProgress(fileName);
-@@ -8443,7 +8489,7 @@ public class RichMessageLayout {
+@@ -8528,7 +8574,7 @@ public class RichMessageLayout {
          }
  
          @Override protected void onAttachedToWindow() { if (view != null) { radialProgress.setParent(view); previewImage.setParentView(view); } previewImage.onAttachedToWindow(); updateButtonState(false); }
@@ -154,7 +154,7 @@ index 7b4ee8251f..62ef39854a 100644
          @Override public int getObserverTag() { return observerTag; }
          @Override public void onFailedDownload(String fileName, boolean canceled) { updateButtonState(true); }
          @Override public void onSuccessDownload(String fileName) { radialProgress.setProgress(1, true); updateButtonState(true); }
-@@ -8670,8 +8716,14 @@ public class RichMessageLayout {
+@@ -8755,8 +8801,14 @@ public class RichMessageLayout {
          }
  
          public void detach() {
@@ -169,7 +169,7 @@ index 7b4ee8251f..62ef39854a 100644
              blurSource = null;
              DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
          }
-@@ -8722,7 +8774,9 @@ public class RichMessageLayout {
+@@ -8807,7 +8859,9 @@ public class RichMessageLayout {
                      if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
                  }
              } else {
@@ -180,7 +180,7 @@ index 7b4ee8251f..62ef39854a 100644
                  float setProgress = 0;
                  if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
                      buttonState = 1;
-@@ -10213,7 +10267,13 @@ public class RichMessageLayout {
+@@ -10298,7 +10352,13 @@ public class RichMessageLayout {
              if (this.view == view) return;
              if (this.view != null) {
                  onDetachedFromWindow();
@@ -195,7 +195,7 @@ index 7b4ee8251f..62ef39854a 100644
                  this.view = null;
              }
              this.view = view;
-@@ -10221,13 +10281,22 @@ public class RichMessageLayout {
+@@ -10306,13 +10366,22 @@ public class RichMessageLayout {
                  checkbox.setParentView(view);
                  checkbox.onAttachedToWindow();
              }
@@ -422,10 +422,10 @@ index 95da2189cc..dddcb1ff78 100644
          }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 3635b00799..23d801f5c0 100755
+index 2b6c65f438..0e5fc2cedd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -428,7 +428,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -426,7 +426,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				vam.setSpeakerphoneOn(false);
  			}
  
@@ -437,7 +437,7 @@ index 3635b00799..23d801f5c0 100755
  			Utilities.globalQueue.postRunnable(setModeRunnable = () -> {
  				synchronized (sync) {
  					if (setModeRunnable == null) {
-@@ -4481,8 +4484,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4479,8 +4482,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  			}
  			NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.appDidLogout);
  		}
@@ -449,7 +449,7 @@ index 3635b00799..23d801f5c0 100755
  		if (proximity != null) {
  			sm.unregisterListener(this);
  		}
-@@ -4592,11 +4596,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4590,11 +4594,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				communicationDeviceListener = null;
  			}
  
@@ -465,7 +465,7 @@ index 3635b00799..23d801f5c0 100755
  		}
  		if (hasAudioFocus) {
  			am.abandonAudioFocus(this);
-@@ -4615,7 +4618,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4613,7 +4616,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  
  		setSinks(null, null);
  		if (onDestroyRunnable != null) {
@@ -476,7 +476,7 @@ index 3635b00799..23d801f5c0 100755
  		}
  		if (currentAccount >= 0) {
  			ConnectionsManager.getInstance(currentAccount).setAppPaused(true, false);
-@@ -4623,6 +4628,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4621,6 +4626,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				MessagesController.getInstance(currentAccount).startShortPoll(chat, classGuid, true);
  			}
  		}
@@ -484,7 +484,7 @@ index 3635b00799..23d801f5c0 100755
  	}
  
  	public long getCallID() {
-@@ -4986,7 +4992,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -4984,7 +4990,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				Instance.setBufferSize(AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT) / 2);
  			}
  
@@ -494,7 +494,7 @@ index 3635b00799..23d801f5c0 100755
  			cpuWakelock.acquire();
  
  			btAdapter = am.isBluetoothScoAvailableOffCall() ? BluetoothAdapter.getDefaultAdapter() : null;
-@@ -5268,11 +5275,12 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5266,11 +5273,12 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  			});
  		}
  
@@ -510,7 +510,7 @@ index 3635b00799..23d801f5c0 100755
  				sm.registerListener(this, proximity, SensorManager.SENSOR_DELAY_NORMAL);
  			}
  		} catch (Exception x) {
-@@ -5289,7 +5297,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5287,7 +5295,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  		try {
  			currentBluetoothDeviceName = null;
  			fetchingBluetoothDeviceName = true;
@@ -519,7 +519,7 @@ index 3635b00799..23d801f5c0 100755
  		} catch (Throwable e) {
  			FileLog.e(e);
  		}
-@@ -5486,7 +5494,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5484,7 +5492,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	private NetworkInfo getActiveNetworkInfo() {
@@ -529,10 +529,10 @@ index 3635b00799..23d801f5c0 100755
  
  	private void callFailed() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-index 1450c24ae7..62a17f51d5 100644
+index fd7c36a510..8928007e44 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -984,6 +984,28 @@ public abstract class BaseFragment {
+@@ -1044,6 +1044,28 @@ public abstract class BaseFragment {
  
      }
  
@@ -561,7 +561,7 @@ index 1450c24ae7..62a17f51d5 100644
      public Dialog showDialog(Dialog dialog) {
          return showDialog(dialog, false, null);
      }
-@@ -1013,21 +1035,31 @@ public abstract class BaseFragment {
+@@ -1073,21 +1095,31 @@ public abstract class BaseFragment {
          } catch (Exception e) {
              FileLog.e(e);
          }
@@ -622,10 +622,10 @@ index a8d3f775eb..a44fd7cac9 100644
              }
          });
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-index 052907f633..2b22f75bd5 100644
+index 3868c4c9b6..7517e4b8a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -2243,6 +2243,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2323,6 +2323,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      private void doUpdateRelativeDates() {
          postRunnableHolder.cancel(scheduleUpdateRelativeDatesRunnable);
          postRunnableHolder.cancel(doUpdateRelativeDatesRunnable);
@@ -635,7 +635,7 @@ index 052907f633..2b22f75bd5 100644
          scheduleUpdateRelativeDates();
  
          if (currentMessageObject == null) {
-@@ -2264,7 +2267,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2344,7 +2347,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          postRunnableHolder.cancel(scheduleUpdateRelativeDatesRunnable);
          postRunnableHolder.cancel(doUpdateRelativeDatesRunnable);
  
@@ -644,16 +644,15 @@ index 052907f633..2b22f75bd5 100644
              return;
          }
  
-@@ -5906,6 +5909,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6530,6 +6533,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+     @Override
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
- 
 +        postRunnableHolder.clear();
-+
+         org.telegram.ui.Components.ChatAutoplayCaptions.unbind(this);
+ 
          if (observersGroup != null) {
-             observersGroup.removeAllObservers();
-             observersGroup = null;
-@@ -6086,6 +6091,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6712,6 +6716,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          }
  
          attachedToWindow = true;
@@ -666,10 +665,10 @@ index 052907f633..2b22f75bd5 100644
          animationOffsetX = 0;
          slidingOffsetX = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index a77a66e1ba..39807a5000 100644
+index 5e4f45081e..bc2e273311 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8033,6 +8033,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8034,6 +8034,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
      }
  
      public void onDestroy() {
@@ -677,7 +676,7 @@ index a77a66e1ba..39807a5000 100644
          for (int a = 0; a < layouts.length; a++) {
              if (layouts[a] != null) {
                  layouts[a].onDestroy();
-@@ -8042,7 +8043,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8043,7 +8044,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.attachMenuBotsDidLoad);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.currentUserPremiumStatusChanged);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.quickRepliesUpdated);
@@ -686,10 +685,10 @@ index a77a66e1ba..39807a5000 100644
              commentTextView.onDestroy();
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-index 9ca032171c..8e212fe449 100644
+index 316511034d..7f4342535f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -1407,7 +1407,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1492,7 +1492,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                          photoEntry.cropState.lockedAspectRatio = 1.0f;
                      }
                      openPhotoViewer(photoEntry, false, false);
@@ -702,7 +701,7 @@ index 9ca032171c..8e212fe449 100644
                  shutterButton.setState(ShutterButton.State.RECORDING, true);
                  cameraView.runHaptic();
                  return true;
-@@ -4017,6 +4021,43 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4117,6 +4121,43 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          // a gallery waiting for the viewer to close must not reach the shared pool from a closed layout
          AndroidUtilities.cancelRunOnUIThread(pendingGalleryRunnable);
          pendingGallery = null;
@@ -746,14 +745,14 @@ index 9ca032171c..8e212fe449 100644
          desu.inugram.helpers.media.AttachmentAnimationHelper.clearAttachmentBackdrop(parentAlert);
      }
  
-@@ -4280,6 +4321,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4392,6 +4433,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+ 
      @Override
      public void onHide() {
-         isHidden = true;
 +        inu_cameraParker.cancel();
-         // the preview of the selected photos is still the gallery: the camera only pauses there; another tab releases it
-         final boolean releaseCamera = !(parentAlert.getNextAttachLayout() instanceof ChatAttachAlertPhotoLayoutPreview) && !cameraOpened;
-         if (!releaseCamera) {
+         if (gridZoom != null) {
+             gridZoom.cancel();
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java
 index 5d7e29e900..4ee2a67c66 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java
@@ -783,10 +782,10 @@ index 5d7e29e900..4ee2a67c66 100644
 +    }
  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
-index 6c980d9659..20324689e2 100644
+index 36f263aa2d..5e3eda5edc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
-@@ -139,6 +139,11 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
+@@ -140,6 +140,11 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
              applyBulletin = null;
              AndroidUtilities.runOnUIThread(runnable);
          }
@@ -798,7 +797,7 @@ index 6c980d9659..20324689e2 100644
      }
  
      @Override
-@@ -671,7 +676,7 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
+@@ -669,7 +674,7 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
      }
  
      private void updateMediaCount() {
@@ -822,10 +821,10 @@ index 52e982afb0..f64f74f995 100644
  
          wrappedRunnable.put(runnable, wrapper);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-index b827b41e41..3e23e40234 100644
+index e3ca13a751..8319e457a8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
-@@ -210,22 +210,38 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
+@@ -211,22 +211,38 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
          return inu_showDialog(dialog, null);
      }
  
@@ -903,10 +902,10 @@ index 46c346ce6a..bcca95f6ac 100644
              parent.invalidate();
          } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index d22b406fa4..523801eb93 100644
+index 905af7384d..6a2a4ae7b6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -3158,6 +3158,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3156,6 +3156,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (undoView[0] != null) {
              undoView[0].hide(true, 0);
          }
@@ -918,10 +917,10 @@ index d22b406fa4..523801eb93 100644
          delegate = null;
          SuggestClearDatabaseBottomSheet.dismissDialog();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index b6e4c4dc86..a5aea70ded 100644
+index b112f45c15..5a9fcc8b2c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -1908,25 +1908,34 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1909,25 +1909,34 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
          return inu_showDialog(dialog, null);
      }
  
@@ -961,7 +960,7 @@ index b6e4c4dc86..a5aea70ded 100644
          }
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
-index 1808cebc5f..2139cdbcfa 100644
+index df3a854588..4051e64cdc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
 @@ -85,7 +85,8 @@ public class BotBiometry {
@@ -1008,7 +1007,7 @@ index 1808cebc5f..2139cdbcfa 100644
 -            return;
 -        }
          BiometricPrompt.CryptoObject cryptoObject = makeCryptoObject(decrypt);
-         final TLRPC.User bot = MessagesController.getInstance(currentAccount).getUser(botId);
+         final TLGen_User bot = MessagesController.getInstance(currentAccount).getUser(botId);
          final BiometricPrompt.PromptInfo.Builder promptInfoBuilder = new BiometricPrompt.PromptInfo.Builder()
 @@ -293,12 +284,31 @@ public class BotBiometry {
              }
@@ -1047,10 +1046,10 @@ index 1808cebc5f..2139cdbcfa 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java
-index f0c1511036..c7c770cd51 100644
+index 5785cd9d59..69a2046c47 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java
-@@ -196,6 +196,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+@@ -197,6 +197,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
      
      private BottomSheetTabs bottomTabs;
      private BottomSheetTabs.ClipTools bottomTabsClip;
@@ -1059,7 +1058,7 @@ index f0c1511036..c7c770cd51 100644
  
      private long lastSwipeTime;
  
-@@ -799,6 +801,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+@@ -798,6 +800,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
                                  NotificationCenter.getInstance(currentAccount).removeObserver(BotWebViewSheet.this, NotificationCenter.webViewResultSent);
                                  NotificationCenter.getGlobalInstance().removeObserver(BotWebViewSheet.this, NotificationCenter.didSetNewTheme);
                                  NotificationCenter.getInstance(currentAccount).removeObserver(BotWebViewSheet.this, NotificationCenter.botDownloadsUpdate);
@@ -1067,7 +1066,7 @@ index f0c1511036..c7c770cd51 100644
                                  if (!superDismissed) {
                                      BotWebViewSheet.super.dismiss();
                                      superDismissed = true;
-@@ -1016,7 +1019,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+@@ -1015,7 +1018,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
  
          bottomTabs = LaunchActivity.instance != null ? LaunchActivity.instance.getBottomSheetTabs() : null;
          if (bottomTabs != null) {
@@ -1077,7 +1076,7 @@ index f0c1511036..c7c770cd51 100644
              bottomTabsClip = new BottomSheetTabs.ClipTools(bottomTabs);
          }
      }
-@@ -1306,10 +1310,20 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+@@ -1305,10 +1309,20 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
          }
      }
  
@@ -1098,7 +1097,7 @@ index f0c1511036..c7c770cd51 100644
          setAttached(true);
  
          if (springAnimation == null) {
-@@ -1325,6 +1339,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+@@ -1324,6 +1338,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
      public void onDetachedFromWindow() {
          super.onDetachedFromWindow();
  
@@ -1107,7 +1106,7 @@ index f0c1511036..c7c770cd51 100644
          setAttached(false);
  
          if (springAnimation != null) {
-@@ -2189,6 +2205,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+@@ -2175,6 +2191,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.webViewResultSent);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.botDownloadsUpdate);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);

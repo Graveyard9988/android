@@ -30,6 +30,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
+import org.telegram.tlgen.*
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
@@ -141,6 +142,7 @@ class ArchiveCacheActivity(
     }
 
     override fun onFragmentDestroy() {
+        ArchiveFileImport.cancelFolder(this)
         refreshGeneration++
         super.onFragmentDestroy()
     }
@@ -154,6 +156,7 @@ class ArchiveCacheActivity(
                 when (id) {
                     -1 -> if (selecting) cancelSelection() else finishFragment()
                     MENU_SEARCH -> presentFragment(DeletedMessageSearchActivity())
+                    MENU_AYU -> ArchiveExportHelper.export(this@ArchiveCacheActivity, ayu = true)
                     MENU_EXPORT -> ArchiveExportHelper.export(this@ArchiveCacheActivity)
                     MENU_IMPORT -> BackupFiles.pickDocument(this@ArchiveCacheActivity, REQUEST_IMPORT)
                     MENU_SELECT_ALL -> selectAll()
@@ -168,6 +171,7 @@ class ArchiveCacheActivity(
         other.contentDescription = LocaleController.getString(R.string.AccDescrMoreOptions)
         other.addSubItem(MENU_SELECT_ALL, R.drawable.msg_select, LocaleController.getString(R.string.SelectAll))
         other.addSubItem(MENU_EXPORT, R.drawable.msg_shareout, LocaleController.getString(R.string.InuExportArchive))
+        other.addSubItem(MENU_AYU, R.drawable.msg_shareout, LocaleController.getString(R.string.InuExportArchive) + " (AyuGram ZIP)")
         other.addSubItem(MENU_IMPORT, R.drawable.msg_download, LocaleController.getString(R.string.InuImportArchive))
         other.addSubItem(MENU_CLEAR, R.drawable.msg_delete, LocaleController.getString(R.string.Delete)).setColorKeys(Theme.key_text_RedRegular, Theme.key_text_RedRegular)
 
@@ -491,8 +495,8 @@ class ArchiveCacheActivity(
             }
             val drawable = AvatarDrawable()
             when (peer) {
-                is org.telegram.tgnet.TLRPC.User -> drawable.setInfo(peer)
-                is org.telegram.tgnet.TLRPC.Chat -> drawable.setInfo(peer)
+                is TLGen_User -> drawable.setInfo(peer)
+                is TLGen_Chat -> drawable.setInfo(peer)
                 else -> drawable.setInfo(stat.dialogId, dialogTitle(stat.dialogId), null)
             }
             avatar.setForUserOrChat(peer, drawable)
@@ -515,6 +519,7 @@ class ArchiveCacheActivity(
         private const val MENU_SEARCH = 3
         private const val MENU_EXPORT = 4
         private const val MENU_IMPORT = 5
+        private const val MENU_AYU = 6
         private const val REQUEST_IMPORT = 31003
     }
 }

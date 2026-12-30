@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java
-index ac4bd1b72e..1d12f01c55 100644
+index 35ffffb60d..715bea6982 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/UserCell.java
-@@ -326,6 +326,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
+@@ -327,6 +327,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
              adminTextView.setTranslationX(0);
              adminTextView.setBackground(null);
              adminTextView.setOnClickListener(onClick);
@@ -11,7 +11,7 @@ index ac4bd1b72e..1d12f01c55 100644
          adminTextView.setVisibility(role != null || canAddTag ? VISIBLE : GONE);
          if (role != null || canAddTag) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
-index 4c28f870a9..8f9e56ddaf 100644
+index 84d845953f..7b024d01e2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 @@ -1273,6 +1273,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {

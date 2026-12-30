@@ -73,10 +73,10 @@ index 2fc7c106a3..b0c74f79d0 100644
        if (isAnimating) {
          float fraction = AnimatorUtils.getFraction(animation);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-index 3384a459f0..87ab4dda66 100644
+index ff3242697e..cc63847275 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -1763,6 +1763,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1775,6 +1775,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              }
          }
  
@@ -86,7 +86,7 @@ index 3384a459f0..87ab4dda66 100644
          Animator customTransition = currentFragment.getCustomSlideTransition(false, backAnimation, distToMove);
          if (customTransition != null) {
              animatorSet.playTogether(customTransition);
-@@ -2002,12 +2005,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2014,12 +2017,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  float interpolated;
                  if (preview) {
                      if (open) {
@@ -102,7 +102,7 @@ index 3384a459f0..87ab4dda66 100644
                  }
                  if (open && !desu.inugram.helpers.theme.Material3NavigationAnimation.applyOpenFrame(ActionBarLayout.this, animationProgress, preview)) {
                      float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
-@@ -2311,7 +2314,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2324,7 +2327,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  fragment.onTransitionAnimationStart(true, false);
                  currentAnimation = new AnimatorSet();
                  currentAnimation.playTogether(animators);
@@ -111,7 +111,7 @@ index 3384a459f0..87ab4dda66 100644
                  currentAnimation.setDuration(200);
                  currentAnimation.addListener(new AnimatorListenerAdapter() {
                      @Override
-@@ -2620,7 +2623,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2634,7 +2637,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_X, 1.0f, 1.05f, 1.0f),
                  ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_Y, 1.0f, 1.05f, 1.0f));
          animatorSet.setDuration(200);
@@ -120,7 +120,7 @@ index 3384a459f0..87ab4dda66 100644
          animatorSet.addListener(new AnimatorListenerAdapter() {
              @Override
              public void onAnimationEnd(Animator animation) {
-@@ -2816,7 +2819,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2830,7 +2833,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
  
                  currentAnimation = new AnimatorSet();
                  currentAnimation.playTogether(animators);
@@ -130,7 +130,7 @@ index 3384a459f0..87ab4dda66 100644
                  currentAnimation.addListener(new AnimatorListenerAdapter() {
                      @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
-index fc636b12ba..128da8b225 100644
+index b7ce3676f3..2271df0bab 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 @@ -408,7 +408,7 @@ public class ActionBarPopupWindow extends PopupWindow {
@@ -169,31 +169,38 @@ index fc636b12ba..128da8b225 100644
              windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                  @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-index 2594fa8b15..fb18f2a0bf 100644
+index a4516b53b6..30b67e0dd0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-@@ -1874,7 +1874,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
-                 window.setDimAmount((float) a.getAnimatedValue());
+@@ -2019,7 +2019,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
              }
-         });
--        animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_BOTH);
-+        animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_BOTH));
-         animator.start();
+             final View fadeView = getFadeView();
+             final ObjectAnimator alphaAnimator = ObjectAnimator.ofFloat(fadeView, View.ALPHA, fadeView.getAlpha(), alpha);
+-            alphaAnimator.setDuration(WINDOW_ANIMATION_ALPHA_DURATION).setInterpolator(new DecelerateInterpolator(1.5f));
++            alphaAnimator.setDuration(WINDOW_ANIMATION_ALPHA_DURATION).setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(new DecelerateInterpolator(1.5f)));
+             animators.add(alphaAnimator);
+             if (dim != null) {
+                 animators.add(dim);
+@@ -2030,7 +2030,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+         }
+ 
+         private void addScaleAnimators(ArrayList<Animator> animators, View view, float scale) {
+-            final Interpolator scaleInterpolator = new DecelerateInterpolator(2.5f);
++            final Interpolator scaleInterpolator = desu.inugram.helpers.theme.SpringMotion.spatial(new DecelerateInterpolator(2.5f));
+             final ObjectAnimator scaleX = ObjectAnimator.ofFloat(view, View.SCALE_X, view.getScaleX(), scale);
+             final ObjectAnimator scaleY = ObjectAnimator.ofFloat(view, View.SCALE_Y, view.getScaleY(), scale);
+             scaleX.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
+@@ -2046,7 +2046,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+         final ValueAnimator createDimAnimator(float from, float to, Utilities.Callback<Float> onUpdate) {
+             final ValueAnimator a = ValueAnimator.ofFloat(from, to);
+             a.addUpdateListener(v -> onUpdate.run((float) v.getAnimatedValue()));
+-            a.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_OUT);
++            a.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(desu.inugram.helpers.theme.SpringMotion.select(CubicBezierInterpolator.EASE_OUT));
+             return a;
+         }
      }
- 
-@@ -1956,8 +1956,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
- 
-     private AnimatorSet createWindowAnimator(float scale, float alpha) {
-         // decelerate_quint and decelerate_cubic of the system's animations
--        final Interpolator scaleInterpolator = new DecelerateInterpolator(2.5f);
--        final Interpolator alphaInterpolator = new DecelerateInterpolator(1.5f);
-+        final Interpolator scaleInterpolator = desu.inugram.helpers.theme.SpringMotion.spatial(new DecelerateInterpolator(2.5f));
-+        final Interpolator alphaInterpolator = desu.inugram.helpers.theme.SpringMotion.select(new DecelerateInterpolator(1.5f));
-         final ArrayList<Animator> animators = new ArrayList<>();
-         final ObjectAnimator scaleX = ObjectAnimator.ofFloat(containerView, View.SCALE_X, containerView.getScaleX(), scale);
-         final ObjectAnimator scaleY = ObjectAnimator.ofFloat(containerView, View.SCALE_Y, containerView.getScaleY(), scale);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
-index f547285aee..ecf60d169a 100644
+index cdcf2ad6e4..bab04614fe 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 @@ -468,7 +468,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
@@ -232,7 +239,7 @@ index f547285aee..ecf60d169a 100644
                          dimAnimator.setDuration(320);
                          dimAnimator.start();
                      }
-@@ -2033,7 +2033,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -2043,7 +2043,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
                  currentSheetAnimation.setInterpolator(openInterpolator);
              }
              currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
@@ -241,7 +248,7 @@ index f547285aee..ecf60d169a 100644
              int finalAccount = currentAccount;
              notificationsLocker.lock();
              currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
-@@ -2158,7 +2158,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -2168,7 +2168,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
                  ObjectAnimator.ofInt(backDrawable, AnimationProperties.COLOR_DRAWABLE_ALPHA, 0)
          );
          currentSheetAnimation.setDuration(cellType == Builder.CELL_TYPE_CALL ? 330 : 180);
@@ -250,7 +257,7 @@ index f547285aee..ecf60d169a 100644
          currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
              @Override
              public void onAnimationEnd(Animator animation) {
-@@ -2320,10 +2320,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+@@ -2330,10 +2330,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
  
                  if (transitionFromRight) {
                      currentSheetAnimation.setDuration(200);
@@ -333,10 +340,10 @@ index 4bc5787a34..ee652da0d9 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java
-index ef03f13c40..cb8c766f22 100644
+index 0d1d6c7e18..f447034e44 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/CheckBoxBase.java
-@@ -289,7 +289,7 @@ public class CheckBoxBase {
+@@ -296,7 +296,7 @@ public class CheckBoxBase {
                  }
              }
          });
@@ -397,10 +404,10 @@ index 0028d1132b..1f03266973 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index e6d2c03d6d..8e412f154c 100644
+index 8fc40e61e5..d4356ab33d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -904,7 +904,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -905,7 +905,7 @@ public class FilterTabsView extends FrameLayout {
                  dt = 17;
              }
              animationTime += dt / 320.0f;
@@ -409,7 +416,7 @@ index e6d2c03d6d..8e412f154c 100644
              if (animationTime > 1.0f) {
                  animationTime = 1.0f;
              }
-@@ -1301,7 +1301,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1302,7 +1302,7 @@ public class FilterTabsView extends FrameLayout {
              }
          });
          unreadOnlyBannerAnimator.setDuration(320);
@@ -419,10 +426,10 @@ index e6d2c03d6d..8e412f154c 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-index 5ab96fd646..4724e5c59b 100644
+index 70179f972c..e3b4d7b447 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -1680,6 +1680,7 @@ public class ItemOptions {
+@@ -1681,6 +1681,7 @@ public class ItemOptions {
              } else {
                  dimAnimator.setDuration(150);
              }
@@ -430,7 +437,7 @@ index 5ab96fd646..4724e5c59b 100644
              dimAnimator.start();
          }
          if (allowMoveScrim && dimView != null) {
-@@ -2253,6 +2254,7 @@ public class ItemOptions {
+@@ -2254,6 +2255,7 @@ public class ItemOptions {
          } else {
              dimAnimator.setDuration(150);
          }
@@ -486,10 +493,10 @@ index 262a680bf4..206c72d933 100644
          openAnimator.start();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java
-index 9b3f9e4587..071b8ebe47 100644
+index 59d30ce48d..5a8d293810 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ScrollSlidingTextTabStrip.java
-@@ -136,7 +136,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -137,7 +137,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
                  dt = 17;
              }
              animationTime += dt / (float) animationDuration;
@@ -498,7 +505,7 @@ index 9b3f9e4587..071b8ebe47 100644
              if (animationTime > 1.0f) {
                  animationTime = 1.0f;
              }
-@@ -293,7 +293,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -294,7 +294,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
  
                              replacing.setTranslationX(toX - fromX);
                              replacing.animate().translationX(0)
@@ -507,7 +514,7 @@ index 9b3f9e4587..071b8ebe47 100644
                                  .setUpdateListener(a -> {
                                      invalidate();
                                      ScrollSlidingTextTabStrip.this.invalidate();
-@@ -311,7 +311,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -312,7 +312,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
                                  invalidate();
                                  ScrollSlidingTextTabStrip.this.invalidate();
                              })
@@ -516,7 +523,7 @@ index 9b3f9e4587..071b8ebe47 100644
                              .start();
                      }
                      dragging = null;
-@@ -326,7 +326,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -327,7 +327,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
                                  invalidate();
                                  ScrollSlidingTextTabStrip.this.invalidate();
                              })
@@ -525,7 +532,7 @@ index 9b3f9e4587..071b8ebe47 100644
                              .start();
                      }
                      dragging = null;
-@@ -949,7 +949,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
+@@ -1005,7 +1005,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
                              invalidate();
                          });
                          valueAnimator.setDuration(200);
@@ -535,7 +542,7 @@ index 9b3f9e4587..071b8ebe47 100644
                      }
                      animateFromIndicaxtorX = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
-index e59dc4ddb1..70c5093e2b 100644
+index 9bf5b189bd..f5c113becf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Switch.java
 @@ -242,7 +242,9 @@ public class Switch extends View implements Theme.Colorable {
@@ -558,7 +565,7 @@ index e59dc4ddb1..70c5093e2b 100644
              @Override
              public void onAnimationEnd(Animator animation) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
-index 28e40e06a6..8a8d1a21ba 100644
+index 2d1514b327..e8cd31fcdf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ViewPagerFixed.java
 @@ -317,7 +317,7 @@ public class ViewPagerFixed extends FrameLayout {
@@ -615,7 +622,7 @@ index 28e40e06a6..8a8d1a21ba 100644
              tabsAnimator.addListener(new AnimatorListenerAdapter() {
                  @Override
                  public void onAnimationEnd(Animator animation) {
-@@ -2385,7 +2385,7 @@ public class ViewPagerFixed extends FrameLayout {
+@@ -2405,7 +2405,7 @@ public class ViewPagerFixed extends FrameLayout {
  
              if (animated) {
                  for (int i = 0; i < listView.getChildCount(); i++) {
@@ -625,10 +632,10 @@ index 28e40e06a6..8a8d1a21ba 100644
              } else {
                  for (int i = 0; i < listView.getChildCount(); i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-index 3acd5675f1..c35c3f0ca5 100644
+index 4f5840130f..20c8dcc821 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -70,6 +70,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -71,6 +71,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      @Override
      protected void onDetachedFromWindow() {
@@ -636,7 +643,7 @@ index 3acd5675f1..c35c3f0ca5 100644
          if (inu_glint != null) inu_glint.cancel();
          super.onDetachedFromWindow();
      }
-@@ -82,6 +83,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -83,6 +84,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      private final BoolAnimator isSelectedAnimator = new BoolAnimator(ANIMATOR_ID_IS_SELECTED, this, AnimatorUtils.DECELERATE_INTERPOLATOR, 320);
      private final BoolAnimator isHasCounterAnimator = new BoolAnimator(ANIMATOR_ID_COUNTER_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
      private final BoolAnimator isHasCounterErrorAnimator = new BoolAnimator(ANIMATOR_ID_COUNTER_ERROR, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
@@ -644,7 +651,7 @@ index 3acd5675f1..c35c3f0ca5 100644
      private int colorSelected;
      private int colorSelectedText;
      private int colorDefault;
-@@ -191,8 +193,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -192,8 +194,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
              canvas.restore();
          }
  
@@ -655,7 +662,7 @@ index 3acd5675f1..c35c3f0ca5 100644
          }
  
          if (inu_glint != null && isTabSelected() && !skipDrawSelector) inu_glint.draw(canvas, viewWidth, getHeight());
-@@ -264,6 +266,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -265,6 +267,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      }
  
      public void setSelected(boolean selected, boolean animated) {
@@ -667,10 +674,10 @@ index 3acd5675f1..c35c3f0ca5 100644
          checkPlayAnimation(animated);
          if (inu_v2) requestLayout();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index 508fa0dc29..6210ca2fca 100644
+index ab9daed805..bbd5f80ddf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18275,6 +18275,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18311,6 +18311,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          }
                          animatorSet.playTogether(animators);
                          animatorSet.setDuration(200);
@@ -678,7 +685,7 @@ index 508fa0dc29..6210ca2fca 100644
                          animatorSet.addListener(new AnimatorListenerAdapter() {
                              @Override
                              public void onAnimationEnd(Animator animation) {
-@@ -18963,6 +18964,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18999,6 +19000,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  };
  
                  animatorSet.setDuration(200);
@@ -686,7 +693,7 @@ index 508fa0dc29..6210ca2fca 100644
                  animatorSet.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {
-@@ -19026,6 +19028,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19062,6 +19064,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
                  };
                  animatorSet.setDuration(200);
@@ -694,7 +701,7 @@ index 508fa0dc29..6210ca2fca 100644
                  animatorSet.addListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationEnd(Animator animation) {
-@@ -19966,7 +19969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -20002,7 +20005,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          imageMoveAnimation.playTogether(
                  ObjectAnimator.ofFloat(this, AnimationProperties.PHOTO_VIEWER_ANIMATION_VALUE, 0, 1)
          );
@@ -704,10 +711,10 @@ index 508fa0dc29..6210ca2fca 100644
          imageMoveAnimation.addListener(new AnimatorListenerAdapter() {
              @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-index cc9c6a82af..b6e4c4dc86 100644
+index 0faad595d0..b112f45c15 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -910,7 +910,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -911,7 +911,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                                  }
                              });
                              swipeToDissmissBackAnimator.setDuration(250);
@@ -716,7 +723,7 @@ index cc9c6a82af..b6e4c4dc86 100644
                              swipeToDissmissBackAnimator.start();
                          }
                          swipeToReplyCancelled = true;
-@@ -1097,7 +1097,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1098,7 +1098,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                                  }
                              });
                              swipeToDissmissBackAnimator.setDuration(150);
@@ -725,7 +732,7 @@ index cc9c6a82af..b6e4c4dc86 100644
                              swipeToDissmissBackAnimator.start();
                          }
                          final PeerStoriesView peerView = getCurrentPeerView();
-@@ -1875,10 +1875,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1876,10 +1876,10 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
              });
              if (open) {
                  swipeToViewsAnimator.setDuration(350);
@@ -738,7 +745,7 @@ index cc9c6a82af..b6e4c4dc86 100644
              }
              swipeToViewsAnimator.start();
          }
-@@ -2378,7 +2378,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2379,7 +2379,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
              }
          });
          swipeToDissmissBackAnimator.setDuration(150);
@@ -747,7 +754,7 @@ index cc9c6a82af..b6e4c4dc86 100644
          swipeToDissmissBackAnimator.start();
      }
  
-@@ -2518,7 +2518,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2519,7 +2519,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
  
          openCloseAnimator.setStartDelay(40);
          openCloseAnimator.setDuration(250);
@@ -756,7 +763,7 @@ index cc9c6a82af..b6e4c4dc86 100644
          openCloseAnimator.start();
  
          if (!doOnAnimationReadyRunnables.isEmpty()) {
-@@ -2673,7 +2673,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2674,7 +2674,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              });
              openCloseAnimator.setDuration(320);
@@ -766,10 +773,10 @@ index cc9c6a82af..b6e4c4dc86 100644
          }, 16);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java b/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java
-index 35011bd4a0..0c93201fe3 100644
+index 30eba678bd..1566f0aabb 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/recyclerview/ChatListItemAnimator.java
-@@ -368,7 +368,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
+@@ -392,7 +392,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
              }
          }
          animation.translationY(0).setDuration(getMoveDuration())
@@ -778,7 +785,7 @@ index 35011bd4a0..0c93201fe3 100644
                  .setListener(new AnimatorListenerAdapter() {
                      @Override
                      public void onAnimationStart(Animator animator) {
-@@ -980,7 +980,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
+@@ -1004,7 +1004,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
          if (withThanos) {
              animatorSet.setInterpolator(CubicBezierInterpolator.EASE_OUT);
          } else if (translationInterpolator != null) {
@@ -787,7 +794,7 @@ index 35011bd4a0..0c93201fe3 100644
          }
          animatorSet.setDuration((long) (getMoveDuration() * (withThanos ? 1.9f : 1f)));
          animatorSet.addListener(new AnimatorListenerAdapter() {
-@@ -1520,10 +1520,11 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
+@@ -1550,10 +1550,11 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
  
          if (holder == greetingsSticker) {
              animatorSet.setDuration(350);

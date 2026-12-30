@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 9c22b87b33..4070ccfa94 100644
+index db4b11a95d..f316720e10 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -944,6 +944,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -978,6 +978,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          super.onResume();
          if (newAccount) {
              ConnectionsManager.getInstance(currentAccount).setAppPaused(false, false);

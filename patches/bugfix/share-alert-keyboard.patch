@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 7ae713e403..03ee1138c6 100644
+index 3d550e44cf..991575c73a 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -9468,8 +9468,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -9431,8 +9431,8 @@ public class ChatActivity extends BaseFragment implements
  
      @Nullable
      private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat insets) {
@@ -13,7 +13,7 @@ index 7ae713e403..03ee1138c6 100644
              // The attachment sheet owns this IME; it must not move the chat behind it.
              return new WindowInsetsCompat.Builder(insets)
                  .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
-@@ -9479,6 +9479,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -9442,6 +9442,12 @@ public class ChatActivity extends BaseFragment implements
          return insets;
      }
  
@@ -27,10 +27,10 @@ index 7ae713e403..03ee1138c6 100644
      private WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
          insets = getChatWindowInsets(insets);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-index d8a0239327..d75c688f95 100644
+index 5ed9c56418..340d6b9c37 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -530,7 +530,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -531,7 +531,15 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
  
  
              {
@@ -47,7 +47,7 @@ index d8a0239327..d75c688f95 100644
  
                      @Override
                      protected void onTransitionStart(boolean keyboardVisible, int contentHeight) {
-@@ -729,7 +737,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -730,7 +738,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                          pickerBottomLayout.setVisibility(visibility);
                      }
                  } else {

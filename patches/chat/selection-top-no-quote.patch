@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ba50e0ca48..a3a4d35317 100644
+index fed3f51891..52615f530b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1718,7 +1718,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1726,7 +1726,7 @@ public class ChatActivity extends BaseFragment implements
      };
  
      private final static int copy = 10;
@@ -11,7 +11,7 @@ index ba50e0ca48..a3a4d35317 100644
      private final static int delete = 12;
      public final static int chat_enc_timer = 13;
      private final static int chat_menu_attach = 14;
-@@ -13326,6 +13326,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -13426,6 +13426,10 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void openForward(boolean fromActionBar) {
@@ -22,7 +22,7 @@ index ba50e0ca48..a3a4d35317 100644
          if (isPeerNoForwards() || hasSelectedNoforwardsMessage()) {
              // We should update text if user changed locale without re-opening chat activity
              String str;
-@@ -13390,6 +13394,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13490,6 +13494,7 @@ public class ChatActivity extends BaseFragment implements
          if (selectionReactionsOverlay != null && selectionReactionsOverlay.isVisible()) {
              selectionReactionsOverlay.setHiddenByScroll(true);
          }

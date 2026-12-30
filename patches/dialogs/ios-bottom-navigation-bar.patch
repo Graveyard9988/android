@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index d3dca491d2..b43d0b6eb6 100644
+index 82238db96b..d358509ab4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -345,10 +345,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -346,10 +346,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView = new MainTabsLayout(context, resourceProvider);
          tabsView.setClipChildren(false);
          final int paddingH = dp(mainTabsMargin + 4);

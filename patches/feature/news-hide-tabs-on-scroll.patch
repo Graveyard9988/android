@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index f01a8ba73a..f3c8941bab 100644
+index ef1a35863f..bda623b262 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14417,10 +14417,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14422,10 +14422,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
      }
  
@@ -16,7 +16,7 @@ index f01a8ba73a..f3c8941bab 100644
          return inu_animatorMainTabsScrollHidden.getFloatValue();
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-index 37c06f79bc..b58efcc3da 100644
+index 79b7ded049..0fb4b91020 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 @@ -786,8 +786,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
@@ -82,10 +82,10 @@ index 37c06f79bc..b58efcc3da 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index f843793e50..6fcfeb6d1e 100644
+index 8ef17eab0e..3efa9d2a86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -208,6 +208,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -214,6 +214,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      // [NEWS-SETTINGS] the tab News shows (FeedSettings.open_added); a switch by the user is saved with feed.setSelectedTab
      private int shownTab;
      private boolean restoringTab, tabChosen;
@@ -98,7 +98,7 @@ index f843793e50..6fcfeb6d1e 100644
  
      private static class FeedState {
          final ArrayList<Object> items = new ArrayList<>();
-@@ -445,6 +451,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -468,6 +474,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  }
                  if (current != lastSelectedPage) {
                      lastSelectedPage = current;
@@ -106,16 +106,16 @@ index f843793e50..6fcfeb6d1e 100644
                      maybeRefreshOnOpen(current);
                      trackNewPostsSeen(current);
                      updateNewPostsPill(current, true);
-@@ -750,6 +757,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
-             @Override public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+@@ -771,6 +778,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  if (settingsHint != null) settingsHint.invalidate(); // [TOOLTIP-GLASS] the frost follows the feed
+                 if (page == 0) noteSeen();
                  if (page != SEARCH) {
 +                    if (!recyclerView.canScrollVertically(-1)) inu_setMainTabsScrollHidden(false);
 +                    else if (recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE && Math.abs(dy) > 1) inu_setMainTabsScrollHidden(dy > 0);
                      updateSearchField();
                      trackNewPostsSeen(page);
                      updateNewPostsPill(page, true);
-@@ -819,6 +828,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -840,6 +849,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private void setSearching(boolean value) {
          if (searching == value) return;
          searching = value;
@@ -123,7 +123,7 @@ index f843793e50..6fcfeb6d1e 100644
          if (!value) search("");
          animateSearchField(value);
          updateNewPostsPill(0, true);
-@@ -1409,6 +1419,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1455,6 +1465,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          updateInterestsButton(true);
      }
  
@@ -138,7 +138,7 @@ index f843793e50..6fcfeb6d1e 100644
      private int inu_getMainTabsHeightWithMargins() {
          return inu_standalone ? 0 : MainTabsHelper.getMainTabsHeightWithMargins();
      }
-@@ -1439,6 +1457,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1485,6 +1503,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
      private void updateInterestsButton(boolean animated) {
          boolean visible = isInterestsButtonVisible();

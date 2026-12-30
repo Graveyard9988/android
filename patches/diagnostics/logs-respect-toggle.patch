@@ -12,10 +12,10 @@ index 2f6adf05a2..dd8b818aed 100644
                  final Thread.UncaughtExceptionHandler pastHandler = Thread.getDefaultUncaughtExceptionHandler();
                  Thread.setDefaultUncaughtExceptionHandler((thread, exception) -> {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-index 7c9a79cd1a..fd76e5703a 100644
+index e94b1c396a..3ba39b96cc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLog.java
-@@ -344,12 +344,12 @@ public class FileLog {
+@@ -363,12 +363,12 @@ public class FileLog {
              logQueue = new DispatchQueue2("logQueue");
              currentFile.createNewFile();
              FileOutputStream stream = new FileOutputStream(currentFile);
@@ -30,7 +30,7 @@ index 7c9a79cd1a..fd76e5703a 100644
              tlStreamWriter.write("-----start log " + date + "-----\n");
              tlStreamWriter.flush();
          } catch (Exception e) {
-@@ -635,6 +635,9 @@ public class FileLog {
+@@ -654,6 +654,9 @@ public class FileLog {
                  if (getInstance().tonlibFile != null && file.getAbsolutePath().equals(getInstance().tonlibFile.getAbsolutePath())) {
                      continue;
                  }
@@ -41,7 +41,7 @@ index 7c9a79cd1a..fd76e5703a 100644
              }
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
-index 65f8d72e29..f181a8fc7f 100644
+index 8f62483159..8680eb099e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CacheControlActivity.java
 @@ -1027,7 +1027,8 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe

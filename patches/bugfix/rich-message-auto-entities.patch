@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 04522e235f..149c9b91db 100644
+index ab4eddc5f7..ee103cb097 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9977,6 +9977,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9974,6 +9974,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public static TL_iv.PageBlock toInputPageBlock(TL_iv.PageBlock block) {
@@ -10,7 +10,7 @@ index 04522e235f..149c9b91db 100644
          if (block instanceof TL_iv.pageBlockMap) {
              TL_iv.pageBlockMap map = (TL_iv.pageBlockMap) block;
              TL_iv.inputPageBlockMap input = new TL_iv.inputPageBlockMap();
-@@ -9990,6 +9991,50 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9987,6 +9988,50 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          return block;
      }
  
@@ -58,6 +58,6 @@ index 04522e235f..149c9b91db 100644
 +        return obj;
 +    }
 +
-     private static TLRPC.InputGeoPoint toInputGeoPoint(TLRPC.GeoPoint geo) {
-         if (!(geo instanceof TLRPC.TL_geoPoint)) {
-             return new TLRPC.TL_inputGeoPointEmpty();
+     private static TLGen_InputGeoPoint toInputGeoPoint(TLGen_GeoPoint geo) {
+         if (!(geo instanceof TLGen_GeoPoint_geoPoint)) {
+             return new TLGen_InputGeoPoint_inputGeoPointEmpty();

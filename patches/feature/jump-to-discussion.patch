@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index fa61de9769..3bb6f9241d 100644
+index 4a67754d4c..0d7793ce36 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -4335,6 +4335,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -4373,6 +4373,11 @@ public class ChatActivity extends BaseFragment implements
              searchItemVisible = false;
          }
  
@@ -12,5 +12,5 @@ index fa61de9769..3bb6f9241d 100644
 +        }
 +
          if (chatMode == 0 && (threadMessageId == 0 || isTopic) && !UserObject.isReplyUser(currentUser) && !isReport()) {
-             TLRPC.UserFull userFull = null;
+             TLGen_UserFull userFull = null;
              if (currentUser != null) {
