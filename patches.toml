@@ -3632,6 +3632,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T14:30:34+02:00"
 message = "Group chat folders locally and switch between combined and individual lists."
 
+[patches."feed/news-reading.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-30T19:47:00Z"
+message = "Add local reading filters and offline text to Telegram News."
+
 [patches."feed/custom-feed.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-13T16:02:03+02:00"
@@ -4071,8 +4076,3 @@ message = "Give the delete effect a nonzero bitmap when the removed row has no s
 author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
 date = "2026-12-30T08:58:30Z"
 message = "Avoid full account saves when resetting push registration."
-
-[patches."feed/news-reading.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-30T19:47:00Z"
-message = "Add local reading filters and offline text to Telegram News."
