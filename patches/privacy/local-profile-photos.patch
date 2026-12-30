@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java b/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java
-index cbe838710e..1bb0afbd00 100644
+index 3577ce9..826d0f7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatsWidgetService.java
-@@ -114,7 +114,7 @@ class ChatsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
+@@ -115,7 +115,7 @@ class ChatsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
                  } else {
                      name = ContactsController.formatName(user.first_name, user.last_name);
                  }
@@ -12,10 +12,10 @@ index cbe838710e..1bb0afbd00 100644
                  }
              }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java
-index 875f1ffb56..9f14b02a53 100644
+index 6a007f6..2f70687 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsWidgetService.java
-@@ -118,7 +118,7 @@ class ContactsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactor
+@@ -119,7 +119,7 @@ class ContactsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactor
                      } else {
                          name = UserObject.getFirstName(user);
                      }
@@ -25,20 +25,20 @@ index 875f1ffb56..9f14b02a53 100644
                      }
                  } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-index d339dc1653..43e98576c1 100644
+index a1e5a5a..709e428 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -490,7 +490,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -491,7 +491,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
          }
          if (vectorImageMarkup != null && vectorType != 0) {
              VectorAvatarThumbDrawable drawable = new VectorAvatarThumbDrawable(vectorImageMarkup, isPremium, vectorType);
 -            setImageBitmap(drawable);
-+            setImageBitmap(object instanceof TLRPC.User && desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, ((TLRPC.User) object).id) ? avatarDrawable : drawable);
++            setImageBitmap(object instanceof org.telegram.tlgen.TLGen_User && desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, ((org.telegram.tlgen.TLGen_User) object).id) ? avatarDrawable : drawable);
          } else {
              ImageLocation location;
              String filter;
-@@ -1893,7 +1893,38 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
-         return draw(canvas, null);
+@@ -1847,7 +1847,38 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+ //        }
      }
  
 +    private AvatarDrawable inu_localAvatar;
@@ -57,7 +57,7 @@ index d339dc1653..43e98576c1 100644
 +            inu_localAvatar = null;
 +            if (desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, userId)) {
 +                inu_localAvatar = new AvatarDrawable();
-+                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(userId);
++                org.telegram.tlgen.TLGen_User user = MessagesController.getInstance(currentAccount).getUser(userId);
 +                if (user != null) inu_localAvatar.setInfo(currentAccount, user);
 +                else inu_localAvatar.setInfo(userId, "?", null);
 +            }
@@ -65,46 +65,22 @@ index d339dc1653..43e98576c1 100644
 +        return inu_localAvatar;
 +    }
 +
-     public boolean draw(Canvas canvas, BackgroundThreadDrawHolder backgroundThreadDrawHolder) {
-+        AvatarDrawable localAvatar = backgroundThreadDrawHolder == null ? inu_displayAvatar() : backgroundThreadDrawHolder.inu_localAvatar;
+     public boolean draw(Canvas canvas) {
++        AvatarDrawable localAvatar = inu_displayAvatar();
 +        if (localAvatar != null) {
 +            if (!isVisible) return false;
-+            float alpha = backgroundThreadDrawHolder == null ? overrideAlpha : backgroundThreadDrawHolder.overrideAlpha;
-+            drawDrawable(canvas, localAvatar, (int) (alpha * 255), null, 0, 0, backgroundThreadDrawHolder);
++            float alpha = overrideAlpha;
++            drawDrawable(canvas, localAvatar, (int) (alpha * 255), null, 0, 0);
 +            return true;
 +        }
          boolean result = false;
          if (gradientBitmap != null && currentImageKey != null) {
              canvas.save();
-@@ -3336,6 +3367,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
-         holder.imageY = imageY;
-         holder.imageW = imageW;
-         holder.imageH = imageH;
-+        holder.inu_localAvatar = inu_displayAvatar();
-         holder.overrideAlpha = overrideAlpha;
-         return holder;
-     }
-@@ -3361,6 +3393,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
-     }
- 
-     public static class BackgroundThreadDrawHolder {
-+        private AvatarDrawable inu_localAvatar;
-         public boolean animationNotReady;
-         public float overrideAlpha;
-         public long time;
-@@ -3389,6 +3422,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
-         private Path roundPath;
- 
-         public void release() {
-+            inu_localAvatar = null;
-             animation = null;
-             lottieDrawable = null;
-             for (int i = 0; i < 4; i++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index 5ab93d6dfe..00270808fd 100644
+index 4ae7bb0..96637b0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -4890,7 +4890,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4888,7 +4888,7 @@ public class NotificationsController extends BaseController implements Notificat
                                  photoPath = chat.photo.photo_small;
                              }
                          } else if (user != null) {
@@ -113,7 +89,7 @@ index 5ab93d6dfe..00270808fd 100644
                                  photoPath = user.photo.photo_small;
                              }
                          }
-@@ -5311,7 +5311,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5309,7 +5309,7 @@ public class NotificationsController extends BaseController implements Notificat
                  } else {
                      name = LocaleController.formatPluralString("Stories", storyPushMessages.size());
                  }
@@ -122,7 +98,7 @@ index 5ab93d6dfe..00270808fd 100644
                      photoPath = user.photo.photo_small;
                  }
              } else if (!DialogObject.isEncryptedDialog(dialogId)) {
-@@ -5329,7 +5329,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5327,7 +5327,7 @@ public class NotificationsController extends BaseController implements Notificat
                          }
                      } else {
                          name = UserObject.getUserName(user);
@@ -131,16 +107,18 @@ index 5ab93d6dfe..00270808fd 100644
                              photoPath = user.photo.photo_small;
                          }
                      }
-@@ -5379,7 +5379,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5376,8 +5376,8 @@ public class NotificationsController extends BaseController implements Notificat
+                 if (dialogId == UserObject.VERIFY && lastMessageObject != null && lastMessageObject.getForwardedFromId() != null) {
                      long did = lastMessageObject.getForwardedFromId();
                      if (DialogObject.isUserDialog(did)) {
-                         TLRPC.User fwduser = getMessagesController().getUser(did);
+-                        TLGen_User fwduser = getMessagesController().getUser(did);
 -                        if (fwduser.photo != null && fwduser.photo.photo_small != null && fwduser.photo.photo_small.volume_id != 0 && fwduser.photo.photo_small.local_id != 0) {
++                        org.telegram.tlgen.TLGen_User fwduser = getMessagesController().getUser(did);
 +                        if (fwduser.photo != null && fwduser.photo.photo_small != null && fwduser.photo.photo_small.volume_id != 0 && fwduser.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(fwduser)) {
                              photoPath = fwduser.photo.photo_small;
                          }
                      } else {
-@@ -5522,7 +5522,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5520,7 +5520,7 @@ public class NotificationsController extends BaseController implements Notificat
                      sender = getUserConfig().getCurrentUser();
                  }
                  try {
@@ -149,7 +127,7 @@ index 5ab93d6dfe..00270808fd 100644
                          Person.Builder personBuilder = new Person.Builder().setName(LocaleController.getString(R.string.FromYou));
                          File avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                          loadRoundAvatar(getUserConfig().getClientUserId(), avatar, personBuilder);
-@@ -5677,7 +5677,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5675,20 +5675,20 @@ public class NotificationsController extends BaseController implements Notificat
                                          getMessagesController().putUser(sender, true);
                                      }
                                  }
@@ -158,22 +136,24 @@ index 5ab93d6dfe..00270808fd 100644
                                      avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                  }
                                  desu.inugram.helpers.NotificationDebugHelper.onAvatarResolved(currentAccount, dialogId, "sender" + fromId, sender, avatar);
-@@ -5685,12 +5685,12 @@ public class NotificationsController extends BaseController implements Notificat
+                             }
                              if (avatar == null && dialogId == UserObject.VERIFY && messageObject.getForwardedFromId() != null) {
                                  if (uid >= 0) {
-                                     TLRPC.User sender = getMessagesController().getUser(uid);
+-                                    TLGen_User sender = getMessagesController().getUser(uid);
 -                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
++                                    org.telegram.tlgen.TLGen_User sender = getMessagesController().getUser(uid);
 +                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
                                          avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                      }
                                  } else {
-                                     TLRPC.Chat sender = getMessagesController().getChat(-uid);
+-                                    TLGen_Chat sender = getMessagesController().getChat(-uid);
 -                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
++                                    org.telegram.tlgen.TLGen_Chat sender = getMessagesController().getChat(-uid);
 +                                    if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0 && inu_showNotificationPhoto(sender)) {
                                          avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                      }
                                  }
-@@ -6136,7 +6136,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6134,7 +6134,7 @@ public class NotificationsController extends BaseController implements Notificat
              File avatar = null;
              if (user1 != null) {
                  username = UserObject.getUserName(user1);
@@ -182,11 +162,11 @@ index 5ab93d6dfe..00270808fd 100644
                      File file = inu_getAvatarFile(user1.photo.photo_small, user1);
                      if (!file.exists()) {
                          file = null;
-@@ -6173,6 +6173,14 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6171,6 +6171,14 @@ public class NotificationsController extends BaseController implements Notificat
      }
  
      // the system evicts cache files oldest-download-first (noatime), regardless of recent use
-+    private boolean inu_showNotificationPhoto(TLRPC.User user) {
++    private boolean inu_showNotificationPhoto(org.telegram.tlgen.TLGen_User user) {
 +        if (!desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id)) return true;
 +        if (desu.inugram.InuConfig.SAVE_USER_INFO.getValue() && desu.inugram.InuConfig.SAVE_CONTACT_PHOTOS.getValue() && user.contact && !user.bot) {
 +            inu_getAvatarFile(user.photo.photo_small, user);
@@ -198,23 +178,27 @@ index 5ab93d6dfe..00270808fd 100644
          File file = getFileLoader().getPathToAttach(location, true);
          if (!file.exists()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-index 3635b00799..f9a38807a6 100755
+index bf49bb6..87daa5d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
-@@ -5498,7 +5498,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5494,9 +5494,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 	public static Bitmap getRoundAvatarBitmap(Context context, int currentAccount, TLObject userOrChat) {
+ 		Bitmap bitmap = null;
  		try {
- 			if (userOrChat instanceof TLRPC.User) {
- 				TLRPC.User user = (TLRPC.User) userOrChat;
+-			if (userOrChat instanceof TLGen_User) {
+-				TLGen_User user = (TLGen_User) userOrChat;
 -				if (user.photo != null && user.photo.photo_small != null) {
++			if (userOrChat instanceof org.telegram.tlgen.TLGen_User) {
++				org.telegram.tlgen.TLGen_User user = (org.telegram.tlgen.TLGen_User) userOrChat;
 +				if (!desu.inugram.helpers.profile.LocalProfilePhotos.hidden(currentAccount, user.id) && user.photo != null && user.photo.photo_small != null) {
  					BitmapDrawable img = ImageLoader.getInstance().getImageFromMemory(user.photo.photo_small, null, "50_50");
  					if (img != null) {
  						bitmap = img.getBitmap().copy(Bitmap.Config.ARGB_8888, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
-index b5456e312f..a3fcc9d386 100644
+index dbe9145..250e3c7 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryView.java
-@@ -674,7 +674,13 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
+@@ -675,7 +675,13 @@ public class ProfileGalleryView extends CircularViewPager implements Notificatio
          return thumbsLocations.get(index);
      }
  
@@ -229,10 +213,10 @@ index b5456e312f..a3fcc9d386 100644
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 3bc41be22f..49ed969ab3 100644
+index 7becb7b..df25ab0 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -3039,6 +3039,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2703,6 +2703,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      return;
                  }
                  if (desu.inugram.helpers.profile.ProfileHelper.handleMenuClick(id, otherItem, currentAccount, getDialogId())) {
@@ -244,7 +228,7 @@ index 3bc41be22f..49ed969ab3 100644
                      return;
                  }
                  if (id == -1) {
-@@ -7091,6 +7096,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6699,6 +6704,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      }
  
      private boolean expandAvatar() {
@@ -252,7 +236,7 @@ index 3bc41be22f..49ed969ab3 100644
          if ((hasMainTabs || !AndroidUtilities.isTablet() && !isInLandscapeMode) && avatarImage.getImageReceiver().hasNotThumb() && !AndroidUtilities.isAccessibilityScreenReaderEnabled()) {
              openingAvatar = true;
              allowPullingDown = true;
-@@ -7704,6 +7710,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7312,6 +7318,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          openAvatar(false);
      }
      private void openAvatar(boolean ignoreDragging) {
@@ -260,7 +244,7 @@ index 3bc41be22f..49ed969ab3 100644
          if (listView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING && !ignoreDragging) {
              return;
          }
-@@ -12740,7 +12747,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12429,7 +12436,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (avatar == null) {
                  avatarsViewPager.initIfEmpty(vectorAvatarThumbDrawable, imageLocation, thumbLocation, reload);
              }
