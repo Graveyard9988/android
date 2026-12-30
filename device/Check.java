@@ -27,9 +27,9 @@ public class Check extends Instrumentation {
       check((cfg.getLayoutDirection()==1)==rtl,lang+" config");
       check(!get(c,"About").equals("About"),lang+" missing");
       for(int dp:new int[]{280,380}){
-       for(String key:"About AccountsSection FullWipe FullWipeConfirm BackupImportSheetCancel SettingsWebLinksInfo PluginGrantUnsafeInvokeRaw PluginGrantUnsafeInvokeRawInfo ChatExportMediaProgress ContactChangeLine PrivacyCheckStatusOk AiAllowInsecure LogsHeapDumpWarning HideSendAsPicker DeleteForBoth GhostPresenceModeInfo".split(" ")){
+       for(String key:"About AccountsSection FullWipe FullWipeConfirm BackupImportSheetCancel SettingsWebLinksInfo PluginGrantUnsafeInvokeRaw PluginGrantUnsafeInvokeRawInfo ChatExportMediaProgress ContactChangeLine PrivacyCheckStatusOk AiAllowInsecure LogsHeapDumpWarning HideSendAsPicker DeleteForBoth GhostPresenceModeInfo AccountSendAs SenderUnavailable DeviceSpoofLoginHint BestStoryPostsInfo TranslateNewGoogleInfo AdvancedGlobalSearchInfo LocalProfilePhotosInfo SearchServerFilters HiddenChatsUnhide HiddenChatsRemovePinConfirm".split(" ")){
         String info=lang+" "+scale+" "+dp+" "+key;
-        String s=key.equals("ContactChangeLine")?get(c,key,get(c,"ContactFieldFirstName"),"Alice","Bob"):key.equals("ChatExportMediaProgress")?get(c,key,12,345):get(c,key);
+        String s=key.equals("ContactChangeLine")?get(c,key,get(c,"ContactFieldFirstName"),"Alice","Bob"):key.equals("ChatExportMediaProgress")?get(c,key,12,345):key.equals("HiddenChatsRemovePinConfirm")?get(c,key,15):get(c,key);
         TextView v=new TextView(c);
         v.setLayoutDirection(rtl?1:0);v.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         v.setTextSize(16);v.setGravity(Gravity.START);v.setText(s.replace("**",""));

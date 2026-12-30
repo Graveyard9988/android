@@ -1,5 +1,7 @@
 set -eu
 git apply device/changes.diff
+git apply device/pending.diff
+python3 docs/scripts/locales/apply.py
 export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 JAR=$(ls "$ANDROID_HOME"/platforms/*/android.jar|sort -V|tail -1)
 mkdir -p tmp/classes tmp/dex

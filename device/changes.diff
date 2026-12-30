@@ -754,6 +754,36 @@ index b9023cd4..15d5e04b 100644
      <string name="InuCopyUsernameAsHandle">Kopyahin ang mga link ng username bilang @handle</string>
      <string name="InuCopyUsernameAsHandleInfo">Ang pag-tap sa isang username sa isang profile ay kinokopya ang @name sa halip na isang t.me link.</string>
      <string name="InuQuoteDeletedReplies">I-quote ang mga tinanggal na mensahe</string>
+diff --git a/src/res/values-ja/strings_inu.xml b/src/res/values-ja/strings_inu.xml
+index 4e2d892b..fda86c3f 100644
+--- a/src/res/values-ja/strings_inu.xml
++++ b/src/res/values-ja/strings_inu.xml
+@@ -126,13 +126,13 @@
+     <string name="InuAnimationSpeed">アニメーション速度</string>
+     <string name="InuAnimationSpeedInfo">注：スプリングベースのアニメーション（ボトムシート、ポップアップ、一部の遷移）と一部のアニメーションは影響を受けません。</string>
+     <string name="InuAnimationSpeedInstant">瞬時</string>
+-    <string name="InuAnnoyancesAi">人工知能 (AI)</string>
++    <string name="InuAnnoyancesAi">AIを非表示にする</string>
+     <string name="InuAnnoyancesChannels">チャンネルとおすすめ</string>
+-    <string name="InuAnnoyancesChats">チャット</string>
++    <string name="InuAnnoyancesChats">チャットで非表示にする</string>
+     <string name="InuAnnoyancesGifts">ギフト</string>
+     <string name="InuAnnoyancesHints">ヒントとリマインダー</string>
+     <string name="InuAnnoyancesPremium">Telegram Premium</string>
+-    <string name="InuAnnoyancesProfile">プロフィール</string>
++    <string name="InuAnnoyancesProfile">プロフィールで非表示にする</string>
+     <string name="InuAnnoyancesStories">ストーリー</string>
+     <string name="InuAntiDeletion">削除・編集済み</string>
+     <string name="InuAppFont">アプリのフォント</string>
+@@ -606,7 +606,7 @@
+     <string name="InuCrashTitleOom">entinyGram のメモリが不足しました</string>
+     <string name="InuCreateAsSupergroup">スーパーグループとして作成</string>
+     <string name="InuCreatedDate">作成日: %s</string>
+-    <string name="InuCustomizeMessages">メッセージ</string>
++    <string name="InuCustomizeMessages">メッセージで非表示にする</string>
+     <string name="InuCut">切り取り</string>
+     <string name="InuDelay">遅延</string>
+     <string name="InuDeleteAllProfilePhotos">すべての写真を削除</string>
 diff --git a/src/res/values-kk/strings_inu.xml b/src/res/values-kk/strings_inu.xml
 index 2af85123..ddf26df7 100644
 --- a/src/res/values-kk/strings_inu.xml
@@ -1764,7 +1794,7 @@ index d409b4b0..8aa39f61 100644
      <string name="InuCopyUsernameAsHandleInfo">په پروفایل کې د کارونکي نوم ټایپ کول د t.me لینک پرځای @name کاپي کوي.</string>
      <string name="InuQuoteDeletedReplies">د حذف شوي پیغامونو اقتباس</string>
 diff --git a/src/res/values-sw/strings_inu.xml b/src/res/values-sw/strings_inu.xml
-index 81149780..3584378a 100644
+index 81149780..6f336803 100644
 --- a/src/res/values-sw/strings_inu.xml
 +++ b/src/res/values-sw/strings_inu.xml
 @@ -18,7 +18,7 @@
@@ -1911,6 +1941,15 @@ index 81149780..3584378a 100644
      <string name="InuHideCallActionButton">Ficha kitufe cha kupiga simu kwenye kichwa</string>
      <string name="InuHideCaptionLimitUpsell">Uuzaji wa kikomo cha manukuu</string>
      <string name="InuHideChannelRecommendations">Kadi ya vituo sawa kwenye gumzo</string>
+@@ -1073,7 +1073,7 @@
+     <string name="InuHideChatAvatarInfo">Huondoa avatar kutoka kwa kichwa cha gumzo na kuweka menyu ya nukta tatu. Gonga kichwa ili kufungua wasifu.</string>
+     <string name="InuHideCollectibleStatus">Hali ya kukusanywa</string>
+     <string name="InuHideCustomTheme">Ficha mandhari maalum</string>
+-    <string name="InuHideCustomWallpaper">Ficha mandhari maalum</string>
++    <string name="InuHideCustomWallpaper">Ficha picha maalum ya mandharinyuma</string>
+     <string name="InuHideDevBadges">Zima beji entinyGram</string>
+     <string name="InuHideDevBadgesInfo">Hazina maana yoyote, hazitoi faida yoyote - asante tu kutoka kwa msanidi</string>
+     <string name="InuSettingsWebLinks">Kunakili kiungo kwa urahisi</string>
 @@ -1130,9 +1130,9 @@
      <string name="InuHideRecentChatsShortcutsInfo">Ficha gumzo unapobofya kwa muda aikoni ya programu.</string>
      <string name="InuHideReplyBackground">Mandharinyuma ya majibu</string>
@@ -2552,6 +2591,36 @@ index 338b1dbe..dcf2edf0 100644
      <string name="InuCopyUsernameAsHandle">Ulanyjy adynyň baglanyşyklaryny @handle görnüşinde göçüriň</string>
      <string name="InuCopyUsernameAsHandleInfo">Profilde ulanyjy adyna degmek, t.me baglanyşygynyň ýerine @name göçürýär.</string>
      <string name="InuQuoteDeletedReplies">Öçürilen habarlary sitata</string>
+diff --git a/src/res/values-tr/strings_inu.xml b/src/res/values-tr/strings_inu.xml
+index df2f8c6c..08d663ee 100644
+--- a/src/res/values-tr/strings_inu.xml
++++ b/src/res/values-tr/strings_inu.xml
+@@ -126,13 +126,13 @@
+     <string name="InuAnimationSpeed">Animasyon hızı</string>
+     <string name="InuAnimationSpeedInfo">Not: esnek yay tabanlı animasyonlar (alt paneller, açılır pencereler, bazı geçişler) ve bazı diğer animasyonlar etkilenmez.</string>
+     <string name="InuAnimationSpeedInstant">Anında</string>
+-    <string name="InuAnnoyancesAi">Yapay Zeka</string>
++    <string name="InuAnnoyancesAi">Yapay zekâyı gizle</string>
+     <string name="InuAnnoyancesChannels">Kanallar ve Öneriler</string>
+-    <string name="InuAnnoyancesChats">Sohbetler</string>
++    <string name="InuAnnoyancesChats">Sohbetlerde gizle</string>
+     <string name="InuAnnoyancesGifts">Hediyeler</string>
+     <string name="InuAnnoyancesHints">İpuçları ve Hatırlatıcılar</string>
+     <string name="InuAnnoyancesPremium">Telegram Premium</string>
+-    <string name="InuAnnoyancesProfile">Profil</string>
++    <string name="InuAnnoyancesProfile">Profilde gizle</string>
+     <string name="InuAnnoyancesStories">Hikayeler</string>
+     <string name="InuAntiDeletion">Silinenler ve düzenlenenler</string>
+     <string name="InuAppFont">Uygulama yazı tipi</string>
+@@ -606,7 +606,7 @@
+     <string name="InuCrashTitleOom">entinyGram bellek yetersizliği yaşadı</string>
+     <string name="InuCreateAsSupergroup">Süper grup olarak oluştur</string>
+     <string name="InuCreatedDate">Oluşturulma tarihi: %s</string>
+-    <string name="InuCustomizeMessages">Mesajlar</string>
++    <string name="InuCustomizeMessages">Mesajlarda gizle</string>
+     <string name="InuCut">Kes</string>
+     <string name="InuDelay">Gecikme</string>
+     <string name="InuDeleteAllProfilePhotos">Tüm fotoğrafları sil</string>
 diff --git a/src/res/values-ur/strings_inu.xml b/src/res/values-ur/strings_inu.xml
 index 1cd4a5de..cdd9467e 100644
 --- a/src/res/values-ur/strings_inu.xml
@@ -2862,7 +2931,7 @@ index 1cd4a5de..cdd9467e 100644
      <string name="InuChatListSenderAvatar">پیش نظارہ میں بھیجنے والا اوتار</string>
      <string name="InuChatListSenderAvatarInfo">گروپ چیٹس میں پیغام کے متن سے پہلے آخری بھیجنے والے کا ایک چھوٹا اوتار دکھاتا ہے</string>
 diff --git a/src/res/values-uz/strings_inu.xml b/src/res/values-uz/strings_inu.xml
-index 592ce470..4e068930 100644
+index 592ce470..ab72ea3e 100644
 --- a/src/res/values-uz/strings_inu.xml
 +++ b/src/res/values-uz/strings_inu.xml
 @@ -16,9 +16,9 @@
@@ -2958,6 +3027,15 @@ index 592ce470..4e068930 100644
      <string name="InuFormatting">Formatlash</string>
      <string name="InuFormattingPopup">Maxsus formatlash qalqib chiquvchi oynasi</string>
      <string name="InuFormattingPopupDivider">——————</string>
+@@ -962,7 +962,7 @@
+     <string name="InuForwardProgressTitle">O\'tkazish uchun media yuklab olinmoqda</string>
+     <string name="InuForwardTooLarge">Fayl yuklash limitidan oshib ketdi (%1$s), uni boshqa joyga yoʻnaltirib boʻlmaydi.</string>
+     <string name="InuForwardWithoutAuthor">Muallifsiz</string>
+-    <string name="InuForwardWithoutCaption">Sarlavhasiz</string>
++    <string name="InuForwardWithoutCaption">Izohsiz</string>
+     <string name="InuFrameCopied">Kadr vaqtinchalik xotiraga nusxalandi</string>
+     <string name="InuGhostDisabled">Arvoh rejimi o‘chirilgan</string>
+     <string name="InuGhostEnabled">Arvoh rejimi yoqilgan</string>
 @@ -1003,7 +1003,7 @@
      <string name="InuGhostOverrideAlways">Har doim yashiring</string>
      <string name="InuGhostOverrideDefault">Standart</string>
@@ -3069,6 +3147,15 @@ index 592ce470..4e068930 100644
      <string name="InuProfileRegDate">Roʻyxatdan oʻtgan sana</string>
      <string name="InuProfileRegDateApprox">Ro\'yxatdan o\'tish sanasi (taxminan)</string>
      <string name="InuProfileRegDateCopied">Ro\'yxatdan o\'tish sanasi nusxalangan</string>
+@@ -2222,7 +2222,7 @@
+     <string name="InuRegexGroupBlockOptions">Bloklash imkoniyatlari</string>
+     <string name="InuRegexGroupClean">Matnni kesish</string>
+     <string name="InuRegexName">Ism</string>
+-    <string name="InuRegexNameHint">Sarlavhasiz</string>
++    <string name="InuRegexNameHint">Nomsiz</string>
+     <string name="InuRegexPattern">Naqsh</string>
+     <string name="InuRegexPatternEmpty">(bo\'sh naqsh)</string>
+     <string name="InuRegexPatternError">Naqsh xatosi: %s</string>
 @@ -2373,7 +2373,7 @@
      <string name="InuSendWithoutVia">orqali yuborish</string>
      <string name="InuSendWithoutViaButtonsLost">Inline tugmalari yuborilmaydi</string>
