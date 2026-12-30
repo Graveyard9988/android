@@ -2,7 +2,9 @@ package desu.inugram.helpers.accounts
 
 import android.os.Bundle
 import android.text.TextUtils
+import android.view.View
 import desu.inugram.InuConfig
+import desu.inugram.helpers.chat.ForumTopicsVisibility
 import desu.inugram.helpers.dialogs.AccountOrderHelper
 import desu.inugram.helpers.security.ParanoiaHelper
 import desu.inugram.helpers.security.PasscodeHelper
@@ -14,6 +16,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
+import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.ConnectionsManager
@@ -22,6 +25,7 @@ import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.Forum.ForumUtilities
 import org.telegram.ui.Components.SenderSelectPopup
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 object ChatSenders {
@@ -31,16 +35,22 @@ object ChatSenders {
         }
     }
 
-    private class Visit(val userId: Long, val firstId: Int, var reply: MessageObject?)
+    private class Visit(source: ChatActivity, val userId: Long, val firstId: Int, var reply: MessageObject?) {
+        val origin = WeakReference(source)
+        val originUserId = source.userConfig.clientUserId
+    }
+
+    private val pending = WeakHashMap<ChatActivity, Any>()
     private val visits = WeakHashMap<ChatActivity, Visit>()
 
-    private fun visible(account: Int, dialog: Long): Boolean =
+    private fun visible(account: Int, dialog: Long, topic: Long): Boolean =
         UserConfig.getInstance(account).isClientActivated && !PasscodeHelper.isAccountHidden(account) &&
-            !ParanoiaHelper.isHidden(account, dialog)
+            !ParanoiaHelper.isHidden(account, dialog) &&
+            (topic == 0L || topic.toInt() !in ForumTopicsVisibility.hidden(account, -dialog))
 
     private fun eligible(owner: ChatActivity, slot: Int): TLRPC.User? {
         val dialog = owner.dialogId
-        if (slot == owner.currentAccount || !visible(slot, dialog)) return null
+        if (slot == owner.currentAccount || !visible(slot, dialog, owner.topicId)) return null
         val user = UserConfig.getInstance(slot).currentUser ?: return null
         if (user.bot || user.deleted || ConnectionsManager.getInstance(slot).isTestBackend != owner.connectionsManager.isTestBackend) return null
         val controller = MessagesController.getInstance(slot)
@@ -53,7 +63,7 @@ object ChatSenders {
             !(ChatObject.canSendPlain(chat) || ChatObject.canSendAnyMedia(chat))) return null
         if (owner.topicId != 0L) {
             val topic = controller.topicsController.findTopic(chat.id, owner.topicId) ?: return null
-            if (topic.closed && !ChatObject.canManageTopics(chat)) return null
+            if (topic.topicStartMessage == null || (topic.closed && !ChatObject.canManageTopics(chat))) return null
         }
         return user
     }
@@ -61,14 +71,14 @@ object ChatSenders {
     // A popup can pause the fragment while its chat is still visible and on top.
     private fun active(owner: ChatActivity): Boolean =
         owner.isLastFragment && !owner.isFinished && owner.fragmentView?.isShown == true &&
-            !ApplicationLoader.mainInterfacePaused
+            !ApplicationLoader.mainInterfacePaused && !SharedConfig.appLocked && !SharedConfig.isWaitingForPasscodeEnter
 
     private fun enabled(owner: ChatActivity): Boolean {
         if (!InuConfig.MULTI_ACCOUNT_SEND_AS.value || owner.chatMode != ChatActivity.MODE_DEFAULT ||
             owner.dialogId >= 0 || owner.isThreadChat && !owner.isTopic) return false
         val chat = owner.currentChat ?: return false
         return !ChatObject.isChannelAndNotMegaGroup(chat) && !ChatObject.isMonoForum(chat) &&
-            visible(owner.currentAccount, owner.dialogId)
+            visible(owner.currentAccount, owner.dialogId, owner.topicId)
     }
 
     @JvmStatic
@@ -93,10 +103,19 @@ object ChatSenders {
 
     @JvmStatic
     fun bind(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, row: SenderSelectPopup.SenderView): Boolean {
+        // RecyclerView can reuse an unavailable account row for a native sender.
+        row.visibility = View.VISIBLE
         if (item !is AccountRow) return false
         val user = owner?.takeIf(::enabled)?.let { eligible(it, item.account) }?.takeIf { it.id == item.userId }
+        if (user == null) {
+            row.visibility = View.INVISIBLE
+            row.title.text = ""
+            row.subtitle.text = ""
+            row.avatar.setAvatar(null)
+            return true
+        }
         row.title.ellipsize = TextUtils.TruncateAt.END
-        row.title.text = user?.let { UserObject.getUserName(it) }.orEmpty()
+        row.title.text = UserObject.getUserName(user)
         row.subtitle.text = LocaleController.getString(R.string.InuOtherSender)
         row.avatar.inu_setAccount(item.account)
         row.avatar.setAvatar(user)
@@ -110,6 +129,8 @@ object ChatSenders {
 
     @JvmStatic
     fun select(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, popup: SenderSelectPopup): Boolean {
+        // A later choice, including a native channel, supersedes an outstanding reply lookup.
+        if (owner != null) pending.remove(owner)
         if (item !is AccountRow) return false
         popup.setPauseNotifications(false)
         popup.dismiss()
@@ -121,7 +142,8 @@ object ChatSenders {
         val account = item.account
         fun valid() = active(owner) && owner.userConfig.clientUserId == sourceId &&
             enabled(owner) && owner.dialogId == dialog && owner.topicId == topic &&
-            owner.replyMessage === reply && eligible(owner, account)?.id == item.userId
+            owner.replyMessage === reply && (reply == null || owner.replyingQuote == null) &&
+            eligible(owner, account)?.id == item.userId
         fun open(targetReply: MessageObject?) {
             if (!valid()) return
             val args = Bundle().apply { putLong("chat_id", -dialog) }
@@ -133,22 +155,29 @@ object ChatSenders {
                 ForumUtilities.applyTopic(target, MessagesStorage.TopicKey.of(dialog, topic))
                 if (target.topicId != topic) return unavailable(owner)
             }
-            visits[target] = Visit(item.userId, UserConfig.getInstance(account).lastSendMessageId, targetReply)
+            visits[target] = Visit(owner, item.userId, UserConfig.getInstance(account).lastSendMessageId, targetReply)
             if (!owner.presentFragment(target)) visits.remove(target)
+        }
+        if (reply != null && owner.replyingQuote != null) {
+            unavailable(owner)
+            return true
         }
         if (!valid()) return true
         if (reply == null) {
             open(null)
-        } else if (reply.id <= 0 || reply.dialogId != dialog || !ChatObject.isChannel(owner.currentChat) ||
-            owner.replyingQuote != null) {
+        } else if (reply.id <= 0 || reply.dialogId != dialog || !ChatObject.isChannel(owner.currentChat)) {
             unavailable(owner)
         } else {
             val request = TLRPC.TL_channels_getMessages().apply {
                 channel = MessagesController.getInstance(account).getInputChannel(-dialog)
                 id.add(reply.id)
             }
+            val token = Any()
+            pending[owner] = token
             ConnectionsManager.getInstance(account).sendRequest(request) { result, _ ->
                 AndroidUtilities.runOnUIThread {
+                    if (pending[owner] !== token) return@runOnUIThread
+                    pending.remove(owner)
                     if (!valid()) return@runOnUIThread
                     val message = (result as? TLRPC.messages_Messages)?.messages?.firstOrNull()
                     if (message == null || message is TLRPC.TL_messageEmpty || message.id != reply.id ||
@@ -168,7 +197,9 @@ object ChatSenders {
         val visit = visits[owner] ?: return
         val reply = visit.reply ?: return
         visit.reply = null
-        if (owner.userConfig.clientUserId == visit.userId) owner.showFieldPanelForReply(reply)
+        if (enabled(owner) && owner.userConfig.clientUserId == visit.userId && owner.replyMessage == null) {
+            owner.showFieldPanelForReply(reply)
+        }
     }
 
     @JvmStatic
@@ -187,12 +218,14 @@ object ChatSenders {
             owner.userConfig.clientUserId != visit.userId || !active(owner)) return
         AndroidUtilities.runOnUIThread {
             if (visits[owner] !== visit || !active(owner) || !InuConfig.RESTORE_SENDER.value ||
-                !enabled(owner) || owner.userConfig.clientUserId != visit.userId ||
-                !owner.chatActivityEnterView?.fieldText.isNullOrEmpty()) return@runOnUIThread
+                !enabled(owner) || owner.userConfig.clientUserId != visit.userId) return@runOnUIThread
+            val composer = owner.chatActivityEnterView ?: return@runOnUIThread
+            if (!composer.fieldText.isNullOrEmpty() || composer.isEditingMessage || composer.isRecordingAudioVideo ||
+                composer.hasAudioToSend() || owner.replyMessage != null || pending.containsKey(owner)) return@runOnUIThread
             val stack = owner.parentLayout?.fragmentStack ?: return@runOnUIThread
             val previous = stack.getOrNull(stack.lastIndex - 1) as? ChatActivity ?: return@runOnUIThread
-            if (previous.dialogId == owner.dialogId && previous.topicId == owner.topicId &&
-                visible(previous.currentAccount, previous.dialogId)) {
+            if (previous === visit.origin.get() && previous.userConfig.clientUserId == visit.originUserId &&
+                previous.dialogId == owner.dialogId && previous.topicId == owner.topicId && enabled(previous)) {
                 visits.remove(owner)
                 owner.finishFragment()
             }
