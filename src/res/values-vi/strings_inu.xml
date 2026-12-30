@@ -76,7 +76,7 @@
     <string name="InuAiRoleNameHint">Tên</string>
     <string name="InuAiRoleNew">Vai trò mới</string>
     <string name="InuAiRolePrompt">Lời nhắc</string>
-    <string name="InuAiRolePromptDesc">Nếu được đặt, lời nhắc đầy đủ này sẽ thay thế hoàn toàn dòng \"You are Name\".</string>
+    <string name="InuAiRolePromptDesc">Nếu được đặt, lời nhắc đầy đủ này sẽ thay thế hoàn toàn dòng \"Tên bạn\".</string>
     <string name="InuAiRoles">Vai trò</string>
     <string name="InuAiRolesAssistant">Trợ lý</string>
     <string name="InuAiRolesSubtitle">Personas AI hoạt động như một trình soạn thảo và tóm tắt. Chọn một hoặc viết lời nhắc của riêng bạn.</string>
@@ -113,7 +113,7 @@
     <string name="InuAiTranscribePrompt">Gợi ý nhận biết</string>
     <string name="InuAiTranscribePromptInfo">Văn bản tùy chọn giúp nhận dạng tên và thuật ngữ, ví dụ như danh sách các từ. Nó được gửi cùng với mọi tin nhắn thoại.</string>
     <string name="InuAllowForwardRestrictedInfo">Chuyển tiếp, sao chép và lưu tin nhắn cũng như phương tiện từ các kênh và cuộc trò chuyện riêng tư ở những nơi không được phép.</string>
-    <string name="InuAllowForwardRestrictedWarning">Telegram vẫn có thể chặn một số chuyển tiếp. Nếu bạn thấy \"Chuyển tiếp đơn giản không được phép.\", sao chép văn bản hoặc lưu phương tiện.</string>
+    <string name="InuAllowForwardRestrictedWarning">Telegram vẫn có thể chặn một số chuyển tiếp. Nếu bạn thấy \"Không cho phép chuyển tiếp thuần túy.\", hãy sao chép văn bản hoặc lưu phương tiện.</string>
     <string name="InuAlreadyInTargetLanguage">Tin nhắn này đã có trong %1$s.</string>
     <string name="InuAlternativeGifBehavior">Hành vi GIF thay thế</string>
     <string name="InuAlternativeGifBehaviorInfo">Khi tính năng tự động phát GIF tắt, hãy mở ảnh GIF toàn màn hình ở lần nhấn đầu tiên và dừng chúng sau khi đóng toàn màn hình</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">Không bao giờ lưu vào</string>
     <string name="InuArchiveScopeOnly">Chỉ %1$d</string>
     <string name="InuArchiveScopeSecret">Trò chuyện bí mật</string>
-    <string name="InuArchiveScopeUserNote">\"Không bao giờ lưu\" loại trừ người dùng hoặc bot trong cả DM và nhóm. Cũng có thể định cấu hình cho mỗi cuộc trò chuyện thông qua menu ⋮.</string>
+    <string name="InuArchiveScopeUserNote">\"Không bao giờ lưu\" sẽ loại trừ người dùng hoặc bot trong cả DM và nhóm. Cũng có thể định cấu hình cho mỗi cuộc trò chuyện thông qua menu ⋮.</string>
     <string name="InuArchiveTitle">Đã xóa và chỉnh sửa</string>
     <string name="InuAttachCamera">Máy ảnh</string>
     <string name="InuAttachHideMenu">Ẩn trong menu đính kèm</string>
@@ -292,7 +292,7 @@
     <string name="InuBackupImportFailed">Không thể nhập cài đặt</string>
     <string name="InuBackupImportNoChanges">Tệp này khớp với cài đặt hiện tại của bạn</string>
     <string name="InuBackupImportSheetApply">Có, áp dụng</string>
-    <string name="InuBackupImportSheetCancel">Không, cứ để nguyên</string>
+    <string name="InuBackupImportSheetCancel">Không, giữ nguyên</string>
     <plurals name="InuBackupImportSheetChanges">
         <item quantity="one">Thay đổi **%1$d** sẽ được áp dụng cho cài đặt hiện tại.</item>
         <item quantity="other">**%1$d** thay đổi sẽ được áp dụng cho cài đặt hiện tại.</item>
@@ -440,7 +440,7 @@
     <string name="InuCenterTitles">Danh hiệu trung tâm</string>
     <string name="InuChannelMessages">Các kênh bạn có thể đăng bài</string>
     <string name="InuChatActions">Hành động trò chuyện</string>
-    <string name="InuChatAlwaysShowDown">Luôn hiển thị \"xuống cuối\"</string>
+    <string name="InuChatAlwaysShowDown">Luôn hiển thị \"đi xuống cuối\"</string>
     <string name="InuChatAlwaysShowDownInfo">Ngay cả khi cuộn lên trên</string>
     <string name="InuChatKeepPositionOnReply">Giữ nguyên vị trí sau khi trả lời</string>
     <string name="InuChatKeepPositionOnReplyInfo">Mặc dù các tin nhắn chưa đọc vẫn ở bên dưới nhưng việc gửi câu trả lời sẽ không chuyển xuống cuối cuộc trò chuyện</string>
@@ -511,7 +511,7 @@
     <string name="InuChatVoiceInAttach">Máy ghi âm trong tệp đính kèm</string>
     <string name="InuChatVoiceInAttachInfo">Di chuyển nút ghi âm giọng nói/video từ thanh đầu vào vào trang đính kèm</string>
     <string name="InuClearCache">Xóa bộ nhớ đệm</string>
-    <string name="InuFullWipe">Xóa mọi thứ (tiếp tục đăng nhập)</string>
+    <string name="InuFullWipe">Xóa mọi thứ (vẫn giữ đăng nhập)</string>
     <string name="InuFullWipeConfirm">Ứng dụng sẽ khởi động lại và xóa **tất cả** dữ liệu cục bộ: bộ đệm, DB trò chuyện, nội dung tải xuống, phông chữ, gói biểu tượng, plugin và các nội dung xóa đã lưu trữ. **Cuộc trò chuyện bí mật sẽ bị mất.**\n\nTài khoản và cài đặt vẫn giữ nguyên.</string>
     <string name="InuFullWipeAction">Xóa và khởi động lại</string>
     <string name="InuClearDeletedCache">Xóa bộ nhớ đệm tin nhắn đã xóa</string>
@@ -627,7 +627,7 @@
     <string name="InuDeletedMessageSearchHint">Tìm kiếm tin nhắn đã xóa và chỉnh sửa</string>
     <string name="InuDeletedMessagesTransparent">Tin nhắn đã xóa nửa trong suốt</string>
     <string name="InuDeletedMessagesTransparentInfo">Hiển thị các tin nhắn đã xóa được bảo tồn với độ trong suốt nhẹ để phân biệt rõ ràng trong cuộc trò chuyện.</string>
-    <string name="InuDeleteForBoth">\"Xóa cho cả\" theo mặc định</string>
+    <string name="InuDeleteForBoth">Mặc định chọn “Xóa cho cả hai”</string>
     <string name="InuDeleteForBothDms">Hộp thoại DM</string>
     <string name="InuDeleteForBothGroups">Trò chuyện nhóm</string>
     <string name="InuDeleteForBothMessages">Tin nhắn</string>
@@ -710,7 +710,7 @@
     <string name="InuDisableCallProximity">Tắt cảm biến tiệm cận trong cuộc gọi</string>
     <string name="InuDisableCallProximityInfo">Màn hình vẫn sáng khi bạn đưa điện thoại lên tai trong khi gọi</string>
     <string name="InuDisableCallRating">Lời nhắc xếp hạng cuộc gọi</string>
-    <string name="InuDisableCallRatingInfo">Bỏ qua tốc độ \"cuộc gọi này lời nhắc\" sau khi cuộc gọi thoại hoặc cuộc gọi video kết thúc</string>
+    <string name="InuDisableCallRatingInfo">Bỏ qua lời nhắc \"xếp hạng cuộc gọi này\" sau khi cuộc gọi thoại hoặc cuộc gọi video kết thúc</string>
     <string name="InuDisableCallDebugUpload">Tải lên gỡ lỗi cuộc gọi</string>
     <string name="InuDisableCallDebugUploadInfo">Dừng gửi báo cáo chẩn đoán cuộc gọi và nhật ký tới Telegram sau cuộc gọi.</string>
     <string name="InuCallInfo">Chi tiết cuộc gọi</string>
@@ -1037,7 +1037,7 @@
     <string name="InuGhostStoryAlert">Hỏi trước khi mở câu chuyện</string>
     <string name="InuGhostStoryAlertInfo">Khi chế độ ma được bật nhưng không ẩn lượt xem câu chuyện, hãy hỏi trước khi mở một câu chuyện chưa đọc.</string>
     <string name="InuGifSeekbar">Thanh tìm kiếm ảnh GIF</string>
-    <string name="InuGifSeekbarInfo">Lưu ý: chỉ hoạt động với \"ảnh GIF\" mới (tức là MP4 im lặng)</string>
+    <string name="InuGifSeekbarInfo">Lưu ý: chỉ hoạt động với ảnh GIF \"mới\" (tức là MP4 im lặng)</string>
     <string name="InuGlassGlare">Ánh sáng chói của kính</string>
     <string name="InuGlassGlareSolid">phác thảo vững chắc</string>
     <string name="InuGoToMessage">Đi tới tin nhắn</string>
@@ -1049,7 +1049,7 @@
     <string name="InuHiddenCaptionDescription">Đã xóa phụ đề</string>
     <string name="InuHiddenSendersAndCaptionDescription">Tên người gửi và chú thích đã bị xóa</string>
     <string name="InuHideAiFeatures">Tính năng AI</string>
-    <string name="InuHideAllChatsTab">Ẩn \"Tất cả cuộc trò chuyện tab\"</string>
+    <string name="InuHideAllChatsTab">Ẩn tab \"Tất cả cuộc trò chuyện\"</string>
     <string name="InuHideAllChatsTabInfo">Nhấn và giữ tiêu đề trong danh sách trò chuyện để hiển thị Tất cả cuộc trò chuyện.</string>
     <string name="InuHideAllChatsTabKept">Tất cả các cuộc trò chuyện vẫn hiển thị cho đến khi bạn thêm một thư mục khác.</string>
     <string name="InuHideArchive">Ẩn các cuộc trò chuyện đã lưu trữ khỏi danh sách trò chuyện</string>
@@ -1064,7 +1064,7 @@
     <string name="InuHideBottomBarReplies">Trả lời</string>
     <string name="InuHideBusinessBotBanner">Ẩn biểu ngữ bot kinh doanh</string>
     <string name="InuHideBusinessBotBannerInfo">Ẩn bảng điều khiển bot kinh doanh phía trên cuộc trò chuyện. Bắt đầu hoặc dừng bot từ menu trò chuyện</string>
-    <string name="InuHideCacheHint">\"Giải phóng dung lượng thẻ\"</string>
+    <string name="InuHideCacheHint">Thẻ \"Giải phóng dung lượng\"</string>
     <string name="InuHideCallActionButton">Ẩn nút gọi trong tiêu đề</string>
     <string name="InuHideCaptionLimitUpsell">Bán thêm giới hạn chú thích</string>
     <string name="InuHideChannelRecommendations">Thẻ kênh tương tự trong trò chuyện</string>
@@ -1130,9 +1130,9 @@
     <string name="InuHideRecentChatsShortcutsInfo">Ẩn cuộc trò chuyện khi bạn nhấn và giữ biểu tượng ứng dụng.</string>
     <string name="InuHideReplyBackground">nền trả lời</string>
     <string name="InuHideReplyBackgroundEmoji">Biểu tượng cảm xúc trong câu trả lời</string>
-    <string name="InuHideRepostToStory">\"Đăng lại truyện\"</string>
+    <string name="InuHideRepostToStory">Đăng lại lên tin</string>
     <string name="InuHideRichEditorButton">Ẩn nút soạn thảo văn bản đa dạng thức</string>
-    <string name="InuHideSendAsPicker">\"Gửi dưới dạng bộ chọn\"</string>
+    <string name="InuHideSendAsPicker">Menu “Gửi với tư cách”</string>
     <string name="InuHideSendAsPickerInfo">Nhấn và giữ nút biểu tượng cảm xúc để tạm thời hiển thị nó</string>
     <string name="InuHideSimilarChannelsTab">Tab Kênh tương tự</string>
     <string name="InuHideSponsoredMessages">Ẩn tin nhắn được tài trợ (AdBlock)</string>
@@ -1286,7 +1286,7 @@
     <string name="InuLogsEnabled">Chế độ gỡ lỗi</string>
     <string name="InuLogsHeapDumpSaved">Đã lưu vùng báo lỗi</string>
     <string name="InuLogsHeapDumpSaveError">Không lưu được vùng báo lỗi</string>
-    <string name="InuLogsHeapDumpWarning">**KHÔNG BAO GIỜ** chia sẻ tệp.hprof kết quả với bất kỳ ai - đó là ảnh chụp nhanh bộ nhớ của ứng dụng và **chứa thông tin nhạy cảm** (tin nhắn, mã thông báo, v.v.).\n\nKiểm tra nó **CHỈ** bởi chính bạn.\n\nỨng dụng sẽ đóng băng trong một thời gian.</string>
+    <string name="InuLogsHeapDumpWarning">**Không bao giờ** chia sẻ tệp .hprof với bất kỳ ai. Đây là bản chụp bộ nhớ ứng dụng và **chứa thông tin nhạy cảm** như tin nhắn và mã thông báo.\n\n**Chỉ** tự mình kiểm tra tệp này.\n\nỨng dụng sẽ tạm thời ngừng phản hồi.</string>
     <string name="InuLogsHeapUsage">Đống: %1$s/%2$s</string>
     <string name="InuLogsMakeHeapDump">Tạo vùng lưu trữ đống</string>
     <string name="InuLogsMakingHeapDump">Đang tạo một đống dữ liệu…</string>
@@ -1651,7 +1651,7 @@
     <string name="InuParanoiaLauncherShortcut">Phím tắt trình khởi chạy</string>
     <string name="InuParanoiaLauncherShortcutInfo">Thêm phím tắt nhấn và giữ vào biểu tượng ứng dụng để nhanh chóng chuyển sang chế độ hoang tưởng. Ẩn khi hoạt động.</string>
     <string name="InuParanoiaMode">Chế độ hoang tưởng</string>
-    <string name="InuParanoiaModeInfo">Ẩn \"cuộc trò chuyện\" nguy hiểm và tùy ý ngụy trang ứng dụng - hãy sẵn sàng cho kẻ rình mò.</string>
+    <string name="InuParanoiaModeInfo">Ẩn các cuộc trò chuyện \"nguy hiểm\" và tùy ý ngụy trang ứng dụng - hãy sẵn sàng cho kẻ rình mò.</string>
     <string name="InuParanoiaNeedSetup">Đặt mã thoát và chọn ít nhất một cuộc trò chuyện trước.</string>
     <string name="InuParanoiaSelect">Cuộc trò chuyện cần ẩn</string>
     <string name="InuParanoiaSelectInfo">Cuộc trò chuyện bí mật luôn được ẩn. Thông báo dịch vụ vẫn hiển thị.</string>
@@ -1840,7 +1840,7 @@
     <string name="InuPluginGrantUnsafeDisableApiFilteringInfo">Cho phép plugin truy cập vào các lệnh gọi API quan trọng đối với tài khoản</string>
     <string name="InuPluginGrantUnsafeFs">Truy cập tập tin thiết bị</string>
     <string name="InuPluginGrantUnsafeFsInfo">Có thể đọc và ghi bất kỳ tập tin nào trên thiết bị mà ứng dụng có thể tiếp cận</string>
-    <string name="InuPluginGrantUnsafeInvokeRaw">Quyền truy cập API không được kiểm tra</string>
+    <string name="InuPluginGrantUnsafeInvokeRaw">Truy cập API không qua bộ lọc phương thức</string>
     <string name="InuPluginGrantUnsafeInvokeRawInfo">Có thể gửi bất kỳ yêu cầu API nào, bỏ qua bộ lọc phương thức</string>
     <string name="InuPluginGrantUnsafeJvm">Thực thi mã Java</string>
     <string name="InuPluginGrantUnsafeJvmInfo">Có thể chạy mã tùy ý không có hộp cát</string>
@@ -2126,7 +2126,7 @@
     <string name="InuProfilePhotosDeleted">Tất cả ảnh hồ sơ đã bị xóa</string>
     <string name="InuProfilePhotosDeletedCount">Đã xóa %1$d ảnh hồ sơ</string>
     <string name="InuProfilePhotosSelected">Đã chọn: %1$d</string>
-    <string name="InuProfilePreferMediaTab">Ưu tiên tab \"Media\"</string>
+    <string name="InuProfilePreferMediaTab">Ưu tiên tab \"Phương tiện\"</string>
     <string name="InuProfileRegDate">Ngày đăng ký</string>
     <string name="InuProfileRegDateApprox">Ngày đăng ký (ước tính)</string>
     <string name="InuProfileRegDateCopied">Ngày đăng ký được sao chép</string>
@@ -2373,7 +2373,7 @@
     <string name="InuSendWithoutVia">Gửi mà không qua</string>
     <string name="InuSendWithoutViaButtonsLost">Các nút nội tuyến sẽ không được gửi</string>
     <string name="InuSendWithoutViaButtonsWarning">Kết quả này có các nút nội tuyến sẽ không được gửi. Một số bot dựa vào chúng để tương tác.</string>
-    <string name="InuSendWithoutViaConfirm">Gửi kết quả này dưới dạng tin nhắn thông thường (không có \"qua\")?</string>
+    <string name="InuSendWithoutViaConfirm">Gửi kết quả này dưới dạng tin nhắn thông thường (không có \"via\")?</string>
     <string name="InuSendWithoutViaRestrictedConfirm">Bot nội tuyến bị hạn chế trong cuộc trò chuyện này. Thay vào đó hãy gửi kết quả này dưới dạng tin nhắn thông thường?</string>
     <string name="InuSetReminder">Đặt lời nhắc</string>
     <string name="InuSettingNotFound">Cài đặt này không có sẵn trong phiên bản entinyGram này</string>
@@ -2403,7 +2403,7 @@
     <string name="InuShowOnTabsMix">Biểu tượng có tiêu đề</string>
     <string name="InuShowOnTabsTitles">Tiêu đề</string>
     <string name="InuShowPinnedPanel">Hiển thị tin nhắn được ghim</string>
-    <string name="InuShowProfileGiftButton">Hiển thị nút hành động Gift \"\"</string>
+    <string name="InuShowProfileGiftButton">Hiển thị nút “Tặng quà”</string>
     <string name="InuHideProfileBalance">Ẩn số dư ví</string>
     <string name="InuPhoneCountry">Hiển thị quốc gia dưới số điện thoại</string>
     <string name="InuAnonymousPhoneNumber">Số ẩn danh (+888)</string>
@@ -2468,7 +2468,7 @@
     <string name="InuStopBotDone">Bot đã dừng</string>
     <string name="InuStoryGhostAlertEnable">Ẩn chế độ xem câu chuyện</string>
     <string name="InuStoryGhostAlertMessage">Mở câu chuyện này sẽ đánh dấu nó là đã thấy. Ẩn lượt xem câu chuyện trước?</string>
-    <string name="InuStoryGhostAlertNever">Đừng hỏi lại</string>
+    <string name="InuStoryGhostAlertNever">Không hỏi lại</string>
     <string name="InuStoryGhostAlertTitle">Chế độ ghost không ẩn chế độ xem này</string>
     <string name="InuStoryGhostAlertWatch">Vẫn xem</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Đã có trên bộ quy tắc mới nhất</string>
@@ -2515,7 +2515,7 @@
     <string name="InuTitleTextCustom">tùy chỉnh</string>
     <string name="InuTitleTextFolder">Tên thư mục</string>
     <string name="InuTitleTextOverrideArchive">Cũng áp dụng để lưu trữ</string>
-    <string name="InuTitleTextOverrideArchiveInfo">Sử dụng cùng một văn bản tiêu đề trên màn hình lưu trữ thay vì mặc định \"Trò chuyện đã lưu trữ\"</string>
+    <string name="InuTitleTextOverrideArchiveInfo">Sử dụng cùng một văn bản tiêu đề trên màn hình lưu trữ thay vì \"Trò chuyện đã lưu trữ\" mặc định</string>
     <string name="InuChatListAvatarSize">Kích thước avatar trong danh sách trò chuyện</string>
     <string name="InuChatListSenderAvatar">Hình đại diện của người gửi trong bản xem trước</string>
     <string name="InuChatListSenderAvatarInfo">Hiển thị hình đại diện nhỏ của người gửi cuối cùng trước tin nhắn trong cuộc trò chuyện nhóm</string>
@@ -2927,7 +2927,7 @@
     <string name="InuPrivacyCheck">Kiểm tra quyền riêng tư</string>
     <string name="InuPrivacyCheckInfo">Chỉ hiển thị cài đặt tài khoản Telegram hiện tại của bạn. Nhấn vào bất kỳ hàng nào để mở và thay đổi nó.</string>
     <string name="InuPrivacyCheckFindByPhone">Tìm theo số điện thoại</string>
-    <string name="InuPrivacyCheckStatusOk">được rồi</string>
+    <string name="InuPrivacyCheckStatusOk">Không có vấn đề</string>
     <string name="InuPrivacyCheckStatusReview">Kiểm tra</string>
     <string name="InuPrivacyCheckStatusUnknown">Không xác định</string>
     <string name="InuPrivacyCheckOnlyThisDevice">Chỉ có thiết bị này</string>
@@ -2947,7 +2947,7 @@
     <string name="InuHideRecentsPreview">Ẩn bản xem trước trong các ứng dụng gần đây</string>
     <string name="InuHideRecentsPreviewInfo">Ẩn cuộc trò chuyện trong trình chuyển đổi ứng dụng Android trong khi vẫn cho phép chụp ảnh màn hình.</string>
     <string name="InuOpenUnavailable">Mở các cuộc trò chuyện không có sẵn</string>
-    <string name="InuOpenUnavailableInfo">Mở các cuộc trò chuyện, kênh và bot ẩn đằng sau cửa sổ bật lên \"không có sẵn\" và hiển thị lý do trong hồ sơ. Nội dung giới hạn độ tuổi và lệnh cấm máy chủ không thay đổi.</string>
+    <string name="InuOpenUnavailableInfo">Mở các cuộc trò chuyện, kênh và bot ẩn sau cửa sổ bật lên \"không khả dụng\" và hiển thị lý do trong hồ sơ. Nội dung giới hạn độ tuổi và lệnh cấm máy chủ không thay đổi.</string>
     <string name="InuCopyUsernameAsHandle">Sao chép liên kết tên người dùng dưới dạng @handle</string>
     <string name="InuCopyUsernameAsHandleInfo">Nhấn vào tên người dùng trong hồ sơ sẽ sao chép @name thay vì liên kết t.me.</string>
     <string name="InuQuoteDeletedReplies">Trích dẫn tin nhắn đã xóa</string>

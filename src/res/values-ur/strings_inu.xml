@@ -16,9 +16,9 @@
     <string name="InuActions">اعمال</string>
     <string name="InuAdBlockSection">اشتہارات</string>
     <string name="InuAddToFolderInFolder">کسی بھی فولڈر سے فولڈر میں شامل کریں</string>
-    <string name="InuAddToFolderInFolderInfo">نہ صرف تمام چیٹس میں بلکہ فولڈرز کے اندر چیٹ سلیکشن مینو میں \"فولڈر\" میں شامل کریں دکھائیں۔</string>
+    <string name="InuAddToFolderInFolderInfo">فولڈرز کے اندر چیٹ سلیکشن مینو میں \"فولڈر میں شامل کریں\" دکھائیں، نہ صرف تمام چیٹس میں۔</string>
     <string name="InuAddToFolderInChat">چیٹ مینو میں فولڈر میں شامل کریں</string>
-    <string name="InuAddToFolderInChatInfo">چیٹ کے اندر تھری ڈاٹ مینو میں \"فولڈر\" میں شامل کریں دکھائیں۔</string>
+    <string name="InuAddToFolderInChatInfo">چیٹ کے اندر تھری ڈاٹ مینو میں \"فولڈر میں شامل کریں\" دکھائیں۔</string>
     <string name="InuAddToStickersGifs">اسٹیکرز/GIFs میں شامل کریں</string>
     <string name="InuAiAddProviderFirst">کوئی فراہم کنندہ ابھی تک تیار نہیں ہے۔ پہلے فراہم کنندگان میں ایک شامل کریں۔</string>
     <string name="InuAiAllowInsecure">غیر محفوظ AI اینڈ پوائنٹس کی اجازت دیں</string>
@@ -57,7 +57,7 @@
     <string name="InuAiProviderPickTitle">ایک فراہم کنندہ کا انتخاب کریں</string>
     <string name="InuAiProvidersActiveForChat">چیٹ کے لیے فعال</string>
     <string name="InuAiProvidersActiveForVoice">آواز کے لیے فعال</string>
-    <string name="InuAiProvidersEmpty">ابھی تک کوئی فراہم کنندہ نہیں ہے۔ ایک کو جوڑنے کے لیے \"فراہم کنندہ شامل کریں\" پر ٹیپ کریں۔</string>
+    <string name="InuAiProvidersEmpty">ابھی تک کوئی فراہم کنندہ نہیں ہے۔ ایک کو جوڑنے کے لیے \"فراہم کنندہ شامل کریں\" کو تھپتھپائیں۔</string>
     <string name="InuAiProvidersSubtitle">ایڈیٹر، خلاصے اور وائس ٹرانسکرپشن کے لیے اپنی خود کی AI سروسز کو مربوط کریں۔</string>
     <string name="InuAiProvidersTitle">AI فراہم کرنے والے</string>
     <string name="InuAiProviderTagChat">چیٹ</string>
@@ -113,7 +113,7 @@
     <string name="InuAiTranscribePrompt">پہچان کے لیے اشارہ</string>
     <string name="InuAiTranscribePromptInfo">اختیاری متن جو ناموں اور اصطلاحات کو پہچاننے میں مدد کرتا ہے، مثال کے طور پر الفاظ کی فہرست۔ یہ ہر صوتی پیغام کے ساتھ بھیجا جاتا ہے۔</string>
     <string name="InuAllowForwardRestrictedInfo">نجی چینلز اور چیٹس سے پیغامات اور میڈیا کو فارورڈ، کاپی اور محفوظ کریں جہاں اس کی اجازت نہیں ہے۔</string>
-    <string name="InuAllowForwardRestrictedWarning">ٹیلیگرام اب بھی کچھ فارورڈز کو روک سکتا ہے۔ اگر آپ دیکھتے ہیں کہ \"سادہ فارورڈنگ کی اجازت نہیں ہے۔\"، ٹیکسٹ کاپی کریں یا میڈیا کو محفوظ کریں۔</string>
+    <string name="InuAllowForwardRestrictedWarning">ٹیلیگرام اب بھی کچھ فارورڈز کو روک سکتا ہے۔ اگر آپ دیکھتے ہیں کہ \"سادہ فارورڈنگ کی اجازت نہیں ہے\"، ٹیکسٹ کاپی کریں یا میڈیا کو محفوظ کریں۔</string>
     <string name="InuAlreadyInTargetLanguage">یہ پیغام پہلے ہی %1$s میں موجود ہے۔</string>
     <string name="InuAlternativeGifBehavior">متبادل GIF سلوک</string>
     <string name="InuAlternativeGifBehaviorInfo">جب GIF آٹو پلے آف ہو تو، پہلے تھپتھپانے پر GIFs کی پوری اسکرین کھولیں اور پوری اسکرین کو بند کرنے کے بعد انہیں روک دیں</string>
@@ -217,7 +217,7 @@
     <string name="InuArchiveExclusionAlways">ہمیشہ بچائیں</string>
     <string name="InuArchiveExclusionDefaultAlways">پہلے سے طے شدہ (ہمیشہ)</string>
     <string name="InuArchiveExclusionDefaultNever">ڈیفالٹ (کبھی نہیں)</string>
-    <string name="InuArchiveExclusionNever">کبھی نہ بچائیں</string>
+    <string name="InuArchiveExclusionNever">کبھی محفوظ نہ کریں</string>
     <string name="InuArchiveExclusionUserNote">اس صارف یا بوٹ کے لیے کبھی بھی محفوظ نہ کریں کی ترتیب انہیں DMs اور گروپ چیٹس دونوں میں خارج کر دیتی ہے۔</string>
     <string name="InuArchiveScope">کہاں بچانا ہے</string>
     <string name="InuArchiveScopeAdd">چیٹس شامل کریں</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">کبھی بھی محفوظ نہ کریں</string>
     <string name="InuArchiveScopeOnly">صرف %1$d</string>
     <string name="InuArchiveScopeSecret">خفیہ چیٹس</string>
-    <string name="InuArchiveScopeUserNote">\"کبھی بھی محفوظ نہ کریں\" DMs اور گروپس دونوں میں صارف یا بوٹ کو خارج کرتا ہے۔ ⋮ مینو کے ذریعے فی چیٹ بھی قابل ترتیب۔</string>
+    <string name="InuArchiveScopeUserNote">\"کبھی محفوظ نہ کریں\" DMs اور گروپس دونوں میں صارف یا بوٹ کو خارج کرتا ہے۔ ⋮ مینو کے ذریعے فی چیٹ بھی قابل ترتیب۔</string>
     <string name="InuArchiveTitle">حذف اور ترمیم</string>
     <string name="InuAttachCamera">کیمرہ</string>
     <string name="InuAttachHideMenu">اٹیچ مینو میں چھپائیں</string>
@@ -292,7 +292,7 @@
     <string name="InuBackupImportFailed">ترتیبات درآمد کرنے میں ناکام</string>
     <string name="InuBackupImportNoChanges">یہ فائل آپ کی موجودہ ترتیبات سے میل کھاتی ہے</string>
     <string name="InuBackupImportSheetApply">ہاں، اپلائی کریں</string>
-    <string name="InuBackupImportSheetCancel">نہیں، جیسے ہے چھوڑ دو</string>
+    <string name="InuBackupImportSheetCancel">نہیں، جوں کا توں رہنے دیں</string>
     <plurals name="InuBackupImportSheetChanges">
         <item quantity="one">**%1$d** تبدیلی موجودہ ترتیبات پر لاگو ہوگی۔</item>
         <item quantity="other">**%1$d** تبدیلیاں موجودہ ترتیبات پر لاگو ہوں گی۔</item>
@@ -440,7 +440,7 @@
     <string name="InuCenterTitles">مرکز کے عنوانات</string>
     <string name="InuChannelMessages">وہ چینلز جن میں آپ پوسٹ کر سکتے ہیں</string>
     <string name="InuChatActions">چیٹ کی کارروائیاں</string>
-    <string name="InuChatAlwaysShowDown">\"کو ہمیشہ نیچے\" پر دکھائیں</string>
+    <string name="InuChatAlwaysShowDown">ہمیشہ \"نیچے جائیں\" دکھائیں</string>
     <string name="InuChatAlwaysShowDownInfo">یہاں تک کہ اوپر کی طرف سکرول کرتے وقت بھی</string>
     <string name="InuChatKeepPositionOnReply">جواب دینے کے بعد اپنی جگہ پر رہیں</string>
     <string name="InuChatKeepPositionOnReplyInfo">جب کہ بغیر پڑھے ہوئے پیغامات نیچے رہتے ہیں، جواب بھیجنا چیٹ کے نیچے نہیں جاتا</string>
@@ -465,7 +465,7 @@
     <string name="InuChatExportMb">%1$d MB</string>
     <string name="InuChatExportMediaAll">تمام میڈیا</string>
     <string name="InuChatExportMediaNone">کوئی میڈیا نہیں</string>
-    <string name="InuChatExportMediaProgress">میڈیا %1$d/%2$d</string>
+    <string name="InuChatExportMediaProgress">میڈیا \u2066%1$d/%2$d\u2069</string>
     <string name="InuChatExportMediaSome">%1$d میں سے %2$d میڈیا</string>
     <string name="InuChatExportOptions">برآمد کے اختیارات</string>
     <string name="InuChatExportPacking">فائلیں محفوظ ہو رہی ہیں…</string>
@@ -511,8 +511,8 @@
     <string name="InuChatVoiceInAttach">منسلکات میں ریکارڈر</string>
     <string name="InuChatVoiceInAttachInfo">آواز/ویڈیو ریکارڈ بٹن کو ان پٹ بار سے منسلکہ شیٹ میں منتقل کرتا ہے</string>
     <string name="InuClearCache">کیشے صاف کریں</string>
-    <string name="InuFullWipe">سب کچھ صاف کریں (لاگ ان رکھیں)</string>
-    <string name="InuFullWipeConfirm">ایپ دوبارہ شروع ہو جائے گی اور حذف ہو جائے گی **تمام** مقامی ڈیٹا: کیشے، چیٹس ڈی بی، ڈاؤن لوڈز، فونٹس، آئیکن پیک، پلگ انز اور آرکائیو شدہ حذف۔ **خفیہ چیٹ ختم ہو جائے گی۔**\n\nاکاؤنٹس اور ترتیبات رہیں۔</string>
+    <string name="InuFullWipe">سب کچھ صاف کریں (لاگ آؤٹ کیے بغیر)</string>
+    <string name="InuFullWipeConfirm">ایپ دوبارہ شروع ہوگی اور **تمام** مقامی ڈیٹا حذف ہو جائے گا، جس میں کیش، چیٹس کا ڈیٹابیس، ڈاؤن لوڈز، فونٹس، آئیکن پیک، پلگ انز اور حذف شدہ پیغامات کا آرکائیو شامل ہیں۔ **خفیہ چیٹس ضائع ہو جائیں گی۔**\n\nاکاؤنٹس اور ترتیبات برقرار رہیں گے۔</string>
     <string name="InuFullWipeAction">صاف کریں اور دوبارہ شروع کریں</string>
     <string name="InuClearDeletedCache">حذف شدہ پیغامات کیش کو صاف کریں</string>
     <string name="InuClearDeletedCacheAlert">یہ آپ کے محفوظ کردہ حذف شدہ پیغامات اور ان کے میڈیا کے مقامی آرکائیو کو مستقل طور پر حذف کر دے گا۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
@@ -578,7 +578,7 @@
     <string name="InuConfirmSendSticker">اسٹیکرز بھیجنے سے پہلے تصدیق کریں</string>
     <string name="InuConfirmSendVoice">صوتی اور ویڈیو پیغامات</string>
     <string name="InuConfirmSendVoiceInfo">اس آپشن کے آن ہونے پر، ریکارڈ بٹن جاری کرنے سے صوتی اور ویڈیو پیغامات کے لیے معیاری پیش نظارہ کھل جاتا ہے۔</string>
-    <string name="InuContactChangeLine">%1$s: %2$s → %3$s</string>
+    <string name="InuContactChangeLine">%1$s: \u2066\u2068%2$s\u2069 → \u2068%3$s\u2069\u2069</string>
     <string name="InuContactChangePhoto">پروفائل تصویر تبدیل کر دی گئی</string>
     <string name="InuContactChanges">رابطے کی تبدیلیاں</string>
     <string name="InuContactChangesEmpty">اس رابطے کے لیے ابھی تک کوئی تبدیلیاں محفوظ نہیں کی گئیں</string>
@@ -627,7 +627,7 @@
     <string name="InuDeletedMessageSearchHint">محفوظ شدہ حذف شدہ اور ترمیم شدہ پیغامات تلاش کریں</string>
     <string name="InuDeletedMessagesTransparent">نیم شفاف حذف شدہ پیغامات</string>
     <string name="InuDeletedMessagesTransparentInfo">محفوظ شدہ حذف شدہ پیغامات کو ہلکی شفافیت کے ساتھ دکھائیں تاکہ انہیں چیٹ میں واضح طور پر الگ کیا جا سکے۔</string>
-    <string name="InuDeleteForBoth">\"دونوں\" کے لیے بطور ڈیفالٹ حذف کریں</string>
+    <string name="InuDeleteForBoth">بطور ڈیفالٹ «دونوں کے لیے حذف کریں» منتخب کریں</string>
     <string name="InuDeleteForBothDms">ڈی ایم ڈائیلاگ</string>
     <string name="InuDeleteForBothGroups">گروپ چیٹس</string>
     <string name="InuDeleteForBothMessages">پیغامات</string>
@@ -663,7 +663,7 @@
     <string name="InuDeviceSpoofHideInstallerInfo">رپورٹ نہ کریں کہ ایپ کس اسٹور نے انسٹال کی ہے۔</string>
     <string name="InuDeviceSpoofHideTz">ٹائم زون کو چھپائیں</string>
     <string name="InuDeviceSpoofHideTzInfo">اپنے ریئل ٹائم زون کے بجائے UTC کی اطلاع دیں۔</string>
-    <string name="InuDeviceSpoofInfo">سیٹنگز → ڈیوائسز میں اس ایپ کے ظاہر ہونے کا طریقہ تبدیل کریں۔</string>
+    <string name="InuDeviceSpoofInfo">سیٹنگز ← ڈیوائسز میں اس ایپ کے ظاہر ہونے کا طریقہ تبدیل کریں۔</string>
     <string name="InuDeviceSpoofInvalid">غلط قدر لائن بریک کے بغیر سادہ متن استعمال کریں (%1$d حروف تک)۔</string>
     <string name="InuDeviceSpoofModel">ڈیوائس ماڈل</string>
     <string name="InuDeviceSpoofNotSet">تبدیل نہیں ہوا</string>
@@ -710,7 +710,7 @@
     <string name="InuDisableCallProximity">کالز میں قربت کے سینسر کو غیر فعال کریں</string>
     <string name="InuDisableCallProximityInfo">جب آپ کال کے دوران فون کو اپنے کان سے پکڑتے ہیں تو اسکرین آن رہتی ہے</string>
     <string name="InuDisableCallRating">کال ریٹنگ پرامپٹ</string>
-    <string name="InuDisableCallRatingInfo">صوتی یا ویڈیو کال ختم ہونے کے بعد \"ریٹ اس کال\" پرامپٹ کو چھوڑ دیتا ہے</string>
+    <string name="InuDisableCallRatingInfo">صوتی یا ویڈیو کال ختم ہونے کے بعد \"اس کال کو ریٹ کریں\" پرامپٹ کو چھوڑ دیتا ہے۔</string>
     <string name="InuDisableCallDebugUpload">ڈیبگ اپ لوڈ کو کال کریں</string>
     <string name="InuDisableCallDebugUploadInfo">کال کے بعد ٹیلی گرام کو کال کی تشخیصی رپورٹس اور لاگ بھیجنا بند کر دیتا ہے۔</string>
     <string name="InuCallInfo">کال کی تفصیلات</string>
@@ -933,7 +933,7 @@
     <string name="InuForceRelayCalls">کالز میں آئی پی ایڈریس چھپائیں</string>
     <string name="InuForceRelayCallsInfo">ٹیلیگرام ریلے سرورز کے ذریعے روٹ کالز، کبھی بھی پیئر ٹو پیئر نہیں، اپنے اصلی آئی پی کو چھپاتے ہیں۔</string>
     <string name="InuForceTranslate">زبردستی ترجمہ کریں</string>
-    <string name="InuForceTranslateInfo">ترجمہ تب بھی کریں جب ٹیلیگرام کو لگتا ہے کہ متن آپ کی زبان میں ہے یا \"پر\" کی فہرست کا ترجمہ نہ کریں۔</string>
+    <string name="InuForceTranslateInfo">ترجمہ تب بھی کریں جب ٹیلیگرام کو لگتا ہے کہ متن آپ کی زبان میں ہے یا \"ترجمہ نہ کریں\" کی فہرست میں ہے۔</string>
     <string name="InuFormatting">فارمیٹنگ</string>
     <string name="InuFormattingPopup">حسب ضرورت فارمیٹنگ پاپ اپ</string>
     <string name="InuFormattingPopupDivider">——————</string>
@@ -1003,7 +1003,7 @@
     <string name="InuGhostOverrideAlways">ہمیشہ چھپاؤ</string>
     <string name="InuGhostOverrideDefault">طے شدہ</string>
     <string name="InuGhostOverrideLive">لائیو: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">یہاں ویڈیو چیٹس، لائیو اسٹریمز اور لائیو اسٹوریز پر لاگو ہوتا ہے۔ \"ہمیشہ چھپائیں\" کام گھوسٹ موڈ آف ہونے کے باوجود۔</string>
+    <string name="InuGhostOverrideLiveInfo">یہاں ویڈیو چیٹس، لائیو اسٹریمز اور لائیو اسٹوریز پر لاگو ہوتا ہے۔ گھوسٹ موڈ آف ہونے کے باوجود \"ہمیشہ چھپائیں\" کام کرتا ہے۔</string>
     <string name="InuGhostOverrideNever">کبھی نہ چھپائیں</string>
     <string name="InuGhostOverrideRead">پڑھیں: %1$s</string>
     <string name="InuGhostOverrideReadInfo">صوتی اور ویڈیو پیغام سننے کا بھی احاطہ کرتا ہے۔</string>
@@ -1020,7 +1020,7 @@
     <string name="InuGhostPresenceMode">آن لائن حیثیت</string>
     <string name="InuGhostPresenceModeDelayed">آن لائن آنے کے فوراً بعد آف لائن ہو جائیں</string>
     <string name="InuGhostPresenceModeHidden">ہمیشہ پوشیدہ</string>
-    <string name="InuGhostPresenceModeInfo">\"ہمیشہ چھپا ہوا\" کال کرنے والوں کو \"\" کی بجائے \"انتظار\" دکھاتا ہے۔ پوشیدہ اور تاخیر والے موڈز آپ کو کال کے بعد آف لائن واپس لوٹتے ہیں۔</string>
+    <string name="InuGhostPresenceModeInfo">«ہمیشہ پوشیدہ» میں کال کرنے والوں کو «گھنٹی بج رہی ہے» کی جگہ «انتظار» نظر آتا ہے۔ پوشیدہ اور تاخیر والے دونوں طریقوں میں کال ختم ہوتے ہی آپ دوبارہ آف لائن نظر آتے ہیں۔</string>
     <string name="InuGhostPresenceModeNormal">نارمل</string>
     <string name="InuGhostReadOnSend">بھیجتے وقت پڑھیں</string>
     <string name="InuGhostScheduleSend">شیڈول کے مطابق بھیجیں</string>
@@ -1037,7 +1037,7 @@
     <string name="InuGhostStoryAlert">کہانیاں کھولنے سے پہلے پوچھیں</string>
     <string name="InuGhostStoryAlertInfo">جب گھوسٹ موڈ آن ہو لیکن کہانی کے نظارے چھپا نہ رہے ہوں تو بغیر پڑھی ہوئی کہانی کھولنے سے پہلے پوچھیں۔</string>
     <string name="InuGifSeekbar">GIFs کے لیے بار تلاش کریں</string>
-    <string name="InuGifSeekbarInfo">نوٹ: صرف \"نئے\" GIFs (یعنی خاموش MP4) کے لیے کام کرتا ہے</string>
+    <string name="InuGifSeekbarInfo">نوٹ: صرف \"نئے\" GIFs کے لیے کام کرتا ہے (یعنی خاموش MP4)</string>
     <string name="InuGlassGlare">شیشے کی چکاچوند</string>
     <string name="InuGlassGlareSolid">ٹھوس خاکہ</string>
     <string name="InuGoToMessage">پیغام پر جائیں</string>
@@ -1049,7 +1049,7 @@
     <string name="InuHiddenCaptionDescription">سرخیاں ہٹا دی گئیں</string>
     <string name="InuHiddenSendersAndCaptionDescription">بھیجنے والے کے نام اور سرخیاں ہٹا دی گئیں</string>
     <string name="InuHideAiFeatures">AI خصوصیات</string>
-    <string name="InuHideAllChatsTab">\"تمام چیٹس\" ٹیب کو چھپائیں</string>
+    <string name="InuHideAllChatsTab">\"تمام چیٹس\" ٹیب کو چھپائیں۔</string>
     <string name="InuHideAllChatsTabInfo">تمام چیٹس کو دکھانے کے لیے چیٹ لسٹ میں عنوان کو دیر تک دبائیں۔</string>
     <string name="InuHideAllChatsTabKept">جب تک آپ کوئی دوسرا فولڈر شامل نہیں کرتے تب تک تمام چیٹس نظر آتی رہتی ہیں۔</string>
     <string name="InuHideArchive">چیٹ لسٹ سے آرکائیو شدہ چیٹس کو چھپائیں</string>
@@ -1064,7 +1064,7 @@
     <string name="InuHideBottomBarReplies">جوابات</string>
     <string name="InuHideBusinessBotBanner">بزنس بوٹ بینر چھپائیں</string>
     <string name="InuHideBusinessBotBannerInfo">بزنس بوٹ پینل کو چیٹ کے اوپر چھپاتا ہے۔ چیٹ مینو سے بوٹ کو شروع کریں یا بند کریں</string>
-    <string name="InuHideCacheHint">\"خالی جگہ\" کارڈ</string>
+    <string name="InuHideCacheHint">\"جگہ خالی کرو\" کارڈ</string>
     <string name="InuHideCallActionButton">ہیڈر میں کال بٹن کو چھپائیں</string>
     <string name="InuHideCaptionLimitUpsell">سرخی کی حد upsell</string>
     <string name="InuHideChannelRecommendations">چیٹ میں اسی طرح کے چینلز کارڈ</string>
@@ -1077,7 +1077,7 @@
     <string name="InuHideDevBadges">entinyGram بیجز کو غیر فعال کریں</string>
     <string name="InuHideDevBadgesInfo">ان کا کوئی مطلب نہیں ہے، کوئی فائدہ نہ دیں - صرف ڈویلپر کی طرف سے شکریہ</string>
     <string name="InuSettingsWebLinks">آسان لنک کاپی کرنا</string>
-    <string name="InuSettingsWebLinksInfo">https://t.me/entinySettings/… کے طور پر ترتیبات میں لنکس کاپی کریں</string>
+    <string name="InuSettingsWebLinksInfo">ترتیبات کے لنکس اس انداز میں کاپی کریں: \u2066https://t.me/entinySettings/…\u2069</string>
     <string name="InuHideDialogPreview">آخری پیغام کا پیش نظارہ چھپائیں</string>
     <string name="InuHideDialogPreviewInfo">چیٹ لسٹ میں آخری پیغام بگاڑنے والے کے نیچے دکھائیں</string>
     <string name="InuHideDividers">تقسیم کرنے والوں کو غیر فعال کریں</string>
@@ -1130,9 +1130,9 @@
     <string name="InuHideRecentChatsShortcutsInfo">جب آپ ایپ آئیکن کو دیر تک دبائیں تو چیٹس چھپائیں۔</string>
     <string name="InuHideReplyBackground">پس منظر کا جواب دیں</string>
     <string name="InuHideReplyBackgroundEmoji">جوابات میں ایموجی</string>
-    <string name="InuHideRepostToStory">\"کہانی\" پر دوبارہ پوسٹ کریں</string>
+    <string name="InuHideRepostToStory">اسٹوری میں دوبارہ شیئر کریں</string>
     <string name="InuHideRichEditorButton">رچ ٹیکسٹ ایڈیٹر بٹن کو چھپائیں</string>
-    <string name="InuHideSendAsPicker">\"\" چننے والے کے طور پر بھیجیں</string>
+    <string name="InuHideSendAsPicker">«بطور بھیجیں» کا مینو</string>
     <string name="InuHideSendAsPickerInfo">ایموجی کے بٹن کو عارضی طور پر ظاہر کرنے کے لیے اسے دیر تک دبائیں</string>
     <string name="InuHideSimilarChannelsTab">ملتے جلتے چینلز کا ٹیب</string>
     <string name="InuHideSponsoredMessages">سپانسر شدہ پیغامات چھپائیں (ایڈ بلاک)</string>
@@ -1169,7 +1169,7 @@
     <string name="InuIconPacksTelegramInfo">ڈیفالٹ شبیہیں</string>
     <string name="InuIconPacksUnsavedAlert">آپ کے پاس آئیکن پیک میں غیر محفوظ شدہ تبدیلیاں ہیں۔ ان کا اطلاق کریں اور ایپ کو دوبارہ شروع کریں؟</string>
     <string name="InuIconReplacement">آئیکن پیک</string>
-    <string name="InuIgnoreTranslationsDisabled">نظر انداز \"ترجمے کو غیر فعال کر دیا گیا\"</string>
+    <string name="InuIgnoreTranslationsDisabled">\"ترجمے غیر فعال\" کو نظر انداز کریں</string>
     <string name="InuIgnoreTranslationsDisabledInfo">ترجمہ بینر دکھائیں چاہے چینل یا صارف نے ترجمے کو غیر فعال کر دیا ہو۔</string>
     <string name="InuIncomingMessages">آنے والے پیغامات</string>
     <string name="InuInPlaceTranslation">جگہ جگہ ترجمہ</string>
@@ -1246,7 +1246,7 @@
     <string name="InuLocalFolders">مقامی فولڈرز</string>
     <string name="InuLocalFoldersInfo">ٹیلیگرام کی حد سے باہر فولڈر بنائیں۔ اضافی فولڈر اس ڈیوائس پر رہتے ہیں۔</string>
     <string name="InuLocalMessageEdit">مقامی طور پر پیغامات میں ترمیم کریں</string>
-    <string name="InuLocalMessageEditInfo">میسج مینو میں \"مقامی طور پر\" ایڈیٹ ٹیکسٹ شامل کرتا ہے۔ ترامیم اس آلہ پر رہتی ہیں اور اسے دوبارہ ترتیب دیا جا سکتا ہے۔</string>
+    <string name="InuLocalMessageEditInfo">پیغام کے مینو میں \"مقامی طور پر متن میں ترمیم کریں\" کو شامل کرتا ہے۔ ترامیم اس آلہ پر رہتی ہیں اور اسے دوبارہ ترتیب دیا جا سکتا ہے۔</string>
     <string name="InuLocalName">مقامی نام</string>
     <string name="InuLocalNameAbout">کے بارے میں</string>
     <string name="InuLocalNameChangePhoto">تصویر تبدیل کریں</string>
@@ -1286,7 +1286,7 @@
     <string name="InuLogsEnabled">ڈیبگ موڈ</string>
     <string name="InuLogsHeapDumpSaved">ہیپ ڈمپ محفوظ ہو گیا</string>
     <string name="InuLogsHeapDumpSaveError">ہیپ ڈمپ کو محفوظ کرنے میں ناکام</string>
-    <string name="InuLogsHeapDumpWarning">**کبھی نہیں** نتیجے میں آنے والی.hprof فائل کو کسی کے ساتھ بھی شیئر کریں - یہ ایپ کی میموری کا ایک سنیپ شاٹ ہے اور **حساس معلومات پر مشتمل ہے** (پیغامات، ٹوکنز، وغیرہ)۔\n\nاس کا معائنہ کریں **صرف** اپنے آپ سے\n\nایپ تھوڑی دیر کے لیے منجمد ہو جائے گی۔</string>
+    <string name="InuLogsHeapDumpWarning">فائل .hprof کو **کبھی بھی** کسی کے ساتھ شیئر نہ کریں۔ یہ ایپ کی میموری کی نقل ہے اور اس میں پیغامات اور ٹوکنز جیسی **حساس معلومات** ہوتی ہیں۔\n\nاس کا معائنہ **صرف** خود کریں۔\n\nایپ کچھ دیر کے لیے رک جائے گی۔</string>
     <string name="InuLogsHeapUsage">ہیپ: %1$s/%2$s</string>
     <string name="InuLogsMakeHeapDump">ڈھیروں کا ڈھیر بنائیں</string>
     <string name="InuLogsMakingHeapDump">ڈھیر کا ڈھیر بنایا جا رہا ہے…</string>
@@ -1651,7 +1651,7 @@
     <string name="InuParanoiaLauncherShortcut">لانچر شارٹ کٹ</string>
     <string name="InuParanoiaLauncherShortcutInfo">فوری طور پر پیراونیا موڈ میں داخل ہونے کے لیے ایپ آئیکن پر ایک طویل پریس شارٹ کٹ شامل کریں۔ فعال رہتے ہوئے چھپا ہوا ہے۔</string>
     <string name="InuParanoiaMode">پیراونیا موڈ</string>
-    <string name="InuParanoiaModeInfo">\"خطرناک\" چیٹس کو چھپاتا ہے اور اختیاری طور پر ایپ کو چھپاتا ہے — ایک جاسوس کے لیے تیار رہیں۔</string>
+    <string name="InuParanoiaModeInfo">\"خطرناک\" چیٹس کو چھپاتا ہے اور اختیاری طور پر ایپ کا بھیس بدلتا ہے — جاسوس کے لیے تیار رہیں۔</string>
     <string name="InuParanoiaNeedSetup">ایک ایگزٹ کوڈ سیٹ کریں اور پہلے کم از کم ایک چیٹ چنیں۔</string>
     <string name="InuParanoiaSelect">چھپانے کے لیے چیٹس</string>
     <string name="InuParanoiaSelectInfo">خفیہ چیٹ ہمیشہ پوشیدہ رہتی ہے۔ سروس کی اطلاعات نظر آتی رہتی ہیں۔</string>
@@ -1773,7 +1773,7 @@
     <string name="InuPillStackProxyPing">%1$d ms</string>
     <string name="InuPillStackRam">RAM</string>
     <string name="InuPillStackRateBase">بیس</string>
-    <string name="InuPillStackRatePreview">1 %1$s ≈ %2$s</string>
+    <string name="InuPillStackRatePreview">\u20661 %1$s ≈ %2$s\u2069</string>
     <string name="InuPillStackRateTarget">ہدف</string>
     <string name="InuCurrencyLens">پیغامات میں قیمتیں</string>
     <string name="InuCurrencyLensInfo">نمایاں کردہ قیمتوں کو اپنی کرنسی میں تبدیل کرنے کے لیے تھپتھپائیں۔</string>
@@ -1840,7 +1840,7 @@
     <string name="InuPluginGrantUnsafeDisableApiFilteringInfo">پلگ ان کو اکاؤنٹ کی اہم API کالز تک رسائی کی اجازت دیتا ہے</string>
     <string name="InuPluginGrantUnsafeFs">ڈیوائس فائل تک رسائی</string>
     <string name="InuPluginGrantUnsafeFsInfo">اس ڈیوائس پر کسی بھی فائل کو پڑھ اور لکھ سکتا ہے جس تک ایپ پہنچ سکتی ہے</string>
-    <string name="InuPluginGrantUnsafeInvokeRaw">بغیر نشان زد API رسائی</string>
+    <string name="InuPluginGrantUnsafeInvokeRaw">طریقوں کی فلٹرنگ کے بغیر API تک رسائی</string>
     <string name="InuPluginGrantUnsafeInvokeRawInfo">طریقہ فلٹر کو نظرانداز کرتے ہوئے کوئی بھی API درخواست بھیج سکتا ہے</string>
     <string name="InuPluginGrantUnsafeJvm">جاوا کوڈ پر عمل درآمد</string>
     <string name="InuPluginGrantUnsafeJvmInfo">صوابدیدی کوڈ کو بغیر سینڈ باکس کے چلا سکتا ہے</string>
@@ -2126,7 +2126,7 @@
     <string name="InuProfilePhotosDeleted">پروفائل کی تمام تصاویر حذف کر دی گئیں</string>
     <string name="InuProfilePhotosDeletedCount">%1$d پروفائل تصاویر حذف کر دی گئیں</string>
     <string name="InuProfilePhotosSelected">منتخب کردہ: %1$d</string>
-    <string name="InuProfilePreferMediaTab">\"میڈیا\" ٹیب کو ترجیح دیں</string>
+    <string name="InuProfilePreferMediaTab">\"میڈیا\" ٹیب کو ترجیح دیں۔</string>
     <string name="InuProfileRegDate">رجسٹریشن کی تاریخ</string>
     <string name="InuProfileRegDateApprox">رجسٹریشن کی تاریخ (تقریبا)</string>
     <string name="InuProfileRegDateCopied">رجسٹریشن کی تاریخ کاپی کر دی گئی</string>
@@ -2134,7 +2134,7 @@
     <string name="InuProfileSettingsRowsOrder">ترتیبات اسکرین آرڈر</string>
     <string name="InuProfileSettingsRowsOrderInfo">ترتیبات کی اسکرین پر قطاروں کو دوبارہ ترتیب دیں یا چھپائیں۔ منتقل کرنے کے لیے گھسیٹیں، چھپانے کے لیے ٹوگل کریں۔</string>
     <string name="InuProfileSettingsRowsReset">ڈیفالٹ پر ری سیٹ کریں</string>
-    <string name="InuProtectedChatsMenuHint">محفوظ چیٹس میں کارروائیوں کو فعال کریں: %1$s → %2$s → %3$s۔</string>
+    <string name="InuProtectedChatsMenuHint">محفوظ چیٹس میں کارروائیوں کو فعال کریں: %1$s ← %2$s ← %3$s۔</string>
     <plurals name="InuProxyImported">
         <item quantity="one">%1$d پراکسی درآمد کی گئی</item>
         <item quantity="other">%1$d پراکسی درآمد کی گئیں</item>
@@ -2157,7 +2157,7 @@
     <string name="InuPullDownActionOpenArchive">آرکائیو کھولیں</string>
     <string name="InuPullDownActionRevealArchive">آرکائیو کو ظاہر کریں</string>
     <string name="InuPushHeader">پش اطلاعات</string>
-    <string name="InuQrLoginMessage">1. اپنے فون پر ٹیلیگرام کھولیں۔\n2. سیٹنگز → ڈیوائسز → ڈیسک ٹاپ ڈیوائس لنک پر جائیں۔\n3. نیچے دیئے گئے QR کوڈ کی طرف اپنے فون کی طرف اشارہ کریں۔</string>
+    <string name="InuQrLoginMessage">1. اپنے فون پر ٹیلیگرام کھولیں۔\n2. ترتیبات ← آلات ← ڈیسک ٹاپ ڈیوائس لنک کریں پر جائیں۔\n3. فون کا کیمرا نیچے دیے گئے QR کوڈ کی طرف کریں۔</string>
     <string name="InuQuickReaction">فوری رد عمل</string>
     <string name="InuQuietVoiceWhenLocked">بند ہونے پر خاموش صوتی پیغامات</string>
     <string name="InuQuietVoiceWhenLockedInfo">ہیڈ سیٹ، کار اور لاک اسکرین کنٹرولز کو لاک ہونے کے دوران صوتی/راؤنڈ پیغامات کو شروع کرنے یا آگے بڑھانے سے روکتا ہے۔</string>
@@ -2403,7 +2403,7 @@
     <string name="InuShowOnTabsMix">عنوانات کے ساتھ شبیہیں</string>
     <string name="InuShowOnTabsTitles">عنوانات</string>
     <string name="InuShowPinnedPanel">پن کیے ہوئے پیغامات دکھائیں</string>
-    <string name="InuShowProfileGiftButton">\"گفٹ\" ایکشن بٹن دکھائیں</string>
+    <string name="InuShowProfileGiftButton">\"گفٹ\" ایکشن بٹن دکھائیں۔</string>
     <string name="InuHideProfileBalance">بٹوے کا بیلنس چھپائیں</string>
     <string name="InuPhoneCountry">فون نمبر کے نیچے ملک دکھائیں</string>
     <string name="InuAnonymousPhoneNumber">گمنام نمبر (+888)</string>
@@ -2468,7 +2468,7 @@
     <string name="InuStopBotDone">بوٹ رک گیا</string>
     <string name="InuStoryGhostAlertEnable">کہانی کے نظارے چھپائیں</string>
     <string name="InuStoryGhostAlertMessage">اس کہانی کو کھولنے سے یہ نشان زد ہو جائے گا جیسا کہ دیکھا گیا ہے۔ پہلے کہانی کے نظارے چھپائیں؟</string>
-    <string name="InuStoryGhostAlertNever">دوبارہ مت پوچھنا</string>
+    <string name="InuStoryGhostAlertNever">دوبارہ نہ پوچھیں</string>
     <string name="InuStoryGhostAlertTitle">گھوسٹ موڈ اس منظر کو چھپا نہیں رہا ہے</string>
     <string name="InuStoryGhostAlertWatch">بہرحال دیکھیں</string>
     <string name="InuStripTrackingParamsAlreadyLatest">پہلے سے ہی تازہ ترین قواعد پر</string>
@@ -2515,7 +2515,7 @@
     <string name="InuTitleTextCustom">حسب ضرورت</string>
     <string name="InuTitleTextFolder">فولڈر کا نام</string>
     <string name="InuTitleTextOverrideArchive">آرکائیو پر بھی لاگو کریں</string>
-    <string name="InuTitleTextOverrideArchiveInfo">پہلے سے طے شدہ \"آرکائیو شدہ چیٹس\" کے بجائے آرکائیو اسکرین پر وہی ٹائٹل ٹیکسٹ استعمال کریں</string>
+    <string name="InuTitleTextOverrideArchiveInfo">پہلے سے طے شدہ \"آرکائیو شدہ چیٹس\" کے بجائے آرکائیو اسکرین پر وہی ٹائٹل ٹیکسٹ استعمال کریں۔</string>
     <string name="InuChatListAvatarSize">چیٹ لسٹ میں اوتار کا سائز</string>
     <string name="InuChatListSenderAvatar">پیش نظارہ میں بھیجنے والا اوتار</string>
     <string name="InuChatListSenderAvatarInfo">گروپ چیٹس میں پیغام کے متن سے پہلے آخری بھیجنے والے کا ایک چھوٹا اوتار دکھاتا ہے</string>

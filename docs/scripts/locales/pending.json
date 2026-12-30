@@ -1,0 +1,1581 @@
+{
+  "287": {
+    "revision": "6c0259cf462f90f8f503694fbc38944a476a52e8",
+    "strings": {
+      "InuAccountSendAs": {
+        "en": "Send with another account",
+        "translations": {
+          "ur": "دوسرے اکاؤنٹ سے بھیجیں۔",
+          "ckb": "بە ئەکاونتێکی ترەوە بنێرە",
+          "sw": "Tuma na akaunti nyingine",
+          "ne": "अर्को खाताबाट पठाउनुहोस्",
+          "tk": "Başga hasap bilen iberiň",
+          "ps": "د بل حساب سره لیږل",
+          "vi": "Gửi bằng tài khoản khác",
+          "kk": "Басқа есептік жазбамен жіберу",
+          "uz": "Boshqa hisob bilan yuboring",
+          "tg": "Бо ҳисоби дигар фиристед",
+          "bn": "অন্য অ্যাকাউন্ট দিয়ে পাঠান",
+          "fil": "Ipadala gamit ang ibang account",
+          "ko": "다른 계정으로 보내기"
+        }
+      },
+      "InuAccountSendAsInfo": {
+        "en": "Choose another account that belongs to this group in the sender menu. Each account keeps its own draft.",
+        "translations": {
+          "ur": "بھیجنے والے مینو میں اس گروپ سے تعلق رکھنے والا دوسرا اکاؤنٹ منتخب کریں۔ ہر اکاؤنٹ اپنا مسودہ رکھتا ہے۔",
+          "ckb": "لە مینیوی نێرەردا ئەکاونتێکی تر هەڵبژێرە کە سەر بەم گروپە بێت. هەر ئەکاونتێک ڕەشنووسی خۆی دەهێڵێتەوە.",
+          "sw": "Chagua akaunti nyingine ambayo ni ya kikundi hiki kwenye menyu ya mtumaji. Kila akaunti huhifadhi rasimu yake.",
+          "ne": "प्रेषक मेनुमा यो समूहसँग सम्बन्धित अर्को खाता छान्नुहोस्। प्रत्येक खाताले आफ्नै ड्राफ्ट राख्छ।",
+          "tk": "Iberiji menýusynda bu topara degişli başga bir hasaby saýlaň. Her bir hasap öz resminamasyny saklaýar.",
+          "ps": "د لیږونکي مینو کې بل حساب غوره کړئ چې پدې ګروپ پورې اړه لري. هر حساب خپله مسوده ساتي.",
+          "vi": "Chọn một tài khoản khác thuộc nhóm này trong menu người gửi. Mỗi tài khoản giữ dự thảo riêng của mình.",
+          "kk": "Жіберуші мәзірінде осы топқа жататын басқа тіркелгіні таңдаңыз. Әрбір шот өзінің нобайын сақтайды.",
+          "uz": "Yuboruvchi menyusida ushbu guruhga tegishli boshqa hisobni tanlang. Har bir hisob o'z loyihasini saqlaydi.",
+          "tg": "Дар менюи ирсолкунанда ҳисоби дигареро интихоб кунед, ки ба ин гурӯҳ тааллуқ дорад. Ҳар як ҳисоб лоиҳаи худро нигоҳ медорад.",
+          "bn": "প্রেরক মেনুতে এই গ্রুপের অন্তর্গত অন্য একটি অ্যাকাউন্ট বেছে নিন। প্রতিটি অ্যাকাউন্ট তার নিজস্ব খসড়া রাখে।",
+          "fil": "Pumili ng isa pang account na kabilang sa pangkat na ito sa menu ng nagpadala. Ang bawat account ay nagpapanatili ng sarili nitong draft.",
+          "ko": "발신자 메뉴에서 이 그룹에 속한 다른 계정을 선택하세요. 각 계정은 자체 초안을 유지합니다."
+        }
+      },
+      "InuRestoreSender": {
+        "en": "Return after sending",
+        "translations": {
+          "ur": "بھیجنے کے بعد واپس جائیں۔",
+          "ckb": "گەڕانەوە دوای ناردن",
+          "sw": "Rudi baada ya kutuma",
+          "ne": "पठाएपछि फर्कनुहोस्",
+          "tk": "Iberilenden soň gaýdyň",
+          "ps": "د لیږلو وروسته بیرته راشئ",
+          "vi": "Trở lại sau khi gửi",
+          "kk": "Жібергеннен кейін қайтарыңыз",
+          "uz": "Yuborilgandan keyin qaytib keling",
+          "tg": "Пас аз фиристодан баргардед",
+          "bn": "পাঠানোর পর ফিরে যান",
+          "fil": "Bumalik pagkatapos ipadala",
+          "ko": "발송 후 반품"
+        }
+      },
+      "InuRestoreSenderInfo": {
+        "en": "Go back to the previous account after Telegram confirms delivery.",
+        "translations": {
+          "ur": "ٹیلیگرام کی ترسیل کی تصدیق کے بعد پچھلے اکاؤنٹ پر واپس جائیں۔",
+          "ckb": "دوای ئەوەی تێلێگرام گەیاندنی پشتڕاستکردەوە، بگەڕێنەوە بۆ ئەکاونتی پێشوو.",
+          "sw": "Rudi kwenye akaunti ya awali baada ya Telegram kuthibitisha utoaji.",
+          "ne": "टेलिग्रामले डेलिभरी पुष्टि गरेपछि अघिल्लो खातामा फर्कनुहोस्।",
+          "tk": "Telegram gowşurylyşyny tassyklandan soň öňki hasabyňyza gaýdyp geliň.",
+          "ps": "وروسته له دې چې ټیلیګرام تحویلي تایید کړي پخواني حساب ته بیرته لاړشئ.",
+          "vi": "Quay lại tài khoản trước đó sau khi Telegram xác nhận đã gửi.",
+          "kk": "Telegram жеткізуді растағаннан кейін алдыңғы есептік жазбаға оралыңыз.",
+          "uz": "Telegram yetkazib berishni tasdiqlaganidan so‘ng oldingi hisobingizga qayting.",
+          "tg": "Пас аз тасдиқи Telegram интиқол ба ҳисоби қаблӣ баргардед.",
+          "bn": "টেলিগ্রাম ডেলিভারি নিশ্চিত করার পর আগের অ্যাকাউন্টে ফিরে যান।",
+          "fil": "Bumalik sa nakaraang account pagkatapos makumpirma ng Telegram ang paghahatid.",
+          "ko": "텔레그램에서 배송 확인 후 이전 계정으로 돌아갑니다."
+        }
+      },
+      "InuOtherSender": {
+        "en": "Switch account",
+        "translations": {
+          "ur": "اکاؤنٹ سوئچ کریں۔",
+          "ckb": "ئەکاونت بگۆڕە",
+          "sw": "Badili akaunti",
+          "ne": "खाता स्विच गर्नुहोस्",
+          "tk": "Hasaby açyň",
+          "ps": "حساب بدل کړئ",
+          "vi": "Chuyển đổi tài khoản",
+          "kk": "Есептік жазбаны ауыстыру",
+          "uz": "Hisobni almashtirish",
+          "tg": "Ҳисобро иваз кунед",
+          "bn": "অ্যাকাউন্ট পরিবর্তন করুন",
+          "fil": "Lumipat ng account",
+          "ko": "계정 전환"
+        }
+      },
+      "InuSenderUnavailable": {
+        "en": "Cannot switch with this reply. Open the group with the other account and reply there.",
+        "translations": {
+          "ur": "اس جواب کے ساتھ سوئچ نہیں کیا جا سکتا۔ دوسرے اکاؤنٹ کے ساتھ گروپ کھولیں اور وہاں جواب دیں۔",
+          "ckb": "ناتوانرێت بەم وەڵامە بگۆڕدرێت. بە ئەکاونتەکەی تر گروپەکە بکەرەوە و لەوێ وەڵام بدەرەوە.",
+          "sw": "Haiwezi kubadili na jibu hili. Fungua kikundi na akaunti nyingine na ujibu hapo.",
+          "ne": "यो जवाफको साथ स्विच गर्न सकिँदैन। अर्को खाताबाट समूह खोल्नुहोस् र त्यहाँ जवाफ दिनुहोस्।",
+          "tk": "Bu jogap bilen geçip bolmaýar. Topary beýleki hasap bilen açyň we şol ýerde jogap beriň.",
+          "ps": "د دې ځواب سره بدل نشي. ګروپ د بل حساب سره خلاص کړئ او هلته ځواب ورکړئ.",
+          "vi": "Không thể chuyển đổi với câu trả lời này. Mở nhóm với tài khoản khác và trả lời ở đó.",
+          "kk": "Бұл жауаппен ауысу мүмкін емес. Басқа тіркелгімен топты ашып, сол жерде жауап беріңіз.",
+          "uz": "Bu javob bilan almashtirib bo‘lmaydi. Guruhni boshqa hisob bilan oching va u erda javob yozing.",
+          "tg": "Бо ин ҷавоб иваз кардан мумкин нест. Гурӯҳро бо ҳисоби дигар кушоед ва дар он ҷо ҷавоб диҳед.",
+          "bn": "এই উত্তর দিয়ে সুইচ করা যাবে না। অন্য অ্যাকাউন্ট দিয়ে গ্রুপ খুলুন এবং সেখানে উত্তর দিন।",
+          "fil": "Hindi maaaring lumipat sa tugon na ito. Buksan ang grupo sa kabilang account at tumugon doon.",
+          "ko": "이 답변으로 전환할 수 없습니다. 다른 계정으로 그룹을 열고 거기에 답장을 보내세요."
+        }
+      }
+    }
+  },
+  "286": {
+    "revision": "b63002e312d802086d5f55b256516df1ee7ff0a8",
+    "strings": {
+      "InuDeviceSpoofLoginHint": {
+        "en": "Choose device details before signing in. Apply and restart before requesting a code or using another sign-in method. Existing sessions keep their saved details.",
+        "translations": {
+          "ur": "سائن ان کرنے سے پہلے ڈیوائس کی تفصیلات کا انتخاب کریں۔ کوڈ کی درخواست کرنے یا سائن ان کرنے کا دوسرا طریقہ استعمال کرنے سے پہلے درخواست دیں اور دوبارہ شروع کریں۔ موجودہ سیشنز اپنی محفوظ کردہ تفصیلات رکھتے ہیں۔",
+          "ckb": "پێش چوونە ژوورەوە وردەکارییەکانی ئامێرەکە هەڵبژێرە. پێش داوای کۆدێک یان بەکارهێنانی شێوازێکی تری چوونەژوورەوە جێبەجێ بکە و دووبارە دەستپێبکەرەوە. دانیشتنەکانی ئێستا وردەکارییە هەڵگیراوەکانیان دەهێڵنەوە.",
+          "sw": "Chagua maelezo ya kifaa kabla ya kuingia. Tumia na uanze upya kabla ya kuomba msimbo au kutumia mbinu nyingine ya kuingia. Vipindi vilivyopo huhifadhi maelezo yao yaliyohifadhiwa.",
+          "ne": "साइन इन गर्नु अघि यन्त्र विवरणहरू छनौट गर्नुहोस्। कोड अनुरोध गर्नु अघि वा अर्को साइन-इन विधि प्रयोग गर्नु अघि लागू गर्नुहोस् र पुनः सुरु गर्नुहोस्। अवस्थित सत्रहरूले तिनीहरूको सुरक्षित विवरणहरू राख्छन्।",
+          "tk": "Hasaba girmezden ozal enjam jikme-jikliklerini saýlaň. Kod talap etmezden ýa-da başga bir giriş usulyny ulanmazdan ozal ýüz tutuň we täzeden açyň. Bar bolan sessiýalar saklanan jikme-jikliklerini saklaýar.",
+          "ps": "د ننوتلو دمخه د وسیلې توضیحات غوره کړئ. د کوډ غوښتنه کولو یا د بل لاسلیک کولو میتود کارولو دمخه غوښتنه وکړئ او بیا پیل کړئ. موجوده ناستې خپل خوندي شوي توضیحات ساتي.",
+          "vi": "Chọn chi tiết thiết bị trước khi đăng nhập. Hãy áp dụng và khởi động lại trước khi yêu cầu mã hoặc sử dụng phương thức đăng nhập khác. Các phiên hiện tại giữ lại các chi tiết đã lưu của họ.",
+          "kk": "Жүйеге кіру алдында құрылғы мәліметтерін таңдаңыз. Код сұрамас бұрын немесе басқа кіру әдісін қолданбас бұрын қолданып, қайта іске қосыңыз. Бар сеанстар өздерінің сақталған мәліметтерін сақтайды.",
+          "uz": "Tizimga kirishdan oldin qurilma tafsilotlarini tanlang. Kod so‘rashdan yoki boshqa kirish usulidan foydalanishdan oldin qo‘llang va qayta ishga tushiring. Mavjud seanslar saqlangan ma'lumotlarni saqlaydi.",
+          "tg": "Пеш аз ворид шудан тафсилоти дастгоҳро интихоб кунед. Пеш аз дархост кардани код ё истифодаи усули дигари воридшавӣ муроҷиат кунед ва аз нав оғоз кунед. Сеансҳои мавҷуда тафсилоти захирашудаи худро нигоҳ медоранд.",
+          "bn": "সাইন ইন করার আগে ডিভাইসের বিশদ বিবরণ চয়ন করুন৷ একটি কোড অনুরোধ করার আগে বা অন্য সাইন-ইন পদ্ধতি ব্যবহার করার আগে আবেদন করুন এবং পুনরায় চালু করুন৷ বিদ্যমান সেশনগুলি তাদের সংরক্ষিত বিবরণ রাখে।",
+          "fil": "Pumili ng mga detalye ng device bago mag-sign in. Mag-apply at mag-restart bago humiling ng code o gumamit ng ibang paraan ng pag-sign in. Pinapanatili ng mga kasalukuyang session ang kanilang mga naka-save na detalye.",
+          "ko": "로그인하기 전에 기기 세부정보를 선택하세요. 코드를 요청하거나 다른 로그인 방법을 사용하기 전에 적용하고 다시 시작하세요. 기존 세션은 저장된 세부 정보를 유지합니다."
+        }
+      },
+      "InuDeviceSpoofSession": {
+        "en": "Saved session details",
+        "translations": {
+          "ur": "محفوظ کردہ سیشن کی تفصیلات",
+          "ckb": "وردەکارییەکانی دانیشتنەکە هەڵگیراون",
+          "sw": "Maelezo ya kipindi yaliyohifadhiwa",
+          "ne": "सुरक्षित सत्र विवरण",
+          "tk": "Sessiýa jikme-jiklikleri",
+          "ps": "د سیشن توضیحات خوندي شوي",
+          "vi": "Chi tiết phiên đã lưu",
+          "kk": "Сақталған сеанс мәліметтері",
+          "uz": "Saqlangan sessiya tafsilotlari",
+          "tg": "Тафсилоти сеанси захирашуда",
+          "bn": "সেভ করা সেশনের বিবরণ",
+          "fil": "Naka-save na mga detalye ng session",
+          "ko": "저장된 세션 세부정보"
+        }
+      },
+      "InuDeviceSpoofVerifyMatch": {
+        "en": "Device model and system version match this session.",
+        "translations": {
+          "ur": "ڈیوائس کا ماڈل اور سسٹم ورژن اس سیشن سے مماثل ہے۔",
+          "ckb": "مۆدێلی ئامێر و وەشانی سیستەم لەگەڵ ئەم دانیشتنەدا دەگونجێت.",
+          "sw": "Muundo wa kifaa na toleo la mfumo zinalingana na kipindi hiki.",
+          "ne": "यन्त्र मोडेल र प्रणाली संस्करण यस सत्रसँग मेल खान्छ।",
+          "tk": "Enjam modeli we ulgam wersiýasy bu sessiýa gabat gelýär.",
+          "ps": "د وسیلې ماډل او سیسټم نسخه د دې ناستې سره سمون لري.",
+          "vi": "Kiểu thiết bị và phiên bản hệ thống khớp với phiên này.",
+          "kk": "Құрылғы үлгісі мен жүйе нұсқасы осы сеансқа сәйкес келеді.",
+          "uz": "Qurilma modeli va tizim versiyasi ushbu seansga mos keladi.",
+          "tg": "Модели дастгоҳ ва версияи система ба ин сессия мувофиқат мекунанд.",
+          "bn": "ডিভাইস মডেল এবং সিস্টেম সংস্করণ এই সেশনের সাথে মিলে যায়।",
+          "fil": "Ang modelo ng device at bersyon ng system ay tumutugma sa session na ito.",
+          "ko": "장치 모델 및 시스템 버전이 이 세션과 일치합니다."
+        },
+        "previous": {
+          "ur": "آپ کی ترتیبات سے میل کھاتا ہے۔",
+          "ckb": "لەگەڵ ڕێکخستنەکانتدا دەگونجێت.",
+          "sw": "Inalingana na mipangilio yako.",
+          "ne": "तपाईंको सेटिङहरूसँग मेल खान्छ।",
+          "tk": "Sazlamalaryňyza gabat gelýär.",
+          "ps": "ستاسو د ترتیباتو سره سمون لري.",
+          "vi": "Phù hợp với cài đặt của bạn.",
+          "kk": "Параметрлеріңізге сәйкес келеді.",
+          "uz": "Sozlamalaringizga mos keladi.",
+          "tg": "Ба танзимоти шумо мувофиқат мекунад.",
+          "bn": "আপনার সেটিংস মেলে।",
+          "fil": "Tumutugma sa iyong mga setting.",
+          "ko": "귀하의 설정과 일치합니다."
+        }
+      },
+      "InuDeviceSpoofVerifyMismatch": {
+        "en": "Device model or system version differs from the saved session details.",
+        "translations": {
+          "ur": "ڈیوائس کا ماڈل یا سسٹم ورژن محفوظ کردہ سیشن کی تفصیلات سے مختلف ہے۔",
+          "ckb": "مۆدێلی ئامێر یان وەشانی سیستەم جیاوازە لە وردەکارییەکانی دانیشتنی هەڵگیراو.",
+          "sw": "Muundo wa kifaa au toleo la mfumo hutofautiana na maelezo ya kipindi kilichohifadhiwa.",
+          "ne": "यन्त्र मोडेल वा प्रणाली संस्करण सुरक्षित सत्र विवरणहरू भन्दा फरक छ।",
+          "tk": "Enjam modeli ýa-da ulgam wersiýasy saklanan sessiýa jikme-jikliklerinden tapawutlanýar.",
+          "ps": "د وسیلې ماډل یا سیسټم نسخه د خوندي شوي ناستې توضیحاتو څخه توپیر لري.",
+          "vi": "Kiểu thiết bị hoặc phiên bản hệ thống khác với chi tiết phiên đã lưu.",
+          "kk": "Құрылғы үлгісі немесе жүйе нұсқасы сақталған сеанс мәліметтерінен ерекшеленеді.",
+          "uz": "Qurilma modeli yoki tizim versiyasi saqlangan seans tafsilotlaridan farq qiladi.",
+          "tg": "Модели дастгоҳ ё версияи система аз ҷузъиёти сессияи захирашуда фарқ мекунад.",
+          "bn": "ডিভাইস মডেল বা সিস্টেম সংস্করণ সংরক্ষিত সেশনের বিবরণ থেকে ভিন্ন।",
+          "fil": "Ang modelo ng device o bersyon ng system ay naiiba sa mga naka-save na detalye ng session.",
+          "ko": "기기 모델이나 시스템 버전이 저장된 세션 세부정보와 다릅니다."
+        },
+        "previous": {
+          "ur": "ابھی تک میل نہیں کھاتا۔ پہلے ایپ کو دوبارہ شروع کریں؛ سرور اس وقت سے نام رکھ سکتا ہے جب یہ سیشن بنایا گیا تھا۔",
+          "ckb": "هێشتا ناگونجێت. سەرەتا ئەپەکە دووبارە دابمەزرێنەرەوە؛ لەوانەیە سێرڤەر ناوەکە لە کاتێکەوە بهێڵێتەوە کە ئەم دانیشتنە دروست کراوە.",
+          "sw": "Bado hailingani. Anzisha tena programu kwanza; seva inaweza kuweka jina kutoka wakati kipindi hiki kiliundwa.",
+          "ne": "अझै मिल्दैन । पहिले एप पुन: सुरु गर्नुहोस्; सर्भरले यो सत्र सिर्जना गर्दा नाम राख्न सक्छ।",
+          "tk": "Entek gabat gelenok Ilki bilen programmany täzeden açyň; serwer adyny bu sessiýa döredilen wagtyndan saklap biler.",
+          "ps": "تر اوسه سره سمون نه خوري. لومړی اپلیکیشن بیا پیل کړئ؛ سرور کولی شي نوم له هغه وخت څخه وساتي چې دا ناسته جوړه شوې وه.",
+          "vi": "Vẫn chưa khớp. Khởi động lại ứng dụng trước; máy chủ có thể giữ tên từ khi phiên này được tạo.",
+          "kk": "Әлі сәйкес келмейді. Алдымен қолданбаны қайта іске қосыңыз; сервер осы сеанс жасалған кездегі атауды сақтай алады.",
+          "uz": "Hali mos kelmaydi. Avval dasturni qayta ishga tushiring; server ushbu seans yaratilgan paytdagi nomni saqlab qolishi mumkin.",
+          "tg": "Ҳанӯз мувофиқат намекунад. Аввал барномаро бозоғоз намоед; сервер метавонад номро аз замони таъсиси ин сессия нигоҳ дорад.",
+          "bn": "এখনো মেলে না। প্রথমে অ্যাপ রিস্টার্ট করুন; এই সেশনটি তৈরি হওয়ার সময় থেকে সার্ভার নাম রাখতে পারে।",
+          "fil": "Hindi pa tumutugma. I-restart muna ang app; maaaring panatilihin ng server ang pangalan mula noong ginawa ang session na ito.",
+          "ko": "아직 일치하지 않습니다. 먼저 앱을 다시 시작하세요. 서버는 이 세션이 생성되었을 때의 이름을 유지할 수 있습니다."
+        }
+      }
+    }
+  },
+  "285": {
+    "revision": "c2b00479a6f8bbe2b8a973da4e21e446dca21ec8",
+    "strings": {
+      "InuBestStoryPlayback": {
+        "en": "Best story playback quality",
+        "translations": {
+          "ur": "بہترین کہانی پلے بیک کوالٹی",
+          "ckb": "باشترین کوالێتی پەخشکردنی چیرۆک",
+          "sw": "Ubora bora wa uchezaji wa hadithi",
+          "ne": "उत्कृष्ट कथा प्लेब्याक गुणस्तर",
+          "tk": "Iň gowy hekaýa aýtmagyň hili",
+          "ps": "غوره کیسه پلے بیک کیفیت",
+          "vi": "Chất lượng phát lại câu chuyện tốt nhất",
+          "kk": "Сюжетті ойнатудың ең жақсы сапасы",
+          "uz": "Eng yaxshi hikoyani ijro etish sifati",
+          "tg": "Беҳтарин сифати бозикунии ҳикоя",
+          "bn": "সেরা গল্প প্লেব্যাক মান",
+          "fil": "Pinakamahusay na kalidad ng pag-playback ng kuwento",
+          "ko": "최고의 스토리 재생 품질"
+        }
+      },
+      "InuBestStoryPlaybackInfo": {
+        "en": "Use the best video available to your account, even when roaming. Uses more data.",
+        "translations": {
+          "ur": "رومنگ کے دوران بھی اپنے اکاؤنٹ میں دستیاب بہترین ویڈیو استعمال کریں۔ زیادہ ڈیٹا استعمال کرتا ہے۔",
+          "ckb": "باشترین ڤیدیۆ کە لەبەردەستی ئەکاونتەکەتدایە بەکاربهێنە، تەنانەت لەکاتی ڕۆمینیشدا. داتای زیاتر بەکاردەهێنێت.",
+          "sw": "Tumia video bora zaidi inayopatikana kwenye akaunti yako, hata unapotumia mitandao ya ng'ambo. Hutumia data zaidi.",
+          "ne": "रोमिङ हुँदा पनि आफ्नो खातामा उपलब्ध उत्तम भिडियो प्रयोग गर्नुहोस्। थप डाटा प्रयोग गर्दछ।",
+          "tk": "Aýlanyp ýörkäňizem hasabyňyzdaky iň oňat wideo ulanyň. Has köp maglumat ulanýar.",
+          "ps": "ستاسو حساب ته موجود غوره ویډیو وکاروئ ، حتی کله چې رومینګ وي. ډیر معلومات کاروي.",
+          "vi": "Sử dụng video tốt nhất hiện có cho tài khoản của bạn, ngay cả khi chuyển vùng. Sử dụng nhiều dữ liệu hơn.",
+          "kk": "Роуминг кезінде де тіркелгіңізде қолжетімді ең жақсы бейнені пайдаланыңыз. Көбірек деректерді пайдаланады.",
+          "uz": "Roumingda ham hisobingizdagi eng yaxshi videodan foydalaning. Koʻproq maʼlumotlardan foydalanadi.",
+          "tg": "Ҳатто ҳангоми роуминг беҳтарин видеоеро, ки дар ҳисоби шумо дастрас аст, истифода баред. Маълумоти бештарро истифода мебарад.",
+          "bn": "আপনার অ্যাকাউন্টে উপলব্ধ সেরা ভিডিও ব্যবহার করুন, এমনকি রোমিং এর সময়ও। বেশি ডেটা ব্যবহার করে।",
+          "fil": "Gamitin ang pinakamahusay na video na available sa iyong account, kahit na nag-roaming. Gumagamit ng mas maraming data.",
+          "ko": "로밍 중에도 계정에서 사용할 수 있는 최상의 비디오를 사용하세요. 더 많은 데이터를 사용합니다."
+        }
+      },
+      "InuBestStoryPosts": {
+        "en": "Post higher quality stories",
+        "translations": {
+          "ur": "اعلی معیار کی کہانیاں پوسٹ کریں۔",
+          "ckb": "چیرۆکی کوالیتی بەرزتر پۆست بکە",
+          "sw": "Chapisha hadithi za ubora wa juu",
+          "ne": "उच्च गुणस्तरका कथाहरू पोस्ट गर्नुहोस्",
+          "tk": "Has ýokary hilli hekaýalary ýerleşdiriň",
+          "ps": "د لوړ کیفیت کیسې پوسټ کړئ",
+          "vi": "Đăng những câu chuyện chất lượng cao hơn",
+          "kk": "Жоғары сапалы оқиғаларды жариялаңыз",
+          "uz": "Yuqori sifatli hikoyalarni joylashtiring",
+          "tg": "Ҳикояҳои баландсифатро нашр кунед",
+          "bn": "উচ্চ মানের গল্প পোস্ট করুন",
+          "fil": "Mag-post ng mga kwentong may mataas na kalidad",
+          "ko": "더 높은 품질의 스토리 게시"
+        }
+      },
+      "InuBestStoryPostsInfo": {
+        "en": "Encode videos at 3 Mbps and render photos at 1080 × 1920.",
+        "translations": {
+          "ur": "ویڈیوز کو 3 Mbps پر انکوڈ کریں اور 1080 × 1920 پر تصاویر رینڈر کریں۔",
+          "ckb": "ڤیدیۆکان لە ژمارە تەلەفۆنی 3 Mbps کۆد بکە و وێنەکان لە ژمارە تەلەفۆنی 1080 × 1920 ڕێندەر بکە.",
+          "sw": "Weka msimbo wa video kwa 3 Mbps na utoe picha kwa 1080 × 1920.",
+          "ne": "3 Mbps मा भिडियोहरू इन्कोड गर्नुहोस् र 1080 × 1920 मा फोटोहरू रेन्डर गर्नुहोस्।",
+          "tk": "Wideolary 3 Mbps-de kodlaň we 1080 × 1920-de suratlary görkeziň.",
+          "ps": "ویډیوګانې په 3 Mbps کې کوډ کړئ او په 1080 × 1920 کې عکسونه وړاندې کړئ.",
+          "vi": "Mã hóa video tại 3 Mbps và hiển thị ảnh tại 1080 × 1920.",
+          "kk": "3 Mbps нөміріне бейнелерді кодтаңыз және 1080 × 1920 нөміріне фотосуреттерді көрсетіңіз.",
+          "uz": "3 Mbps da videolarni kodlang va 1080 × 1920 da suratlarni ko'rsating.",
+          "tg": "Видеоҳоро бо рақами 3 Mbps рамзгузорӣ кунед ва аксҳоро бо рақами 1080 × 1920 пешниҳод кунед.",
+          "bn": "3 Mbps এ ভিডিও এনকোড করুন এবং 1080 × 1920 এ ফটো রেন্ডার করুন।",
+          "fil": "Mag-encode ng mga video sa 3 Mbps at mag-render ng mga larawan sa 1080 × 1920.",
+          "ko": "3 Mbps 에서 비디오를 인코딩하고 1080 × 1920 에서 사진을 렌더링합니다."
+        }
+      }
+    }
+  },
+  "283": {
+    "revision": "2b21adca384648101c5c75a5b68eeedd6d436970",
+    "strings": {
+      "InuTranslateNewGoogleInfo": {
+        "en": "Uses your API key from Google provider settings. Without a key or on failure, uses standard Google Translate.",
+        "translations": {
+          "ur": "Google فراہم کنندہ کی ترتیبات سے آپ کی API کلید استعمال کرتا ہے۔ کلید کے بغیر یا ناکامی پر، معیاری Google Translate استعمال کرتا ہے۔",
+          "ckb": "کلیلی API ی تۆ لە ڕێکخستنەکانی دابینکەری گووگڵەوە بەکاردەهێنێت. بەبێ کلیل یان لەسەر شکست، وەرگێڕانی ستانداردی گووگڵ بەکاردەهێنێت.",
+          "sw": "Hutumia ufunguo wako wa API kutoka kwa mipangilio ya mtoa huduma wa Google. Bila ufunguo au kutofaulu, hutumia Google Tafsiri ya kawaida.",
+          "ne": "Google प्रदायक सेटिङहरूबाट तपाईंको API कुञ्जी प्रयोग गर्दछ। कुञ्जी बिना वा विफलतामा, मानक Google अनुवादक प्रयोग गर्दछ।",
+          "tk": "API açaryny Google üpjün ediji sazlamalaryndan ulanýar. Açar ýa-da şowsuzlyk bolmasa, adaty Google Translate ulanýar.",
+          "ps": "ستاسو د API کیلي د ګوګل چمتو کونکي تنظیماتو څخه کاروي. د کیلي یا ناکامۍ پرته، معیاري ګوګل ژباړونکي کاروي.",
+          "vi": "Sử dụng khóa API của bạn từ cài đặt nhà cung cấp Google. Không có chìa khóa hoặc bị lỗi, hãy sử dụng Google Dịch tiêu chuẩn.",
+          "kk": "Google провайдерінің параметрлеріндегі API кілтін пайдаланады. Кілтсіз немесе сәтсіз стандартты Google Translate қолданбасын пайдаланады.",
+          "uz": "Google provayder sozlamalaridagi API kalitingizdan foydalanadi. Kalitsiz yoki ishlamay qolganda standart Google Tarjimondan foydalanadi.",
+          "tg": "Калиди API-и шуморо аз танзимоти провайдери Google истифода мебарад. Бе калид ё нокомӣ, стандарти Google Translate-ро истифода мебарад.",
+          "bn": "Google প্রদানকারী সেটিংস থেকে আপনার API কী ব্যবহার করে। একটি কী ছাড়া বা ব্যর্থতার জন্য, আদর্শ Google অনুবাদ ব্যবহার করে।",
+          "fil": "Ginagamit ang iyong API key mula sa mga setting ng provider ng Google. Kung walang susi o kapag nabigo, gumagamit ng karaniwang Google Translate.",
+          "ko": "Google 공급자 설정의 API 키를 사용합니다. 키가 없거나 오류가 발생하면 표준 Google 번역을 사용합니다."
+        },
+        "previous": {
+          "ur": "بہتر معیار کے ساتھ جدید ترین Google اینڈ پوائنٹ۔ غلطیوں پر پرانے پر واپس آتا ہے",
+          "ckb": "خاڵی کۆتایی نوێتری گووگڵ بە کوالیتی باشتر. دەکەوێتە سەر کۆنەکە لەسەر هەڵەکان",
+          "sw": "Kituo kipya zaidi cha Google chenye ubora bora. Huanguka nyuma kwa ile ya zamani juu ya makosa",
+          "ne": "अझ राम्रो गुणस्तरको साथ नयाँ गुगल एन्डपोइन्ट। त्रुटिहरूमा पुरानोमा फर्कन्छ",
+          "tk": "Has gowy hilli Google täze nokady. Rorsalňyşlyklar sebäpli köne birine gaýdyp gelýär",
+          "ps": "د ښه کیفیت سره د ګوګل نوی پای ټکی. په تیروتنو کې بیرته زاړه ته راځي",
+          "vi": "Điểm cuối mới hơn của Google với chất lượng tốt hơn. Quay lại cái cũ do lỗi",
+          "kk": "Сапасы жоғары жаңа Google соңғы нүктесі. Қателер бойынша ескісіне қайтады",
+          "uz": "Yaxshiroq sifatga ega yangi Google oxirgi nuqtasi. Xatolar bo\\'yicha eskisiga qaytadi",
+          "tg": "Нуқтаи навтари Google бо сифати беҳтар. Ба хатогиҳо бармегардад",
+          "bn": "আরও ভাল মানের সাথে নতুন Google এন্ডপয়েন্ট। ভুলের উপর পুরানো এক ফিরে পড়ে",
+          "fil": "Mas bagong endpoint ng Google na may mas mahusay na kalidad. Bumalik sa dati sa mga pagkakamali",
+          "ko": "더 나은 품질을 갖춘 최신 Google 엔드포인트입니다. 오류가 발생하면 이전 버전으로 돌아갑니다."
+        }
+      }
+    }
+  },
+  "281": {
+    "revision": "69b30f156898a396effd92d3b294dadbe7918550",
+    "strings": {
+      "InuAdvancedGlobalSearch": {
+        "en": "Advanced search in main message results",
+        "translations": {
+          "ur": "اہم پیغام کے نتائج میں اعلی درجے کی تلاش",
+          "ckb": "گەڕانی پێشکەوتوو لە ئەنجامی پەیامە سەرەکییەکان",
+          "sw": "Utafutaji wa kina katika matokeo kuu ya ujumbe",
+          "ne": "मुख्य सन्देश परिणामहरूमा उन्नत खोज",
+          "tk": "Esasy habar netijelerinde giňişleýin gözleg",
+          "ps": "د اصلي پیغام پایلو کې پرمختللي لټون",
+          "vi": "Tìm kiếm nâng cao trong kết quả tin nhắn chính",
+          "kk": "Негізгі хабар нәтижелерінде кеңейтілген іздеу",
+          "uz": "Asosiy xabar natijalarida kengaytirilgan qidiruv",
+          "tg": "Ҷустуҷӯи пешрафта дар натиҷаҳои паёмҳои асосӣ",
+          "bn": "প্রধান বার্তা ফলাফলে উন্নত অনুসন্ধান",
+          "fil": "Masusing paghahanap sa mga resulta ng pangunahing mensahe",
+          "ko": "기본 메시지 결과의 고급 검색"
+        }
+      },
+      "InuAdvancedGlobalSearchInfo": {
+        "en": "Use from:, type:, ext:, after:, before:, quotes or -word. Start with case: for exact capitalization. Add regex: after a search term, for example report regex:202[56]. Filters apply to pages returned by Telegram.",
+        "translations": {
+          "ur": "\\u2066from:\\u2069, \\u2066type:\\u2069, \\u2066ext:\\u2069, \\u2066after:\\u2069, \\u2066before:\\u2069, اقتباسات یا \\u2066-word\\u2069 استعمال کریں۔ عین کیپٹلائزیشن کے لیے \\u2066case:\\u2069 سے شروع کریں۔ تلاش کی اصطلاح کے بعد \\u2066regex:\\u2069 شامل کریں، مثال کے طور پر \\u2066report regex:202[56]\\u2069۔ فلٹرز ٹیلیگرام کے ذریعے واپس کیے گئے صفحات پر لاگو ہوتے ہیں۔",
+          "ckb": "\\u2066from:\\u2069، \\u2066type:\\u2069، \\u2066ext:\\u2069، \\u2066after:\\u2069، \\u2066before:\\u2069، کۆتس یان \\u2066-word\\u2069 بەکاربهێنە. بۆ زانینی پیتی گەورەی ورد بە \\u2066case:\\u2069 دەست پێ بکە. دوای زاراوەی گەڕان \\u2066regex:\\u2069 زیاد بکە، بۆ نموونە \\u2066report regex:202[56]\\u2069. فلتەرەکان بۆ ئەو لاپەڕانە دەگونجێت کە لەلایەن تێلێگرامەوە دەگەڕێندرێنەوە.",
+          "sw": "Tumia from:, type:, ext:, after:, before:, nukuu au -word. Anza na case: kwa herufi kubwa kamili. Ongeza regex: baada ya neno la utafutaji, kwa mfano report regex:202[56]. Vichujio vinatumika kwa kurasa zilizorejeshwa na Telegramu.",
+          "ne": "from:, type:, ext:, after:, before:, उद्धरण वा -word प्रयोग गर्नुहोस्। सटीक क्यापिटलाइजेसनको लागि case: बाट सुरु गर्नुहोस्। खोज शब्द पछि regex: थप्नुहोस्, उदाहरण को लागी report regex:202[56]। फिल्टरहरू Telegram द्वारा फिर्ता गरिएका पृष्ठहरूमा लागू हुन्छन्।",
+          "tk": "from:, type:, ext:, after:, before:, sitata ýa-da -word ulanyň. Takyk baş harp bilen ýazmak üçin case:-den başlaň. Gözleg sözünden soň regex: goşuň, mysal üçin report regex:202[56]. Süzgüçler Telegram tarapyndan yzyna iberilen sahypalara degişlidir.",
+          "ps": "\\u2066from:\\u2069, \\u2066type:\\u2069, \\u2066ext:\\u2069, \\u2066after:\\u2069, \\u2066before:\\u2069, quotes یا \\u2066-word\\u2069 وکاروئ. د دقیقې پانګوونې لپاره د \\u2066case:\\u2069 سره پیل کړئ. د لټون اصطلاح وروسته \\u2066regex:\\u2069 اضافه کړئ، د بیلګې په توګه \\u2066report regex:202[56]\\u2069. فلټرونه د ټیلیګرام لخوا بیرته راستانه شوي پاڼو باندې پلي کیږي.",
+          "vi": "Sử dụng from:, type:, ext:, after:, before:, dấu ngoặc kép hoặc -word. Bắt đầu với case: để viết hoa chính xác. Thêm regex: sau cụm từ tìm kiếm, ví dụ report regex:202[56]. Bộ lọc áp dụng cho các trang được Telegram trả về.",
+          "kk": "from:, type:, ext:, after:, before:, тырнақша немесе -word пайдаланыңыз. Нақты бас әріппен жазу үшін case: нөмірінен бастаңыз. Іздеу терминінен кейін regex: қосыңыз, мысалы report regex:202[56]. Сүзгілер Telegram қайтарған беттерге қолданылады.",
+          "uz": "from:, type:, ext:, after:, before:, tirnoq yoki -word raqamlaridan foydalaning. Aniq kapitallashuv uchun case: raqamidan boshlang. Qidiruv so'zidan keyin regex: qo'shing, masalan report regex:202[56]. Filtrlar Telegram orqali qaytarilgan sahifalarga tegishli.",
+          "tg": "from:, type:, ext:, after:, before:, нохунак ё -word-ро истифода баред. Барои капитализатсияи дақиқ бо case: оғоз кунед. regex: пас аз истилоҳи ҷустуҷӯ илова кунед, масалан report regex:202[56]. Филтрҳо ба саҳифаҳои аз ҷониби Telegram баргардонидашуда татбиқ мешаванд.",
+          "bn": "from:, type:, ext:, after:, before:, উদ্ধৃতি বা -word ব্যবহার করুন। সঠিক ক্যাপিটালাইজেশনের জন্য case: দিয়ে শুরু করুন। একটি অনুসন্ধান শব্দের পরে regex: যোগ করুন, উদাহরণস্বরূপ report regex:202[56]। ফিল্টারগুলি টেলিগ্রাম দ্বারা প্রত্যাবর্তিত পৃষ্ঠাগুলিতে প্রযোজ্য।",
+          "fil": "Gamitin ang from:, type:, ext:, after:, before:, quotes o -word. Magsimula sa case: para sa eksaktong capitalization. Magdagdag ng regex: pagkatapos ng isang termino para sa paghahanap, halimbawa report regex:202[56]. Nalalapat ang mga filter sa mga pahinang ibinalik ng Telegram.",
+          "ko": "from:, type:, ext:, after:, before:, 따옴표 또는 -word 을 사용하세요. 정확한 대문자 사용을 위해 case:로 시작하세요. 검색어 뒤에 regex: 을 추가하세요(예: report regex:202[56] ). 필터는 Telegram에서 반환된 페이지에 적용됩니다."
+        }
+      }
+    }
+  },
+  "280": {
+    "revision": "b8be46f47b83702fa9de26b70aea5c3458f9fbaa",
+    "strings": {
+      "InuLocalProfilePhotos": {
+        "en": "Hide individual profile photos",
+        "translations": {
+          "ur": "انفرادی پروفائل فوٹو چھپائیں۔",
+          "ckb": "وێنەی تاکەکەسی پڕۆفایلی شاردنەوە",
+          "sw": "Ficha picha za wasifu binafsi",
+          "ne": "व्यक्तिगत प्रोफाइल फोटोहरू लुकाउनुहोस्",
+          "tk": "Aýry-aýry profil suratlaryny gizläň",
+          "ps": "د شخصي پروفایل عکسونه پټ کړئ",
+          "vi": "Ẩn ảnh hồ sơ cá nhân",
+          "kk": "Жеке профиль фотосуреттерін жасыру",
+          "uz": "Shaxsiy profil rasmlarini yashirish",
+          "tg": "Суратҳои профили инфиродӣ пинҳон кунед",
+          "bn": "ব্যক্তিগত প্রোফাইল ফটো লুকান",
+          "fil": "Itago ang mga indibidwal na larawan sa profile",
+          "ko": "개별 프로필 사진 숨기기"
+        }
+      },
+      "InuLocalProfilePhotosInfo": {
+        "en": "Use the menu on a user’s profile to hide or restore their photo on this device. Turning this off shows all photos and remembers your choices.",
+        "translations": {
+          "ur": "اس ڈیوائس پر صارف کی تصویر چھپانے یا بحال کرنے کے لیے اس کے پروفائل پر موجود مینو کا استعمال کریں۔ اسے آف کرنے سے تمام تصاویر نظر آتی ہیں اور آپ کے انتخاب یاد رہتے ہیں۔",
+          "ckb": "مینیوی سەر پڕۆفایلی بەکارهێنەرێک بەکاربهێنە بۆ شاردنەوە یان گەڕاندنەوەی وێنەکەیان لەسەر ئەم ئامێرە. کوژاندنەوەی ئەمە هەموو وێنەکان پیشان دەدات و هەڵبژاردنەکانت لەبیر دەکات.",
+          "sw": "Tumia menyu iliyo kwenye wasifu wa mtumiaji kuficha au kurejesha picha yake kwenye kifaa hiki. Kuzima hii huonyesha picha zote na kukumbuka chaguo zako.",
+          "ne": "यस यन्त्रमा प्रयोगकर्ताको फोटो लुकाउन वा पुनर्स्थापना गर्न प्रयोगकर्ताको प्रोफाइलमा रहेको मेनु प्रयोग गर्नुहोस्। यसलाई बन्द गर्नाले सबै तस्बिरहरू देखाउँछ र तपाईंका छनौटहरू सम्झन्छ।",
+          "tk": "Bu enjamdaky suratlaryny gizlemek ýa-da dikeltmek üçin ulanyjynyň profilindäki menýuny ulanyň. Öçürmek, ähli suratlary görkezýär we saýlawlaryňyzy ýada salýar.",
+          "ps": "د کارونکي پروفایل کې مینو وکاروئ ترڅو په دې وسیله د دوی عکس پټ یا بحال کړئ. دا بندول ټول عکسونه ښیې او ستاسو انتخابونه په یاد ساتي.",
+          "vi": "Sử dụng menu trên hồ sơ của người dùng để ẩn hoặc khôi phục ảnh của họ trên thiết bị này. Tắt tính năng này sẽ hiển thị tất cả ảnh và ghi nhớ các lựa chọn của bạn.",
+          "kk": "Осы құрылғыдағы фотосуретін жасыру немесе қалпына келтіру үшін пайдаланушы профиліндегі мәзірді пайдаланыңыз. Оны өшіру барлық фотосуреттерді көрсетеді және таңдауларыңызды есте сақтайды.",
+          "uz": "Ushbu qurilmadagi fotosuratini yashirish yoki tiklash uchun foydalanuvchi profilidagi menyudan foydalaning. Buni oʻchirib qoʻyish barcha rasmlarni koʻrsatadi va tanlovlaringizni eslab qoladi.",
+          "tg": "Менюи профили корбарро барои пинҳон ё барқарор кардани акси онҳо дар ин дастгоҳ истифода баред. Хомӯш кардани ин ҳама аксҳоро нишон медиҳад ва интихоби шуморо ба ёд меорад.",
+          "bn": "এই ডিভাইসে তাদের ফটো লুকাতে বা পুনরুদ্ধার করতে ব্যবহারকারীর প্রোফাইলে মেনু ব্যবহার করুন। এটি বন্ধ করা সমস্ত ফটো দেখায় এবং আপনার পছন্দগুলি মনে রাখে৷",
+          "fil": "Gamitin ang menu sa profile ng isang user upang itago o i-restore ang kanilang larawan sa device na ito. Kapag na-off ito, makikita ang lahat ng larawan at naaalala ang iyong mga pinili.",
+          "ko": "사용자 프로필의 메뉴를 사용하여 이 기기에서 사진을 숨기거나 복원하세요. 이 기능을 끄면 모든 사진이 표시되고 선택 사항이 기억됩니다."
+        }
+      },
+      "InuLocalProfilePhotoHide": {
+        "en": "Hide profile photo on this device",
+        "translations": {
+          "ur": "اس ڈیوائس پر پروفائل تصویر چھپائیں۔",
+          "ckb": "شاردنەوەی وێنەی پڕۆفایل لەسەر ئەم ئامێرە",
+          "sw": "Ficha picha ya wasifu kwenye kifaa hiki",
+          "ne": "यस यन्त्रमा प्रोफाइल फोटो लुकाउनुहोस्",
+          "tk": "Profil suratyny bu enjamda gizläň",
+          "ps": "په دې وسیله د پروفایل عکس پټ کړئ",
+          "vi": "Ẩn ảnh hồ sơ trên thiết bị này",
+          "kk": "Осы құрылғыдағы профиль суретін жасыру",
+          "uz": "Ushbu qurilmada profil rasmini yashirish",
+          "tg": "Сурати профилро дар ин дастгоҳ пинҳон кунед",
+          "bn": "এই ডিভাইসে প্রোফাইল ফটো লুকান",
+          "fil": "Itago ang larawan sa profile sa device na ito",
+          "ko": "이 기기에서 프로필 사진 숨기기"
+        }
+      },
+      "InuLocalProfilePhotoShow": {
+        "en": "Show profile photo again",
+        "translations": {
+          "ur": "پروفائل تصویر دوبارہ دکھائیں۔",
+          "ckb": "دووبارە وێنەی پڕۆفایلی پیشان بدە",
+          "sw": "Onyesha picha ya wasifu tena",
+          "ne": "प्रोफाइल फोटो फेरि देखाउनुहोस्",
+          "tk": "Profil suratyny ýene görkez",
+          "ps": "د پروفایل عکس بیا وښایاست",
+          "vi": "Hiển thị lại ảnh hồ sơ",
+          "kk": "Профиль фотосуретін қайта көрсету",
+          "uz": "Profil rasmini yana ko‘rsatish",
+          "tg": "Боз акси профилро нишон диҳед",
+          "bn": "আবার প্রোফাইল ফটো দেখান",
+          "fil": "Ipakita muli ang larawan sa profile",
+          "ko": "프로필 사진 다시 표시"
+        }
+      }
+    }
+  },
+  "282": {
+    "revision": "008183e0dcf65c41700d99fb3074ec03208b7391",
+    "strings": {
+      "InuSearchServerFilters": {
+        "en": "Combine sender, media and date filters on the server in chat search",
+        "translations": {
+          "ur": "چیٹ کی تلاش میں سرور پر بھیجنے والے، میڈیا اور ڈیٹ فلٹرز کو یکجا کریں۔",
+          "ckb": "لە گەڕانی چاتدا فلتەرەکانی نێرەر و میدیا و بەروار لەسەر سێرڤەرەکە تێکەڵ بکە",
+          "sw": "Changanya mtumaji, media na vichujio vya tarehe kwenye seva katika utaftaji wa gumzo",
+          "ne": "च्याट खोजीमा सर्भरमा प्रेषक, मिडिया र मिति फिल्टरहरू जोड्नुहोस्",
+          "tk": "Söhbet gözleginde serwerdäki iberiji, media we sene süzgüçlerini birleşdiriň",
+          "ps": "د چیٹ لټون کې په سرور کې لیږونکي ، میډیا او نیټې فلټرونه یوځای کړئ",
+          "vi": "Kết hợp bộ lọc người gửi, phương tiện và ngày trên máy chủ trong tìm kiếm trò chuyện",
+          "kk": "Чатты іздеуде серверде жіберуші, медиа және күн сүзгілерін біріктіріңіз",
+          "uz": "Chat qidirishda serverdagi jo'natuvchi, media va sana filtrlarini birlashtiring",
+          "tg": "Филтрҳои ирсолкунанда, медиа ва санаро дар сервер дар ҷустуҷӯи чат якҷоя кунед",
+          "bn": "চ্যাট অনুসন্ধানে সার্ভারে প্রেরক, মিডিয়া এবং তারিখ ফিল্টার একত্রিত করুন",
+          "fil": "Pagsamahin ang nagpadala, media at mga filter ng petsa sa server sa paghahanap ng chat",
+          "ko": "채팅 검색에서 서버의 보낸 사람, 미디어 및 날짜 필터를 결합합니다."
+        }
+      }
+    }
+  },
+  "264": {
+    "revision": "93c444c08926f2ffee70a2dec15347ad180700c8",
+    "strings": {
+      "InuHiddenChatsTitle": {
+        "en": "Hidden chats",
+        "translations": {
+          "ur": "پوشیدہ چیٹس",
+          "ckb": "چاتی شاراوە",
+          "sw": "Soga zilizofichwa",
+          "ne": "लुकेका च्याटहरू",
+          "tk": "Gizlin söhbetdeşlikler",
+          "ps": "پټې خبرې",
+          "vi": "Cuộc trò chuyện ẩn",
+          "kk": "Жасырын чаттар",
+          "uz": "Yashirin suhbatlar",
+          "tg": "Чатҳои пинҳон",
+          "bn": "লুকানো চ্যাট",
+          "fil": "Mga nakatagong chat",
+          "ko": "숨겨진 채팅"
+        }
+      },
+      "InuHiddenChatsHideChats": {
+        "en": "Hide chats",
+        "translations": {
+          "ur": "چیٹس چھپائیں۔",
+          "ckb": "شاردنەوەی چاتەکان",
+          "sw": "Ficha mazungumzo",
+          "ne": "च्याटहरू लुकाउनुहोस्",
+          "tk": "Söhbetleri gizläň",
+          "ps": "چیټونه پټ کړئ",
+          "vi": "Ẩn cuộc trò chuyện",
+          "kk": "Чаттарды жасыру",
+          "uz": "Chatlarni yashirish",
+          "tg": "Пинҳон кардани чатҳо",
+          "bn": "চ্যাট লুকান",
+          "fil": "Itago ang mga chat",
+          "ko": "채팅 숨기기"
+        }
+      },
+      "InuHiddenChatsUnhide": {
+        "en": "Unhide",
+        "translations": {
+          "ur": "دوبارہ دکھائیں",
+          "ckb": "دیسان پیشان بدە",
+          "sw": "Onyesha tena",
+          "ne": "फेरि देखाउनुहोस्",
+          "tk": "Täzeden görkez",
+          "ps": "بیا یې ښکاره کړئ",
+          "vi": "Bỏ ẩn",
+          "kk": "Қайта көрсету",
+          "uz": "Qayta koʻrsatish",
+          "tg": "Дубора нишон додан",
+          "bn": "আবার দেখান",
+          "fil": "Ipakitang muli",
+          "ko": "숨기기 해제"
+        }
+      },
+      "InuHiddenChatsSettings": {
+        "en": "Hidden chats settings",
+        "translations": {
+          "ur": "پوشیدہ چیٹس کی ترتیبات",
+          "ckb": "ڕێکخستنەکانی چاتی شاراوە",
+          "sw": "Mipangilio ya gumzo iliyofichwa",
+          "ne": "लुकेका च्याट सेटिङहरू",
+          "tk": "Gizlin söhbetdeşlik sazlamalary",
+          "ps": "د پټو خبرو اترو تنظیمات",
+          "vi": "Cài đặt trò chuyện ẩn",
+          "kk": "Жасырын чаттар параметрлері",
+          "uz": "Yashirin suhbat sozlamalari",
+          "tg": "Танзимоти чатҳои пинҳон",
+          "bn": "লুকানো চ্যাট সেটিংস",
+          "fil": "Mga setting ng mga nakatagong chat",
+          "ko": "숨겨진 채팅 설정"
+        }
+      },
+      "InuHiddenChatsEmptyTitle": {
+        "en": "No hidden chats yet",
+        "translations": {
+          "ur": "ابھی تک کوئی پوشیدہ چیٹس نہیں ہیں۔",
+          "ckb": "هێشتا هیچ چاتێکی شاراوە نییە",
+          "sw": "Bado hakuna gumzo zilizofichwa",
+          "ne": "अहिलेसम्म कुनै लुकेका च्याटहरू छैनन्",
+          "tk": "Entek gizlin söhbetdeşlik ýok",
+          "ps": "تر اوسه پټې خبرې نه دي شوي",
+          "vi": "Chưa có cuộc trò chuyện ẩn nào",
+          "kk": "Жасырын чаттар әлі жоқ",
+          "uz": "Hali yashirin chatlar yo'q",
+          "tg": "Ҳанӯз чатҳои пинҳоншуда нест",
+          "bn": "এখনও কোন লুকানো চ্যাট",
+          "fil": "Wala pang nakatagong chat",
+          "ko": "아직 숨겨진 채팅이 없습니다."
+        }
+      },
+      "InuHiddenChatsEmptyHint": {
+        "en": "Use the menu above to pick chats to hide from lists, search, and notifications.",
+        "translations": {
+          "ur": "فہرستوں، تلاش اور اطلاعات سے چھپانے کے لیے چیٹس چننے کے لیے اوپر والے مینو کا استعمال کریں۔",
+          "ckb": "مینیوی سەرەوە بەکاربهێنە بۆ هەڵبژاردنی چاتەکان بۆ شاردنەوە لە لیستەکان و گەڕان و ئاگادارکردنەوەکان.",
+          "sw": "Tumia menyu iliyo hapo juu ili kuchagua gumzo ili kuficha kutoka kwenye orodha, utafutaji na arifa.",
+          "ne": "सूची, खोज र सूचनाहरूबाट लुकाउन च्याटहरू छनौट गर्न माथिको मेनु प्रयोग गर्नुहोस्।",
+          "tk": "Sanawlardan, gözleglerden we habarnamalardan gizlemek üçin ýokardaky menýudan peýdalanyň.",
+          "ps": "د لیستونو، لټون، او خبرتیاوو څخه د پټولو لپاره د چیټونو غوره کولو لپاره پورته مینو وکاروئ.",
+          "vi": "Sử dụng menu bên trên để chọn các cuộc trò chuyện nhằm ẩn khỏi danh sách, tìm kiếm và thông báo.",
+          "kk": "Тізімдер, іздеу және хабарландырулардан жасырылатын чаттарды таңдау үшін жоғарыдағы мәзірді пайдаланыңыз.",
+          "uz": "Roʻyxatlar, qidiruv va bildirishnomalardan yashirish uchun chatlarni tanlash uchun yuqoridagi menyudan foydalaning.",
+          "tg": "Менюи болоро барои интихоби чатҳо барои пинҳон кардани рӯйхатҳо, ҷустуҷӯ ва огоҳиҳо истифода баред.",
+          "bn": "তালিকা, অনুসন্ধান এবং বিজ্ঞপ্তিগুলি থেকে লুকানোর জন্য চ্যাটগুলি বাছাই করতে উপরের মেনুটি ব্যবহার করুন৷",
+          "fil": "Gamitin ang menu sa itaas upang pumili ng mga chat na itatago mula sa mga listahan, paghahanap, at mga notification.",
+          "ko": "목록, 검색, 알림에서 숨길 채팅을 선택하려면 위 메뉴를 사용하세요."
+        }
+      },
+      "InuHiddenChatsSetPinTitle": {
+        "en": "Set Secret PIN",
+        "translations": {
+          "ur": "خفیہ پن سیٹ کریں۔",
+          "ckb": "PINی نهێنی دابنێ",
+          "sw": "Weka PIN ya Siri",
+          "ne": "गोप्य पिन सेट गर्नुहोस्",
+          "tk": "Gizlin PIN düzüň",
+          "ps": "پټ PIN تنظیم کړئ",
+          "vi": "Đặt mã PIN bí mật",
+          "kk": "Құпия PIN кодын орнатыңыз",
+          "uz": "Maxfiy PIN-kodni o'rnating",
+          "tg": "ПИН-коди махфиро таъин кунед",
+          "bn": "গোপন পিন সেট করুন",
+          "fil": "Itakda ang Lihim na PIN",
+          "ko": "비밀 PIN 설정"
+        }
+      },
+      "InuHiddenChatsNewPinTitle": {
+        "en": "New Secret PIN",
+        "translations": {
+          "ur": "نیا خفیہ پن",
+          "ckb": "PIN نهێنی نوێ",
+          "sw": "PIN Mpya ya Siri",
+          "ne": "नयाँ गोप्य पिन",
+          "tk": "Täze gizlin PIN",
+          "ps": "نوی پټ PIN",
+          "vi": "Mã PIN bí mật mới",
+          "kk": "Жаңа құпия PIN",
+          "uz": "Yangi maxfiy PIN",
+          "tg": "PIN нави махфӣ",
+          "bn": "নতুন গোপন পিন",
+          "fil": "Bagong Lihim na PIN",
+          "ko": "새로운 비밀 PIN"
+        }
+      },
+      "InuHiddenChatsConfirmPinTitle": {
+        "en": "Confirm Secret PIN",
+        "translations": {
+          "ur": "خفیہ پن کی تصدیق کریں۔",
+          "ckb": "PIN نهێنی پشتڕاست بکەرەوە",
+          "sw": "Thibitisha PIN ya Siri",
+          "ne": "गोप्य PIN पुष्टि गर्नुहोस्",
+          "tk": "Gizlin PIN tassyklaň",
+          "ps": "پټ PIN تایید کړئ",
+          "vi": "Xác nhận mã PIN bí mật",
+          "kk": "Құпия PIN кодын растаңыз",
+          "uz": "Maxfiy PIN-kodni tasdiqlang",
+          "tg": "PIN-и махфиро тасдиқ кунед",
+          "bn": "গোপন পিন নিশ্চিত করুন",
+          "fil": "Kumpirmahin ang Lihim na PIN",
+          "ko": "비밀 PIN 확인"
+        }
+      },
+      "InuHiddenChatsCurrentPinTitle": {
+        "en": "Current Secret PIN",
+        "translations": {
+          "ur": "موجودہ خفیہ پن",
+          "ckb": "PIN نهێنی ئێستا",
+          "sw": "PIN ya Siri ya Sasa",
+          "ne": "हालको गोप्य पिन",
+          "tk": "Häzirki gizlin PIN",
+          "ps": "اوسنی پټ PIN",
+          "vi": "Mã PIN bí mật hiện tại",
+          "kk": "Ағымдағы құпия PIN коды",
+          "uz": "Joriy maxfiy PIN",
+          "tg": "ПИН-коди ҷории махфӣ",
+          "bn": "বর্তমান গোপন পিন",
+          "fil": "Kasalukuyang Lihim na PIN",
+          "ko": "현재 비밀 PIN"
+        }
+      },
+      "InuHiddenChatsEnterPinTitle": {
+        "en": "Hidden chats PIN",
+        "translations": {
+          "ur": "پوشیدہ چیٹس کا پن",
+          "ckb": "چاتی شاراوە PIN",
+          "sw": "PIN ya gumzo iliyofichwa",
+          "ne": "लुकेका च्याट पिन",
+          "tk": "Gizlin söhbetdeşlik PIN",
+          "ps": "د پټو خبرو اترو PIN",
+          "vi": "Mã PIN trò chuyện ẩn",
+          "kk": "Жасырын чаттар PIN коды",
+          "uz": "Yashirin suhbatlar PIN-kodi",
+          "tg": "PIN чатҳои пинҳон",
+          "bn": "লুকানো চ্যাট পিন",
+          "fil": "PIN ng mga nakatagong chat",
+          "ko": "숨겨진 채팅 PIN"
+        }
+      },
+      "InuHiddenChatsPinHint": {
+        "en": "At least 4 digits",
+        "translations": {
+          "ur": "کم از کم 4 ہندسے",
+          "ckb": "بەلایەنی کەمەوە ٤ ژمارە",
+          "sw": "Angalau tarakimu 4",
+          "ne": "कम्तिमा ४ अंक",
+          "tk": "Iň azyndan 4 san",
+          "ps": "لږترلږه 4 عددونه",
+          "vi": "Ít nhất 4 chữ số",
+          "kk": "Кем дегенде 4 сан",
+          "uz": "Kamida 4 ta raqam",
+          "tg": "Ақаллан 4 рақам",
+          "bn": "কমপক্ষে 4 সংখ্যা",
+          "fil": "Hindi bababa sa 4 na digit",
+          "ko": "최소 4자리"
+        }
+      },
+      "InuHiddenChatsPinDigitsError": {
+        "en": "Enter at least 4 digits",
+        "translations": {
+          "ur": "کم از کم 4 ہندسے درج کریں۔",
+          "ckb": "بەلایەنی کەمەوە ٤ ژمارە داخڵ بکە",
+          "sw": "Weka angalau tarakimu 4",
+          "ne": "कम्तिमा ४ अंक प्रविष्ट गर्नुहोस्",
+          "tk": "Iň azyndan 4 san giriziň",
+          "ps": "لږترلږه 4 عددونه دننه کړئ",
+          "vi": "Nhập ít nhất 4 chữ số",
+          "kk": "Кемінде 4 санды енгізіңіз",
+          "uz": "Kamida 4 ta raqam kiriting",
+          "tg": "Ақаллан 4 рақам ворид кунед",
+          "bn": "কমপক্ষে 4টি সংখ্যা লিখুন",
+          "fil": "Maglagay ng hindi bababa sa 4 na digit",
+          "ko": "최소 4자리 숫자를 입력하세요"
+        }
+      },
+      "InuHiddenChatsPinMismatch": {
+        "en": "PINs do not match",
+        "translations": {
+          "ur": "PINs مماثل نہیں ہیں۔",
+          "ckb": "پینەکان یەک ناگرنەوە",
+          "sw": "PIN hazilingani",
+          "ne": "PIN मिल्दैनन्",
+          "tk": "PIN-ler gabat gelenok",
+          "ps": "PINs سره سمون نه خوري",
+          "vi": "Mã PIN không khớp",
+          "kk": "PIN кодтары сәйкес келмейді",
+          "uz": "PIN kodlar mos kelmaydi",
+          "tg": "PIN-кодҳо мувофиқат намекунанд",
+          "bn": "পিন মেলে না",
+          "fil": "Hindi tugma ang mga PIN",
+          "ko": "PIN이 일치하지 않습니다."
+        }
+      },
+      "InuHiddenChatsPinSaveError": {
+        "en": "Could not save PIN. Check storage and try again.",
+        "translations": {
+          "ur": "PIN محفوظ نہیں ہو سکا۔ اسٹوریج چیک کریں اور دوبارہ کوشش کریں۔",
+          "ckb": "نەتوانرا PIN پاشەکەوت بکرێت. پشکنینی هەڵگرتن و دووبارە هەوڵبدەرەوە.",
+          "sw": "Haikuweza kuhifadhi PIN. Angalia hifadhi na ujaribu tena.",
+          "ne": "PIN सुरक्षित गर्न सकिएन। भण्डारण जाँच गर्नुहोस् र फेरि प्रयास गर्नुहोस्।",
+          "tk": "PIN-i ýatda saklap bolmady Saklanyşy barlaň we gaýtadan synanyşyň.",
+          "ps": "PIN نشي خوندي کولی. ذخیره چیک کړئ او بیا هڅه وکړئ.",
+          "vi": "Không thể lưu mã PIN. Hãy kiểm tra bộ nhớ và thử lại.",
+          "kk": "PIN кодын сақтау мүмкін болмады. Жадты тексеріп, әрекетті қайталаңыз.",
+          "uz": "PIN-kod saqlanmadi. Xotirani tekshiring va qaytadan urining.",
+          "tg": "PIN-ро захира карда натавонист. Захираро тафтиш кунед ва дубора кӯшиш кунед.",
+          "bn": "পিন সংরক্ষণ করা যায়নি৷ স্টোরেজ পরীক্ষা করে আবার চেষ্টা করুন।",
+          "fil": "Hindi ma-save ang PIN. Suriin ang storage at subukang muli.",
+          "ko": "PIN을 저장할 수 없습니다. 저장용량을 확인하고 다시 시도하세요."
+        }
+      },
+      "InuHiddenChatsBiometricTitle": {
+        "en": "Verify identity",
+        "translations": {
+          "ur": "شناخت کی تصدیق کریں۔",
+          "ckb": "ناسنامە پشتڕاست بکەرەوە",
+          "sw": "Thibitisha utambulisho",
+          "ne": "पहिचान प्रमाणित गर्नुहोस्",
+          "tk": "Şahsyýetini barlaň",
+          "ps": "هویت تایید کړئ",
+          "vi": "Xác minh danh tính",
+          "kk": "Жеке басын растау",
+          "uz": "Shaxsni tasdiqlang",
+          "tg": "Тасдиқ кардани шахсият",
+          "bn": "পরিচয় যাচাই করুন",
+          "fil": "I-verify ang pagkakakilanlan",
+          "ko": "신원 확인"
+        }
+      },
+      "InuHiddenChatsUsePin": {
+        "en": "Use PIN",
+        "translations": {
+          "ur": "PIN استعمال کریں۔",
+          "ckb": "PIN بەکاربهێنە",
+          "sw": "Tumia PIN",
+          "ne": "PIN प्रयोग गर्नुहोस्",
+          "tk": "PIN ulanyň",
+          "ps": "PIN وکاروئ",
+          "vi": "Sử dụng mã PIN",
+          "kk": "PIN кодын пайдаланыңыз",
+          "uz": "PIN koddan foydalaning",
+          "tg": "PIN-ро истифода баред",
+          "bn": "পিন ব্যবহার করুন",
+          "fil": "Gumamit ng PIN",
+          "ko": "PIN 사용"
+        }
+      },
+      "InuHiddenChatsChangePin": {
+        "en": "Change Secret PIN",
+        "translations": {
+          "ur": "خفیہ پن تبدیل کریں۔",
+          "ckb": "گۆڕینی PIN نهێنی",
+          "sw": "Badilisha PIN ya Siri",
+          "ne": "गोप्य पिन परिवर्तन गर्नुहोस्",
+          "tk": "Gizlin PIN üýtgediň",
+          "ps": "پټ PIN بدل کړئ",
+          "vi": "Thay đổi mã PIN bí mật",
+          "kk": "Құпия PIN кодын өзгерту",
+          "uz": "Maxfiy PIN-kodni o'zgartiring",
+          "tg": "Тағир додани PIN махфӣ",
+          "bn": "গোপন পিন পরিবর্তন করুন",
+          "fil": "Baguhin ang Lihim na PIN",
+          "ko": "비밀 PIN 변경"
+        }
+      },
+      "InuHiddenChatsDecoyPin": {
+        "en": "Decoy PIN",
+        "translations": {
+          "ur": "جعلی پن",
+          "ckb": "PINی ساختە",
+          "sw": "PIN bandia",
+          "ne": "छद्म PIN",
+          "tk": "Ýalan PIN",
+          "ps": "جعلي PIN",
+          "vi": "Mã PIN giả",
+          "kk": "Жалған PIN коды",
+          "uz": "Soxta PIN kod",
+          "tg": "PIN-и бардурӯғ",
+          "bn": "ছদ্ম পিন",
+          "fil": "Pekeng PIN",
+          "ko": "위장 PIN"
+        }
+      },
+      "InuHiddenChatsDecoyPinSetTitle": {
+        "en": "Set decoy PIN",
+        "translations": {
+          "ur": "ڈیکوی پن سیٹ کریں۔",
+          "ckb": "دانانی PINی فێڵباز",
+          "sw": "Weka PIN ya kudanganya",
+          "ne": "decoy PIN सेट गर्नुहोस्",
+          "tk": "Aldaw PIN düzüň",
+          "ps": "decoy PIN تنظیم کړئ",
+          "vi": "Đặt mã PIN mồi nhử",
+          "kk": "Алдаушы PIN кодын орнатыңыз",
+          "uz": "Himoyachi PIN-kodni o'rnating",
+          "tg": "ПИН-коди фиребро таъин кунед",
+          "bn": "ডিকয় পিন সেট করুন",
+          "fil": "Itakda ang decoy PIN",
+          "ko": "미끼 PIN 설정"
+        }
+      },
+      "InuHiddenChatsDecoyPinSet": {
+        "en": "Configured",
+        "translations": {
+          "ur": "تشکیل شدہ",
+          "ckb": "ڕێکخراوە",
+          "sw": "Imesanidiwa",
+          "ne": "कन्फिगर गरियो",
+          "tk": "Sazlanan",
+          "ps": "ترتیب شوی",
+          "vi": "Đã định cấu hình",
+          "kk": "Конфигурацияланған",
+          "uz": "Sozlangan",
+          "tg": "Конфигуратсияшуда",
+          "bn": "কনফিগার করা হয়েছে",
+          "fil": "Na-configure",
+          "ko": "구성됨"
+        }
+      },
+      "InuHiddenChatsDecoyPinNotSet": {
+        "en": "Not set",
+        "translations": {
+          "ur": "سیٹ نہیں ہے۔",
+          "ckb": "دانەنراوە",
+          "sw": "Haijawekwa",
+          "ne": "सेट गरिएको छैन",
+          "tk": "Bellenmedi",
+          "ps": "ټاکل شوی نه دی",
+          "vi": "Chưa đặt",
+          "kk": "Орнатылмаған",
+          "uz": "Belgilanmagan",
+          "tg": "Муқаррар нашудааст",
+          "bn": "সেট করা হয়নি",
+          "fil": "Hindi nakatakda",
+          "ko": "설정되지 않음"
+        }
+      },
+      "InuHiddenChatsDecoyPinInfo": {
+        "en": "Entering a decoy PIN in the Hidden chats prompt opens your normal chat list instead.",
+        "translations": {
+          "ur": "پوشیدہ چیٹس پرامپٹ میں ایک decoy PIN درج کرنے سے اس کی بجائے آپ کی عام چیٹ لسٹ کھل جاتی ہے۔",
+          "ckb": "داخڵکردنی PIN ی فێڵباز لە پرۆمپتی چاتە شاراوەکان لەبری ئەوە لیستی چاتی ئاساییت دەکاتەوە.",
+          "sw": "Kuweka PIN ya udanganyifu katika kidokezo cha Gumzo Siri hufungua orodha yako ya kawaida ya gumzo badala yake.",
+          "ne": "लुकेको च्याट प्रम्प्टमा डिकोय पिन प्रविष्ट गर्नाले तपाईको सामान्य च्याट सूची खोल्छ।",
+          "tk": "Gizlin söhbetdeşlikler programmasynda aldawly PIN girizmek, adaty söhbetdeşlik sanawyňyzy açýar.",
+          "ps": "د پټ چیټ پرامپټ کې د ډیکوی PIN داخلول پرځای ستاسو د عادي چیټ لیست خلاصوي.",
+          "vi": "Thay vào đó, việc nhập mã PIN giả vào lời nhắc Trò chuyện ẩn sẽ mở danh sách trò chuyện bình thường của bạn.",
+          "kk": "Жасырын чаттар шақыруында алдамшы PIN кодын енгізу оның орнына әдеттегі сөйлесулер тізімін ашады.",
+          "uz": "Yashirin chatlar taklifiga aldash PIN-kodini kiritsangiz, oddiy chatlar roʻyxatini ochadi.",
+          "tg": "Ворид кардани PIN-и фиребанда ба дархости чатҳои Пинҳонӣ ба ҷои он рӯйхати сӯҳбатҳои муқаррарии шуморо мекушояд.",
+          "bn": "লুকানো চ্যাট প্রম্পটে একটি ডিকয় পিন লিখলে পরিবর্তে আপনার স্বাভাবিক চ্যাট তালিকা খুলে যায়।",
+          "fil": "Ang paglalagay ng decoy PIN sa Hidden chat prompt ay magbubukas na lang ng iyong normal na listahan ng chat.",
+          "ko": "숨겨진 채팅 프롬프트에 미끼 PIN을 입력하면 대신 일반 채팅 목록이 열립니다."
+        }
+      },
+      "InuHiddenChatsDecoyPinChange": {
+        "en": "Change",
+        "translations": {
+          "ur": "تبدیلی",
+          "ckb": "گۆڕانکاری",
+          "sw": "Badilika",
+          "ne": "परिवर्तन गर्नुहोस्",
+          "tk": "Üýtget",
+          "ps": "بدلون",
+          "vi": "Thay đổi",
+          "kk": "Өзгерту",
+          "uz": "O'zgartirish",
+          "tg": "Тағйир",
+          "bn": "পরিবর্তন",
+          "fil": "Baguhin",
+          "ko": "변경"
+        }
+      },
+      "InuHiddenChatsDecoyPinRemove": {
+        "en": "Remove",
+        "translations": {
+          "ur": "ہٹا دیں۔",
+          "ckb": "لابەرە",
+          "sw": "Ondoa",
+          "ne": "हटाउनुहोस्",
+          "tk": "Aýyr",
+          "ps": "لرې کړئ",
+          "vi": "Xóa",
+          "kk": "Жою",
+          "uz": "O'chirish",
+          "tg": "Хориҷ кунед",
+          "bn": "সরান",
+          "fil": "Alisin",
+          "ko": "제거"
+        }
+      },
+      "InuHiddenChatsDecoySameError": {
+        "en": "Decoy PIN must differ from Secret PIN",
+        "translations": {
+          "ur": "Decoy PIN کو خفیہ PIN سے مختلف ہونا چاہیے۔",
+          "ckb": "PIN ی Decoy دەبێت جیاواز بێت لە PIN ی نهێنی",
+          "sw": "PIN ya udanganyifu lazima itofautiane na PIN ya Siri",
+          "ne": "Decoy PIN गोप्य PIN भन्दा फरक हुनुपर्छ",
+          "tk": "Aldaw PIN, gizlin PIN-den tapawutlanmalydyr",
+          "ps": "Decoy PIN باید د پټ PIN څخه توپیر ولري",
+          "vi": "Mã PIN giải mã phải khác với mã PIN Bí mật",
+          "kk": "Decoy PIN коды құпия PIN кодынан өзгеше болуы керек",
+          "uz": "Yashirin PIN-kod maxfiy PIN-koddan farq qilishi kerak",
+          "tg": "PIN Decoy бояд аз PIN Secret фарқ кунад",
+          "bn": "ডিকয় পিন অবশ্যই সিক্রেট পিন থেকে আলাদা",
+          "fil": "Dapat na iba ang Decoy PIN sa Secret PIN",
+          "ko": "미끼 PIN은 비밀 PIN과 달라야 합니다."
+        }
+      },
+      "InuHiddenChatsPinMatchesDecoyError": {
+        "en": "Secret PIN must differ from Decoy PIN",
+        "translations": {
+          "ur": "خفیہ پن ڈیکوی پن سے مختلف ہونا چاہیے۔",
+          "ckb": "PIN نهێنی دەبێت جیاواز بێت لە PIN Decoy",
+          "sw": "PIN ya Siri lazima itofautiane na PIN ya Decoy",
+          "ne": "गोप्य PIN Decoy PIN भन्दा फरक हुनुपर्छ",
+          "tk": "Gizlin PIN “Decoy PIN” -den tapawutlanmalydyr",
+          "ps": "پټ PIN باید د Decoy PIN څخه توپیر ولري",
+          "vi": "Mã PIN bí mật phải khác với mã PIN Decoy",
+          "kk": "Құпия PIN код Decoy PIN кодынан өзгеше болуы керек",
+          "uz": "Maxfiy PIN kod Decoy PIN kodidan farq qilishi kerak",
+          "tg": "PIN-и махфӣ бояд аз PIN Decoy фарқ кунад",
+          "bn": "গোপন PIN অবশ্যই Decoy PIN থেকে আলাদা হতে হবে",
+          "fil": "Ang lihim na PIN ay dapat na iba sa Decoy PIN",
+          "ko": "비밀 PIN은 미끼 PIN과 달라야 합니다."
+        }
+      },
+      "InuHiddenChatsPinMatchesPasscodeError": {
+        "en": "Secret PIN cannot match your passcode while passcode decoy is enabled",
+        "translations": {
+          "ur": "خفیہ پن آپ کے پاس کوڈ سے مماثل نہیں ہو سکتا جبکہ پاس کوڈ ڈیکوی فعال ہے۔",
+          "ckb": "PIN نهێنی ناتوانێت لەگەڵ پاسکۆدەکەتدا بگونجێت لەکاتێکدا پاسکۆد فێڵ چالاک کراوە",
+          "sw": "PIN ya Siri haiwezi kulingana na nambari yako ya siri huku upotoshaji wa nambari ya siri umewashwa",
+          "ne": "पासकोड डिकोय सक्षम हुँदा गोप्य PIN तपाईंको पासकोडसँग मेल खाँदैन",
+          "tk": "Gizlin PIN, giriş koduny açmak açyk bolsa, giriş koduňyza gabat gelip bilmez",
+          "ps": "پټ PIN نشي کولی ستاسو د پاس کوډ سره سمون ولري پداسې حال کې چې د پاس کوډ ډیکوی فعال شوی وي",
+          "vi": "Mã PIN bí mật không thể khớp với mật mã của bạn khi tính năng giải mã mật mã được bật",
+          "kk": "Құпия PIN коды рұқсат кодымен сәйкес келмеуі мүмкін",
+          "uz": "Maxfiy PIN kod parolingizga mos kela olmaydi",
+          "tg": "Дар ҳоле, ки фиреби рамз фаъол аст, PIN-и махфӣ ба рамзи гузарвожаи шумо мувофиқат карда наметавонад",
+          "bn": "পাসকোড ডিকয় সক্ষম থাকা অবস্থায় গোপন পিন আপনার পাসকোডের সাথে মেলে না",
+          "fil": "Ang lihim na PIN ay hindi maaaring tumugma sa iyong passcode habang naka-enable ang passcode decoy",
+          "ko": "비밀번호 미끼가 활성화되어 있는 동안에는 비밀 PIN이 비밀번호와 일치할 수 없습니다."
+        }
+      },
+      "InuHiddenChatsPasscodeConflict": {
+        "en": "Passcode conflicts with an existing PIN. Choose a different passcode.",
+        "translations": {
+          "ur": "پاس کوڈ موجودہ PIN سے متصادم ہے۔ ایک مختلف پاس کوڈ منتخب کریں۔",
+          "ckb": "پاسکۆد لەگەڵ PIN ی هەبوو ناکۆکە. پاسکۆدێکی جیاواز هەڵبژێرە.",
+          "sw": "Nambari ya siri inakinzana na PIN iliyopo. Chagua nambari tofauti ya siri.",
+          "ne": "पासकोड अवस्थित PIN सँग विवादित छ। फरक पासकोड छान्नुहोस्।",
+          "tk": "Giri kody bar bolan PIN bilen gapma-garşy gelýär. Başga parol saýlaň.",
+          "ps": "پاس کوډ د موجوده PIN سره ټکر کوي. یو بل پاس کوډ غوره کړئ.",
+          "vi": "Mật mã xung đột với mã PIN hiện có. Chọn một mật mã khác.",
+          "kk": "Рұқсат коды бар PIN кодымен қайшы келеді. Басқа рұқсат кодын таңдаңыз.",
+          "uz": "Parol mavjud PIN-kod bilan ziddiyatli. Boshqa parolni tanlang.",
+          "tg": "Рамз бо PIN мавҷуда мухолифат мекунад. Рамзи дигарро интихоб кунед.",
+          "bn": "একটি বিদ্যমান পিনের সাথে পাসকোডের দ্বন্দ্ব। একটি ভিন্ন পাসকোড চয়ন করুন.",
+          "fil": "Sumasalungat ang passcode sa isang kasalukuyang PIN. Pumili ng ibang passcode.",
+          "ko": "비밀번호가 기존 PIN과 충돌합니다. 다른 비밀번호를 선택하세요."
+        }
+      },
+      "InuHiddenChatsPasscodeDecoy": {
+        "en": "Accept app passcode as decoy",
+        "translations": {
+          "ur": "ایپ پاس کوڈ کو ڈیکوی کے طور پر قبول کریں۔",
+          "ckb": "پاسکۆدی ئەپ وەکو فێڵکردن قبوڵ بکە",
+          "sw": "Kubali nambari ya siri ya programu kama udanganyifu",
+          "ne": "एप पासकोडलाई डिकोयको रूपमा स्वीकार गर्नुहोस्",
+          "tk": "Programma koduny aldaw hökmünde kabul ediň",
+          "ps": "د اپلیکیشن پاس کوډ د ډیکوي په توګه ومنئ",
+          "vi": "Chấp nhận mật mã ứng dụng làm mồi nhử",
+          "kk": "Қолданбаның рұқсат кодын алдау ретінде қабылдаңыз",
+          "uz": "Ilova parolini aldash sifatida qabul qiling",
+          "tg": "Рамзи барномаро ҳамчун фиреб қабул кунед",
+          "bn": "অ্যাপ পাসকোড ডিকয় হিসাবে গ্রহণ করুন",
+          "fil": "Tanggapin ang passcode ng app bilang decoy",
+          "ko": "앱 비밀번호를 미끼로 허용"
+        }
+      },
+      "InuHiddenChatsPasscodeDecoyInfo": {
+        "en": "Entering your app or account passcode in the Hidden chats prompt opens your normal chat list instead.",
+        "translations": {
+          "ur": "پوشیدہ چیٹس پرامپٹ میں اپنی ایپ یا اکاؤنٹ کا پاس کوڈ درج کرنے سے اس کی بجائے آپ کی عام چیٹ لسٹ کھل جاتی ہے۔",
+          "ckb": "داخڵکردنی پاسکۆدی ئەپەکەت یان ئەکاونتەکەت لە پرۆمپتی چاتە شاراوەکان لەبری ئەوە لیستی چاتی ئاساییت دەکاتەوە.",
+          "sw": "Kuweka nenosiri la programu au akaunti yako katika kidokezo cha Gumzo Siri hufungua orodha yako ya kawaida ya gumzo badala yake.",
+          "ne": "हिडन च्याट प्रम्प्टमा तपाइँको एप वा खाता पासकोड प्रविष्ट गर्नाले तपाइँको सामान्य च्याट सूची खोल्छ।",
+          "tk": "Gizlin söhbetdeşlikler programmasyna programmaňyzy ýa-da hasabyňyzyň koduny girizmek, adaty söhbetdeşlik sanawyňyzy açýar.",
+          "ps": "د پټ چیټ پرامپټ کې ستاسو اپلیکیشن یا اکاونټ پاس کوډ دننه کول د دې پرځای ستاسو د عادي چیټ لیست خلاصوي.",
+          "vi": "Thay vào đó, việc nhập mật mã ứng dụng hoặc tài khoản của bạn vào lời nhắc Cuộc trò chuyện ẩn sẽ mở ra danh sách trò chuyện thông thường của bạn.",
+          "kk": "Жасырын чаттар шақыруында қолданбаны немесе тіркелгі рұқсат кодын енгізу оның орнына әдеттегі сөйлесулер тізімін ашады.",
+          "uz": "Yashirin suhbatlar qatoriga ilova yoki hisob parolini kiritsangiz, uning o‘rniga oddiy chatlar ro‘yxati ochiladi.",
+          "tg": "Ворид кардани рамзи гузарвожаи барнома ё ҳисоби шумо ба дархости чатҳои Пинҳонӣ ба ҷои он рӯйхати сӯҳбатҳои муқаррарии шуморо мекушояд.",
+          "bn": "লুকানো চ্যাট প্রম্পটে আপনার অ্যাপ বা অ্যাকাউন্টের পাসকোড লিখলে পরিবর্তে আপনার স্বাভাবিক চ্যাট তালিকা খোলে।",
+          "fil": "Ang paglalagay ng passcode ng iyong app o account sa prompt ng Nakatagong mga chat ay magbubukas na lang ng iyong normal na listahan ng chat.",
+          "ko": "숨겨진 채팅 프롬프트에 앱 또는 계정 비밀번호를 입력하면 대신 일반 채팅 목록이 열립니다."
+        }
+      },
+      "InuHiddenChatsPinCooldown": {
+        "en": "Too many incorrect attempts. Try again in %ds.",
+        "translations": {
+          "ur": "بہت ساری غلط کوششیں۔ %d سیکنڈ میں دوبارہ کوشش کریں۔",
+          "ckb": "هەوڵی هەڵە زۆر بوو. دوای %d چرکە دیسان هەوڵ بدەوە.",
+          "sw": "Majaribio mengi yasiyo sahihi. Jaribu tena baada ya sekunde %d.",
+          "ne": "धेरै गलत प्रयासहरू। %d सेकेन्डमा फेरि प्रयास गर्नुहोस्।",
+          "tk": "Nädogry synanyşyk aşa köp. %d sekuntdan soň gaýtadan synanyşyň.",
+          "ps": "ډېرې ناسمې هڅې وشوې. له %d ثانیو وروسته بیا هڅه وکړئ.",
+          "vi": "Quá nhiều lần thử sai. Hãy thử lại sau %d giây.",
+          "kk": "Қате әрекеттер тым көп. %d секундтан кейін қайталап көріңіз.",
+          "uz": "Juda koʻp notoʻgʻri urinishlar. %d soniyadan keyin qayta urinib ko'ring.",
+          "tg": "Кӯшишҳои нодуруст аз ҳад зиёданд. Пас аз %d сония боз кӯшиш кунед.",
+          "bn": "অনেক ভুল প্রচেষ্টা. %d সেকেন্ডে আবার চেষ্টা করুন।",
+          "fil": "Masyadong maraming maling pagtatangka. Subukang muli pagkalipas ng %d segundo.",
+          "ko": "잘못된 시도가 너무 많습니다. %d초 후에 다시 시도하세요."
+        }
+      },
+      "InuHiddenChatsRemovePin": {
+        "en": "Remove Secret PIN",
+        "translations": {
+          "ur": "خفیہ پن کو ہٹا دیں۔",
+          "ckb": "لابردنی نهێنی PIN",
+          "sw": "Ondoa PIN ya Siri",
+          "ne": "गोप्य पिन हटाउनुहोस्",
+          "tk": "Gizlin PIN-i aýyryň",
+          "ps": "پټ PIN لرې کړئ",
+          "vi": "Xóa mã PIN bí mật",
+          "kk": "Құпия PIN кодын алып тастаңыз",
+          "uz": "Maxfiy PIN-kodni olib tashlang",
+          "tg": "ПИН-коди махфиро хориҷ кунед",
+          "bn": "গোপন পিন সরান",
+          "fil": "Alisin ang Lihim na PIN",
+          "ko": "비밀 PIN 삭제"
+        }
+      },
+      "InuHiddenChatsRemovePinConfirm": {
+        "en": "Removing the PIN will also unhide all %d hidden chats on this account.",
+        "translations": {
+          "ur": "پن ہٹانے سے اس اکاؤنٹ کی تمام %d پوشیدہ چیٹس بھی دوبارہ نظر آئیں گی۔",
+          "ckb": "بە لابردنی PIN هەموو %d چاتە شاراوەکەی ئەم هەژمارە دیسان دەردەکەون.",
+          "sw": "Ukiondoa PIN, gumzo zote %d zilizofichwa kwenye akaunti hii zitaonekana tena.",
+          "ne": "PIN हटाउँदा यो खाताका सबै %d लुकेका च्याटहरू फेरि देखिनेछन्।",
+          "tk": "PIN aýrylsa, bu hasapdaky %d gizlin söhbetiň hemmesi täzeden görner.",
+          "ps": "که PIN لرې کړئ، د دې حساب ټولې %d پټې خبرې به بیا ښکاره شي.",
+          "vi": "Xóa mã PIN sẽ hiển thị lại toàn bộ %d cuộc trò chuyện đã ẩn trên tài khoản này.",
+          "kk": "PIN кодын жойсаңыз, осы аккаунттағы барлық %d жасырын чат қайта көрінеді.",
+          "uz": "PIN kod olib tashlansa, bu hisobdagi barcha %d ta yashirin chat yana koʻrinadi.",
+          "tg": "Бо пок кардани PIN ҳамаи %d чати пинҳонии ин ҳисоб дубора намоён мешаванд.",
+          "bn": "পিন সরালে এই অ্যাকাউন্টের লুকানো %dটি চ্যাটই আবার দেখা যাবে।",
+          "fil": "Kapag inalis ang PIN, muling makikita ang lahat ng %d nakatagong chat sa account na ito.",
+          "ko": "PIN을 삭제하면 이 계정에서 숨긴 채팅 %d개가 모두 다시 표시됩니다."
+        }
+      },
+      "InuHiddenChatsRemovePinSimple": {
+        "en": "Remove your hidden chats Secret PIN?",
+        "translations": {
+          "ur": "اپنی پوشیدہ چیٹس کا خفیہ پن ہٹائیں؟",
+          "ckb": "چاتە شاراوەکانت لاببە PIN نهێنی؟",
+          "sw": "Je, ungependa kuondoa PIN ya siri ya gumzo zako?",
+          "ne": "आफ्नो लुकेका च्याटहरू गोप्य पिन हटाउने हो?",
+          "tk": "Gizlin söhbetleriňizi aýyryň Gizlin PIN?",
+          "ps": "ستاسو د پټو خبرو پټ PIN لرې کړئ؟",
+          "vi": "Xóa cuộc trò chuyện ẩn của bạn Mã PIN bí mật?",
+          "kk": "Жасырын чаттарыңызды өшіріңіз Құпия PIN?",
+          "uz": "Yashirin chatlaringiz o'chiriladimi?",
+          "tg": "Чатҳои пинҳонии худро нест кунед PIN махфӣ?",
+          "bn": "আপনার লুকানো চ্যাট গোপন পিন সরান?",
+          "fil": "Alisin ang iyong mga nakatagong chat na Lihim na PIN?",
+          "ko": "숨겨진 채팅 비밀 PIN을 삭제하시겠습니까?"
+        }
+      },
+      "InuHiddenChatsUnhideAll": {
+        "en": "Unhide all chats",
+        "translations": {
+          "ur": "تمام چیٹس دوبارہ دکھائیں",
+          "ckb": "هەموو چاتەکان دیسان پیشان بدە",
+          "sw": "Onyesha tena gumzo zote",
+          "ne": "सबै च्याट फेरि देखाउनुहोस्",
+          "tk": "Ähli söhbetleri täzeden görkez",
+          "ps": "ټولې خبرې بیا ښکاره کړئ",
+          "vi": "Hiện lại tất cả cuộc trò chuyện",
+          "kk": "Барлық чатты қайта көрсету",
+          "uz": "Barcha chatlarni qayta koʻrsatish",
+          "tg": "Ҳамаи чатҳоро дубора нишон додан",
+          "bn": "সব চ্যাট আবার দেখান",
+          "fil": "Ipakitang muli ang lahat ng chat",
+          "ko": "모든 채팅 숨기기 해제"
+        }
+      },
+      "InuHiddenChatsUnhideAllConfirm": {
+        "en": "Move all hidden chats back to your regular chat list?",
+        "translations": {
+          "ur": "تمام پوشیدہ چیٹس کو اپنی باقاعدہ چیٹ لسٹ میں واپس منتقل کریں؟",
+          "ckb": "هەموو چاتە شاراوەکان بگوازیتەوە بۆ لیستی چاتی ئاسایی خۆت؟",
+          "sw": "Ungependa kurejesha gumzo zote zilizofichwa kwenye orodha yako ya kawaida ya gumzo?",
+          "ne": "सबै लुकेका च्याटहरूलाई आफ्नो नियमित च्याट सूचीमा सार्ने हो?",
+          "tk": "Gizlin söhbetleriň hemmesini yzygiderli söhbetdeşlik sanawyna geçiriň?",
+          "ps": "ټولې پټې خبرې بیرته خپل منظم چیٹ لیست ته واړوئ؟",
+          "vi": "Di chuyển tất cả các cuộc trò chuyện ẩn trở lại danh sách trò chuyện thông thường của bạn?",
+          "kk": "Барлық жасырын чаттарды әдеттегі чаттар тізіміне жылжыту керек пе?",
+          "uz": "Barcha yashirin chatlar odatdagi chatlar roʻyxatiga qaytarilsinmi?",
+          "tg": "Ҳама чатҳои пинҳоншударо ба рӯйхати сӯҳбатҳои муқаррарии худ баргардонед?",
+          "bn": "সমস্ত লুকানো চ্যাটগুলিকে আপনার নিয়মিত চ্যাট তালিকায় ফিরিয়ে আনবেন?",
+          "fil": "Ibalik ang lahat ng nakatagong chat sa iyong regular na listahan ng chat?",
+          "ko": "숨겨진 채팅을 모두 일반 채팅 목록으로 다시 이동하시겠습니까?"
+        }
+      },
+      "InuHiddenChatsManageCount": {
+        "en": "%d hidden",
+        "translations": {
+          "ur": "%d چھپا ہوا ہے۔",
+          "ckb": "%d شاراوەتەوە",
+          "sw": "%d iliyofichwa",
+          "ne": "%d लुकेको छ",
+          "tk": "%d gizlin",
+          "ps": "%d پټ شوی",
+          "vi": "%d ẩn",
+          "kk": "%d жасырын",
+          "uz": "%d yashirin",
+          "tg": "%d пинҳон",
+          "bn": "%d লুকানো",
+          "fil": "%d nakatago",
+          "ko": "%d 숨겨진"
+        }
+      },
+      "InuHiddenChatsManageNone": {
+        "en": "None",
+        "translations": {
+          "ur": "کوئی نہیں۔",
+          "ckb": "هیچیان نییە",
+          "sw": "Hakuna",
+          "ne": "कुनै पनि छैन",
+          "tk": "Hiç",
+          "ps": "هیڅ نه",
+          "vi": "không có",
+          "kk": "Жоқ",
+          "uz": "Yo'q",
+          "tg": "Ҳеҷ",
+          "bn": "কোনোটিই নয়",
+          "fil": "wala",
+          "ko": "없음"
+        }
+      },
+      "InuHiddenChatsSectionAccess": {
+        "en": "Access & Disguise",
+        "translations": {
+          "ur": "رسائی اور بھیس بدلنا",
+          "ckb": "دەستڕاگەیشتن و خۆدزینەوە",
+          "sw": "Ufikiaji na Ufichaji",
+          "ne": "पहुँच र भेष",
+          "tk": "Giriş we gizlemek",
+          "ps": "لاس رسی او پټول",
+          "vi": "Truy cập & Ngụy trang",
+          "kk": "Қол жеткізу және жасыру",
+          "uz": "Kirish va niqoblash",
+          "tg": "Дастрасӣ ва пинҳон кардан",
+          "bn": "অ্যাক্সেস এবং ছদ্মবেশ",
+          "fil": "Pag-access at pagbabalatkayo",
+          "ko": "접근 및 변장"
+        }
+      },
+      "InuHiddenChatsSectionAutoClose": {
+        "en": "When to Close & Security",
+        "translations": {
+          "ur": "کب بند کرنا ہے اور سیکیورٹی",
+          "ckb": "کەی دابخەین و ئاسایش",
+          "sw": "Wakati wa Kufunga & Usalama",
+          "ne": "कहिले बन्द गर्ने र सुरक्षा",
+          "tk": "Haçan ýapmaly we Howpsuzlyk",
+          "ps": "کله چې تړل او امنیت",
+          "vi": "Khi nào nên đóng & Bảo mật",
+          "kk": "Қашан жабу және қауіпсіздік",
+          "uz": "Qachon yopish va xavfsizlik",
+          "tg": "Кай бояд баста шавад & Амният",
+          "bn": "কখন বন্ধ করতে হবে এবং নিরাপত্তা",
+          "fil": "Kailan Magsasara at Seguridad",
+          "ko": "폐쇄 시기 및 보안"
+        }
+      },
+      "InuHiddenChatsSectionPrivacy": {
+        "en": "Hiding Scope",
+        "translations": {
+          "ur": "چھپنے کی گنجائش",
+          "ckb": "شاردنەوەی مەودای کارکردن",
+          "sw": "Kuficha Wigo",
+          "ne": "लुकाउने स्कोप",
+          "tk": "Ulanyş gerimi",
+          "ps": "د پټولو ساحه",
+          "vi": "Ẩn phạm vi",
+          "kk": "Ауқымды жасыру",
+          "uz": "Yashirish doirasi",
+          "tg": "Пинҳон кардани доираи",
+          "bn": "লুকানোর সুযোগ",
+          "fil": "Pagtatago ng Saklaw",
+          "ko": "범위 숨기기"
+        }
+      },
+      "InuHiddenChatsBiometricDecoy": {
+        "en": "Fingerprint prompt on hold",
+        "translations": {
+          "ur": "فنگر پرنٹ پرامپٹ ہولڈ پر ہے۔",
+          "ckb": "ئاماژەی پەنجەمۆر لە ڕاگرتندایە",
+          "sw": "Kidokezo cha alama ya vidole kimesitishwa",
+          "ne": "फिंगरप्रिन्ट प्रम्प्ट होल्डमा छ",
+          "tk": "Barmak yzy gyssagly",
+          "ps": "د ګوتو نښان پرامپټ په بند کې دی",
+          "vi": "Dấu nhắc vân tay đang bị giữ",
+          "kk": "Саусақ ізі сұрауы күтілуде",
+          "uz": "Barmoq izi soʻrovi kutilmoqda",
+          "tg": "Саволи изи ангуштон дар боздошта",
+          "bn": "আঙ্গুলের ছাপ প্রম্পট হোল্ডে",
+          "fil": "Naka-hold ang fingerprint prompt",
+          "ko": "지문 인식 대기 중"
+        }
+      },
+      "InuHiddenChatsBiometricDecoyInfo": {
+        "en": "Ask for fingerprint first when holding Search. Authenticating with biometrics opens your normal chat list.",
+        "translations": {
+          "ur": "تلاش کو پکڑتے وقت پہلے فنگر پرنٹ کے لیے پوچھیں۔ بایومیٹرکس کے ساتھ تصدیق کرنے سے آپ کی عام چیٹ لسٹ کھل جاتی ہے۔",
+          "ckb": "سەرەتا داوای پەنجەمۆر بکە لەکاتی ڕاگرتنی گەڕان. ڕەسەنایەتی بە بایۆمەتری لیستی چاتی ئاساییت دەکاتەوە.",
+          "sw": "Uliza alama ya vidole kwanza unaposhikilia Tafuta. Kuthibitisha kwa bayometriki hufungua orodha yako ya kawaida ya gumzo.",
+          "ne": "खोज होल्ड गर्दा पहिले फिंगरप्रिन्टको लागि सोध्नुहोस्। बायोमेट्रिक्सको साथ प्रमाणीकरणले तपाईंको सामान्य च्याट सूची खोल्छ।",
+          "tk": "Gözleg geçirilende ilki barmak yzyny soraň. Biometrika bilen tassyklamak adaty söhbetdeşlik sanawyňyzy açýar.",
+          "ps": "کله چې لټون ونیسئ لومړی د ګوتو نښې غوښتنه وکړئ. د بایومیټریک سره تصدیق کول ستاسو د عادي خبرو لیست خلاصوي.",
+          "vi": "Yêu cầu lấy dấu vân tay trước khi giữ Tìm kiếm. Xác thực bằng sinh trắc học sẽ mở danh sách trò chuyện thông thường của bạn.",
+          "kk": "Іздеу түймесін басып тұрғанда, алдымен саусақ ізін сұраңыз. Биометрика көмегімен аутентификация әдеттегі чаттар тізімін ашады.",
+          "uz": "Qidiruv tugmasini bosib turganda avval barmoq izini soʻrang. Biometrik ma'lumotlar yordamida autentifikatsiya qilish oddiy chatlar ro'yxatini ochadi.",
+          "tg": "Ҳангоми нигоҳ доштани Ҷустуҷӯ аввал изи ангуштро пурсед. Тасдиқи аслӣ бо биометрия рӯйхати чатҳои муқаррарии шуморо мекушояд.",
+          "bn": "সার্চ ধরে রাখার সময় প্রথমে ফিঙ্গারপ্রিন্টের জন্য জিজ্ঞাসা করুন। বায়োমেট্রিক্সের সাথে প্রমাণীকরণ আপনার স্বাভাবিক চ্যাট তালিকা খোলে।",
+          "fil": "Humingi muna ng fingerprint kapag hawak ang Search. Ang pag-authenticate gamit ang biometrics ay magbubukas sa iyong normal na listahan ng chat.",
+          "ko": "검색을 누른 상태에서 먼저 지문을 요청하세요. 생체 인식으로 인증하면 일반 채팅 목록이 열립니다."
+        }
+      },
+      "InuHiddenChatsLockScreenOff": {
+        "en": "Close on screen off",
+        "translations": {
+          "ur": "اسکرین آف پر بند کریں۔",
+          "ckb": "داخستنی لەسەر شاشە کوژاوە",
+          "sw": "Funga kwenye skrini imezimwa",
+          "ne": "स्क्रिन बन्द बन्द",
+          "tk": "Ekrany ýapyň",
+          "ps": "پر پرده بند کړئ",
+          "vi": "Đóng trên màn hình tắt",
+          "kk": "Экранда жабу өшірулі",
+          "uz": "Ekranda yoping",
+          "tg": "Дар экран хомӯш кунед",
+          "bn": "পর্দা বন্ধ বন্ধ",
+          "fil": "Isara sa screen off",
+          "ko": "화면이 꺼진 상태에서 닫기"
+        }
+      },
+      "InuHiddenChatsLockScreenOffInfo": {
+        "en": "Lock and hide hidden chats as soon as the screen turns off.",
+        "translations": {
+          "ur": "اسکرین آف ہوتے ہی پوشیدہ چیٹس کو لاک اور چھپائیں۔",
+          "ckb": "هەر کە شاشەکە کوژایەوە چاتە شاراوەکان قفڵ و شاردنەوە.",
+          "sw": "Funga na ufiche gumzo zilizofichwa mara tu skrini inapozimwa.",
+          "ne": "स्क्रिन बन्द हुने बित्तिकै लुकेका च्याटहरू लक गर्नुहोस् र लुकाउनुहोस्।",
+          "tk": "Ekrany öçüren badyna gizlin söhbetleri gulplaň we gizläň.",
+          "ps": "هرڅومره ژر چې سکرین بند شي پټ چیټونه لاک او پټ کړئ.",
+          "vi": "Khóa và ẩn các cuộc trò chuyện ẩn ngay khi màn hình tắt.",
+          "kk": "Экран өшкенде жасырын чаттарды құлыптаңыз және жасырыңыз.",
+          "uz": "Ekran oʻchgan zahoti yashirin suhbatlarni bloklang va berkiting.",
+          "tg": "Ҳамин ки экран хомӯш мешавад, чатҳои пинҳоншударо қулф ва пинҳон кунед.",
+          "bn": "স্ক্রিন বন্ধ হওয়ার সাথে সাথে লুকানো চ্যাটগুলি লক করুন এবং লুকান।",
+          "fil": "I-lock at itago ang mga nakatagong chat sa sandaling mag-off ang screen.",
+          "ko": "화면이 꺼지는 즉시 숨겨진 채팅을 잠그고 숨길 수 있습니다."
+        }
+      },
+      "InuHiddenChatsEndCallPower": {
+        "en": "End hidden calls on screen off",
+        "translations": {
+          "ur": "اسکرین آف پر چھپی ہوئی کالیں ختم کریں۔",
+          "ckb": "کۆتایی هێنان بە پەیوەندییە شاراوەکان لەسەر شاشە کوژاوە",
+          "sw": "Komesha simu zilizofichwa kwenye skrini imezimwa",
+          "ne": "स्क्रिन अफमा लुकेका कलहरू अन्त्य गर्नुहोस्",
+          "tk": "Gizlin jaňlary ekranda öçüriň",
+          "ps": "په سکرین بند پټ تلیفونونه پای ته ورسوي",
+          "vi": "Kết thúc cuộc gọi ẩn khi tắt màn hình",
+          "kk": "Экран өшірілгенде жасырын қоңырауларды аяқтаңыз",
+          "uz": "Yashirin qo'ng'iroqlarni ekran o'chirilgan holda tugatish",
+          "tg": "Зангҳои пинҳониро дар экран хомӯш кунед",
+          "bn": "স্ক্রিনে লুকানো কল বন্ধ করুন",
+          "fil": "Tapusin ang mga nakatagong tawag sa screen",
+          "ko": "화면이 꺼진 상태에서 숨겨진 통화 종료"
+        }
+      },
+      "InuHiddenChatsEndCallPowerInfo": {
+        "en": "Hang up active calls in a hidden chat whenever the screen turns off.",
+        "translations": {
+          "ur": "جب بھی اسکرین آف ہو تو چھپی ہوئی چیٹ میں فعال کالیں بند کریں۔",
+          "ckb": "هەرکاتێک شاشەکە کوژایەوە پەیوەندییە چالاکەکان لە چاتێکی شاراوەدا هەڵواسەوە.",
+          "sw": "Kata simu zinazoendelea kwenye gumzo lililofichwa kila skrini inapozimwa.",
+          "ne": "स्क्रिन बन्द हुँदा लुकेको च्याटमा सक्रिय कलहरू ह्याङ अप गर्नुहोस्।",
+          "tk": "Haçan-da ekran öçürilende gizlin jaňda işjeň jaňlary asyň.",
+          "ps": "په پټه چیٹ کې فعال زنګونه ځړول کله چې سکرین بند شي.",
+          "vi": "Kết thúc các cuộc gọi đang diễn ra trong cuộc trò chuyện ẩn bất cứ khi nào màn hình tắt.",
+          "kk": "Экран өшкенде, жасырын чатта белсенді қоңырауларды тоқтатыңыз.",
+          "uz": "Ekran oʻchganida faol qoʻngʻiroqlarni yashirin chatda toʻxtating.",
+          "tg": "Ҳар вақте ки экран хомӯш мешавад, зангҳои фаъолро дар сӯҳбати пинҳон гузоред.",
+          "bn": "যখনই স্ক্রীনটি বন্ধ হয়ে যায় তখন একটি লুকানো চ্যাটে সক্রিয় কলগুলি বন্ধ করুন৷",
+          "fil": "Ibaba ang mga aktibong tawag sa isang nakatagong chat sa tuwing naka-off ang screen.",
+          "ko": "화면이 꺼질 때마다 숨겨진 채팅에서 진행 중인 통화를 끊으세요."
+        }
+      },
+      "InuHiddenChatsLockLeaveApp": {
+        "en": "Close when leaving app",
+        "translations": {
+          "ur": "ایپ چھوڑتے وقت بند کریں۔",
+          "ckb": "لە کاتی جێهێشتنی ئەپدا دابخە",
+          "sw": "Funga unapoondoka kwenye programu",
+          "ne": "एप छोड्दा बन्द गर्नुहोस्",
+          "tk": "Programmadan çykanyňyzda ýapyň",
+          "ps": "وتړئ کله چې اپلیکیشن پریږدئ",
+          "vi": "Đóng khi rời khỏi ứng dụng",
+          "kk": "Қолданбадан шыққан кезде жабыңыз",
+          "uz": "Ilovadan chiqayotganda yoping",
+          "tg": "Ҳангоми баромадан аз барнома пӯшед",
+          "bn": "অ্যাপ ছাড়ার সময় বন্ধ করুন",
+          "fil": "Isara kapag umaalis sa app",
+          "ko": "앱 종료 시 닫기"
+        }
+      },
+      "InuHiddenChatsLockLeaveAppInfo": {
+        "en": "Lock hidden chats when switching apps, going Home, or opening Recents.",
+        "translations": {
+          "ur": "ایپس سوئچ کرتے وقت، گھر جاتے ہوئے، یا حالیہ کھولتے وقت پوشیدہ چیٹس کو لاک کریں۔",
+          "ckb": "لە کاتی گۆڕینی ئەپەکان، چوونە ماڵەوە، یان کردنەوەی Recents چاتە شاراوەکان قفڵ بکە.",
+          "sw": "Funga gumzo zilizofichwa unapobadilisha programu, kwenda Nyumbani, au kufungua za Hivi Majuzi.",
+          "ne": "एपहरू स्विच गर्दा, घरमा जाँदा, वा हालसालै खोल्दा लुकेका च्याटहरू लक गर्नुहोस्।",
+          "tk": "Programmalary çalyşanyňyzda, Öýe baranyňyzda ýa-da Recentleri açanyňyzda gizlin söhbetleri gulplaň.",
+          "ps": "پټ چیټونه بند کړئ کله چې ایپس بدل کړئ ، کور ته لاړشئ ، یا وروستي خلاص کړئ.",
+          "vi": "Khóa các cuộc trò chuyện ẩn khi chuyển đổi ứng dụng, về Trang chủ hoặc mở Gần đây.",
+          "kk": "Қолданбаларды ауыстырған кезде, үйге өткенде немесе соңғыларды ашқанда жасырын чаттарды құлыптаңыз.",
+          "uz": "Ilovalarni almashtirishda, Bosh sahifaga qaytishda yoki Oxirgi xabarlarni ochishda yashirin chatlarni qulflang.",
+          "tg": "Ҳангоми иваз кардани барномаҳо, ба хона рафтан ё кушодани охиринҳо чатҳои пинҳониро қулф кунед.",
+          "bn": "অ্যাপ স্যুইচ করার সময়, হোমে যাওয়ার সময় বা সাম্প্রতিক খোলার সময় লুকানো চ্যাট লক করুন।",
+          "fil": "I-lock ang mga nakatagong chat kapag nagpapalit ng mga app, uuwi sa Bahay, o binubuksan ang Recents.",
+          "ko": "앱을 전환하거나, 홈으로 이동하거나, 최근 항목을 열 때 숨겨진 채팅을 잠급니다."
+        }
+      },
+      "InuHiddenChatsLockLeaveStack": {
+        "en": "Close when leaving hidden chats",
+        "translations": {
+          "ur": "پوشیدہ چیٹس چھوڑتے وقت بند کریں۔",
+          "ckb": "لە کاتی جێهێشتنی چاتی شاراوە دابخە",
+          "sw": "Funga unapoondoka kwenye gumzo zilizofichwa",
+          "ne": "लुकेका च्याटहरू छोड्दा बन्द गर्नुहोस्",
+          "tk": "Gizlin söhbetdeşliklerden çykanyňyzda ýapyň",
+          "ps": "وتړئ کله چې پټې خبرې پریږدئ",
+          "vi": "Đóng khi rời khỏi cuộc trò chuyện ẩn",
+          "kk": "Жасырын чаттардан шыққан кезде жабыңыз",
+          "uz": "Yashirin suhbatlardan chiqayotganda yoping",
+          "tg": "Ҳангоми тарк кардани чатҳои пинҳонӣ пӯшед",
+          "bn": "লুকানো চ্যাট ছেড়ে যখন বন্ধ",
+          "fil": "Isara kapag umaalis sa mga nakatagong chat",
+          "ko": "숨겨진 채팅을 나갈 때 닫기"
+        }
+      },
+      "InuHiddenChatsLockLeaveStackInfo": {
+        "en": "Lock immediately if you navigate back or open a non-hidden chat.",
+        "translations": {
+          "ur": "اگر آپ واپس تشریف لے جائیں یا غیر پوشیدہ چیٹ کھولیں تو فوری طور پر لاک کریں۔",
+          "ckb": "ئەگەر بگەڕێیتەوە دواوە یان چاتێکی ناشاراوەت کردۆتەوە دەستبەجێ قفڵ بکە.",
+          "sw": "Funga mara moja ukirudi nyuma au kufungua gumzo ambalo halijafichwa.",
+          "ne": "यदि तपाइँ पछाडि नेभिगेट गर्नुहुन्छ वा गैर-लुकेको च्याट खोल्नुहोस् भने तुरुन्तै लक गर्नुहोस्।",
+          "tk": "Yza gaýdyp barsaňyz ýa-da gizlin däl söhbet açsaňyz, derrew gulplaň.",
+          "ps": "سمدلاسه لاک کړئ که تاسو بیرته حرکت وکړئ یا غیر پټ چیټ خلاص کړئ.",
+          "vi": "Khóa ngay lập tức nếu bạn điều hướng quay lại hoặc mở cuộc trò chuyện không bị ẩn.",
+          "kk": "Артқа шарласаңыз немесе жасырын емес чатты ашсаңыз, дереу құлыптаңыз.",
+          "uz": "Agar orqaga qaytsangiz yoki yashirin bo'lmagan chatni ochsangiz, darhol qulflang.",
+          "tg": "Агар шумо ба ақиб равед ё чати ғайрипинҳонӣ кушоед, фавран қулф кунед.",
+          "bn": "আপনি ফিরে নেভিগেট বা একটি অ-লুকানো চ্যাট খুললে অবিলম্বে লক করুন।",
+          "fil": "I-lock kaagad kung mag-navigate ka pabalik o magbubukas ng hindi nakatagong chat.",
+          "ko": "뒤로 이동하거나 숨겨진 채팅을 열면 즉시 잠깁니다."
+        }
+      },
+      "InuHiddenChatsBlockScreenshots": {
+        "en": "Block screenshots",
+        "translations": {
+          "ur": "اسکرین شاٹس کو مسدود کریں۔",
+          "ckb": "بلۆککردنی وێنەی شاشە",
+          "sw": "Zuia picha za skrini",
+          "ne": "स्क्रिनसटहरू रोक्नुहोस्",
+          "tk": "Ekran suratlaryny bloklaň",
+          "ps": "د سکرین شاټونه بند کړئ",
+          "vi": "Chặn ảnh chụp màn hình",
+          "kk": "Скриншоттарды блоктау",
+          "uz": "Skrinshotlarni bloklash",
+          "tg": "Скриншотҳоро блок кунед",
+          "bn": "স্ক্রিনশট ব্লক করুন",
+          "fil": "I-block ang mga screenshot",
+          "ko": "스크린샷 차단"
+        }
+      },
+      "InuHiddenChatsBlockScreenshotsInfo": {
+        "en": "Prevent screenshots and Recents thumbnails while hidden chats are unlocked.",
+        "translations": {
+          "ur": "چھپی ہوئی چیٹس کے غیر مقفل ہونے کے دوران اسکرین شاٹس اور حالیہ تھمب نیلز کو روکیں۔",
+          "ckb": "ڕێگری لە وێنەی شاشە و وێنە بچووکەکانی Recents بکە لەکاتێکدا چاتە شاراوەکان قفڵ دەکرێن.",
+          "sw": "Zuia picha za skrini na vijipicha vya Hivi Majuzi huku gumzo zilizofichwa zikifunguliwa.",
+          "ne": "लुकेका च्याटहरू अनलक हुँदा स्क्रिनसटहरू र हालका थम्बनेलहरू रोक्नुहोस्।",
+          "tk": "Gizlin söhbetdeşlikler açylanda ekran suratlarynyň öňüni alyň we kiçijik suratlary alyň.",
+          "ps": "د سکرین شاټونو او وروستي تمبیلونو مخه ونیسئ پداسې حال کې چې پټې خبرې خلاصې وي.",
+          "vi": "Ngăn ảnh chụp màn hình và hình thu nhỏ Gần đây trong khi mở khóa các cuộc trò chuyện ẩn.",
+          "kk": "Жасырын чаттар құлпы ашылған кезде скриншоттарды және Соңғылар нобайларын болдырмаңыз.",
+          "uz": "Yashirin chatlar qulfdan chiqarilganda skrinshotlar va Oxirgilar eskizlarini oldini oling.",
+          "tg": "Ҳангоми кушодани чатҳои пинҳон, аз скриншотҳо ва эскизҳои охирон пешгирӣ кунед.",
+          "bn": "লুকানো চ্যাটগুলি আনলক করার সময় স্ক্রিনশট এবং সাম্প্রতিক থাম্বনেলগুলিকে আটকান৷",
+          "fil": "Pigilan ang mga screenshot at mga thumbnail ng Recents habang naka-unlock ang mga nakatagong chat.",
+          "ko": "숨겨진 채팅이 잠금 해제된 동안 스크린샷 및 최근 썸네일을 방지합니다."
+        }
+      },
+      "InuHiddenChatsHideNotifications": {
+        "en": "Hide notifications",
+        "translations": {
+          "ur": "اطلاعات چھپائیں۔",
+          "ckb": "ئاگادارکردنەوەکان بشارەوە",
+          "sw": "Ficha arifa",
+          "ne": "सूचनाहरू लुकाउनुहोस्",
+          "tk": "Duýduryşlary gizläň",
+          "ps": "خبرتیاوې پټ کړئ",
+          "vi": "Ẩn thông báo",
+          "kk": "Хабарландыруларды жасыру",
+          "uz": "Bildirishnomalarni yashirish",
+          "tg": "Огоҳиҳоро пинҳон кунед",
+          "bn": "বিজ্ঞপ্তি লুকান",
+          "fil": "Itago ang mga notification",
+          "ko": "알림 숨기기"
+        }
+      },
+      "InuHiddenChatsHideNotificationsInfo": {
+        "en": "Suppress message and story notifications from hidden chats.",
+        "translations": {
+          "ur": "پوشیدہ چیٹس سے پیغام اور کہانی کی اطلاعات کو دبا دیں۔",
+          "ckb": "سەرکوتکردنی ئاگادارکردنەوەی نامە و چیرۆک لە چاتی شاراوە.",
+          "sw": "Zuia ujumbe na arifa za hadithi kutoka kwa gumzo zilizofichwa.",
+          "ne": "लुकेका च्याटहरूबाट सन्देश र कथा सूचनाहरू दबाउनुहोस्।",
+          "tk": "Gizlin söhbetdeşliklerden habar we hekaýa habarnamalaryny basyň.",
+          "ps": "د پټو چیټونو څخه پیغام او کیسې خبرتیاوې فشار کړئ.",
+          "vi": "Loại bỏ thông báo về tin nhắn và câu chuyện từ các cuộc trò chuyện ẩn.",
+          "kk": "Жасырын чаттардан хабарлар мен оқиғалар туралы хабарландыруларды басу.",
+          "uz": "Yashirin chatlardagi xabar va hikoya bildirishnomalarini bostirish.",
+          "tg": "Огоҳиҳои паём ва ҳикояро аз чатҳои пинҳонӣ пахш кунед.",
+          "bn": "লুকানো চ্যাট থেকে বার্তা এবং গল্প বিজ্ঞপ্তি দমন করুন.",
+          "fil": "Pigilan ang mga notification ng mensahe at kwento mula sa mga nakatagong chat.",
+          "ko": "숨겨진 채팅에서 메시지 및 스토리 알림을 표시하지 않습니다."
+        }
+      },
+      "InuHiddenChatsBlockCalls": {
+        "en": "Block incoming calls",
+        "translations": {
+          "ur": "آنے والی کالوں کو مسدود کریں۔",
+          "ckb": "بلۆککردنی پەیوەندییە هاتووەکان",
+          "sw": "Zuia simu zinazoingia",
+          "ne": "आगमन कलहरू रोक्नुहोस्",
+          "tk": "Gelýän jaňlary bloklaň",
+          "ps": "راتلوونکي تلیفونونه بند کړئ",
+          "vi": "Chặn cuộc gọi đến",
+          "kk": "Кіріс қоңырауларды блоктау",
+          "uz": "Kiruvchi qo'ng'iroqlarni bloklash",
+          "tg": "Зангҳои даромадро манъ кунед",
+          "bn": "ইনকামিং কল ব্লক করুন",
+          "fil": "I-block ang mga papasok na tawag",
+          "ko": "수신 전화 차단"
+        }
+      },
+      "InuHiddenChatsBlockCallsInfo": {
+        "en": "Automatically decline calls from hidden chats while locked.",
+        "translations": {
+          "ur": "لاک ہونے کے دوران پوشیدہ چیٹس سے کالز کو خودکار طور پر مسترد کریں۔",
+          "ckb": "بە شێوەیەکی ئۆتۆماتیکی پەیوەندییەکان لە چاتە شاراوەکانەوە ڕەتبکەرەوە لەکاتی قفڵکردندا.",
+          "sw": "Kataa simu kiotomatiki kutoka kwa gumzo fiche ukiwa umefungwa.",
+          "ne": "लक हुँदा लुकेका च्याटहरूबाट कलहरू स्वचालित रूपमा अस्वीकार गर्नुहोस्।",
+          "tk": "Gulplanan wagtynda gizlin söhbetdeşliklerden gelýän jaňlary awtomatiki ret ediň.",
+          "ps": "په اوتومات ډول د پټو چیټونو څخه تلیفونونه رد کړئ پداسې حال کې چې لاک شوی وي.",
+          "vi": "Tự động từ chối cuộc gọi từ các cuộc trò chuyện ẩn khi bị khóa.",
+          "kk": "Құлыпталған кезде жасырын чаттардан келетін қоңырауларды автоматты түрде қабылдамау.",
+          "uz": "Bloklangan holda yashirin chatlardagi qo'ng'iroqlarni avtomatik ravishda rad etish.",
+          "tg": "Ҳангоми баста шудан ба таври худкор зангҳоро аз чатҳои пинҳонӣ рад кунед.",
+          "bn": "লক থাকা অবস্থায় লুকানো চ্যাট থেকে কল স্বয়ংক্রিয়ভাবে প্রত্যাখ্যান করুন।",
+          "fil": "Awtomatikong tanggihan ang mga tawag mula sa mga nakatagong chat habang naka-lock.",
+          "ko": "잠겨 있는 동안 숨겨진 채팅의 전화를 자동으로 거부합니다."
+        }
+      },
+      "InuHiddenChatsHideStorage": {
+        "en": "Hide from storage & cache",
+        "translations": {
+          "ur": "اسٹوریج اور کیشے سے چھپائیں۔",
+          "ckb": "شاردنەوە لە کۆگا و کاش",
+          "sw": "Ficha kutoka kwa hifadhi na akiba",
+          "ne": "भण्डारण र क्यासबाट लुकाउनुहोस्",
+          "tk": "Saklamakdan we keşden gizläň",
+          "ps": "د ذخیره کولو او کیچ څخه پټ کړئ",
+          "vi": "Ẩn khỏi bộ nhớ và bộ nhớ đệm",
+          "kk": "Жад пен кэштен жасыру",
+          "uz": "Xotira va keshdan yashirish",
+          "tg": "Аз анбор ва кэш пинҳон кунед",
+          "bn": "স্টোরেজ এবং ক্যাশে থেকে লুকান",
+          "fil": "Itago mula sa storage at cache",
+          "ko": "저장소 및 캐시에서 숨기기"
+        }
+      },
+      "InuHiddenChatsHideStorageInfo": {
+        "en": "Exclude hidden chats and their cached media from Storage Usage.",
+        "translations": {
+          "ur": "پوشیدہ چیٹس اور ان کے کیش میڈیا کو اسٹوریج کے استعمال سے خارج کریں۔",
+          "ckb": "چاتە شاراوەکان و میدیای کاشکراویان لە بەکارهێنانی هەڵگرتن دەربهێنە.",
+          "sw": "Usijumuishe gumzo fiche na midia yao iliyoakibishwa kutoka kwa Matumizi ya Hifadhi.",
+          "ne": "लुकेका च्याटहरू र तिनीहरूको क्यास मिडिया भण्डारण उपयोगबाट बहिष्कार गर्नुहोस्।",
+          "tk": "Gizlin söhbetleri we olaryň keş keşlerini Saklaýyş Ulanyşyndan aýyryň.",
+          "ps": "پټې خبرې او د دوی زیرمه شوي میډیا د ذخیره کولو کارولو څخه لرې کړئ.",
+          "vi": "Loại trừ các cuộc trò chuyện ẩn và phương tiện được lưu trong bộ nhớ đệm của chúng khỏi Mức sử dụng bộ nhớ.",
+          "kk": "Жасырын чаттарды және олардың кэштелген медиасын «Сақтау орнын пайдалану» бөлімінен шығарыңыз.",
+          "uz": "Yashirin suhbatlar va ularning keshlangan medialarini Xotiradan foydalanishdan chiqarib tashlang.",
+          "tg": "Чатҳои пинҳонӣ ва медиаи кэшшудаи онҳоро аз истифодаи нигаҳдорӣ хориҷ кунед.",
+          "bn": "লুকানো চ্যাট এবং তাদের ক্যাশে করা মিডিয়া স্টোরেজ ব্যবহার থেকে বাদ দিন।",
+          "fil": "Ibukod ang mga nakatagong chat at ang kanilang naka-cache na media mula sa Paggamit ng Storage.",
+          "ko": "저장소 사용량에서 숨겨진 채팅 및 캐시된 미디어를 제외합니다."
+        }
+      },
+      "InuHiddenChatsInfo": {
+        "en": "Hidden chats stay out of your chat lists, folders, search results, cache details, and notifications. Hold the Search button to enter.",
+        "translations": {
+          "ur": "پوشیدہ چیٹس آپ کی چیٹ کی فہرستوں، فولڈرز، تلاش کے نتائج، کیشے کی تفصیلات اور اطلاعات سے باہر رہتی ہیں۔ داخل ہونے کے لیے سرچ بٹن کو دبائیں۔",
+          "ckb": "چاتە شاراوەکان لە دەرەوەی لیستە چاتەکانت، فۆڵدەرەکانت، ئەنجامی گەڕانەکانت، وردەکارییەکانی کاش و ئاگادارکردنەوەکانت دەمێننەوە. بۆ چوونە ژوورەوە دوگمەی گەڕان ڕابگرە.",
+          "sw": "Gumzo fiche hukaa nje ya orodha zako za gumzo, folda, matokeo ya utafutaji, maelezo ya akiba na arifa. Shikilia kitufe cha Tafuta ili kuingia.",
+          "ne": "लुकेका च्याटहरू तपाईंको च्याट सूचीहरू, फोल्डरहरू, खोज परिणामहरू, क्यास विवरणहरू, र सूचनाहरूबाट बाहिर रहन्छन्। प्रविष्ट गर्न खोज बटन होल्ड गर्नुहोस्।",
+          "tk": "Gizlin söhbetdeşlikler, söhbetdeşlik sanawlaryňyzdan, bukjalaryňyzdan, gözleg netijeleriňizden, keş keşplerinden we habarnamalardan daşda durýar. Girmek üçin Gözleg düwmesini basyň.",
+          "ps": "پټې خبرې ستاسو د چیٹ لیستونو، فولډرونو، د لټون پایلې، د زیرمې توضیحاتو، او خبرتیاو څخه بهر پاتې کیږي. د ننوتلو لپاره د لټون تڼۍ ونیسئ.",
+          "vi": "Các cuộc trò chuyện ẩn sẽ nằm ngoài danh sách trò chuyện, thư mục, kết quả tìm kiếm, chi tiết bộ đệm và thông báo của bạn. Giữ nút Tìm kiếm để nhập.",
+          "kk": "Жасырын чаттар чат тізімдерінен, қалталардан, іздеу нәтижелерінен, кэш мәліметтерінен және хабарландырулардан тыс қалады. Кіру үшін Іздеу түймесін басып тұрыңыз.",
+          "uz": "Yashirin chatlar suhbat ro'yxatlaringiz, papkalaringiz, qidiruv natijalari, kesh tafsilotlari va bildirishnomalaringizdan tashqarida qoladi. Kirish uchun Qidiruv tugmasini bosib turing.",
+          "tg": "Чатҳои пинҳонӣ аз рӯйхатҳои чатҳо, ҷузвдонҳо, натиҷаҳои ҷустуҷӯ, тафсилоти кэш ва огоҳиномаҳои шумо берун намемонанд. Барои ворид шудан тугмаи Ҷустуҷӯро нигоҳ доред.",
+          "bn": "লুকানো চ্যাটগুলি আপনার চ্যাট তালিকা, ফোল্ডার, অনুসন্ধান ফলাফল, ক্যাশের বিবরণ এবং বিজ্ঞপ্তিগুলির বাইরে থাকে৷ প্রবেশ করতে অনুসন্ধান বোতামটি ধরে রাখুন।",
+          "fil": "Ang mga nakatagong chat ay mananatiling wala sa iyong mga listahan ng chat, folder, resulta ng paghahanap, mga detalye ng cache, at mga notification. Pindutin ang pindutan ng Paghahanap upang makapasok.",
+          "ko": "숨겨진 채팅은 채팅 목록, 폴더, 검색 결과, 캐시 세부정보 및 알림에서 제외됩니다. 검색 버튼을 길게 눌러 입력하세요."
+        }
+      }
+    }
+  }
+}

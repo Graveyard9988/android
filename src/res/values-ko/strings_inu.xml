@@ -16,9 +16,9 @@
     <string name="InuActions">작업</string>
     <string name="InuAdBlockSection">광고</string>
     <string name="InuAddToFolderInFolder">모든 폴더에서 폴더에 추가</string>
-    <string name="InuAddToFolderInFolderInfo">\"을 표시합니다. 모든 채팅뿐만 아니라 폴더 내 채팅 선택 메뉴에서\" 폴더에 추가합니다.</string>
+    <string name="InuAddToFolderInFolderInfo">모든 채팅뿐만 아니라 폴더 내 채팅 선택 메뉴에 \"폴더에 추가\"를 표시합니다.</string>
     <string name="InuAddToFolderInChat">채팅 메뉴의 폴더에 추가</string>
-    <string name="InuAddToFolderInChatInfo">\"표시 채팅 내 점 3개 메뉴에서\" 폴더에 추가하세요.</string>
+    <string name="InuAddToFolderInChatInfo">채팅 내 점 3개 메뉴에 \'폴더에 추가\'를 표시합니다.</string>
     <string name="InuAddToStickersGifs">스티커/GIF에 추가</string>
     <string name="InuAiAddProviderFirst">아직 준비된 제공업체가 없습니다. 먼저 공급자에 하나를 추가하세요.</string>
     <string name="InuAiAllowInsecure">안전하지 않은 AI 엔드포인트 허용</string>
@@ -57,7 +57,7 @@
     <string name="InuAiProviderPickTitle">제공업체 선택</string>
     <string name="InuAiProvidersActiveForChat">채팅 중</string>
     <string name="InuAiProvidersActiveForVoice">음성 활성</string>
-    <string name="InuAiProvidersEmpty">아직 제공업체가 없습니다. \"공급자 추가\"를 눌러 연결하세요.</string>
+    <string name="InuAiProvidersEmpty">아직 제공업체가 없습니다. \"공급업체 추가\"를 탭하여 연결하세요.</string>
     <string name="InuAiProvidersSubtitle">편집자, 요약, 음성 녹음을 위해 자체 AI 서비스를 연결하세요.</string>
     <string name="InuAiProvidersTitle">AI 제공업체</string>
     <string name="InuAiProviderTagChat">채팅</string>
@@ -76,7 +76,7 @@
     <string name="InuAiRoleNameHint">이름</string>
     <string name="InuAiRoleNew">새로운 역할</string>
     <string name="InuAiRolePrompt">프롬프트</string>
-    <string name="InuAiRolePromptDesc">설정된 경우 이 전체 프롬프트는 \"You are Name\" 줄을 완전히 대체합니다.</string>
+    <string name="InuAiRolePromptDesc">설정된 경우 이 전체 프롬프트는 \"귀하의 이름\" 줄을 완전히 대체합니다.</string>
     <string name="InuAiRoles">역할</string>
     <string name="InuAiRolesAssistant">어시스턴트</string>
     <string name="InuAiRolesSubtitle">AI 페르소나는 편집기와 요약에서 역할을 합니다. 하나를 선택하거나 직접 프롬프트를 작성하세요.</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">절대 저장하지 마세요</string>
     <string name="InuArchiveScopeOnly">%1$d만</string>
     <string name="InuArchiveScopeSecret">비밀대화</string>
-    <string name="InuArchiveScopeUserNote">\"저장하지 않음\"는 DM과 그룹 모두에서 사용자나 봇을 제외합니다. ⋮ 메뉴를 통해 채팅별로 구성할 수도 있습니다.</string>
+    <string name="InuArchiveScopeUserNote">\"저장 안 함\"은 DM과 그룹 모두에서 사용자나 봇을 제외합니다. ⋮ 메뉴를 통해 채팅별로 구성할 수도 있습니다.</string>
     <string name="InuArchiveTitle">삭제 및 편집됨</string>
     <string name="InuAttachCamera">카메라</string>
     <string name="InuAttachHideMenu">첨부 메뉴에서 숨기기</string>
@@ -292,7 +292,7 @@
     <string name="InuBackupImportFailed">설정을 가져오지 못했습니다.</string>
     <string name="InuBackupImportNoChanges">이 파일은 현재 설정과 일치합니다.</string>
     <string name="InuBackupImportSheetApply">응, 신청해</string>
-    <string name="InuBackupImportSheetCancel">아니요, 그대로 둡니다.</string>
+    <string name="InuBackupImportSheetCancel">아니요, 그대로 유지</string>
     <plurals name="InuBackupImportSheetChanges">
         <item quantity="one">**%1$d** 변경 사항이 현재 설정에 적용됩니다.</item>
         <item quantity="other">**%1$d** 변경 사항이 현재 설정에 적용됩니다.</item>
@@ -440,7 +440,7 @@
     <string name="InuCenterTitles">센터 제목</string>
     <string name="InuChannelMessages">게시할 수 있는 채널</string>
     <string name="InuChatActions">채팅 작업</string>
-    <string name="InuChatAlwaysShowDown">항상 \"표시 하단\"로 이동</string>
+    <string name="InuChatAlwaysShowDown">항상 \"맨 아래로 이동\" 표시</string>
     <string name="InuChatAlwaysShowDownInfo">스크롤을 위로 올려도</string>
     <string name="InuChatKeepPositionOnReply">답장을 한 후 자리를 지키세요</string>
     <string name="InuChatKeepPositionOnReplyInfo">읽지 않은 메시지가 아래에 남아 있는 동안 답장을 보내도 채팅 하단으로 이동하지 않습니다.</string>
@@ -627,7 +627,7 @@
     <string name="InuDeletedMessageSearchHint">저장된 삭제 및 수정된 메시지 검색</string>
     <string name="InuDeletedMessagesTransparent">반투명 삭제된 메시지</string>
     <string name="InuDeletedMessagesTransparentInfo">보관된 삭제된 메시지를 채팅에서 명확하게 구분할 수 있도록 약간의 투명도로 표시합니다.</string>
-    <string name="InuDeleteForBoth">\"기본적으로\" 모두 삭제</string>
+    <string name="InuDeleteForBoth">기본적으로 ‘양쪽 모두에서 삭제’ 선택</string>
     <string name="InuDeleteForBothDms">DM 대화상자</string>
     <string name="InuDeleteForBothGroups">그룹 채팅</string>
     <string name="InuDeleteForBothMessages">메시지</string>
@@ -710,7 +710,7 @@
     <string name="InuDisableCallProximity">통화 중 근접 센서 비활성화</string>
     <string name="InuDisableCallProximityInfo">통화 중에 휴대전화를 귀에 대면 화면이 계속 켜져 있습니다.</string>
     <string name="InuDisableCallRating">통화 평가 프롬프트</string>
-    <string name="InuDisableCallRatingInfo">\"이 통화 평가를 건너뜁니다. 음성 또는 영상 통화가 끝난 후\" 프롬프트를 건너뜁니다.</string>
+    <string name="InuDisableCallRatingInfo">음성 또는 영상 통화가 끝난 후 \"통화 평가\" 프롬프트를 건너뜁니다.</string>
     <string name="InuDisableCallDebugUpload">디버그 업로드 호출</string>
     <string name="InuDisableCallDebugUploadInfo">통화 후 텔레그램으로 통화 진단 보고서 및 로그 전송을 중지합니다.</string>
     <string name="InuCallInfo">통화 세부정보</string>
@@ -933,7 +933,7 @@
     <string name="InuForceRelayCalls">통화 중 IP 주소 숨기기</string>
     <string name="InuForceRelayCallsInfo">P2P가 아닌 Telegram 릴레이 서버를 통해 통화를 라우팅하고 실제 IP를 숨깁니다.</string>
     <string name="InuForceTranslate">강제 번역</string>
-    <string name="InuForceTranslateInfo">Telegram에서 텍스트가 귀하의 언어로 되어 있거나 \"\" 번역하지 마십시오 목록에 있다고 생각하는 경우에도 번역하십시오.</string>
+    <string name="InuForceTranslateInfo">텔레그램에서 텍스트가 귀하의 언어로 되어 있거나 \"번역 안 함\" 목록에 있다고 생각하는 경우에도 번역하세요.</string>
     <string name="InuFormatting">서식 지정</string>
     <string name="InuFormattingPopup">사용자 정의 서식 팝업</string>
     <string name="InuFormattingPopupDivider">——————</string>
@@ -1003,8 +1003,8 @@
     <string name="InuGhostOverrideAlways">항상 숨기기</string>
     <string name="InuGhostOverrideDefault">기본값</string>
     <string name="InuGhostOverrideLive">라이브: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">여기에서 영상 채팅, 라이브 스트리밍, 라이브 스토리에 적용됩니다. \"고스트 모드가 꺼진 상태에서도\" 작동을 항상 숨깁니다.</string>
-    <string name="InuGhostOverrideNever">절대 숨지 마세요</string>
+    <string name="InuGhostOverrideLiveInfo">여기에서 영상 채팅, 라이브 스트리밍, 라이브 스토리에 적용됩니다. \"항상 숨기기\"는 고스트 모드가 꺼진 상태에서도 작동합니다.</string>
+    <string name="InuGhostOverrideNever">숨기지 않기</string>
     <string name="InuGhostOverrideRead">읽기: %1$s</string>
     <string name="InuGhostOverrideReadInfo">또한 음성 및 영상 메시지 청취도 다룹니다.</string>
     <string name="InuGhostOverrideReadTitle">읽음 확인</string>
@@ -1020,7 +1020,7 @@
     <string name="InuGhostPresenceMode">온라인 상태</string>
     <string name="InuGhostPresenceModeDelayed">온라인에 접속한 후 곧바로 오프라인으로 전환</string>
     <string name="InuGhostPresenceModeHidden">항상 숨겨짐</string>
-    <string name="InuGhostPresenceModeInfo">\"항상 숨겨짐\"는 \"대신 \"대기 중\"를 표시합니다. 발신자에게\" 벨이 울립니다. 숨김 및 지연 모드는 통화 후 오프라인 상태로 돌아갑니다.</string>
+    <string name="InuGhostPresenceModeInfo">\"항상 숨김\"은 발신자에게 \"벨소리 중\" 대신 \"대기 중\"을 표시합니다. 숨김 및 지연 모드는 통화 후 오프라인 상태로 돌아갑니다.</string>
     <string name="InuGhostPresenceModeNormal">보통</string>
     <string name="InuGhostReadOnSend">보낼 때 읽기</string>
     <string name="InuGhostScheduleSend">예정대로 보내기</string>
@@ -1037,7 +1037,7 @@
     <string name="InuGhostStoryAlert">스토리를 열기 전에 물어보세요</string>
     <string name="InuGhostStoryAlertInfo">고스트 모드가 켜져 있지만 스토리 보기가 숨겨지지 않은 경우 읽지 않은 스토리를 열기 전에 물어보세요.</string>
     <string name="InuGifSeekbar">GIF 탐색 막대</string>
-    <string name="InuGifSeekbarInfo">참고: \"개의 새로운\" GIF(예: 무음 MP4)에서만 작동합니다.</string>
+    <string name="InuGifSeekbarInfo">참고: \"새\" GIF(예: 자동 MP4)에만 작동합니다.</string>
     <string name="InuGlassGlare">유리 눈부심</string>
     <string name="InuGlassGlareSolid">실선 개요</string>
     <string name="InuGoToMessage">메시지로 이동</string>
@@ -1064,7 +1064,7 @@
     <string name="InuHideBottomBarReplies">답글</string>
     <string name="InuHideBusinessBotBanner">비즈니스 봇 배너 숨기기</string>
     <string name="InuHideBusinessBotBannerInfo">채팅 위에 비즈니스 봇 패널을 숨깁니다. 채팅 메뉴에서 봇 시작 또는 중지</string>
-    <string name="InuHideCacheHint">\"여유 공간 확보\" 카드</string>
+    <string name="InuHideCacheHint">\'여유 공간 확보\' 카드</string>
     <string name="InuHideCallActionButton">헤더에 통화 버튼 숨기기</string>
     <string name="InuHideCaptionLimitUpsell">캡션 한도 상향 판매</string>
     <string name="InuHideChannelRecommendations">채팅의 유사 채널 카드</string>
@@ -1130,9 +1130,9 @@
     <string name="InuHideRecentChatsShortcutsInfo">앱 아이콘을 길게 누르면 채팅을 숨길 수 있습니다.</string>
     <string name="InuHideReplyBackground">답장 배경</string>
     <string name="InuHideReplyBackgroundEmoji">답장에 이모티콘</string>
-    <string name="InuHideRepostToStory">\"스토리\"에 다시 게시</string>
+    <string name="InuHideRepostToStory">스토리에 다시 게시</string>
     <string name="InuHideRichEditorButton">서식 있는 텍스트 편집기 버튼 숨기기</string>
-    <string name="InuHideSendAsPicker">\"\" 선택기로 보내기</string>
+    <string name="InuHideSendAsPicker">‘보내는 사람’ 선택 메뉴</string>
     <string name="InuHideSendAsPickerInfo">일시적으로 표시하려면 이모티콘 버튼을 길게 누르세요.</string>
     <string name="InuHideSimilarChannelsTab">유사 채널 탭</string>
     <string name="InuHideSponsoredMessages">스폰서 메시지 숨기기(AdBlock)</string>
@@ -1169,7 +1169,7 @@
     <string name="InuIconPacksTelegramInfo">기본 아이콘</string>
     <string name="InuIconPacksUnsavedAlert">저장되지 않은 아이콘 팩 변경 사항이 있습니다. 적용하고 앱을 다시 시작하시겠습니까?</string>
     <string name="InuIconReplacement">아이콘 팩</string>
-    <string name="InuIgnoreTranslationsDisabled">\"번역 무시\"</string>
+    <string name="InuIgnoreTranslationsDisabled">\"번역 비활성화됨\" 무시</string>
     <string name="InuIgnoreTranslationsDisabledInfo">채널이나 사용자가 번역을 비활성화한 경우에도 번역 배너를 표시합니다.</string>
     <string name="InuIncomingMessages">수신 메시지</string>
     <string name="InuInPlaceTranslation">내부 번역</string>
@@ -1246,7 +1246,7 @@
     <string name="InuLocalFolders">로컬 폴더</string>
     <string name="InuLocalFoldersInfo">Telegram의 한도를 넘어서는 폴더를 만드세요. 추가 폴더는 이 장치에 유지됩니다.</string>
     <string name="InuLocalMessageEdit">로컬에서 메시지 편집</string>
-    <string name="InuLocalMessageEditInfo">메시지 메뉴에 \"로컬 편집 텍스트\"를 추가합니다. 수정사항은 이 기기에 유지되며 재설정될 수 있습니다.</string>
+    <string name="InuLocalMessageEditInfo">메시지 메뉴에 \"텍스트를 로컬에서 편집\"을 추가합니다. 수정사항은 이 기기에 유지되며 재설정될 수 있습니다.</string>
     <string name="InuLocalName">지역명</string>
     <string name="InuLocalNameAbout">소개</string>
     <string name="InuLocalNameChangePhoto">사진 변경</string>
@@ -1286,7 +1286,7 @@
     <string name="InuLogsEnabled">디버그 모드</string>
     <string name="InuLogsHeapDumpSaved">힙 덤프가 저장되었습니다.</string>
     <string name="InuLogsHeapDumpSaveError">힙 덤프를 저장하지 못했습니다.</string>
-    <string name="InuLogsHeapDumpWarning">**절대로** 결과.hprof 파일을 누구와도 공유합니다. 이는 앱 메모리의 스냅샷이며 **민감한 정보가 포함되어 있습니다** (메시지, 토큰 등).\n\n검사해 보세요 **만** 스스로.\n\n잠시 동안 앱이 정지됩니다.</string>
+    <string name="InuLogsHeapDumpWarning">생성된 .hprof 파일을 누구와도 **절대** 공유하지 마세요. 앱 메모리의 스냅샷으로, 메시지와 토큰 등 **민감한 정보가 포함되어 있습니다**.\n\n**본인만** 파일을 확인하세요.\n\n잠시 동안 앱이 응답하지 않습니다.</string>
     <string name="InuLogsHeapUsage">힙: %1$s / %2$s</string>
     <string name="InuLogsMakeHeapDump">힙 덤프 만들기</string>
     <string name="InuLogsMakingHeapDump">힙 덤프를 만드는 중…</string>
@@ -1840,7 +1840,7 @@
     <string name="InuPluginGrantUnsafeDisableApiFilteringInfo">계정에 중요한 API 호출에 대한 플러그인 액세스를 허용합니다.</string>
     <string name="InuPluginGrantUnsafeFs">장치 파일 액세스</string>
     <string name="InuPluginGrantUnsafeFsInfo">앱이 접근할 수 있는 기기의 모든 파일을 읽고 쓸 수 있습니다.</string>
-    <string name="InuPluginGrantUnsafeInvokeRaw">확인되지 않은 API 액세스</string>
+    <string name="InuPluginGrantUnsafeInvokeRaw">메서드 필터 없이 API 접근</string>
     <string name="InuPluginGrantUnsafeInvokeRawInfo">메소드 필터를 우회하여 모든 API 요청을 보낼 수 있습니다.</string>
     <string name="InuPluginGrantUnsafeJvm">자바 코드 실행</string>
     <string name="InuPluginGrantUnsafeJvmInfo">샌드박스 처리되지 않은 임의 코드 실행 가능</string>
@@ -2126,7 +2126,7 @@
     <string name="InuProfilePhotosDeleted">모든 프로필 사진이 삭제되었습니다.</string>
     <string name="InuProfilePhotosDeletedCount">프로필 사진 %1$d개를 삭제했습니다.</string>
     <string name="InuProfilePhotosSelected">선택됨: %1$d</string>
-    <string name="InuProfilePreferMediaTab">\"미디어\" 탭 선호</string>
+    <string name="InuProfilePreferMediaTab">\'미디어\' 탭을 선호하세요</string>
     <string name="InuProfileRegDate">등록일</string>
     <string name="InuProfileRegDateApprox">등록일(대략)</string>
     <string name="InuProfileRegDateCopied">등록 날짜가 복사되었습니다.</string>
@@ -2373,7 +2373,7 @@
     <string name="InuSendWithoutVia">경유하지 않고 보내기</string>
     <string name="InuSendWithoutViaButtonsLost">인라인 버튼은 전송되지 않습니다.</string>
     <string name="InuSendWithoutViaButtonsWarning">이 결과에는 전송되지 않는 인라인 버튼이 있습니다. 일부 봇은 상호작용을 위해 이를 사용합니다.</string>
-    <string name="InuSendWithoutViaConfirm">이 결과를 일반 메시지로 보내시겠습니까(\"을 사용하지 않고\"를 통해)?</string>
+    <string name="InuSendWithoutViaConfirm">이 결과를 일반 메시지(\'경유\' 없이)로 보내시겠습니까?</string>
     <string name="InuSendWithoutViaRestrictedConfirm">이 채팅에서는 인라인 봇이 제한됩니다. 대신 이 결과를 일반 메시지로 보내시겠습니까?</string>
     <string name="InuSetReminder">알림 설정</string>
     <string name="InuSettingNotFound">이 설정은 이 버전의 entinyGram에서는 사용할 수 없습니다.</string>
@@ -2403,7 +2403,7 @@
     <string name="InuShowOnTabsMix">제목이 있는 아이콘</string>
     <string name="InuShowOnTabsTitles">제목</string>
     <string name="InuShowPinnedPanel">고정된 메시지 표시</string>
-    <string name="InuShowProfileGiftButton">\"선물\" 액션 버튼 표시</string>
+    <string name="InuShowProfileGiftButton">\"선물\" 작업 버튼 표시</string>
     <string name="InuHideProfileBalance">지갑 잔액 숨기기</string>
     <string name="InuPhoneCountry">전화번호 아래에 국가 표시</string>
     <string name="InuAnonymousPhoneNumber">익명번호(+888)</string>
@@ -2468,7 +2468,7 @@
     <string name="InuStopBotDone">봇이 중지됨</string>
     <string name="InuStoryGhostAlertEnable">스토리 보기 숨기기</string>
     <string name="InuStoryGhostAlertMessage">이 스토리를 열면 본 것으로 표시됩니다. 먼저 스토리 보기를 숨기시겠습니까?</string>
-    <string name="InuStoryGhostAlertNever">다시 묻지 않음</string>
+    <string name="InuStoryGhostAlertNever">다시 묻지 않기</string>
     <string name="InuStoryGhostAlertTitle">고스트 모드는 이 보기를 숨기지 않습니다.</string>
     <string name="InuStoryGhostAlertWatch">어쨌든 시청하세요</string>
     <string name="InuStripTrackingParamsAlreadyLatest">이미 최신 규칙 세트에 있습니다.</string>
@@ -2927,7 +2927,7 @@
     <string name="InuPrivacyCheck">개인정보 확인</string>
     <string name="InuPrivacyCheckInfo">현재 텔레그램 계정 설정만 표시됩니다. 행을 탭하여 열고 변경하세요.</string>
     <string name="InuPrivacyCheckFindByPhone">전화번호로 찾기</string>
-    <string name="InuPrivacyCheckStatusOk">알았어</string>
+    <string name="InuPrivacyCheckStatusOk">이상 없음</string>
     <string name="InuPrivacyCheckStatusReview">확인</string>
     <string name="InuPrivacyCheckStatusUnknown">알 수 없음</string>
     <string name="InuPrivacyCheckOnlyThisDevice">이 기기만</string>
@@ -2947,7 +2947,7 @@
     <string name="InuHideRecentsPreview">최근 앱에서 미리보기 숨기기</string>
     <string name="InuHideRecentsPreviewInfo">스크린샷을 허용하면서 Android 앱 전환기에서 채팅을 숨기세요.</string>
     <string name="InuOpenUnavailable">사용할 수 없는 채팅 열기</string>
-    <string name="InuOpenUnavailableInfo">\"을 사용할 수 없음\" 팝업 뒤에 숨겨진 채팅, 채널 및 봇을 열고 프로필에 이유를 표시합니다. 연령 제한 콘텐츠 및 서버 금지는 변경되지 않습니다.</string>
+    <string name="InuOpenUnavailableInfo">\"사용할 수 없음\" 팝업 뒤에 숨겨진 채팅, 채널 및 봇을 열고 프로필에 이유를 표시합니다. 연령 제한 콘텐츠 및 서버 금지는 변경되지 않습니다.</string>
     <string name="InuCopyUsernameAsHandle">사용자 이름 링크를 @handle로 복사</string>
     <string name="InuCopyUsernameAsHandleInfo">프로필에서 사용자 이름을 탭하면 t.me 링크 대신 @name이 복사됩니다.</string>
     <string name="InuQuoteDeletedReplies">삭제된 메시지 인용</string>

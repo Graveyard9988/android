@@ -18,7 +18,7 @@
     <string name="InuAddToFolderInFolder">Idagdag sa folder mula sa anumang folder</string>
     <string name="InuAddToFolderInFolderInfo">Ipakita ang \"Idagdag sa folder\" sa menu ng pagpili ng chat sa loob ng mga folder, hindi lamang sa Lahat ng mga chat.</string>
     <string name="InuAddToFolderInChat">Idagdag sa folder sa chat menu</string>
-    <string name="InuAddToFolderInChatInfo">Ipakita ang \"Idagdag sa folder\" sa tatlong-tuldok na menu sa loob ng isang chat.</string>
+    <string name="InuAddToFolderInChatInfo">Ipakita ang \"Idagdag sa folder\" sa tatlong tuldok na menu sa loob ng isang chat.</string>
     <string name="InuAddToStickersGifs">Idagdag sa Mga Sticker/GIF</string>
     <string name="InuAiAddProviderFirst">Wala pang provider na handa. Magdagdag muna ng isa sa Providers.</string>
     <string name="InuAiAllowInsecure">Payagan ang mga hindi secure na AI endpoint</string>
@@ -76,7 +76,7 @@
     <string name="InuAiRoleNameHint">Pangalan</string>
     <string name="InuAiRoleNew">Bagong papel</string>
     <string name="InuAiRolePrompt">Panuto</string>
-    <string name="InuAiRolePromptDesc">Kung nakatakda, papalitan ng buong prompt na ito ang linyang \"You are Name\" nang buo.</string>
+    <string name="InuAiRolePromptDesc">Kung nakatakda, ganap na papalitan ng buong prompt na ito ang linyang \"Ikaw ang Pangalan.\"</string>
     <string name="InuAiRoles">Mga tungkulin</string>
     <string name="InuAiRolesAssistant">Katulong</string>
     <string name="InuAiRolesSubtitle">Ang mga persona na AI ay kumikilos tulad ng sa editor at mga buod. Pumili ng isa o sumulat ng sarili mong prompt.</string>
@@ -113,7 +113,7 @@
     <string name="InuAiTranscribePrompt">Hint para sa pagkilala</string>
     <string name="InuAiTranscribePromptInfo">Opsyonal na text na tumutulong na makilala ang mga pangalan at termino, halimbawa isang listahan ng mga salita. Ito ay ipinadala sa bawat voice message.</string>
     <string name="InuAllowForwardRestrictedInfo">Ipasa, kopyahin at i-save ang mga mensahe at media mula sa mga pribadong channel at chat kung saan ito ay hindi pinapayagan.</string>
-    <string name="InuAllowForwardRestrictedWarning">Maaaring harangan pa rin ng Telegram ang ilang forward. Kung nakikita mo ang \"Plain forwarding ay hindi pinapayagan.\", kopyahin ang teksto o i-save ang media.</string>
+    <string name="InuAllowForwardRestrictedWarning">Maaaring harangan pa rin ng Telegram ang ilang forward. Kung nakikita mo ang \"Plain forwarding is not allowed.\", kopyahin ang text o i-save ang media.</string>
     <string name="InuAlreadyInTargetLanguage">Ang mensaheng ito ay nasa %1$s na.</string>
     <string name="InuAlternativeGifBehavior">Alternatibong GIF na gawi</string>
     <string name="InuAlternativeGifBehaviorInfo">Kapag naka-off ang GIF autoplay, buksan ang mga GIF sa fullscreen sa unang pag-tap at itigil ang mga ito pagkatapos isara ang fullscreen</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">Huwag kailanman i-save</string>
     <string name="InuArchiveScopeOnly">%1$d lang</string>
     <string name="InuArchiveScopeSecret">Mga lihim na chat</string>
-    <string name="InuArchiveScopeUserNote">\"Huwag kailanman i-save ang\" ay nagbubukod ng user o bot sa parehong mga DM at grupo. Mako-configure din bawat chat sa pamamagitan ng ⋮ menu.</string>
+    <string name="InuArchiveScopeUserNote">Ang \"Huwag i-save\" ay nagbubukod ng user o bot sa parehong mga DM at grupo. Mako-configure din bawat chat sa pamamagitan ng ⋮ menu.</string>
     <string name="InuArchiveTitle">Tinanggal at na-edit</string>
     <string name="InuAttachCamera">Kamera</string>
     <string name="InuAttachHideMenu">Itago sa attach menu</string>
@@ -292,7 +292,7 @@
     <string name="InuBackupImportFailed">Nabigong mag-import ng mga setting</string>
     <string name="InuBackupImportNoChanges">Ang file na ito ay tumutugma sa iyong kasalukuyang mga setting</string>
     <string name="InuBackupImportSheetApply">Oo, mag-apply</string>
-    <string name="InuBackupImportSheetCancel">Hindi, umalis ka na lang</string>
+    <string name="InuBackupImportSheetCancel">Hindi, panatilihin ang kasalukuyang mga setting</string>
     <plurals name="InuBackupImportSheetChanges">
         <item quantity="one">Ilalapat ang pagbabago sa **%1$d** sa mga kasalukuyang setting.</item>
         <item quantity="other">Ang mga pagbabago sa **%1$d** ay ilalapat sa mga kasalukuyang setting.</item>
@@ -440,7 +440,7 @@
     <string name="InuCenterTitles">Mga pamagat sa gitna</string>
     <string name="InuChannelMessages">Mga channel na maaari mong i-post</string>
     <string name="InuChatActions">Mga aksyon sa chat</string>
-    <string name="InuChatAlwaysShowDown">Palaging ipakita ang \"pumunta sa ibaba\"</string>
+    <string name="InuChatAlwaysShowDown">Palaging ipakita ang \"go to bottom\"</string>
     <string name="InuChatAlwaysShowDownInfo">Kahit na nag-scroll pataas</string>
     <string name="InuChatKeepPositionOnReply">Manatili sa lugar pagkatapos tumugon</string>
     <string name="InuChatKeepPositionOnReplyInfo">Habang ang mga hindi pa nababasang mensahe ay nananatili sa ibaba, ang pagpapadala ng tugon ay hindi tumalon sa ibaba ng chat</string>
@@ -511,7 +511,7 @@
     <string name="InuChatVoiceInAttach">Recorder sa mga attachment</string>
     <string name="InuChatVoiceInAttachInfo">Inililipat ang button ng voice/video record mula sa input bar papunta sa attachment sheet</string>
     <string name="InuClearCache">I-clear ang cache</string>
-    <string name="InuFullWipe">I-clear ang lahat (panatilihin ang pag-login)</string>
+    <string name="InuFullWipe">Burahin ang lahat nang hindi nagla-log out</string>
     <string name="InuFullWipeConfirm">Ang app ay magre-restart at magde-delete **lahat** lokal na data: cache, mga chat DB, mga pag-download, mga font, mga icon pack, mga plugin at mga naka-archive na pagtanggal. **Mawawala ang mga lihim na chat.**\n\nMananatili ang mga account at setting.</string>
     <string name="InuFullWipeAction">I-clear at i-restart</string>
     <string name="InuClearDeletedCache">I-clear ang cache ng mga tinanggal na mensahe</string>
@@ -627,7 +627,7 @@
     <string name="InuDeletedMessageSearchHint">Maghanap ng mga na-save na tinanggal at na-edit na mga mensahe</string>
     <string name="InuDeletedMessagesTransparent">Semi-transparent na tinanggal na mga mensahe</string>
     <string name="InuDeletedMessagesTransparentInfo">Ipakita ang napanatili na mga tinanggal na mensahe na may bahagyang transparency upang malinaw na makilala ang mga ito sa chat.</string>
-    <string name="InuDeleteForBoth">\"Tanggalin para sa parehong\" bilang default</string>
+    <string name="InuDeleteForBoth">Piliin ang “Burahin para sa magkabilang panig” bilang default</string>
     <string name="InuDeleteForBothDms">Mga dialog ng DM</string>
     <string name="InuDeleteForBothGroups">Panggrupong chat</string>
     <string name="InuDeleteForBothMessages">Mga mensahe</string>
@@ -710,7 +710,7 @@
     <string name="InuDisableCallProximity">I-disable ang proximity sensor sa mga tawag</string>
     <string name="InuDisableCallProximityInfo">Nananatiling naka-on ang screen kapag hinawakan mo ang telepono sa iyong tainga habang tumatawag</string>
     <string name="InuDisableCallRating">Prompt ng rating ng tawag</string>
-    <string name="InuDisableCallRatingInfo">Nilaktawan ang \"rate sa tawag na ito sa\" prompt pagkatapos ng voice o video call matapos</string>
+    <string name="InuDisableCallRatingInfo">Nilaktawan ang prompt na \"i-rate ang tawag na ito\" pagkatapos ng voice o video call</string>
     <string name="InuDisableCallDebugUpload">Pag-upload ng pag-debug ng tawag</string>
     <string name="InuDisableCallDebugUploadInfo">Humihinto sa pagpapadala ng mga ulat sa diagnostic ng tawag at mga log sa Telegram pagkatapos ng isang tawag.</string>
     <string name="InuCallInfo">Mga detalye ng tawag</string>
@@ -933,7 +933,7 @@
     <string name="InuForceRelayCalls">Itago ang IP address sa mga tawag</string>
     <string name="InuForceRelayCallsInfo">Iruta ang mga tawag sa pamamagitan ng mga Telegram relay server, hindi kailanman peer-to-peer, itinatago ang iyong tunay na IP.</string>
     <string name="InuForceTranslate">Sapilitang pagsasalin</string>
-    <string name="InuForceTranslateInfo">Isalin kahit na sa tingin ng Telegram ay nasa iyong wika o nasa listahan ng \"Huwag isalin ang\".</string>
+    <string name="InuForceTranslateInfo">Magsalin kahit na sa tingin ng Telegram ay nasa iyong wika o nasa listahang \"Huwag isalin\".</string>
     <string name="InuFormatting">Pag-format</string>
     <string name="InuFormattingPopup">Pasadyang pag-format ng popup</string>
     <string name="InuFormattingPopupDivider">——————</string>
@@ -1003,7 +1003,7 @@
     <string name="InuGhostOverrideAlways">Laging itago</string>
     <string name="InuGhostOverrideDefault">Paunang takda</string>
     <string name="InuGhostOverrideLive">Kasalukuyan: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">Nalalapat sa mga video chat, livestream at live na kwento dito. \"Palaging itago ang\" ay gumagana kahit na naka-off ang Ghost Mode.</string>
+    <string name="InuGhostOverrideLiveInfo">Nalalapat sa mga video chat, livestream at live na kwento dito. Gumagana ang \"Palaging itago\" kahit na naka-off ang Ghost Mode.</string>
     <string name="InuGhostOverrideNever">Huwag kailanman itago</string>
     <string name="InuGhostOverrideRead">Basahin: %1$s</string>
     <string name="InuGhostOverrideReadInfo">Sinasaklaw din ang voice at video message na nakikinig.</string>
@@ -1020,7 +1020,7 @@
     <string name="InuGhostPresenceMode">Online na katayuan</string>
     <string name="InuGhostPresenceModeDelayed">Mag-offline kaagad pagkatapos mag-online</string>
     <string name="InuGhostPresenceModeHidden">Laging nakatago</string>
-    <string name="InuGhostPresenceModeInfo">\"Palaging nakatago ang\" ay nagpapakita ng \"Naghihintay sa\" sa halip na \"Nagri-ring\" sa mga tumatawag. Ang mga nakatago at naantala na mode ay nagbabalik sa iyo nang offline pagkatapos ng mga tawag.</string>
+    <string name="InuGhostPresenceModeInfo">Ang \"Palaging nakatago\" ay nagpapakita ng \"Naghihintay\" sa halip na \"Nagri-ring\" sa mga tumatawag. Ang mga nakatago at naantala na mode ay nagbabalik sa iyo nang offline pagkatapos ng mga tawag.</string>
     <string name="InuGhostPresenceModeNormal">Karaniwan</string>
     <string name="InuGhostReadOnSend">Basahin sa ipadala</string>
     <string name="InuGhostScheduleSend">Ipadala bilang naka-iskedyul</string>
@@ -1037,7 +1037,7 @@
     <string name="InuGhostStoryAlert">Magtanong bago magbukas ng mga kwento</string>
     <string name="InuGhostStoryAlertInfo">Kapag naka-on ang ghost mode ngunit hindi nagtatago ng mga view ng kuwento, magtanong bago magbukas ng hindi pa nababasang kuwento.</string>
     <string name="InuGifSeekbar">Maghanap ng bar para sa mga GIF</string>
-    <string name="InuGifSeekbarInfo">Tandaan: gumagana lang para sa \"bagong\" GIF (ibig sabihin, silent MP4)</string>
+    <string name="InuGifSeekbarInfo">Tandaan: gumagana lang para sa mga \"bagong\" GIF (ibig sabihin, tahimik na MP4)</string>
     <string name="InuGlassGlare">Pagsisilaw ng salamin</string>
     <string name="InuGlassGlareSolid">Solid na balangkas</string>
     <string name="InuGoToMessage">Pumunta sa mensahe</string>
@@ -1049,7 +1049,7 @@
     <string name="InuHiddenCaptionDescription">Inalis ang mga caption</string>
     <string name="InuHiddenSendersAndCaptionDescription">Inalis ang mga pangalan at caption ng nagpadala</string>
     <string name="InuHideAiFeatures">Mga tampok ng AI</string>
-    <string name="InuHideAllChatsTab">Itago ang tab na \"Lahat ng Chat\"</string>
+    <string name="InuHideAllChatsTab">Itago ang tab na \"Lahat ng Chat.\"</string>
     <string name="InuHideAllChatsTabInfo">Pindutin nang matagal ang pamagat sa listahan ng chat para ipakita ang Lahat ng Chat.</string>
     <string name="InuHideAllChatsTabKept">Mananatiling nakikita ang lahat ng Chat hanggang sa magdagdag ka ng isa pang folder.</string>
     <string name="InuHideArchive">Itago ang Mga Naka-archive na Chat mula sa listahan ng chat</string>
@@ -1064,7 +1064,7 @@
     <string name="InuHideBottomBarReplies">Mga tugon</string>
     <string name="InuHideBusinessBotBanner">Itago ang banner ng bot ng negosyo</string>
     <string name="InuHideBusinessBotBannerInfo">Itinatago ang panel ng bot ng negosyo sa itaas ng chat. Simulan o ihinto ang bot mula sa menu ng chat</string>
-    <string name="InuHideCacheHint">\"Magbakante ng space\" card</string>
+    <string name="InuHideCacheHint">\"Magbakante ng espasyo\" na card</string>
     <string name="InuHideCallActionButton">Itago ang call button sa header</string>
     <string name="InuHideCaptionLimitUpsell">Upsell ng limitasyon sa caption</string>
     <string name="InuHideChannelRecommendations">Katulad na channel ng card sa chat</string>
@@ -1130,9 +1130,9 @@
     <string name="InuHideRecentChatsShortcutsInfo">Itago ang mga chat kapag matagal mong pinindot ang icon ng app.</string>
     <string name="InuHideReplyBackground">Tumugon sa background</string>
     <string name="InuHideReplyBackgroundEmoji">Emoji sa mga tugon</string>
-    <string name="InuHideRepostToStory">\"I-repost sa Kwento\"</string>
+    <string name="InuHideRepostToStory">I-post muli sa kuwento</string>
     <string name="InuHideRichEditorButton">Itago ang rich text editor na button</string>
-    <string name="InuHideSendAsPicker">\"Ipadala bilang\" picker</string>
+    <string name="InuHideSendAsPicker">Menu na “Ipadala bilang”</string>
     <string name="InuHideSendAsPickerInfo">Pindutin nang matagal ang button ng emoji upang pansamantalang ipakita ito</string>
     <string name="InuHideSimilarChannelsTab">Katulad na tab na Mga Channel</string>
     <string name="InuHideSponsoredMessages">Itago ang mga naka-sponsor na mensahe (AdBlock)</string>
@@ -1169,7 +1169,7 @@
     <string name="InuIconPacksTelegramInfo">Mga default na icon</string>
     <string name="InuIconPacksUnsavedAlert">Mayroon kang hindi na-save na mga pagbabago sa icon pack. Ilapat ang mga ito at i-restart ang app?</string>
     <string name="InuIconReplacement">Pakete ng mga ikono</string>
-    <string name="InuIgnoreTranslationsDisabled">Huwag pansinin ang \"Translations disabled\"</string>
+    <string name="InuIgnoreTranslationsDisabled">Huwag pansinin ang \"Hindi pinagana ang mga pagsasalin\"</string>
     <string name="InuIgnoreTranslationsDisabledInfo">Ipakita ang translate banner kahit na hindi pinagana ng channel o user ang mga pagsasalin.</string>
     <string name="InuIncomingMessages">Mga papasok na mensahe</string>
     <string name="InuInPlaceTranslation">Pagsasalin sa lugar</string>
@@ -1246,7 +1246,7 @@
     <string name="InuLocalFolders">Mga lokal na folder</string>
     <string name="InuLocalFoldersInfo">Lumikha ng mga folder na lampas sa limitasyon ng Telegram. Ang mga karagdagang folder ay nananatili sa device na ito.</string>
     <string name="InuLocalMessageEdit">I-edit ang mga mensahe nang lokal</string>
-    <string name="InuLocalMessageEditInfo">Nagdaragdag ng \"I-edit ang teksto nang lokal na\" sa menu ng mensahe. Ang mga pag-edit ay nananatili sa device na ito at maaaring i-reset.</string>
+    <string name="InuLocalMessageEditInfo">Nagdaragdag ng \"I-edit ang teksto nang lokal\" sa menu ng mensahe. Ang mga pag-edit ay nananatili sa device na ito at maaaring i-reset.</string>
     <string name="InuLocalName">Lokal na pangalan</string>
     <string name="InuLocalNameAbout">Tungkol sa</string>
     <string name="InuLocalNameChangePhoto">Baguhin ang larawan</string>
@@ -1286,7 +1286,7 @@
     <string name="InuLogsEnabled">Pagsusuri ng mga error</string>
     <string name="InuLogsHeapDumpSaved">Na-save ang heap dump</string>
     <string name="InuLogsHeapDumpSaveError">Nabigong i-save ang heap dump</string>
-    <string name="InuLogsHeapDumpWarning">**HINDI** ibahagi ang resultang.hprof file sa sinuman — ito ay isang snapshot ng memorya ng app at **naglalaman ng sensitibong impormasyon** (mga mensahe, mga token, atbp.).\n\nSiyasatin ito **LAMANG** sa iyong sarili.\n\nAng app ay mag-freeze nang ilang sandali.</string>
+    <string name="InuLogsHeapDumpWarning">**Huwag na huwag** ibahagi ang .hprof file kaninuman. Kopya ito ng memorya ng app at **may sensitibong impormasyon** gaya ng mga mensahe at token.\n\nIkaw **lang** ang dapat magsuri nito.\n\nPansamantalang hindi tutugon ang app.</string>
     <string name="InuLogsHeapUsage">Bunton: %1$s / %2$s</string>
     <string name="InuLogsMakeHeapDump">Gumawa ng heap dump</string>
     <string name="InuLogsMakingHeapDump">Gumagawa ng heap dump...</string>
@@ -1651,7 +1651,7 @@
     <string name="InuParanoiaLauncherShortcut">Shortcut ng launcher</string>
     <string name="InuParanoiaLauncherShortcutInfo">Magdagdag ng long-press shortcut sa icon ng app para mabilis na makapasok sa paranoia mode. Nakatago habang aktibo.</string>
     <string name="InuParanoiaMode">Mahigpit na pagkukubli</string>
-    <string name="InuParanoiaModeInfo">Itinatago ang \"mapanganib na\" na pakikipag-chat at opsyonal na itago ang app — maging handa para sa isang snooper.</string>
+    <string name="InuParanoiaModeInfo">Itinatago ang \"mapanganib\" na mga chat at opsyonal na itago ang app — maging handa para sa isang snooper.</string>
     <string name="InuParanoiaNeedSetup">Magtakda ng exit code at pumili muna ng kahit isang chat.</string>
     <string name="InuParanoiaSelect">Mga chat para itago</string>
     <string name="InuParanoiaSelectInfo">Palaging nakatago ang mga lihim na chat. Mananatiling nakikita ang mga notification ng serbisyo.</string>
@@ -1840,7 +1840,7 @@
     <string name="InuPluginGrantUnsafeDisableApiFilteringInfo">Nagbibigay-daan sa plugin na mag-access sa mga tawag sa API na kritikal sa account</string>
     <string name="InuPluginGrantUnsafeFs">Access sa file ng device</string>
     <string name="InuPluginGrantUnsafeFsInfo">Maaaring basahin at isulat ang anumang file sa device na maaaring maabot ng app</string>
-    <string name="InuPluginGrantUnsafeInvokeRaw">Hindi na-check ang access sa API</string>
+    <string name="InuPluginGrantUnsafeInvokeRaw">Pag-access sa API nang walang filter ng mga paraan</string>
     <string name="InuPluginGrantUnsafeInvokeRawInfo">Maaaring magpadala ng anumang kahilingan sa API, na lumalampas sa filter ng pamamaraan</string>
     <string name="InuPluginGrantUnsafeJvm">Pagpapatakbo ng Java code</string>
     <string name="InuPluginGrantUnsafeJvmInfo">Maaaring magpatakbo ng arbitrary code na hindi naka-sandbox</string>
@@ -2126,7 +2126,7 @@
     <string name="InuProfilePhotosDeleted">Na-delete ang lahat ng larawan sa profile</string>
     <string name="InuProfilePhotosDeletedCount">Nagtanggal ng %1$d mga larawan sa profile</string>
     <string name="InuProfilePhotosSelected">Napili: %1$d</string>
-    <string name="InuProfilePreferMediaTab">Mas gusto ang tab na \"Media\"</string>
+    <string name="InuProfilePreferMediaTab">Mas gusto ang tab na \"Media\".</string>
     <string name="InuProfileRegDate">Petsa ng Pagpaparehistro</string>
     <string name="InuProfileRegDateApprox">Petsa ng pagpaparehistro (tinatayang)</string>
     <string name="InuProfileRegDateCopied">Nakopya ang petsa ng pagpaparehistro</string>
@@ -2373,7 +2373,7 @@
     <string name="InuSendWithoutVia">Ipadala nang walang via</string>
     <string name="InuSendWithoutViaButtonsLost">Hindi ipapadala ang mga inline na button</string>
     <string name="InuSendWithoutViaButtonsWarning">Ang resultang ito ay may mga inline na button na hindi ipapadala. Ang ilang mga bot ay umaasa sa kanila para sa interaktibidad.</string>
-    <string name="InuSendWithoutViaConfirm">Ipadala ang resultang ito bilang isang regular na mensahe (nang walang \"sa pamamagitan ng\")?</string>
+    <string name="InuSendWithoutViaConfirm">Ipadala ang resultang ito bilang isang regular na mensahe (nang walang \"via\")?</string>
     <string name="InuSendWithoutViaRestrictedConfirm">Ang mga inline na bot ay pinaghihigpitan sa chat na ito. Sa halip, ipadala ang resultang ito bilang isang regular na mensahe?</string>
     <string name="InuSetReminder">Itakda ang paalala</string>
     <string name="InuSettingNotFound">Hindi available ang setting na ito sa bersyong ito ng entinyGram</string>
@@ -2403,7 +2403,7 @@
     <string name="InuShowOnTabsMix">Mga Icon na may Mga Pamagat</string>
     <string name="InuShowOnTabsTitles">Mga pamagat</string>
     <string name="InuShowPinnedPanel">Ipakita ang mga naka-pin na mensahe</string>
-    <string name="InuShowProfileGiftButton">Ipakita ang \"Gift\" action na button</string>
+    <string name="InuShowProfileGiftButton">Ipakita ang pindutan ng pagkilos na \"Regalo.\"</string>
     <string name="InuHideProfileBalance">Itago ang balanse ng wallet</string>
     <string name="InuPhoneCountry">Ipakita ang bansa sa ilalim ng numero ng telepono</string>
     <string name="InuAnonymousPhoneNumber">Anonymous na numero (+888)</string>
@@ -2468,7 +2468,7 @@
     <string name="InuStopBotDone">Huminto si Bot</string>
     <string name="InuStoryGhostAlertEnable">Itago ang mga view ng kwento</string>
     <string name="InuStoryGhostAlertMessage">Ang pagbubukas ng kwentong ito ay mamarkahan ito bilang nakita. Itago muna ang mga view ng kwento?</string>
-    <string name="InuStoryGhostAlertNever">Wag ka nang magtanong ulit</string>
+    <string name="InuStoryGhostAlertNever">Huwag nang magtanong muli</string>
     <string name="InuStoryGhostAlertTitle">Hindi itinatago ng Ghost mode ang view na ito</string>
     <string name="InuStoryGhostAlertWatch">Panoorin mo pa rin</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Nasa pinakabagong ruleset na</string>
@@ -2481,7 +2481,7 @@
     <string name="InuStripTrackingParamsUpdated">Na-update ang mga panuntunan</string>
     <string name="InuStripTrackingParamsUpdateFailed">Nabigong i-update ang mga panuntunan</string>
     <string name="InuSuggestCustomEmojiAfter">Magmungkahi ng custom na emoji sa huli</string>
-    <string name="InuSuggestCustomEmojiAfterInfo">Sa \":shortcode\" suggestion popup, ipakita ang animated/custom na emoji pagkatapos ng mga regular sa halip na bago</string>
+    <string name="InuSuggestCustomEmojiAfterInfo">Sa popup ng mungkahi na \":shortcode,\" ipakita ang animated/custom na emoji pagkatapos ng mga regular sa halip na bago</string>
     <string name="InuSummarize">ibuod</string>
     <string name="InuSuppressScreenshotNotification">Itago ang mga notification sa screenshot</string>
     <string name="InuSuppressScreenshotNotificationInfo">Huwag ipaalam sa kabilang panig kapag nag-screenshot ka ng isang lihim na chat.</string>
@@ -2515,7 +2515,7 @@
     <string name="InuTitleTextCustom">Sariling ayos</string>
     <string name="InuTitleTextFolder">Pangalan ng folder</string>
     <string name="InuTitleTextOverrideArchive">Mag-apply din sa archive</string>
-    <string name="InuTitleTextOverrideArchiveInfo">Gamitin ang parehong teksto ng pamagat sa screen ng archive sa halip na ang default na \"Archived Chats\"</string>
+    <string name="InuTitleTextOverrideArchiveInfo">Gamitin ang parehong teksto ng pamagat sa screen ng archive sa halip na ang default na \"Mga Naka-archive na Chat\"</string>
     <string name="InuChatListAvatarSize">Laki ng avatar sa listahan ng chat</string>
     <string name="InuChatListSenderAvatar">Avatar ng nagpadala sa preview</string>
     <string name="InuChatListSenderAvatarInfo">Nagpapakita ng maliit na avatar ng huling nagpadala bago ang text ng mensahe sa mga panggrupong chat</string>
@@ -2947,7 +2947,7 @@
     <string name="InuHideRecentsPreview">Itago ang preview sa mga kamakailang app</string>
     <string name="InuHideRecentsPreviewInfo">Itago ang mga chat sa Android app switcher habang pinapayagan pa rin ang mga screenshot.</string>
     <string name="InuOpenUnavailable">Buksan ang mga hindi available na chat</string>
-    <string name="InuOpenUnavailableInfo">Nagbubukas ng mga chat, channel at bot na nakatago sa likod ng \"not available\" popup at ipinapakita ang dahilan sa profile. Ang nilalamang pinaghihigpitan sa edad at mga pagbabawal ng server ay hindi nagbabago.</string>
+    <string name="InuOpenUnavailableInfo">Nagbubukas ng mga chat, channel at bot na nakatago sa likod ng \"not available\" na popup at ipinapakita ang dahilan sa profile. Ang nilalamang pinaghihigpitan sa edad at mga pagbabawal ng server ay hindi nagbabago.</string>
     <string name="InuCopyUsernameAsHandle">Kopyahin ang mga link ng username bilang @handle</string>
     <string name="InuCopyUsernameAsHandleInfo">Ang pag-tap sa isang username sa isang profile ay kinokopya ang @name sa halip na isang t.me link.</string>
     <string name="InuQuoteDeletedReplies">I-quote ang mga tinanggal na mensahe</string>

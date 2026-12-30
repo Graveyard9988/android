@@ -16,9 +16,9 @@
     <string name="InuActions">কর্ম</string>
     <string name="InuAdBlockSection">বিজ্ঞাপন</string>
     <string name="InuAddToFolderInFolder">যেকোনো ফোল্ডার থেকে ফোল্ডারে যোগ করুন</string>
-    <string name="InuAddToFolderInFolderInfo">শুধুমাত্র সমস্ত চ্যাটে নয়, ফোল্ডারের ভিতরে চ্যাট নির্বাচন মেনুতে \"ফোল্ডারে\" যোগ করুন।</string>
+    <string name="InuAddToFolderInFolderInfo">শুধুমাত্র সমস্ত চ্যাটে নয়, ফোল্ডারের ভিতরে চ্যাট নির্বাচন মেনুতে \"ফোল্ডারে যোগ করুন\" দেখান৷</string>
     <string name="InuAddToFolderInChat">চ্যাট মেনুতে ফোল্ডারে যোগ করুন</string>
-    <string name="InuAddToFolderInChatInfo">একটি চ্যাটের ভিতরে থ্রি-ডট মেনুতে \"এড টু ফোল্ডার\" দেখান।</string>
+    <string name="InuAddToFolderInChatInfo">একটি চ্যাটের ভিতরে তিন-বিন্দু মেনুতে \"ফোল্ডারে যোগ করুন\" দেখান।</string>
     <string name="InuAddToStickersGifs">স্টিকার/জিআইএফ-এ যোগ করুন</string>
     <string name="InuAiAddProviderFirst">কোন প্রদানকারী এখনও প্রস্তুত. প্রথমে প্রোভাইডারে একটি যোগ করুন।</string>
     <string name="InuAiAllowInsecure">অনিরাপদ AI এন্ডপয়েন্টের অনুমতি দিন</string>
@@ -57,7 +57,7 @@
     <string name="InuAiProviderPickTitle">একটি প্রদানকারী চয়ন করুন</string>
     <string name="InuAiProvidersActiveForChat">চ্যাটের জন্য সক্রিয়</string>
     <string name="InuAiProvidersActiveForVoice">ভয়েসের জন্য সক্রিয়</string>
-    <string name="InuAiProvidersEmpty">এখনও কোন প্রদানকারী. একটি সংযোগ করতে \"প্রদানকারী যোগ করুন\" এ আলতো চাপুন।</string>
+    <string name="InuAiProvidersEmpty">এখনও কোন প্রদানকারী. একটি সংযোগ করতে \"প্রদানকারী যোগ করুন\" এ আলতো চাপুন৷</string>
     <string name="InuAiProvidersSubtitle">সম্পাদক, সারাংশ এবং ভয়েস ট্রান্সক্রিপশনের জন্য আপনার নিজস্ব AI পরিষেবাগুলি সংযুক্ত করুন৷</string>
     <string name="InuAiProvidersTitle">এআই প্রদানকারী</string>
     <string name="InuAiProviderTagChat">চ্যাট</string>
@@ -113,7 +113,7 @@
     <string name="InuAiTranscribePrompt">স্বীকৃতি জন্য ইঙ্গিত</string>
     <string name="InuAiTranscribePromptInfo">ঐচ্ছিক পাঠ্য যা নাম এবং পদ চিনতে সাহায্য করে, উদাহরণস্বরূপ শব্দের একটি তালিকা। এটি প্রতিটি ভয়েস বার্তার সাথে পাঠানো হয়।</string>
     <string name="InuAllowForwardRestrictedInfo">প্রাইভেট চ্যানেল এবং চ্যাট থেকে বার্তা এবং মিডিয়া ফরওয়ার্ড করুন, কপি করুন এবং সংরক্ষণ করুন যেখানে এটি অনুমোদিত নয়৷</string>
-    <string name="InuAllowForwardRestrictedWarning">টেলিগ্রাম এখনও কিছু ফরওয়ার্ড ব্লক করতে পারে। আপনি যদি দেখতে পান \"প্লেইন ফরওয়ার্ডিং অনুমোদিত নয়।\", পাঠ্য অনুলিপি করুন বা মিডিয়া সংরক্ষণ করুন।</string>
+    <string name="InuAllowForwardRestrictedWarning">টেলিগ্রাম এখনও কিছু ফরওয়ার্ড ব্লক করতে পারে। আপনি যদি দেখেন \"প্লেন ফরওয়ার্ডিং অনুমোদিত নয়।\", পাঠ্য অনুলিপি করুন বা মিডিয়া সংরক্ষণ করুন।</string>
     <string name="InuAlreadyInTargetLanguage">এই বার্তাটি ইতিমধ্যেই %1$s এ রয়েছে।</string>
     <string name="InuAlternativeGifBehavior">বিকল্প GIF আচরণ</string>
     <string name="InuAlternativeGifBehaviorInfo">যখন GIF অটোপ্লে বন্ধ থাকে, প্রথম আলতো চাপলে GIFs পূর্ণস্ক্রীন খুলুন এবং পূর্ণস্ক্রীন বন্ধ করার পরে সেগুলি বন্ধ করুন</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">কখনও সংরক্ষণ করবেন না</string>
     <string name="InuArchiveScopeOnly">মাত্র %1$d</string>
     <string name="InuArchiveScopeSecret">গোপন চ্যাট</string>
-    <string name="InuArchiveScopeUserNote">\"কখনই সংরক্ষণ করবেন না\" DM এবং গোষ্ঠী উভয় ক্ষেত্রেই ব্যবহারকারী বা বটকে বাদ দেয়। এছাড়াও ⋮ মেনুর মাধ্যমে চ্যাট প্রতি কনফিগারযোগ্য।</string>
+    <string name="InuArchiveScopeUserNote">\"কখনও সংরক্ষণ করবেন না\" DM এবং গোষ্ঠী উভয় ক্ষেত্রেই ব্যবহারকারী বা বটকে বাদ দেয়৷ এছাড়াও ⋮ মেনুর মাধ্যমে চ্যাট প্রতি কনফিগারযোগ্য।</string>
     <string name="InuArchiveTitle">মুছে ফেলা এবং সম্পাদনা করা হয়েছে</string>
     <string name="InuAttachCamera">ক্যামেরা</string>
     <string name="InuAttachHideMenu">সংযুক্ত মেনুতে লুকান</string>
@@ -292,7 +292,7 @@
     <string name="InuBackupImportFailed">সেটিংস আমদানি করতে ব্যর্থ হয়েছে৷</string>
     <string name="InuBackupImportNoChanges">এই ফাইলটি আপনার বর্তমান সেটিংসের সাথে মেলে</string>
     <string name="InuBackupImportSheetApply">হ্যাঁ, আবেদন করুন</string>
-    <string name="InuBackupImportSheetCancel">না, যেমন আছে ছেড়ে দাও</string>
+    <string name="InuBackupImportSheetCancel">না, যেমন আছে তেমনই রাখুন</string>
     <plurals name="InuBackupImportSheetChanges">
         <item quantity="one">**%1$d** পরিবর্তন বর্তমান সেটিংসে প্রয়োগ করা হবে।</item>
         <item quantity="other">**%1$d** পরিবর্তনগুলি বর্তমান সেটিংসে প্রয়োগ করা হবে।</item>
@@ -440,7 +440,7 @@
     <string name="InuCenterTitles">কেন্দ্র শিরোনাম</string>
     <string name="InuChannelMessages">চ্যানেল আপনি পোস্ট করতে পারেন</string>
     <string name="InuChatActions">চ্যাট কর্ম</string>
-    <string name="InuChatAlwaysShowDown">সর্বদা \"দেখান নীচে\" যান</string>
+    <string name="InuChatAlwaysShowDown">সর্বদা \"নীচে যান\" দেখান</string>
     <string name="InuChatAlwaysShowDownInfo">এমনকি উপরের দিকে স্ক্রোল করার সময়ও</string>
     <string name="InuChatKeepPositionOnReply">উত্তর দেওয়ার পরে জায়গায় থাকুন</string>
     <string name="InuChatKeepPositionOnReplyInfo">অপঠিত বার্তাগুলি নীচে থেকে গেলে, একটি উত্তর পাঠানো চ্যাটের নীচে চলে যায় না</string>
@@ -511,7 +511,7 @@
     <string name="InuChatVoiceInAttach">সংযুক্তি মধ্যে রেকর্ডার</string>
     <string name="InuChatVoiceInAttachInfo">ইনপুট বার থেকে ভয়েস/ভিডিও রেকর্ড বোতামটি অ্যাটাচমেন্ট শিটে নিয়ে যায়</string>
     <string name="InuClearCache">ক্যাশে সাফ করুন</string>
-    <string name="InuFullWipe">সবকিছু সাফ করুন (লগইন রাখুন)</string>
+    <string name="InuFullWipe">সব মুছুন (লগইন অবস্থায় থাকুন)</string>
     <string name="InuFullWipeConfirm">অ্যাপটি পুনরায় চালু হবে এবং মুছে ফেলা হবে **সব** স্থানীয় ডেটা: ক্যাশে, চ্যাট ডিবি, ডাউনলোড, ফন্ট, আইকন প্যাক, প্লাগইন এবং সংরক্ষণাগার মুছে ফেলা। **গোপন চ্যাট হারিয়ে যাবে।**\n\nঅ্যাকাউন্ট এবং সেটিংস থাকে।</string>
     <string name="InuFullWipeAction">সাফ করুন এবং পুনরায় চালু করুন</string>
     <string name="InuClearDeletedCache">মুছে ফেলা বার্তা ক্যাশে সাফ করুন</string>
@@ -627,7 +627,7 @@
     <string name="InuDeletedMessageSearchHint">সংরক্ষিত মুছে ফেলা এবং সম্পাদিত বার্তা অনুসন্ধান করুন</string>
     <string name="InuDeletedMessagesTransparent">আধা-স্বচ্ছ মুছে ফেলা বার্তা</string>
     <string name="InuDeletedMessagesTransparentInfo">সংরক্ষিত মুছে ফেলা বার্তাগুলিকে চ্যাটে স্পষ্টভাবে আলাদা করতে সামান্য স্বচ্ছতার সাথে প্রদর্শন করুন।</string>
-    <string name="InuDeleteForBoth">ডিফল্টরূপে\" উভয়ের জন্য \"মুছুন</string>
+    <string name="InuDeleteForBoth">ডিফল্টভাবে “উভয়ের জন্য মুছুন” নির্বাচন করুন</string>
     <string name="InuDeleteForBothDms">ডিএম ডায়ালগ</string>
     <string name="InuDeleteForBothGroups">গ্রুপ চ্যাট</string>
     <string name="InuDeleteForBothMessages">বার্তা</string>
@@ -710,7 +710,7 @@
     <string name="InuDisableCallProximity">কলে প্রক্সিমিটি সেন্সর অক্ষম করুন</string>
     <string name="InuDisableCallProximityInfo">কল করার সময় আপনি ফোনটি কানের কাছে ধরলে স্ক্রিনটি চালু থাকে</string>
     <string name="InuDisableCallRating">কল রেটিং প্রম্পট</string>
-    <string name="InuDisableCallRatingInfo">একটি ভয়েস বা ভিডিও কল শেষ হওয়ার পরে \"রেট এই কল\" প্রম্পটটি এড়িয়ে যায়</string>
+    <string name="InuDisableCallRatingInfo">ভয়েস বা ভিডিও কল শেষ হওয়ার পরে \"এই কলটিকে রেট দিন\" প্রম্পটটি এড়িয়ে যায়৷</string>
     <string name="InuDisableCallDebugUpload">কল ডিবাগ আপলোড</string>
     <string name="InuDisableCallDebugUploadInfo">একটি কল করার পরে টেলিগ্রামে কল ডায়াগনস্টিক রিপোর্ট এবং লগ পাঠানো বন্ধ করে।</string>
     <string name="InuCallInfo">কল বিস্তারিত</string>
@@ -933,7 +933,7 @@
     <string name="InuForceRelayCalls">কলে আইপি ঠিকানা লুকান</string>
     <string name="InuForceRelayCallsInfo">টেলিগ্রাম রিলে সার্ভারের মাধ্যমে রুট কল করুন, কখনোই পিয়ার-টু-পিয়ার, আপনার আসল আইপি লুকিয়ে রাখুন।</string>
     <string name="InuForceTranslate">জোর করে অনুবাদ করুন</string>
-    <string name="InuForceTranslateInfo">এমনকি যখন টেলিগ্রাম মনে করে যে পাঠ্যটি আপনার ভাষায় বা \"নম্বরে আছে তখনও অনুবাদ করুন\" তালিকায় অনুবাদ করবেন না।</string>
+    <string name="InuForceTranslateInfo">এমনকি যখন টেলিগ্রাম মনে করে যে পাঠ্যটি আপনার ভাষায় বা \"অনুবাদ করবেন না\" তালিকায় রয়েছে তখনও অনুবাদ করুন৷</string>
     <string name="InuFormatting">ফরম্যাটিং</string>
     <string name="InuFormattingPopup">কাস্টম ফরম্যাটিং পপআপ</string>
     <string name="InuFormattingPopupDivider">——————</string>
@@ -1003,7 +1003,7 @@
     <string name="InuGhostOverrideAlways">সবসময় লুকিয়ে থাকে</string>
     <string name="InuGhostOverrideDefault">ডিফল্ট</string>
     <string name="InuGhostOverrideLive">লাইভ: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">এখানে ভিডিও চ্যাট, লাইভস্ট্রিম এবং লাইভ স্টোরিতে প্রযোজ্য। \"সর্বদা লুকান\" ঘোস্ট মোড বন্ধ থাকলেও কাজ করে।</string>
+    <string name="InuGhostOverrideLiveInfo">এখানে ভিডিও চ্যাট, লাইভস্ট্রিম এবং লাইভ স্টোরিতে প্রযোজ্য। \"সর্বদা লুকান\" এমনকি ঘোস্ট মোড বন্ধ থাকলেও কাজ করে।</string>
     <string name="InuGhostOverrideNever">কখনই লুকোবেন না</string>
     <string name="InuGhostOverrideRead">পড়ুন: %1$s</string>
     <string name="InuGhostOverrideReadInfo">এছাড়াও ভয়েস এবং ভিডিও বার্তা শোনার কভার করে।</string>
@@ -1020,7 +1020,7 @@
     <string name="InuGhostPresenceMode">অনলাইন স্ট্যাটাস</string>
     <string name="InuGhostPresenceModeDelayed">অনলাইনে আসার পরপরই অফলাইনে যান</string>
     <string name="InuGhostPresenceModeHidden">সবসময় লুকানো</string>
-    <string name="InuGhostPresenceModeInfo">\"সর্বদা লুকানো\" কলকারীদের \"রিং\" এর পরিবর্তে \"অপেক্ষা করছে\" দেখায়। লুকানো এবং বিলম্বিত মোড আপনাকে কল করার পরে অফলাইনে ফেরত দেয়।</string>
+    <string name="InuGhostPresenceModeInfo">\"সর্বদা লুকানো\" কলকারীদের \"রিং করা\" এর পরিবর্তে \"অপেক্ষা করা\" দেখায়৷ লুকানো এবং বিলম্বিত মোড আপনাকে কল করার পরে অফলাইনে ফেরত দেয়।</string>
     <string name="InuGhostPresenceModeNormal">স্বাভাবিক</string>
     <string name="InuGhostReadOnSend">পাঠান পড়ুন</string>
     <string name="InuGhostScheduleSend">শিডিউল অনুযায়ী পাঠান</string>
@@ -1064,7 +1064,7 @@
     <string name="InuHideBottomBarReplies">উত্তর</string>
     <string name="InuHideBusinessBotBanner">ব্যবসার বট ব্যানার লুকান</string>
     <string name="InuHideBusinessBotBannerInfo">চ্যাটের উপরে ব্যবসার বট প্যানেল লুকিয়ে রাখে। চ্যাট মেনু থেকে বট শুরু বা বন্ধ করুন</string>
-    <string name="InuHideCacheHint">\"স্পেস খালি করুন\" কার্ড</string>
+    <string name="InuHideCacheHint">\"স্থান খালি করুন\" কার্ড</string>
     <string name="InuHideCallActionButton">হেডারে কল বোতাম লুকান</string>
     <string name="InuHideCaptionLimitUpsell">ক্যাপশন লিমিট আপসেল</string>
     <string name="InuHideChannelRecommendations">চ্যাটে অনুরূপ চ্যানেল কার্ড</string>
@@ -1130,9 +1130,9 @@
     <string name="InuHideRecentChatsShortcutsInfo">আপনি অ্যাপ আইকনে দীর্ঘক্ষণ চাপ দিলে চ্যাট লুকান।</string>
     <string name="InuHideReplyBackground">উত্তর পটভূমি</string>
     <string name="InuHideReplyBackgroundEmoji">উত্তরে ইমোজি</string>
-    <string name="InuHideRepostToStory">\"গল্প\" তে পুনরায় পোস্ট করুন</string>
+    <string name="InuHideRepostToStory">স্টোরিতে আবার পোস্ট করুন</string>
     <string name="InuHideRichEditorButton">হাইড টেক্সট এডিটর বোতাম</string>
-    <string name="InuHideSendAsPicker">\"\" পিকার হিসাবে পাঠান</string>
+    <string name="InuHideSendAsPicker">“কার হয়ে পাঠাবেন” মেনু</string>
     <string name="InuHideSendAsPickerInfo">সাময়িকভাবে এটি প্রকাশ করতে ইমোজি বোতামটি দীর্ঘক্ষণ-টিপুন৷</string>
     <string name="InuHideSimilarChannelsTab">অনুরূপ চ্যানেল ট্যাব</string>
     <string name="InuHideSponsoredMessages">স্পনসর করা বার্তা লুকান (AdBlock)</string>
@@ -1169,7 +1169,7 @@
     <string name="InuIconPacksTelegramInfo">ডিফল্ট আইকন</string>
     <string name="InuIconPacksUnsavedAlert">আপনি অসংরক্ষিত আইকন প্যাক পরিবর্তন আছে. এগুলি প্রয়োগ করে অ্যাপটি পুনরায় চালু করবেন?</string>
     <string name="InuIconReplacement">আইকন প্যাক</string>
-    <string name="InuIgnoreTranslationsDisabled">উপেক্ষা করুন \"অনুবাদ নিষ্ক্রিয়\"</string>
+    <string name="InuIgnoreTranslationsDisabled">\"অনুবাদ নিষ্ক্রিয়\" উপেক্ষা করুন</string>
     <string name="InuIgnoreTranslationsDisabledInfo">চ্যানেল বা ব্যবহারকারী অনুবাদ অক্ষম করলেও অনুবাদ ব্যানার দেখান।</string>
     <string name="InuIncomingMessages">ইনকামিং বার্তা</string>
     <string name="InuInPlaceTranslation">ইন-প্লেস অনুবাদ</string>
@@ -1246,7 +1246,7 @@
     <string name="InuLocalFolders">স্থানীয় ফোল্ডার</string>
     <string name="InuLocalFoldersInfo">টেলিগ্রামের সীমা ছাড়িয়ে ফোল্ডার তৈরি করুন। অতিরিক্ত ফোল্ডার এই ডিভাইসে থাকে।</string>
     <string name="InuLocalMessageEdit">স্থানীয়ভাবে বার্তা সম্পাদনা করুন</string>
-    <string name="InuLocalMessageEditInfo">মেসেজ মেনুতে \"স্থানীয়ভাবে\" এডিট টেক্সট যোগ করে। সম্পাদনাগুলি এই ডিভাইসে থাকে এবং পুনরায় সেট করা যেতে পারে৷</string>
+    <string name="InuLocalMessageEditInfo">বার্তা মেনুতে \"স্থানীয়ভাবে পাঠ্য সম্পাদনা করুন\" যোগ করে। সম্পাদনাগুলি এই ডিভাইসে থাকে এবং পুনরায় সেট করা যেতে পারে৷</string>
     <string name="InuLocalName">স্থানীয় নাম</string>
     <string name="InuLocalNameAbout">সম্পর্কে</string>
     <string name="InuLocalNameChangePhoto">ছবি পরিবর্তন করুন</string>
@@ -1286,7 +1286,7 @@
     <string name="InuLogsEnabled">ডিবাগ মোড</string>
     <string name="InuLogsHeapDumpSaved">গাদা ডাম্প সংরক্ষিত</string>
     <string name="InuLogsHeapDumpSaveError">হিপ ডাম্প সংরক্ষণ করতে ব্যর্থ হয়েছে</string>
-    <string name="InuLogsHeapDumpWarning">**কখনই না** ফলস্বরূপ.hprof ফাইলটি কারো সাথে শেয়ার করুন - এটি অ্যাপের মেমরির একটি স্ন্যাপশট এবং **সংবেদনশীল তথ্য রয়েছে** (বার্তা, টোকেন, ইত্যাদি)।\n\nএটা পরিদর্শন করুন **শুধুমাত্র** নিজের দ্বারা\n\nঅ্যাপটি কিছুক্ষণের জন্য জমে যাবে।</string>
+    <string name="InuLogsHeapDumpWarning">তৈরি হওয়া .hprof ফাইলটি **কখনোই** কারও সঙ্গে শেয়ার করবেন না। এটি অ্যাপের মেমোরির একটি কপি এবং এতে বার্তা ও টোকেনের মতো **সংবেদনশীল তথ্য** থাকে।\n\nফাইলটি **শুধু** নিজেই পরীক্ষা করুন।\n\nঅ্যাপটি কিছুক্ষণের জন্য সাড়া দেবে না।</string>
     <string name="InuLogsHeapUsage">স্তূপ: %1$s / %2$s</string>
     <string name="InuLogsMakeHeapDump">গাদা ডাম্প করুন</string>
     <string name="InuLogsMakingHeapDump">একটি গাদা ডাম্প তৈরি করা হচ্ছে...</string>
@@ -1651,7 +1651,7 @@
     <string name="InuParanoiaLauncherShortcut">লঞ্চার শর্টকাট</string>
     <string name="InuParanoiaLauncherShortcutInfo">দ্রুত প্যারানইয়া মোডে প্রবেশ করতে অ্যাপ আইকনে একটি দীর্ঘ-প্রেস শর্টকাট যোগ করুন। সক্রিয় থাকাকালীন লুকানো।</string>
     <string name="InuParanoiaMode">প্যারানোয়া মোড</string>
-    <string name="InuParanoiaModeInfo">\"বিপজ্জনক\" চ্যাট লুকিয়ে রাখে এবং ঐচ্ছিকভাবে অ্যাপটিকে ছদ্মবেশ দেয় — স্নুপারের জন্য প্রস্তুত হন।</string>
+    <string name="InuParanoiaModeInfo">\"বিপজ্জনক\" চ্যাট লুকিয়ে রাখে এবং ঐচ্ছিকভাবে অ্যাপটিকে ছদ্মবেশ ধারণ করে — স্নুপারের জন্য প্রস্তুত থাকুন৷</string>
     <string name="InuParanoiaNeedSetup">একটি প্রস্থান কোড সেট করুন এবং প্রথমে অন্তত একটি চ্যাট বেছে নিন।</string>
     <string name="InuParanoiaSelect">আড়াল করতে চ্যাট</string>
     <string name="InuParanoiaSelectInfo">গোপন চ্যাট সবসময় লুকানো হয়. পরিষেবা বিজ্ঞপ্তি দৃশ্যমান থাকে.</string>
@@ -1840,7 +1840,7 @@
     <string name="InuPluginGrantUnsafeDisableApiFilteringInfo">অ্যাকাউন্ট-গুরুত্বপূর্ণ API কলগুলিতে প্লাগইন অ্যাক্সেসের অনুমতি দেয়</string>
     <string name="InuPluginGrantUnsafeFs">ডিভাইস ফাইল অ্যাক্সেস</string>
     <string name="InuPluginGrantUnsafeFsInfo">অ্যাপটি যে ডিভাইসে পৌঁছাতে পারে তার যেকোনো ফাইল পড়তে ও লিখতে পারে</string>
-    <string name="InuPluginGrantUnsafeInvokeRaw">এপিআই অ্যাক্সেস আনচেক করা হয়েছে</string>
+    <string name="InuPluginGrantUnsafeInvokeRaw">মেথড ফিল্টার ছাড়াই API ব্যবহারের অনুমতি</string>
     <string name="InuPluginGrantUnsafeInvokeRawInfo">পদ্ধতি ফিল্টার বাইপাস করে যেকোনো API অনুরোধ পাঠাতে পারে</string>
     <string name="InuPluginGrantUnsafeJvm">জাভা কোড এক্সিকিউশন</string>
     <string name="InuPluginGrantUnsafeJvmInfo">স্যান্ডবক্স ছাড়াই ইচ্ছাকৃত কোড চালাতে পারে</string>
@@ -2515,7 +2515,7 @@
     <string name="InuTitleTextCustom">কাস্টম</string>
     <string name="InuTitleTextFolder">ফোল্ডারের নাম</string>
     <string name="InuTitleTextOverrideArchive">এছাড়াও আর্কাইভ আবেদন</string>
-    <string name="InuTitleTextOverrideArchiveInfo">ডিফল্ট \"আর্কাইভড চ্যাট\" এর পরিবর্তে আর্কাইভ স্ক্রিনে একই শিরোনাম পাঠ্য ব্যবহার করুন</string>
+    <string name="InuTitleTextOverrideArchiveInfo">ডিফল্ট \"আর্কাইভ করা চ্যাট\" এর পরিবর্তে সংরক্ষণাগার স্ক্রিনে একই শিরোনাম পাঠ্য ব্যবহার করুন</string>
     <string name="InuChatListAvatarSize">চ্যাট তালিকায় অবতারের আকার</string>
     <string name="InuChatListSenderAvatar">প্রিভিউতে প্রেরকের অবতার</string>
     <string name="InuChatListSenderAvatarInfo">গ্রুপ চ্যাটে বার্তা পাঠের আগে শেষ প্রেরকের একটি ছোট অবতার দেখায়</string>
@@ -2947,7 +2947,7 @@
     <string name="InuHideRecentsPreview">সাম্প্রতিক অ্যাপে প্রিভিউ লুকান</string>
     <string name="InuHideRecentsPreviewInfo">Android অ্যাপ সুইচারে চ্যাটগুলি লুকান যখন এখনও স্ক্রিনশটগুলিকে অনুমতি দেয়৷</string>
     <string name="InuOpenUnavailable">অনুপলব্ধ চ্যাট খুলুন</string>
-    <string name="InuOpenUnavailableInfo">একটি \"উপলব্ধ নয়\" পপআপের পিছনে লুকানো চ্যাট, চ্যানেল এবং বট খোলে এবং প্রোফাইলে কারণ দেখায়৷ বয়স-সীমাবদ্ধ বিষয়বস্তু এবং সার্ভার নিষেধাজ্ঞা অপরিবর্তিত।</string>
+    <string name="InuOpenUnavailableInfo">একটি \"উপলভ্য নয়\" পপআপের পিছনে লুকানো চ্যাট, চ্যানেল এবং বট খোলে এবং প্রোফাইলে কারণ দেখায়৷ বয়স-সীমাবদ্ধ বিষয়বস্তু এবং সার্ভার নিষেধাজ্ঞা অপরিবর্তিত।</string>
     <string name="InuCopyUsernameAsHandle">@handle হিসাবে ব্যবহারকারীর নাম লিঙ্ক অনুলিপি</string>
     <string name="InuCopyUsernameAsHandleInfo">প্রোফাইলে একটি ব্যবহারকারীর নাম ট্যাপ করলে তা t.me লিঙ্কের পরিবর্তে @name কপি করে।</string>
     <string name="InuQuoteDeletedReplies">উদ্ধৃতি মুছে ফেলা বার্তা</string>

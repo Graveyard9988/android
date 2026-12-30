@@ -9,9 +9,9 @@ use std::{collections::HashSet, path::Path};
 const SHARED_TERMS: &str = "
     InuAppIconAurora InuAppIconAvatar InuAppIconBlush InuAppIconLunar
     InuAppIconMono InuAppIconNothing InuAppIconRadar InuChatExportMb
-    InuDeletedMessageIdFormat InuDialogsFab InuLiquidGlass
+    InuContactChangeLine InuDeletedMessageIdFormat InuDialogsFab InuLiquidGlass
     InuMapProviderGoogle InuMessageDesignForwardSender InuMsgDetailFps
-    InuPillStack InuPillStackDcPingValue InuPillStackProxyPing InuPillStackRam
+    InuPillStack InuPillStackDcPingValue InuPillStackProxyPing InuPillStackRam InuPillStackRatePreview
     InuProfileId InuProfileIdModeBotApi InuProfileIdModeTelegram
     InuTranslateProviderGoogle InuTranslateProviderTelegram InuVersion";
 

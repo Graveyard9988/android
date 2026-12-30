@@ -16,13 +16,13 @@
     <string name="InuActions">Hereketler</string>
     <string name="InuAdBlockSection">Mahabat</string>
     <string name="InuAddToFolderInFolder">Islendik bukjadan bukja goşuň</string>
-    <string name="InuAddToFolderInFolderInfo">\"görkeziň Diňe ähli söhbetlerde däl, bukjalaryň içindäki söhbet saýlama menýusynda\" bukjasyna goşuň.</string>
+    <string name="InuAddToFolderInFolderInfo">Diňe ähli söhbetlerde däl, bukjalaryň içindäki söhbet saýlama menýusynda \"Papka goş\" görkez.</string>
     <string name="InuAddToFolderInChat">Söhbet menýusynda bukja goşuň</string>
-    <string name="InuAddToFolderInChatInfo">\"görkez Söhbetiň içindäki üç nokatly menýuda\" bukjasyna goşuň.</string>
+    <string name="InuAddToFolderInChatInfo">Söhbetdeşligiň içindäki üç nokatly menýuda \"Papka goş\" görkez.</string>
     <string name="InuAddToStickersGifs">Stikerlere / GIF-lere goşuň</string>
     <string name="InuAiAddProviderFirst">Hiç hili üpjün ediji entek taýýar däl. Ilki bilen üpjün edijilere birini goşuň.</string>
-    <string name="InuAiAllowInsecure">Howpsuz AI ahyrky nokatlaryna rugsat beriň</string>
-    <string name="InuAiAllowInsecureInfo">TLS bolmasa üpjün edijiler üçin ýönekeý HTTP-e rugsat berýär. Diňe ynamdar ýerli ulgamlarda ulanyň (şifrlenen).</string>
+    <string name="InuAiAllowInsecure">AI hyzmatlaryna howpsuz däl birikmelere rugsat ber</string>
+    <string name="InuAiAllowInsecureInfo">TLS ulanmaýan hyzmatlar üçin şifrlenmedik HTTP birikmesine rugsat berýär. Diňe ynamdar ýerli torlarda ulanyň.</string>
     <string name="InuAiAndTranslator">Terjime we AI</string>
     <string name="InuAiApiKeyHint">API açary</string>
     <string name="InuAiChatCustomInfo">Islendik OpenAI gabat gelýän API (meselem https://host/v1 ýa-da doly /chat/completions). API açary ýerli derejede islege bagly.</string>
@@ -57,7 +57,7 @@
     <string name="InuAiProviderPickTitle">Üpjün edijini saýlaň</string>
     <string name="InuAiProvidersActiveForChat">Söhbet üçin işjeň</string>
     <string name="InuAiProvidersActiveForVoice">Ses üçin işjeň</string>
-    <string name="InuAiProvidersEmpty">Entek prowaýder ýok. Birini birikdirmek üçin \"üpjün edijini\" goşuň.</string>
+    <string name="InuAiProvidersEmpty">Entek prowaýder ýok. Birini birikdirmek üçin \"Üpjün ediji goş\" -a basyň.</string>
     <string name="InuAiProvidersSubtitle">Redaktor, gysgaça mazmun we ses transkripsiýasy üçin öz AI hyzmatlaryňyzy birikdiriň.</string>
     <string name="InuAiProvidersTitle">AI üpjün edijiler</string>
     <string name="InuAiProviderTagChat">Söhbet</string>
@@ -76,7 +76,7 @@
     <string name="InuAiRoleNameHint">Ady</string>
     <string name="InuAiRoleNew">Täze rol</string>
     <string name="InuAiRolePrompt">Çalt</string>
-    <string name="InuAiRolePromptDesc">Gurnalan bolsa, bu doly teklip \"Siz Name\" setirini tutuşlygyna çalyşýar.</string>
+    <string name="InuAiRolePromptDesc">Bellenen bolsa, bu doly teklip \"Sen adyň\" setirini tutuşlygyna çalyşýar.</string>
     <string name="InuAiRoles">Rollar</string>
     <string name="InuAiRolesAssistant">Kömekçi</string>
     <string name="InuAiRolesSubtitle">AI şahsyýetleri redaktorda we gysgaça mazmunda çykyş edýär. Birini saýlaň ýa-da öz islegiňizi ýazyň.</string>
@@ -113,7 +113,7 @@
     <string name="InuAiTranscribePrompt">Ykrar etmek üçin maslahat</string>
     <string name="InuAiTranscribePromptInfo">Atlary we adalgalary tanamaga kömek edýän goşmaça tekst, mysal üçin sözleriň sanawy. Her ses habary bilen iberilýär.</string>
     <string name="InuAllowForwardRestrictedInfo">Habarlary we habar beriş serişdelerini şahsy kanallardan we söhbetdeşliklerden göçüriň we saklaň.</string>
-    <string name="InuAllowForwardRestrictedWarning">Telegram käbir öňe gidişleri petikläp biler. \"görseňiz, göni ugratmaga rugsat berilmeýär.\", teksti göçüriň ýa-da mediýa ýazdyryň.</string>
+    <string name="InuAllowForwardRestrictedWarning">Telegram käbir öňe gidişleri petikläp biler. \"Düz ugradylmagyna ýol berilmeýär\" görseňiz, teksti göçüriň ýa-da mediýa ýazdyryň.</string>
     <string name="InuAlreadyInTargetLanguage">Bu habar eýýäm %1$s-nji ýylda.</string>
     <string name="InuAlternativeGifBehavior">Alternatiw GIF häsiýeti</string>
     <string name="InuAlternativeGifBehaviorInfo">GIF awtopleý öçürilende, ilkinji kranda GIF-leriň doly ekranyny açyň we doly ekrany ýapanyňyzdan soň saklaň</string>
@@ -217,7 +217,7 @@
     <string name="InuArchiveExclusionAlways">Elmydama tygşytlaň</string>
     <string name="InuArchiveExclusionDefaultAlways">Bellenen (Elmydama)</string>
     <string name="InuArchiveExclusionDefaultNever">Bellenen (Hiç haçan)</string>
-    <string name="InuArchiveExclusionNever">Hiç wagt tygşytlama</string>
+    <string name="InuArchiveExclusionNever">Hiç haçan ýatda saklama</string>
     <string name="InuArchiveExclusionUserNote">Sazlamak Bu ulanyjy ýa-da bot üçin hiç haçan ýatda saklamaň, olary DM-lerde we topar söhbetlerinde aýyrmaň.</string>
     <string name="InuArchiveScope">Nirede saklamaly</string>
     <string name="InuArchiveScopeAdd">Söhbet goşuň</string>
@@ -233,7 +233,7 @@
     <string name="InuArchiveScopeNever">Hiç wagt tygşytlamaň</string>
     <string name="InuArchiveScopeOnly">Diňe %1$d</string>
     <string name="InuArchiveScopeSecret">Gizlin söhbetdeşlikler</string>
-    <string name="InuArchiveScopeUserNote">\"Hiç haçan\"-ni ýatda saklamaň, DM-lerde we toparlarda ulanyjy ýa-da bot ýok. Şeýle hem chat menýusy arkaly her söhbetdeşlikde sazlap bolýar.</string>
+    <string name="InuArchiveScopeUserNote">\"Hiç haçan ýatda saklama\" DM-lerde we toparlarda ulanyjy ýa-da bot ýok. Şeýle hem chat menýusy arkaly her söhbetdeşlikde sazlap bolýar.</string>
     <string name="InuArchiveTitle">Öçürildi we redaktirlendi</string>
     <string name="InuAttachCamera">Kamera</string>
     <string name="InuAttachHideMenu">Goşma menýusynda gizläň</string>
@@ -292,7 +292,7 @@
     <string name="InuBackupImportFailed">Sazlamalary import edip bilmedi</string>
     <string name="InuBackupImportNoChanges">Bu faýl häzirki sazlamalaryňyza gabat gelýär</string>
     <string name="InuBackupImportSheetApply">Hawa, ýüz tutuň</string>
-    <string name="InuBackupImportSheetCancel">.Ok, bolşy ýaly git</string>
+    <string name="InuBackupImportSheetCancel">Ýok, bolşy ýaly goý</string>
     <plurals name="InuBackupImportSheetChanges">
         <item quantity="one">Häzirki sazlamalara **%1$d** üýtgetme ulanylar.</item>
         <item quantity="other">Häzirki sazlamalara **%1$d** üýtgetme ulanylar.</item>
@@ -440,7 +440,7 @@
     <string name="InuCenterTitles">Merkeziň atlary</string>
     <string name="InuChannelMessages">Iberip boljak kanallar</string>
     <string name="InuChatActions">Söhbet hereketleri</string>
-    <string name="InuChatAlwaysShowDown">Elmydama \"görkeziň\" aşagyna</string>
+    <string name="InuChatAlwaysShowDown">Elmydama \"aşak git\" görkeziň</string>
     <string name="InuChatAlwaysShowDownInfo">Wardsokara aýlananda-da</string>
     <string name="InuChatKeepPositionOnReply">Jogap berenden soň ýerinde boluň</string>
     <string name="InuChatKeepPositionOnReplyInfo">Okalmadyk habarlar aşakda galsa-da, jogap ibermek söhbetiň düýbüne geçmeýär</string>
@@ -511,7 +511,7 @@
     <string name="InuChatVoiceInAttach">Goşundylarda ýazgy</string>
     <string name="InuChatVoiceInAttachInfo">Ses / wideo ýazgy düwmesini giriş setirinden goşma sahypasyna geçirýär</string>
     <string name="InuClearCache">Keş arassalaň</string>
-    <string name="InuFullWipe">Hemme zady arassala (girişi sakla)</string>
+    <string name="InuFullWipe">Ähli zady arassala (hasapdan çykman)</string>
     <string name="InuFullWipeConfirm">Programma täzeden başlar we pozar **hemmesi** ýerli maglumatlar: keş, DB söhbetdeşlikleri, ýüklemeler, şriftler, nyşan bukjalary, pluginler we arhiwlenen öçürmeler. **Gizlin söhbetdeşlikler ýitiriler.**\n\nHasaplar we sazlamalar galýar.</string>
     <string name="InuFullWipeAction">Arassala we täzeden aç</string>
     <string name="InuClearDeletedCache">Öçürilen habarlar keşini arassalaň</string>
@@ -627,7 +627,7 @@
     <string name="InuDeletedMessageSearchHint">Saklanan öçürilen we redaktirlenen habarlary gözläň</string>
     <string name="InuDeletedMessagesTransparent">Transarym dury öçürilen habarlar</string>
     <string name="InuDeletedMessagesTransparentInfo">Söhbetdeşlikde tapawutlandyrmak üçin saklanan öçürilen habarlary azajyk aç-açanlyk bilen görkeziň.</string>
-    <string name="InuDeleteForBoth">\"\"-iň ikisi üçin hem pozuň</string>
+    <string name="InuDeleteForBoth">Adaty ýagdaýda «Iki tarap üçin hem poz» saýla</string>
     <string name="InuDeleteForBothDms">DM gepleşikleri</string>
     <string name="InuDeleteForBothGroups">Toparlaýyn söhbetdeşlikler</string>
     <string name="InuDeleteForBothMessages">Habarlar</string>
@@ -710,7 +710,7 @@
     <string name="InuDisableCallProximity">Çagyryşlarda ýakynlyk datçigini öçüriň</string>
     <string name="InuDisableCallProximityInfo">Çagyryş wagtynda telefony gulagyňyza tutanyňyzda ekran saklanýar</string>
     <string name="InuDisableCallRating">Jaň reýtingi</string>
-    <string name="InuDisableCallRatingInfo">Geçýär \"bu jaňa baha beriň\" ses ýa-da wideo jaňy gutarandan soň gyssagly</string>
+    <string name="InuDisableCallRatingInfo">Ses ýa-da wideo jaňy gutarandan soň \"bu jaňa baha ber\" buýrugyndan geçiň</string>
     <string name="InuDisableCallDebugUpload">Düzediş ýüklemesine jaň ediň</string>
     <string name="InuDisableCallDebugUploadInfo">Çagyryşdan soň jaň anyklaýyş hasabatlaryny we telegramma ibermegi bes edýär.</string>
     <string name="InuCallInfo">Jaň maglumatlary</string>
@@ -933,7 +933,7 @@
     <string name="InuForceRelayCalls">Çagyryşlarda IP adresi gizläň</string>
     <string name="InuForceRelayCallsInfo">Telegram relaý serwerleriniň üsti bilen marşrut jaňlary, hakyky IP-ni gizlän hiç haçan deň-duş däl.</string>
     <string name="InuForceTranslate">Güýçli terjime</string>
-    <string name="InuForceTranslateInfo">Telegram teksti diliňizde ýa-da \"-de diýip hasaplasa-da terjime ediň\" sanawyny terjime etmäň.</string>
+    <string name="InuForceTranslateInfo">Telegram teksti diliňizde ýa-da \"Terjime etme\" sanawynda diýip hasaplasa-da terjime ediň.</string>
     <string name="InuFormatting">Formatlamak</string>
     <string name="InuFormattingPopup">Formörite formatlama popup</string>
     <string name="InuFormattingPopupDivider">——————</string>
@@ -1003,7 +1003,7 @@
     <string name="InuGhostOverrideAlways">Elmydama gizlen</string>
     <string name="InuGhostOverrideDefault">Bellenen</string>
     <string name="InuGhostOverrideLive">Göni: %1$s</string>
-    <string name="InuGhostOverrideLiveInfo">Wideo söhbetdeşliklere, göni ýaýlymlara we göni ýaýlymlara degişlidir. \"Ghost Mode öçürilen ýagdaýynda-da elmydama\" işini gizläň.</string>
+    <string name="InuGhostOverrideLiveInfo">Wideo söhbetdeşliklere, göni ýaýlymlara we göni ýaýlymlara degişlidir. \"Elmydama gizläň\" hatda Ghost Mode öçürilen ýagdaýynda hem işleýär.</string>
     <string name="InuGhostOverrideNever">Hiç wagt gizleme</string>
     <string name="InuGhostOverrideRead">Oka: %1$s</string>
     <string name="InuGhostOverrideReadInfo">Şeýle hem ses we wideo habaryny diňleýär.</string>
@@ -1020,7 +1020,7 @@
     <string name="InuGhostPresenceMode">Onlaýn ýagdaý</string>
     <string name="InuGhostPresenceModeDelayed">Onlaýn geleninden gysga wagt soň oflayn boluň</string>
     <string name="InuGhostPresenceModeHidden">Elmydama gizlenýär</string>
-    <string name="InuGhostPresenceModeInfo">\"Elmydama gizlenýän\" \"görkezýär, jaň edýänlere \"jaň ýerine\" ýerine\" garaşýar. Gizlin we gijikdirilen reesimler jaňlardan soň sizi awtonom görnüşde yzyna berýär.</string>
+    <string name="InuGhostPresenceModeInfo">\"Elmydama gizlenen\" jaň edýänlere \"Jyňňyrdamak\" ýerine \"Garaşmak\" görkezilýär. Gizlin we gijikdirilen reesimler jaňlardan soň sizi awtonom görnüşde yzyna berýär.</string>
     <string name="InuGhostPresenceModeNormal">Adaty</string>
     <string name="InuGhostReadOnSend">Iberilende okaň</string>
     <string name="InuGhostScheduleSend">Bellenen ýaly iberiň</string>
@@ -1037,7 +1037,7 @@
     <string name="InuGhostStoryAlert">Hekaýalary açmazdan ozal soraň</string>
     <string name="InuGhostStoryAlertInfo">Arwah re modeimi açyk bolsa, ýöne hekaýa görnüşlerini gizlemese, okalmadyk hekaýa açmazdan ozal soraň.</string>
     <string name="InuGifSeekbar">GIF-ler üçin gözläň</string>
-    <string name="InuGifSeekbarInfo">Bellik: diňe \"täze\" GIF (ýagny sessiz MP4) üçin işleýär</string>
+    <string name="InuGifSeekbarInfo">Bellik: diňe \"täze\" GIF-ler üçin işleýär (meselem, sessiz MP4)</string>
     <string name="InuGlassGlare">Aýna ýalpyldawuk</string>
     <string name="InuGlassGlareSolid">Gaty çyzgy</string>
     <string name="InuGoToMessage">Habara git</string>
@@ -1049,7 +1049,7 @@
     <string name="InuHiddenCaptionDescription">Tionsazgylar aýryldy</string>
     <string name="InuHiddenSendersAndCaptionDescription">Iberijiniň atlary we ýazgylary aýryldy</string>
     <string name="InuHideAiFeatures">AI aýratynlyklary</string>
-    <string name="InuHideAllChatsTab">\"Chathli Çatlar\" goýmasyny gizläň</string>
+    <string name="InuHideAllChatsTab">\"Chathli söhbetdeşlikler\" goýmasyny gizläň</string>
     <string name="InuHideAllChatsTabInfo">Allhli söhbetleri görkezmek üçin söhbet sanawyndaky ady uzak basyň.</string>
     <string name="InuHideAllChatsTabKept">Chathli Çatlar başga bir bukja goşýançaňyz görünýär.</string>
     <string name="InuHideArchive">Arhiwlenen söhbetleri söhbetdeşlik sanawyndan gizläň</string>
@@ -1064,7 +1064,7 @@
     <string name="InuHideBottomBarReplies">Jogaplar</string>
     <string name="InuHideBusinessBotBanner">Business bot bannerini gizläň</string>
     <string name="InuHideBusinessBotBannerInfo">Işewür bot panelini söhbetiň üstünde gizleýär. Boty söhbet menýusyndan başlaň ýa-da duruzyň</string>
-    <string name="InuHideCacheHint">\"Boş ýer\" kartoçka</string>
+    <string name="InuHideCacheHint">\"Boş ýer\" kartoçkasy</string>
     <string name="InuHideCallActionButton">Çagyryş düwmesini sözbaşyda gizläň</string>
     <string name="InuHideCaptionLimitUpsell">Tionazgy çäklendirmesi</string>
     <string name="InuHideChannelRecommendations">Söhbetdeşlikde şuňa meňzeş kanallar kartoçkasy</string>
@@ -1130,9 +1130,9 @@
     <string name="InuHideRecentChatsShortcutsInfo">Programma nyşanyny uzak basanyňyzda söhbetleri gizläň.</string>
     <string name="InuHideReplyBackground">Fonda jogap ber</string>
     <string name="InuHideReplyBackgroundEmoji">Emoji jogaplarda</string>
-    <string name="InuHideRepostToStory">\"\"-nji hekaýa</string>
+    <string name="InuHideRepostToStory">Hekaýada täzeden paýlaş</string>
     <string name="InuHideRichEditorButton">Baý tekst redaktory düwmesini gizläň</string>
-    <string name="InuHideSendAsPicker">\"\" saýlaýjy hökmünde iberiň</string>
+    <string name="InuHideSendAsPicker">«Kim hökmünde ibermeli» menýusy</string>
     <string name="InuHideSendAsPickerInfo">Wagtlaýyn açmak üçin emoji düwmesini uzak basyň</string>
     <string name="InuHideSimilarChannelsTab">Şuňa meňzeş Kanallar goýmasy</string>
     <string name="InuHideSponsoredMessages">Hemaýatkär habarlary gizläň (AdBlock)</string>
@@ -1169,7 +1169,7 @@
     <string name="InuIconPacksTelegramInfo">Bellenen nyşanlar</string>
     <string name="InuIconPacksUnsavedAlert">Saklanmadyk nyşan bukjasynyň üýtgeşmeleri bar. Olary ulanyň we programmany täzeden açyň?</string>
     <string name="InuIconReplacement">Nyşan bukjasy</string>
-    <string name="InuIgnoreTranslationsDisabled">\"terjimelerini ýapyň\"</string>
+    <string name="InuIgnoreTranslationsDisabled">\"Terjimeler ýapyk\"</string>
     <string name="InuIgnoreTranslationsDisabledInfo">Kanal ýa-da ulanyjy terjimeleri ýapsa-da, terjime bannerini görkeziň.</string>
     <string name="InuIncomingMessages">Gelýän habarlar</string>
     <string name="InuInPlaceTranslation">Inerinde terjime</string>
@@ -1246,7 +1246,7 @@
     <string name="InuLocalFolders">Localerli bukjalar</string>
     <string name="InuLocalFoldersInfo">Telegramyň çäginden daşda bukjalar dörediň. Goşmaça bukjalar bu enjamda galýar.</string>
     <string name="InuLocalMessageEdit">Habarlary ýerli derejede redaktirläň</string>
-    <string name="InuLocalMessageEditInfo">\"habary menýusyna ýerli\" tekstini redaktirläň. Düzedişler bu enjamda galýar we täzeden düzüp bolýar.</string>
+    <string name="InuLocalMessageEditInfo">Habar menýusyna \"texterli teksti redaktirläň\" goşýar. Düzedişler bu enjamda galýar we täzeden düzüp bolýar.</string>
     <string name="InuLocalName">Nameerli ady</string>
     <string name="InuLocalNameAbout">Takmynan</string>
     <string name="InuLocalNameChangePhoto">Suraty üýtgediň</string>
@@ -1286,7 +1286,7 @@
     <string name="InuLogsEnabled">Düzediş tertibi</string>
     <string name="InuLogsHeapDumpSaved">Toplanan zibil saklandy</string>
     <string name="InuLogsHeapDumpSaveError">Toplanan zibili halas edip bilmedi</string>
-    <string name="InuLogsHeapDumpWarning">**Hiç haçan** Netijede.hprof faýlyny islendik adam bilen paýlaşyň - bu programmanyň ýadynyň suraty we **duýgur maglumatlary öz içine alýar** (habarlar, bellikler we ş.m.).\n\nBarlaň **Diňe** özüňiz\n\nProgramma biraz doňar.</string>
+    <string name="InuLogsHeapDumpWarning">Döredilen .hprof faýlyny **hiç haçan** hiç kim bilen paýlaşmaň. Bu programmanyň ýadynyň nusgasydyr we onda habarlar, tokenler ýaly **gizlin maglumatlar** bar.\n\nOny **diňe** özüňiz barlaň.\n\nProgramma biraz wagtlap durar.</string>
     <string name="InuLogsHeapUsage">Toprak: %1$s/%2$s</string>
     <string name="InuLogsMakeHeapDump">Toplama zyňyň</string>
     <string name="InuLogsMakingHeapDump">Bir üýşmek...</string>
@@ -1595,7 +1595,7 @@
     <string name="InuMutualContactSection">Özara aragatnaşyklar</string>
     <string name="InuNavigationDrawer">Nawigasiýa çekmesi</string>
     <string name="InuNavigationDrawerInfo">12.0-dan öňki gamburger gapdal çekmesini yzyna getirýär.</string>
-    <string name="InuNo">.Ok</string>
+    <string name="InuNo">Ýok</string>
     <string name="InuNoEditHistory">Bu habar üçin redaktirleme taryhy ýazylmady</string>
     <string name="InuNoJoinedNotifications">Hasaba girmek üçin aragatnaşyklara habar bermäň</string>
     <string name="InuNoJoinedNotificationsInfo">Täze belgini bellige alanyňyzda, Telegramdan saklan adamlara aýtmazlygy haýyş ediň</string>
@@ -1651,7 +1651,7 @@
     <string name="InuParanoiaLauncherShortcut">Işlediji salgylanma</string>
     <string name="InuParanoiaLauncherShortcutInfo">Paranoýa re modeimine çalt girmek üçin programma nyşanyna uzak basyň. Işjeň wagty gizlenýär.</string>
     <string name="InuParanoiaMode">Paranoýa tertibi</string>
-    <string name="InuParanoiaModeInfo">\"howply\" söhbetini gizleýär we islege görä programmany gizleýär - gizlinlige taýyn boluň.</string>
+    <string name="InuParanoiaModeInfo">\"Howply\" söhbetleri gizleýär we programmany islege görä gizleýär - gizlinlige taýyn boluň.</string>
     <string name="InuParanoiaNeedSetup">Çykyş koduny düzüň we ilki bilen azyndan bir söhbet saýlaň.</string>
     <string name="InuParanoiaSelect">Gizlemek üçin söhbetler</string>
     <string name="InuParanoiaSelectInfo">Gizlin söhbetdeşlikler hemişe gizlenýär. Hyzmat habarnamalary görünýär.</string>
@@ -1840,7 +1840,7 @@
     <string name="InuPluginGrantUnsafeDisableApiFilteringInfo">Hasap kritiki API jaňlaryna plugin girmegine rugsat berýär</string>
     <string name="InuPluginGrantUnsafeFs">Enjam faýlyna giriş</string>
     <string name="InuPluginGrantUnsafeFsInfo">Programmanyň ýetip biljek enjamynda islendik faýly okap we ýazyp bilersiňiz</string>
-    <string name="InuPluginGrantUnsafeInvokeRaw">Barlanmadyk API girişi</string>
+    <string name="InuPluginGrantUnsafeInvokeRaw">Usul süzgüjisiz API elýeterliligi</string>
     <string name="InuPluginGrantUnsafeInvokeRawInfo">Usul süzgüçinden aýlanyp, islendik API haýyşyny iberip biler</string>
     <string name="InuPluginGrantUnsafeJvm">Java kody ýerine ýetirmek</string>
     <string name="InuPluginGrantUnsafeJvmInfo">Esassyz kody gutusyz işledip biler</string>
@@ -2126,7 +2126,7 @@
     <string name="InuProfilePhotosDeleted">Profilhli suratlar öçürildi</string>
     <string name="InuProfilePhotosDeletedCount">%1$d profil suratlary öçürildi</string>
     <string name="InuProfilePhotosSelected">Saýlanan: %1$d</string>
-    <string name="InuProfilePreferMediaTab">\"Media\" goýmasyny saýlaň</string>
+    <string name="InuProfilePreferMediaTab">\"Media\" goýmasyny ileri tutuň</string>
     <string name="InuProfileRegDate">Hasaba alyş senesi</string>
     <string name="InuProfileRegDateApprox">Hasaba alyş senesi (takmynan)</string>
     <string name="InuProfileRegDateCopied">Hasaba alyş senesi göçürildi</string>
@@ -2373,7 +2373,7 @@
     <string name="InuSendWithoutVia">Ibermän iber</string>
     <string name="InuSendWithoutViaButtonsLost">Giriş düwmeleri iberilmez</string>
     <string name="InuSendWithoutViaButtonsWarning">Bu netijede iberilmejek düwmeler bar. Käbir botlar interaktiwlik üçin olara bil baglaýarlar.</string>
-    <string name="InuSendWithoutViaConfirm">Bu netijäni yzygiderli habar hökmünde iberiň (\"-den\"-e çenli)?</string>
+    <string name="InuSendWithoutViaConfirm">Bu netijäni yzygiderli habar hökmünde iberiň (\"üsti bilen\")?</string>
     <string name="InuSendWithoutViaRestrictedConfirm">Bu söhbetdeşlikde içerki botlar çäklendirilen. Munuň ýerine yzygiderli habar hökmünde iberiň?</string>
     <string name="InuSetReminder">Inderatlatma düzüň</string>
     <string name="InuSettingNotFound">Bu sazlama entinyGram-iň bu wersiýasynda ýok</string>
@@ -2468,7 +2468,7 @@
     <string name="InuStopBotDone">Bot saklandy</string>
     <string name="InuStoryGhostAlertEnable">Hekaýa görnüşlerini gizläň</string>
     <string name="InuStoryGhostAlertMessage">Bu hekaýany açmak, görkezilişi ýaly bellik eder. Ilki bilen hekaýa görnüşlerini gizläňmi?</string>
-    <string name="InuStoryGhostAlertNever">Againene sorama</string>
+    <string name="InuStoryGhostAlertNever">Gaýdyp sorama</string>
     <string name="InuStoryGhostAlertTitle">Arwah rejimi bu görnüşi gizlänok</string>
     <string name="InuStoryGhostAlertWatch">Her niçigem bolsa tomaşa ediň</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Iň soňky düzgün boýunça</string>
@@ -2515,11 +2515,11 @@
     <string name="InuTitleTextCustom">Omörite</string>
     <string name="InuTitleTextFolder">Papkanyň ady</string>
     <string name="InuTitleTextOverrideArchive">Arhiw üçin hem ýüz tutuň</string>
-    <string name="InuTitleTextOverrideArchiveInfo">Adaty \"Arhiwlenen Çatlar\" ýerine derek şol bir at tekstini arhiw ekranynda ulanyň</string>
+    <string name="InuTitleTextOverrideArchiveInfo">Adaty \"Arhiwlenen söhbetleriň\" ýerine arhiw ekranyndaky şol bir at tekstini ulanyň.</string>
     <string name="InuChatListAvatarSize">Söhbet sanawynda awataryň ululygy</string>
     <string name="InuChatListSenderAvatar">Awatary deslapky görnüşde iberiň</string>
     <string name="InuChatListSenderAvatarInfo">Topar söhbetlerinde habar tekstinden öň iň soňky iberijiniň kiçi awataryny görkezýär</string>
-    <string name="InuTranslateAgain">Againene terjime et</string>
+    <string name="InuTranslateAgain">Gaýtadan terjime et</string>
     <string name="InuTranslateAnother">Başga üpjün ediji bilen terjime ediň</string>
     <string name="InuTranslateBusiness">Işewürlik</string>
     <string name="InuTranslateCasual">Söhbet</string>
@@ -2947,7 +2947,7 @@
     <string name="InuHideRecentsPreview">Soňky programmalarda deslapky syny gizläň</string>
     <string name="InuHideRecentsPreviewInfo">Ekran suratlaryna rugsat berýän wagtyňyz, söhbetleri Android programma kommutatorynda gizläň.</string>
     <string name="InuOpenUnavailable">Elýeterli söhbetdeşlikleri açyň</string>
-    <string name="InuOpenUnavailableInfo">\" açylmaýan \"-iň aňyrsynda gizlenen söhbetdeşlikleri, kanallary we botlary açýar we profilde sebäbini görkezýär. Ageaş bilen çäklendirilen mazmun we serwer gadaganlygy üýtgemez.</string>
+    <string name="InuOpenUnavailableInfo">\"Elýeterli däl\" çykýan penjäniň aňyrsynda gizlenen söhbetdeşlikleri, kanallary we botlary açýar we profilde sebäbini görkezýär. Ageaş bilen çäklendirilen mazmun we serwer gadaganlygy üýtgemez.</string>
     <string name="InuCopyUsernameAsHandle">Ulanyjy adynyň baglanyşyklaryny @handle görnüşinde göçüriň</string>
     <string name="InuCopyUsernameAsHandleInfo">Profilde ulanyjy adyna degmek, t.me baglanyşygynyň ýerine @name göçürýär.</string>
     <string name="InuQuoteDeletedReplies">Öçürilen habarlary sitata</string>
