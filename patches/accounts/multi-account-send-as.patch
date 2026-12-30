@@ -1,8 +1,8 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 153345414a..9466af8408 100644
+index 82c6d04..e30af6f 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2662,7 +2662,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2658,7 +2658,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                      newMsg.post = true;
                  } else {
@@ -10,8 +10,8 @@ index 153345414a..9466af8408 100644
 +                    long fromPeerId = desu.inugram.helpers.accounts.ChatSenders.sender(currentAccount, chat, getMessagesController().getChatFull(-peer));
  
                      if (fromPeerId == myId) {
-                         newMsg.from_id = new TLRPC.TL_peerUser();
-@@ -4679,7 +4679,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                         newMsg.from_id = new TLGen_Peer_peerUser();
+@@ -4668,7 +4668,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              if (isChannel && chat.has_link && chatFull != null) {
                  linkedToGroup = chatFull.linked_chat_id;
              }
@@ -21,27 +21,27 @@ index 153345414a..9466af8408 100644
  
          if (BuildConfig.DEBUG_VERSION) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 3908dbc315..c9657944be 100644
+index 5069351..b223eb4 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -2110,7 +2110,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -2100,7 +2100,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
-         public TLRPC.TL_channels_sendAsPeers getSendAsPeers() {
+         public TLGen_channels_SendAsPeers getSendAsPeers() {
 -            return sendAsPeersObj;
 +            return desu.inugram.helpers.accounts.ChatSenders.choices(ChatActivity.this, sendAsPeersObj);
          }
  
          @Override
-@@ -24587,6 +24587,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24941,6 +24941,7 @@ public class ChatActivity extends BaseFragment implements
+                     last_message_id = Math.max(last_message_id, (Integer) args[1]);
+                 }
              }
-             Integer msgId = (Integer) args[0];
-             MessageObject obj = messagesDict[0].get(msgId);
 +            if (!scheduled) desu.inugram.helpers.accounts.ChatSenders.acknowledged(this, msgId, obj);
              if (isThreadChat() && pendingSendMessagesDict.size() > 0) {
                  MessageObject object = pendingSendMessagesDict.get(msgId);
                  if (object != null) {
-@@ -29863,6 +29864,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30229,6 +30230,7 @@ public class ChatActivity extends BaseFragment implements
      @Override
      public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
          super.onTransitionAnimationEnd(isOpen, backward);
@@ -50,20 +50,20 @@ index 3908dbc315..c9657944be 100644
              if (backward) {
                  if (showPinBulletin && pinBulletin != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-index 6d9a13485f..2a1cb1d758 100644
+index 0bf608f..79e5f97 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -6858,7 +6858,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7227,7 +7227,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      return;
                  }
              }
 -            if (delegate.getSendAsPeers() != null) {
-+            final TLRPC.TL_channels_sendAsPeers inu_choices = delegate.getSendAsPeers();
++            final org.telegram.tlgen.TLGen_channels_SendAsPeers inu_choices = delegate.getSendAsPeers();
 +            if (inu_choices != null) {
                  try {
                      v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                  } catch (Exception ignored) {
-@@ -6881,8 +6882,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7250,8 +7251,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                      chatFull = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
                      defPeer = chatFull != null ? chatFull.default_send_as : null;
                  }
@@ -74,7 +74,7 @@ index 6d9a13485f..2a1cb1d758 100644
                  }
                  final boolean isChannel = ChatObject.isChannelAndNotMegaGroup(controller.getChat(-dialog_id));
  
-@@ -6893,7 +6894,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7262,7 +7263,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      fl = parentFragment.getParentLayout().getOverlayContainerView();
                  }
  
@@ -83,13 +83,13 @@ index 6d9a13485f..2a1cb1d758 100644
                      if (senderSelectPopupWindow == null) return;
                      if (chatFull != null) {
                          chatFull.default_send_as = peer;
-@@ -16327,11 +16328,12 @@ public class ChatActivityEnterView extends FrameLayout implements
-             TLRPC.ChatFull full = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
+@@ -17993,11 +17994,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+             TLGen_ChatFull full = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
              defPeer = full != null ? full.default_send_as : null;
          }
 -        if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
 -            defPeer = delegate.getSendAsPeers().peers.get(0).peer;
-+        final TLRPC.TL_channels_sendAsPeers inu_choices = delegate.getSendAsPeers();
++        final org.telegram.tlgen.TLGen_channels_SendAsPeers inu_choices = delegate.getSendAsPeers();
 +        if (defPeer == null && inu_choices != null && !inu_choices.peers.isEmpty()) {
 +            defPeer = inu_choices.peers.get(0).peer;
          }
@@ -100,10 +100,10 @@ index 6d9a13485f..2a1cb1d758 100644
              && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is
              && (recordedAudioPanel == null || recordedAudioPanel.getVisibility() != View.VISIBLE)
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-index b9c0849e25..117cddefcb 100644
+index 1e6b161..e5a4f81 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -988,7 +988,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -989,7 +989,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          titleTextView.setScrollNonFitText(marquee);
          titleTextView.setEllipsizeByGradient(!marquee && !isCenteredTitle(), false);
          titleTextView.setRightDrawableOutside(desu.inugram.helpers.chat.ChatHeaderLayoutHelper.titleRightDrawableOutside(isCenteredTitle(), marquee));
@@ -113,18 +113,18 @@ index b9c0849e25..117cddefcb 100644
          if (scam || fake || spam) {
              rightDrawableIsScam = true;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
-index a7570bffd0..0781ecd0a9 100644
+index 7165bcb..dece7d8 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
-@@ -173,6 +173,8 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
-             public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+@@ -174,6 +174,8 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
                  SenderView senderView = (SenderView) holder.itemView;
-                 TLRPC.TL_sendAsPeer peerObj = peers.get(position);
-+                if (desu.inugram.helpers.accounts.ChatSenders.bind(parentFragment, peerObj, senderView)) return;
+                 TLGen_SendAsPeer peerObj = peers.get(position);
+                 TLGen_Peer peer = peerObj.peer;
 +                if (parentFragment != null) senderView.avatar.inu_setAccount(parentFragment.getCurrentAccount());
-                 TLRPC.Peer peer = peerObj.peer;
++                org.telegram.tlgen.TLGen_Peer peer = peerObj.peer;
                  long peerId = 0;
  
+                 if (peer.channel_id != 0)  {
 @@ -237,6 +239,10 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
              if (clicked) {
                  return;
@@ -137,7 +137,7 @@ index a7570bffd0..0781ecd0a9 100644
                  try {
                      view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
-index c4dda1bcc0..4d80799a61 100644
+index c4dda1b..4d80799 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
 @@ -27,6 +27,10 @@ public class SimpleAvatarView extends View {

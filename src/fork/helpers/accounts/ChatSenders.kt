@@ -29,9 +29,9 @@ import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 object ChatSenders {
-    private class AccountRow(val account: Int, val userId: Long) : TLRPC.TL_sendAsPeer() {
+    private class AccountRow(val account: Int, val userId: Long) : org.telegram.tlgen.TLGen_SendAsPeer() {
         init {
-            peer = TLRPC.TL_peerUser().apply { user_id = userId }
+            peer = org.telegram.tlgen.TLGen_Peer_peerUser().apply { user_id = userId }
         }
     }
 
@@ -48,7 +48,7 @@ object ChatSenders {
             !ParanoiaHelper.isHidden(account, dialog) &&
             (topic == 0L || topic.toInt() !in ForumTopicsVisibility.hidden(account, -dialog))
 
-    private fun eligible(owner: ChatActivity, slot: Int): TLRPC.User? {
+    private fun eligible(owner: ChatActivity, slot: Int): org.telegram.tlgen.TLGen_User? {
         val dialog = owner.dialogId
         if (slot == owner.currentAccount || !visible(slot, dialog, owner.topicId)) return null
         val user = UserConfig.getInstance(slot).currentUser ?: return null
@@ -82,16 +82,16 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun choices(owner: ChatActivity, original: TLRPC.TL_channels_sendAsPeers?): TLRPC.TL_channels_sendAsPeers? {
+    fun choices(owner: ChatActivity, original: org.telegram.tlgen.TLGen_channels_SendAsPeers?): org.telegram.tlgen.TLGen_channels_SendAsPeers? {
         if (!enabled(owner)) return original
         val slots = (0 until UserConfig.MAX_ACCOUNT_COUNT).filterTo(ArrayList()) { eligible(owner, it) != null }
         if (slots.isEmpty()) return original
         AccountOrderHelper.sort(slots)
-        val menu = TLRPC.TL_channels_sendAsPeers()
+        val menu = org.telegram.tlgen.TLGen_channels_SendAsPeers()
         if (original != null) menu.peers.addAll(original.peers)
         if (menu.peers.isEmpty()) {
-            menu.peers.add(TLRPC.TL_sendAsPeer().apply {
-                peer = TLRPC.TL_peerUser().apply { user_id = owner.userConfig.clientUserId }
+            menu.peers.add(org.telegram.tlgen.TLGen_SendAsPeer().apply {
+                peer = org.telegram.tlgen.TLGen_Peer_peerUser().apply { user_id = owner.userConfig.clientUserId }
             })
         }
         var position = 1
@@ -102,7 +102,7 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun bind(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, row: SenderSelectPopup.SenderView): Boolean {
+    fun bind(owner: ChatActivity?, item: org.telegram.tlgen.TLGen_SendAsPeer, row: SenderSelectPopup.SenderView): Boolean {
         // RecyclerView can reuse an unavailable account row for a native sender.
         row.visibility = View.VISIBLE
         if (item !is AccountRow) return false
@@ -128,7 +128,7 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun select(owner: ChatActivity?, item: TLRPC.TL_sendAsPeer, popup: SenderSelectPopup): Boolean {
+    fun select(owner: ChatActivity?, item: org.telegram.tlgen.TLGen_SendAsPeer, popup: SenderSelectPopup): Boolean {
         // A later choice, including a native channel, supersedes an outstanding reply lookup.
         if (owner != null) pending.remove(owner)
         if (item !is AccountRow) return false
@@ -168,7 +168,7 @@ object ChatSenders {
         } else if (reply.id <= 0 || reply.dialogId != dialog || !ChatObject.isChannel(owner.currentChat)) {
             unavailable(owner)
         } else {
-            val request = TLRPC.TL_channels_getMessages().apply {
+            val request = org.telegram.tlgen.TLMethod_channels_getMessages().apply {
                 channel = MessagesController.getInstance(account).getInputChannel(-dialog)
                 id.add(reply.id)
             }
@@ -179,7 +179,7 @@ object ChatSenders {
                     if (pending[owner] !== token) return@runOnUIThread
                     pending.remove(owner)
                     if (!valid()) return@runOnUIThread
-                    val message = (result as? TLRPC.messages_Messages)?.messages?.firstOrNull()
+                    val message = (result as? org.telegram.tlgen.TLGen_messages_Messages)?.messages?.firstOrNull()
                     if (message == null || message is TLRPC.TL_messageEmpty || message.id != reply.id ||
                         MessageObject.getDialogId(message) != dialog) {
                         unavailable(owner)
@@ -233,7 +233,7 @@ object ChatSenders {
     }
 
     @JvmStatic
-    fun sender(account: Int, chat: TLRPC.Chat?, full: TLRPC.ChatFull?): Long {
+    fun sender(account: Int, chat: org.telegram.tlgen.TLGen_Chat?, full: org.telegram.tlgen.TLGen_ChatFull?): Long {
         if (InuConfig.MULTI_ACCOUNT_SEND_AS.value && chat != null && !ChatObject.isChannelAndNotMegaGroup(chat) &&
             full?.default_send_as == null && chat.admin_rights?.anonymous != true) {
             return UserConfig.getInstance(account).clientUserId
