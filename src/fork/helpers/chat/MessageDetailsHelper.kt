@@ -702,7 +702,7 @@ object MessageDetailsHelper {
         val locale = LocaleController.getInstance()
         return LocaleController.formatString(
             R.string.formatDateAtTime,
-            locale.formatterYear.format(date),
+            ChatCalendar.format(timestamp.toLong()) ?: locale.formatterYear.format(date),
             locale.formatterDay.format(date)
         )
     }
