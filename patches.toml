@@ -4012,6 +4012,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:41:51+02:00"
 message = "Send typed comment after forwarded messages when enabled."
 
+[patches."chat/message-formulas.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:13:28+03:30"
+message = "Render supported message formulas in the layout while keeping the original text."
+
 [patches."chat/channel-bottom-discuss.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:42:23+02:00"

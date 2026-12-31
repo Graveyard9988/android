@@ -1206,6 +1206,7 @@ object InuConfig {
     @JvmField val PREVIEW_PRIVATE_CHANNELS = flag("preview_private_channels")
     @JvmField val PASTE_PHOTO_IN_EDIT = flag("paste_photo_in_edit")
     @JvmField val CALCULATOR = flag("calculator")
+    @JvmField val MATH_FORMULAS = flag("math_formulas")
     @JvmField val MERGE_MESSAGES = flag("merge_messages")
     @JvmField val MESSAGE_SHOT = flag("message_shot")
     @JvmField val FASTER_UPLOADS = flag("faster_uploads")
