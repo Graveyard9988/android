@@ -82,6 +82,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE272 | copy username as @handle | active | optional toggle that makes tapping a profile username copy @name instead of a t.me link; idea from a plugin by t.me/zokav; off by default |
 | FE273 | quote deleted messages | active | optional toggle that sends a reply to a kept deleted message as a quote and forwards it as a copy; idea from a plugin by t.me/zokav; off by default |
 | FE274 | translation window switcher | active | optional toggle that picks the translator from the title of the translation window and adds a Copy button; idea from a plugin by t.me/zokav; off by default |
+| FE283 | story quality | active | two off-by-default switches for the best available playback copy and posting at 3 Mbps or 1080 × 1920 for photos. Inspired by [HushTelegram](https://github.com/SysAdminDoc/HushTelegram/commit/46f29f8588f18ecd3846f9f1d9517739dfdeb7ad) |
 
 ### unlocks & restrictions
 
@@ -126,6 +127,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE235 | skip deleted bot messages | active | optionally drop deleted bot messages from chats while still saving them to the deleted messages archive | |
 | FE236 | member messages | active | optionally open a member's messages in a group from the long-press menu in the member list | |
 | FE238 | profile restrictions | active | an optional profile row says that voice messages or calls are blocked, writing needs Premium or Stars, or the read time is hidden; off by default |
+| FE275 | advanced global message search | active | optional operators, case: and regex: in main search message results |
 | FE240 | joined channel search | active | optionally include joined channels from personal results in Channels search | |
 | FE242 | proxy list menu | active | an optional three-dot menu in the proxy list sorts by ping or by date added, checks all proxies, imports links from the clipboard, copies or shares all of them and deletes unavailable ones | |
 | FE241 | strict downloads | active | optionally reject incomplete downloads and ignore late chunks on cancellation | |
@@ -170,6 +172,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE078 | convenient link copying | active | copy links to settings as `t.me/entinySettings` links that are easy to share, off by default |
 | FE079 | custom channel feed | active | all subscribed channels in one chat-style timeline with grouped albums, a jump button for newer posts, categories, folders, Liquid Glass and a mode switch alongside Telegram News |
 | FE255 | shorten long messages | active | cut long messages, posts and captions in all chats and the channel feed after a few lines with an inline Show more link |
+| FE276 | local profile photos | active | hide or restore selected people’s avatars from their profile, independently per account |
 | FE080 | blocked avatars | plugin | replaced avatars of blocked users; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/blocked-avatars) (2026-12-02) |
 | FE081 | colored online dots | plugin | colored presence dots; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/presence-dots) (2026-12-02) |
 | FE082 | disable profile avatar blur | removed | duplicate of the profile photo blur switch (2026-11-30) |
@@ -214,6 +217,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE110 | text & input fixes | active | better url parsing, separator after mention, keyboard stays up when scrolling a chat with a draft |
 | FE111 | long-press to close the pinned panel | active | until a new pin, or always in this chat |
 | FE112 | return after a pinned jump | active | the down button takes you back to where you were reading after jumping to a pinned message |
+| FE279 | message formulas | active | render inline and display LaTeX locally without rewriting message text |
 | FE113 | no confirmation for links | active | external links open without the "Open link" dialog |
 | FE114 | zalgo filter | active | limits stacked marks in messages, captions, names, profiles, previews, stories and notifications without editing the original text |
 | FE182 | no-quote forward next to forward in the selection bar | active | optional top-bar No-Quote forward button beside Forward in message selection mode (off by default, hidden when Forward Pro offers the same sender control) - *inspired by Novagram (azadevs), PR #121 (Graveyard9988)* |
@@ -515,7 +519,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI128 | customizable max input lines | inherited | 🐶 customizable max input lines (and bumped default) |
 | FI129 | voice recorder moved into attachments drawer | inherited | 🐶 voice recorder moved into attachments drawer |
 | FI130 | camera placement in the attach panel | inherited | 🐶 camera placement in the attach panel: instant (stock), static, floating button or bottom tab. the last two free up the grid cell |
-| FI131 | custom formatting popup ui | inherited | 🐶 custom formatting popup ui (better ux for span manipulation) |
+| FI131 | custom formatting popup ui | inherited | 🐶 custom formatting popup ui (better ux for span manipulation), optionally with text labels instead of icons |
 | FI132 | customizable text classifier | inherited | 🐶 customizable text classifier (native / improved / off) - reduces false positive expansions |
 | FI133 | show custom emoji *after* regular ones in `:smile` emoji… | inherited | show custom emoji *after* regular ones in `:smile` emoji suggestion popup |
 | FI134 | "delete for both/all" default checkbox state | inherited | "delete for both/all" default checkbox state |
@@ -660,6 +664,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E566 | paranoia-channels | active | keep chats hidden by paranoia mode out of the Channels search tab |  |
 | E598 | paranoia-gifts-subscriptions | active | hide own gifts, paid subscriptions and the stars rating in paranoia mode |  |
 | E599 | proxy-sponsor-stories | active | hide stories of channels you have not joined, together with the proxy sponsor chat |  |
+| E628 | story-quality | active | select story playback and publishing quality independently | |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
@@ -1158,7 +1163,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E512 | spring-animations | active | add an optional spring curve to shared interface transitions | one shared gate for the Animated* classes and tab strips; article viewer, action bar search and video quality chooser left stock (2026-12-16) |
 | E513 | ios-recording-transitions | merged | coordinate recording controls and restore accent-colored recording waves in the iOS input bar | squashed into `chat/ios-input-bar` (2026-12-16) |
 | E514 | ignore-stale-dialog-diffs | active | discard superseded asynchronous chat-list updates in debug builds | |
-| E515 | save-photo-albums-from-cache | active | save available ordinary album media from the cache or prompt to load missing files first | |
+| E515 | save-photo-albums-from-cache | active | "save all" in the media viewer saves the whole album, downloading missing files first | |
 | E516 | preserve-local-folder-order | merged | keep local chat folder positions when the synced folder order refreshes | squashed into `dialogs/local-folders` (2026-12-16) |
 | E517 | allocate-folder-id-in-editor-account | merged | allocate a new folder from the account that owns the editor | squashed into `dialogs/local-folders` (2026-12-16) |
 | E518 | restore-chat-list-membership | merged | list joined channels and returning chats, and sort sent messages by their confirmed time | squashed into `storage/restore-joined-channel-dialog` (2026-12-16) |
@@ -1168,6 +1173,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E522 | shared-spring-motion | merged | apply the spring setting to shared animations, controls, gestures after release and media transitions | squashed into `appearance/spring-animations` (2026-12-16) |
 | E523 | kept-voice-playback | active | use saved files for deleted voice messages and show the download state in chats and shared audio | |
 | E524 | external-engines | active | keep the plugin bridge and ARM64 ShadowHook initialization probe in the APK and load signed engines separately | |
+| E618 | on-device-speech | active | expose optional local voice transcription hooks to compatible plugins | |
 | E525 | m3-tab-springs | merged | animate the Material 3 tab indicator with separate size and opacity springs | squashed into `appearance/spring-animations` (2026-12-16) |
 | E526 | folder-groups | active | show local folder groups and their subfolders in the chat list and Chats menu | |
 | E527 | system-pip-close | active | hide the chat during system picture-in-picture and close the video without reopening the viewer window | |
@@ -1182,6 +1188,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E600 | collapse-long-messages | active | shorten long messages and captions with an inline Show more link | |
 | E601 | disable-deleted-replies | active | disable local replying and quoting on kept deleted messages, clear the reply bar on live delete, and strip disabled replies before sending | |
 | E602 | voice-auto-download | active | honor automatic media download settings for voice notes in chat, notification previews and next-message preloading | |
+| E623 | message-formulas | active | render supported message formulas in the layout while keeping the original text | |
 | E603 | forward-comment-after | active | send typed comment after forwarded messages in the share sheet and in-chat forward bar when enabled | |
 | E604 | channel-bottom-discuss | active | show a View Discussion button in place of Mute in joined channels with a linked discussion group | |
 | E536 | external-engine-host-build-fixes | merged | apply host.pro in library R8 release builds | custom feed parts moved into `feed/custom-feed` (2026-12-16); squashed into `plugins/external-engines` (2026-12-20) |
@@ -1239,7 +1246,9 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E610 | anonymous-file-names | active | replace the upload name of photos and videos sent as files when the toggle is on | |
 | E611 | open-unavailable | active | ignore non-sensitive restriction reasons and show them in the profile when the toggle is on | |
 | E612 | copy-username-handle | active | copy a tapped profile username as @name when the toggle is on | |
+| E627 | local-profile-photos | active | use initials for selected people in avatar views, profiles, widgets, calls and notifications |
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
+| E617 | global-message-search | active | narrow message pages in the main search adapter |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
 | E616 | push-registration-writes | active | avoid full account saves during push registration | |

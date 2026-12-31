@@ -167,7 +167,7 @@ index d53e84a7e2..1eea02d687 100644
          mPathes.clear();
          mPathesCount = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index bf92fbd962..f291b3d317 100644
+index 5045975dec..6282db8608 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 @@ -1868,6 +1868,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
@@ -178,7 +178,7 @@ index bf92fbd962..f291b3d317 100644
  //    private MentionsAdapter mentionsAdapter;
  //    private RecyclerListView mentionListView;
  //    private LinearLayoutManager mentionLayoutManager;
-@@ -4844,6 +4845,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4794,6 +4795,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
          Activity activity = inActivity != null ? inActivity : fragment.getParentActivity();
          Theme.createChatResources(activity, false);
@@ -186,7 +186,7 @@ index bf92fbd962..f291b3d317 100644
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;
          currentAccount = fragment != null ? fragment.getCurrentAccount() : UserConfig.selectedAccount;
-@@ -4865,6 +4867,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4815,6 +4817,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              updateColors();
              return;
          }
@@ -197,7 +197,7 @@ index bf92fbd962..f291b3d317 100644
          inBubbleMode = activity instanceof BubbleActivity;
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
-@@ -18002,6 +18008,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17959,6 +17965,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          } catch (Exception e) {
              FileLog.e(e);
@@ -205,7 +205,7 @@ index bf92fbd962..f291b3d317 100644
              return false;
          }
  
-@@ -19281,6 +19288,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19238,6 +19245,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              Instance = null;
          }
          onHideView();
@@ -219,7 +219,7 @@ index bf92fbd962..f291b3d317 100644
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
-@@ -19348,7 +19362,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19305,7 +19319,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          leftBlur.destroy();
          rightImage.setImageBitmap((Bitmap) null);
          rightBlur.destroy();
@@ -229,7 +229,7 @@ index bf92fbd962..f291b3d317 100644
              animatingImageView.setImageBitmap(null);
              if (object != null && !AndroidUtilities.isTablet() && object.animatingImageView != null) {
                  object.animatingImageView.setImageBitmap(null);
-@@ -19361,13 +19377,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19318,13 +19334,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              } catch (Exception e) {
                  FileLog.e(e);

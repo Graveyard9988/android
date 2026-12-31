@@ -1,0 +1,83 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index a10a9d08cf..b5aa5b0130 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -364,6 +364,7 @@ public class MessageObject {
+     public int emojiOnlyCount, animatedEmojiCount;
+     public int totalAnimatedEmojiCount;
+     private boolean layoutCreated;
++    private boolean inu_formulaLayout;
+     private int generatedWithMinSize;
+     private float generatedWithDensity;
+     private boolean generatedWithCompactMode;
+@@ -7174,6 +7175,9 @@ public class MessageObject {
+         if (type != TYPE_TEXT && type != TYPE_EMOJIS && type != TYPE_ARTICLE || messageOwner.peer_id == null || messageText == null || messageText.length() == 0 && !isBotPendingDraft) {
+             return false;
+         }
++        if (layoutCreated && type == TYPE_TEXT && inu_formulaLayout != desu.inugram.InuConfig.MATH_FORMULAS.getValue()) {
++            layoutCreated = false;
++        }
+         if (layoutCreated) {
+             int newMinSize = AndroidUtilities.isTablet() && eventId != 0 ? dp(530) : getParentWidth();
+             float newFontSize = Theme.chat_msgTextPaint != null ? Theme.chat_msgTextPaint.getTextSize() : 0;
+@@ -9283,6 +9287,7 @@ public class MessageObject {
+ 
+     public void generateLayout(TLGen_User fromUser) {
+         inu_wideLayoutKey = desu.inugram.helpers.chat.WidePostLayout.layoutKey(this);
++        inu_formulaLayout = type == TYPE_TEXT && desu.inugram.InuConfig.MATH_FORMULAS.getValue();
+         inu_textCollapsible = desu.inugram.helpers.chat.LongMessageCollapse.isCollapsed(this);
+         if (type == TYPE_ARTICLE) {
+             final int maxWidth = getMaxMessageTextWidth();
+@@ -9350,6 +9355,9 @@ public class MessageObject {
+         }
+ 
+         CharSequence text = messageText;
++        if (inu_formulaLayout && !isBotPendingDraft && !isRepostPreview && !hasSingleCode) {
++            text = desu.inugram.helpers.chat.FormulaLayout.apply(text, paint.getTextSize(), maxWidth);
++        }
+         try {
+             textLayoutOriginalWidth = maxWidth;
+             textLayout = makeStaticLayout(text, paint, maxWidth, 1f, totalAnimatedEmojiCount >= 4 ? -1 : 0, emojiOnlyCount > 0);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java b/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java
+index 8b26f08ec6..031d5900f0 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/iv/Latex.java
+@@ -45,6 +45,15 @@ public final class Latex {
+     }
+     @Nullable
+     public static Latex render(@NonNull String source, float textSizePx, boolean needDepth) {
++        return inu_render(source, textSizePx, needDepth, false);
++    }
++
++    @Nullable
++    public static synchronized Latex inu_renderMessage(String source, float size) {
++        return inu_render(source, size, true, true);
++    }
++
++    private static Latex inu_render(String source, float textSizePx, boolean needDepth, boolean bounded) {
+         if (source == null || source.isEmpty()) {
+             return null;
+         }
+@@ -59,6 +68,7 @@ public final class Latex {
+             if (w <= 0 || h <= 0) {
+                 return null;
+             }
++            if (bounded && (w > 2048 || h > 512 || w * h > 262144)) return null;
+             final Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8);
+             drawable.setBounds(0, 0, w, h);
+             drawable.draw(new Canvas(bm));
+@@ -67,12 +77,12 @@ public final class Latex {
+                 try {
+                     depth = drawable.icon().getIconDepth();
+                 } catch (Throwable e) {
+-                    FileLog.e(e);
++                    if (!bounded) FileLog.e(e);
+                 }
+             }
+             return new Latex(bm, w, h, depth);
+         } catch (Throwable e) {
+-            FileLog.e(e);
++            if (!bounded) FileLog.e(e);
+             return null;
+         }
+     }

@@ -53,6 +53,11 @@ class FormattingPopupActivity : SettingsPageActivity() {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(
+            UItem.asCheck(TOGGLE_TEXT, LocaleController.getString(R.string.InuFormattingPopupText))
+                .setChecked(InuConfig.FORMATTING_POPUP_TEXT.value)
+        )
+        items.add(UItem.asShadow(null))
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuFormattingPopupItemsInfo)))
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuFormattingPopupItems)))
         reorderSectionId = adapter.reorderSectionStart()
@@ -96,6 +101,11 @@ class FormattingPopupActivity : SettingsPageActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
+            TOGGLE_TEXT -> {
+                InuConfig.FORMATTING_POPUP_TEXT.toggle()
+                listView.adapter.update(true)
+            }
+
             BUTTON_RESET -> {
                 InuConfig.FORMATTING_POPUP_ITEMS.resetToDefault()
                 entries = FormattingPopupConfig.DEFAULT.toMutableList()
@@ -116,6 +126,7 @@ class FormattingPopupActivity : SettingsPageActivity() {
 
     companion object {
         private val BUTTON_RESET = InuUtils.generateId()
+        private val TOGGLE_TEXT = InuUtils.generateId()
         private const val ITEM_BASE = 10000
     }
 }

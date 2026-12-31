@@ -1,0 +1,149 @@
+diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
+index a50b0858cc..61c327ed0d 100644
+--- a/TMessagesProj/proguard-rules.pro
++++ b/TMessagesProj/proguard-rules.pro
+@@ -129,4 +129,9 @@
+ 
+ # Use -keep to explicitly keep any other classes shrinking would remove
+ #-dontoptimize
+-#-dontobfuscate
+\ No newline at end of file
++#-dontobfuscate
++-keep class com.exteragram.messenger.speech.VoiceRecognitionController { *; }
++-keep class org.telegram.ui.Components.TranscribeButton {
++    private static void transcribeLocally(org.telegram.messenger.MessageObject, org.telegram.tgnet.RequestDelegate);
++}
++-keepnames interface org.telegram.tgnet.RequestDelegate
+diff --git a/TMessagesProj/src/main/java/com/exteragram/messenger/speech/VoiceRecognitionController.java b/TMessagesProj/src/main/java/com/exteragram/messenger/speech/VoiceRecognitionController.java
+new file mode 100644
+index 0000000000..862779a33c
+--- /dev/null
++++ b/TMessagesProj/src/main/java/com/exteragram/messenger/speech/VoiceRecognitionController.java
+@@ -0,0 +1,9 @@
++package com.exteragram.messenger.speech;
++
++public final class VoiceRecognitionController {
++    private VoiceRecognitionController() {}
++
++    public static boolean isCustomRecognitionEnabled() {
++        return false;
++    }
++}
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
+index fe21f0c47b..65f14630b8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TranscribeButton.java
+@@ -752,6 +752,8 @@ public class TranscribeButton {
+                 AndroidUtilities.runOnUIThread(() -> {
+                     NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) true, (Boolean) true);
+                 });
++            } else if (inu_speechPlugin(messageObject)) {
++                transcribeLocally(messageObject, delegate);
+             } else if (!desu.inugram.helpers.chat.TranscribeHelper.shouldUseCustomTranscribe(account) && useLocal(messageObject)) {
+                 // [DICTATION] the model isn't here and won't download by itself (auto-download off for this network):
+                 // nothing would transcribe — the speech settings instead, where it's downloaded by hand
+@@ -923,7 +925,65 @@ public class TranscribeButton {
+ 
+     /** Voice and round video messages are transcribed on this device ("Transcribe voice messages locally" in the speech
+      *  settings). */
++    private static boolean inu_speechPlugin(MessageObject message) {
++        return !org.telegram.messenger.BuildConfig.INU_PLUGINLESS && message != null
++            && message.messageOwner != null && (message.isVoice() || message.isRoundVideo())
++            && !isSecret(message) && message.currentAccount == UserConfig.selectedAccount
++            && !desu.inugram.helpers.chat.TranscribeHelper.shouldUseCustomTranscribe(message.currentAccount)
++            && com.exteragram.messenger.speech.VoiceRecognitionController.isCustomRecognitionEnabled();
++    }
++
++    // entiny: keep the RequestDelegate signature for speech plugins. A missing hook must never send audio remotely.
++    private static void transcribeLocally(MessageObject message, org.telegram.tgnet.RequestDelegate callback) {
++        callback.run(null, null);
++    }
++
++    private static void inu_runSpeechPlugin(MessageObject message) {
++        final int account = message.currentAccount;
++        final long user = UserConfig.getInstance(account).getClientUserId();
++        final Integer key = reqInfoHash(message);
++        final TLRPC.Message owner = message.messageOwner;
++        final Runnable timeout = new Runnable() {
++            @Override
++            public void run() {
++                if (localCancels.get(key) == this) localFailed(message);
++                else AndroidUtilities.cancelRunOnUIThread(this);
++            }
++        };
++        localCancels.put(key, timeout);
++        AndroidUtilities.runOnUIThread(timeout, 15 * 60 * 1000);
++        try {
++            transcribeLocally(message, (org.telegram.tgnet.RequestDelegate) (result, error) -> AndroidUtilities.runOnUIThread(() -> {
++                if (localCancels.get(key) != timeout || localTranscriptions.get(key) != message) return;
++                AndroidUtilities.cancelRunOnUIThread(timeout);
++                if (user == 0 || UserConfig.getInstance(account).getClientUserId() != user
++                        || message.messageOwner != owner || error != null
++                        || !(result instanceof TLGen_messages_TranscribedAudio response)
++                        || response.pending || TextUtils.isEmpty(response.text)) {
++                    localFailed(message);
++                    return;
++                }
++                localCancels.remove(key);
++                localTranscriptions.remove(key);
++                if (transcribeOperationsByDialogPosition != null) transcribeOperationsByDialogPosition.remove(key);
++                owner.voiceTranscription = response.text;
++                owner.voiceTranscriptionWords = null;
++                owner.voiceTranscriptionLocal = true;
++                owner.voiceTranscriptionFinal = true;
++                owner.voiceTranscriptionOpen = true;
++                owner.voiceTranscriptionId = 0;
++                openVideoTranscription(message);
++                MessagesStorage.getInstance(account).updateMessageVoiceTranscription(message.getDialogId(), message.getId(), response.text, owner);
++                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, message, null, null, true, true);
++            }));
++        } catch (RuntimeException e) {
++            AndroidUtilities.cancelRunOnUIThread(timeout);
++            if (localCancels.get(key) == timeout) localFailed(message);
++        }
++    }
++
+     public static boolean useLocal(MessageObject messageObject) {
++        if (inu_speechPlugin(messageObject)) return true;
+         if (messageObject == null || !messageObject.isVoice() && !messageObject.isRoundVideo()) return false;
+         // a secret chat's messages aren't on the server: on the device whatever the setting says, or not at all
+         final boolean local = isSecret(messageObject)
+@@ -1008,7 +1068,7 @@ public class TranscribeButton {
+             NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) false, null);
+             return;
+         }
+-        transcribeLocally(messageObject, null);
++        transcribeLocally(messageObject, (ChatMessageCell.ChatMessageCellDelegate) null);
+         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject);
+     }
+ 
+@@ -1021,6 +1081,7 @@ public class TranscribeButton {
+         final Integer key = reqInfoHash(messageObject);
+         transcribeOperationsByDialogPosition.put(key, messageObject);
+         localTranscriptions.put(key, messageObject);
++        final boolean pluginRequested = inu_speechPlugin(messageObject);
+         final java.io.File file = org.telegram.messenger.FileLoader.getInstance(account).getPathToMessage(messageObject.messageOwner);
+         if (file != null && file.exists()) {
+             transcribeLocally(messageObject, file.getAbsolutePath(), delegate);
+@@ -1034,6 +1095,10 @@ public class TranscribeButton {
+                 if (!name.equals(args[0])) return;
+                 nc.removeObserver(this, NotificationCenter.fileLoaded);
+                 nc.removeObserver(this, NotificationCenter.fileLoadFailed);
++                if (pluginRequested != inu_speechPlugin(messageObject)) {
++                    localFailed(messageObject);
++                    return;
++                }
+                 if (id == NotificationCenter.fileLoaded && args.length > 1 && args[1] instanceof java.io.File) {
+                     transcribeLocally(messageObject, ((java.io.File) args[1]).getAbsolutePath(), delegate);
+                 } else {
+@@ -1051,6 +1116,10 @@ public class TranscribeButton {
+     }
+ 
+     private static void transcribeLocally(MessageObject messageObject, String path, ChatMessageCell.ChatMessageCellDelegate delegate) {
++        if (inu_speechPlugin(messageObject)) {
++            inu_runSpeechPlugin(messageObject);
++            return;
++        }
+         final int account = messageObject.currentAccount;
+         final long dialogId = messageObject.getDialogId();
+         final long start = SystemClock.elapsedRealtime();

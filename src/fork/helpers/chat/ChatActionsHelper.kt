@@ -45,6 +45,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
@@ -1324,7 +1325,14 @@ object ChatActionsHelper {
         return true
     }
 
-    private fun saveToGallery(fragment: BaseFragment, messages: List<MessageObject>) {
+    @JvmStatic
+    fun saveViewerAlbum(fragment: BaseFragment, messages: List<MessageObject>, onSaved: MessagesStorage.IntCallback): Boolean {
+        if (!messages.all { it.isPhoto || it.isVideo }) return false
+        saveToGallery(fragment, messages, onSaved)
+        return true
+    }
+
+    private fun saveToGallery(fragment: BaseFragment, messages: List<MessageObject>, onSaved: MessagesStorage.IntCallback? = null) {
         val parent = fragment.parentActivity ?: return
         val media = messages.filter { it.isPhoto || it.isVideo }
         val failed = media.filterNot { ChatActivity.inu_saveMessageToGallery(fragment.currentAccount, parent, it) }
@@ -1332,8 +1340,10 @@ object ChatActionsHelper {
         val uncachedPhotos = failed.filter { !it.isVideo && !it.isLivePhoto && it.messageOwner?.media is TLRPC.TL_messageMediaPhoto }
         val saved = media.size - failed.size
         val videos = media.count { it.isVideo }
-        val showBulletin = { count: Int ->
-            if (count > 0 && fragment.parentActivity != null) {
+        val showBulletin: (Int) -> Unit = { count ->
+            if (onSaved != null) {
+                onSaved.run(count)
+            } else if (count > 0 && fragment.parentActivity != null) {
                 val type = when {
                     videos == 0 -> BulletinFactory.FileType.PHOTOS
                     videos == media.size -> BulletinFactory.FileType.VIDEOS

@@ -84,6 +84,7 @@ internal object ChatSchemas {
                 slider(InuConfig.CHAT_INPUT_MAX_LINES, R.string.InuChatInputMaxLines, 5f, 15f)
                 toggle(InuConfig.PASTE_PHOTO_IN_EDIT, R.string.InuPastePhotoInEdit)
                 toggle(InuConfig.CALCULATOR, R.string.InuCalculator, R.string.InuCalculatorInfo)
+                toggle(InuConfig.MATH_FORMULAS, R.string.InuMathFormulas)
             }
             section(R.string.InuSettingsSectionKeyboard) {
                 toggle(InuConfig.HIDE_KEYBOARD_ON_SCROLL, R.string.InuHideKeyboardOnScroll)
@@ -272,6 +273,7 @@ internal object ChatSchemas {
                 InuConfig.MENTION_SEPARATOR_FOR_BOTS, R.string.InuMentionSeparatorBots, R.string.InuMentionSeparatorBotsInfo,
                 visible = { InuConfig.MENTION_SEPARATOR.value.isNotEmpty() },
             )
+            toggle(InuConfig.ADVANCED_GLOBAL_SEARCH, R.string.InuAdvancedGlobalSearch, R.string.InuAdvancedGlobalSearchInfo)
             toggle(InuConfig.SEARCH_FROM_GLOBAL, R.string.InuSearchFromGlobal, R.string.InuSearchFromGlobalInfo)
             toggle(InuConfig.SEARCH_SERVER_FILTERS, R.string.InuSearchServerFilters)
             toggle(InuConfig.SEARCH_JOINED_CHANNELS, R.string.InuSearchJoinedChannels)

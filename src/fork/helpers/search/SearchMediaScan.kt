@@ -298,36 +298,7 @@ class SearchMediaScan internal constructor(
                 if (message.rich_message == null && (media == null || media is TLRPC.TL_messageMediaEmpty)) continue
             }
             val obj = MessageObject(account, message, false, true)
-            val type = when {
-                obj.isSticker || obj.isAnimatedSticker -> SearchFilterHelper.FilterItem.STICKERS
-                obj.isGif -> SearchFilterHelper.FilterItem.GIFS
-                obj.isRoundVideo -> SearchFilterHelper.FilterItem.ROUND
-                obj.isVoice -> SearchFilterHelper.FilterItem.VOICE
-                obj.isMusic -> SearchFilterHelper.FilterItem.MUSIC
-                obj.isVideo -> SearchFilterHelper.FilterItem.VIDEOS
-                obj.isPhoto -> SearchFilterHelper.FilterItem.PHOTOS
-                obj.isPoll -> SearchFilterHelper.FilterItem.POLL
-                obj.isDocument -> SearchFilterHelper.FilterItem.FILES
-                else -> null
-            }
-            if (types.isNotEmpty()) {
-                val wantForwarded = SearchFilterHelper.FilterItem.FORWARDED in types
-                val wantLinks = SearchFilterHelper.FilterItem.LINKS in types
-                val wantStickers = SearchFilterHelper.FilterItem.STICKERS in types
-                val passesType = when {
-                    wantForwarded && message.fwd_from != null -> true
-                    wantLinks && hasLink(message) -> true
-                    wantStickers && type == SearchFilterHelper.FilterItem.STICKERS -> true
-                    type != null && type in types -> true
-                    else -> false
-                }
-                if (!passesType) continue
-            }
-            if (advanced != null) {
-                val fileName = documentFileName(message)
-                if (!advanced.matchesExtension(fileName)) continue
-                if (!advanced.matchesText(advanced.haystackFor(message, fileName))) continue
-            }
+            if (!SearchMessageMatcher.matches(obj, types, advanced)) continue
             if (obj.hasValidGroupId()) obj.isPrimaryGroupMessage = true
             // Do not highlight a regex pattern or operators like from:bob: spans would land on noise.
             if (advanced == null) {
@@ -364,22 +335,5 @@ class SearchMediaScan internal constructor(
             controller.jumpToSearchedMessage(guid, index)
         }
         if (loading) schedule { send(filterBySender, ::acceptPage) }
-    }
-
-    private fun documentFileName(message: TLRPC.Message): String? {
-        val media = MessageObject.getMedia(message)
-        val document = (media as? TLRPC.TL_messageMediaDocument)?.document ?: return null
-        for (attribute in document.attributes) {
-            if (attribute is TLRPC.TL_documentAttributeFilename) return attribute.file_name
-        }
-        return null
-    }
-
-    private fun hasLink(message: TLRPC.Message): Boolean {
-        if (MessageObject.getMedia(message) is TLRPC.TL_messageMediaWebPage) return true
-        val entities = message.entities ?: return false
-        return entities.any {
-            it is TLRPC.TL_messageEntityUrl || it is TLRPC.TL_messageEntityTextUrl
-        }
     }
 }

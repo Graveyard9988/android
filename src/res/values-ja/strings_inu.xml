@@ -940,6 +940,7 @@
     <string name="InuFormattingPopupItems">メニュー項目</string>
     <string name="InuFormattingPopupItemsInfo">長押しで並び替え。タップで表示/非表示。</string>
     <string name="InuFormattingPopupReset">デフォルトに戻す</string>
+    <string name="InuFormattingPopupText">アイコンの代わりに文字を表示</string>
     <string name="InuForumSectionsCards">フォーラムのトピックをカード表示</string>
     <string name="InuForwardAll">すべてのメッセージを転送</string>
     <string name="InuForwardAllConfirm">このチャットの転送可能なメッセージはすべて、古いものから100件ずつ選択したチャットに送られます。時間がかかることがあります。</string>
@@ -2117,6 +2118,10 @@
     <string name="InuProfileInfoRowsOrderInfo">プロフィールの電話番号、自己紹介、ユーザー名の行を並べ替え・非表示にできます。ドラッグで移動、スイッチで非表示。</string>
     <string name="InuProfileInfoRowsReset">デフォルトに戻す</string>
     <string name="InuProfileJoinDate">参加日</string>
+    <string name="InuLocalProfilePhotos">特定のユーザーのプロフィール写真を非表示にする</string>
+    <string name="InuLocalProfilePhotosInfo">プロフィールのメニューから、この端末で写真を非表示にしたり再表示したりできます。オフにすると選択内容を保存したまま、すべての写真を表示します。</string>
+    <string name="InuLocalProfilePhotoHide">この端末でプロフィール写真を非表示にする</string>
+    <string name="InuLocalProfilePhotoShow">プロフィール写真を再表示する</string>
     <string name="InuProfilePhotoGradientFade">プロフィール写真のぼかしを無効化</string>
     <string name="InuProfilePhotosDeleted">すべてのプロフィール写真を削除しました</string>
     <string name="InuProfilePhotosDeletedCount">%1$d 枚のプロフィール写真を削除しました</string>
@@ -2335,6 +2340,8 @@
     <string name="InuSearchFilterRound">ビデオメッセージ</string>
     <string name="InuSearchFilterVideos">動画</string>
     <string name="InuSearchFilterVoice">ボイス</string>
+    <string name="InuAdvancedGlobalSearch">メイン検索のメッセージを詳細検索</string>
+    <string name="InuAdvancedGlobalSearchInfo">from:、type:、ext:、after:、before:、引用符、-単語が使えます。大文字と小文字を区別するには先頭に case: を付けます。検索語の後に regex: を追加できます（例 report regex:202[56]）。Telegram が返した結果にフィルターが適用されます。</string>
     <string name="InuSearchFromGlobal">グローバルから送信者を選択</string>
     <string name="InuSearchServerFilters">チャット検索時に送信者、メディア、日付の条件をサーバー側で組み合わせる</string>
     <string name="InuSearchJoinedChannels">チャンネル検索に参加中のチャンネルを含める</string>
@@ -2956,4 +2963,8 @@
     <string name="InuQuoteDeletedRepliesInfo">保存された削除済みメッセージに返信すると引用として送信し、転送するとコピーを送信します。</string>
     <string name="InuTranslateSheetSwitcher">翻訳エンジン切り替え</string>
     <string name="InuTranslateSheetSwitcherInfo">翻訳ウィンドウのタイトルをタップして翻訳エンジンを選びます。コピーボタンを追加します。</string>
+    <string name="InuBestStoryPlayback">ストーリーを最高画質で再生</string>
+    <string name="InuBestStoryPlaybackInfo">ローミング中もアカウントで利用できる最高画質の動画を再生します。通信量が増えます。</string>
+    <string name="InuBestStoryPosts">ストーリーを高画質で投稿</string>
+    <string name="InuBestStoryPostsInfo">動画は3 Mbps、写真は1080 × 1920で出力します。</string>
 </resources>

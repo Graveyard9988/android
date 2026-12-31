@@ -146,10 +146,10 @@ index dc3122e855..5e4f45081e 100644
          }
          if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-index f291b3d317..ec503c0c9f 100644
+index 6282db8608..dd3c86d696 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -7060,6 +7060,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7017,6 +7017,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  canvas.restore();
              }
  
@@ -161,7 +161,7 @@ index f291b3d317..ec503c0c9f 100644
              @Override
              protected boolean captionLimitToast() {
                  if (limitBulletin != null && Bulletin.getVisibleBulletin() == limitBulletin) {
-@@ -7228,6 +7233,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7185,6 +7190,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  canvas.restore();
              }
  
