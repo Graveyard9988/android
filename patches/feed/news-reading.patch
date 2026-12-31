@@ -120,7 +120,7 @@ index 5e80b7d089..691b871f45 100644
          carryTranslation(page, message);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsReader.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsReader.java
 new file mode 100644
-index 0000000000..10b8321a6c
+index 0000000000..de7dae2c2d
 --- /dev/null
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsReader.java
 @@ -0,0 +1,243 @@
@@ -221,7 +221,7 @@ index 0000000000..10b8321a6c
 +                    LanguageDetector.detectLanguage(text, result -> AndroidUtilities.runOnUIThread(() -> {
 +                        detected.put(m, code(result));
 +                        if (languages.contains(code(result))) redraw.run();
-+                    }), ignored -> {});
++                    }), ignored -> AndroidUtilities.runOnUIThread(() -> detected.remove(m)));
 +                }
 +                lang = detected.get(m);
 +            }
