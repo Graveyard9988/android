@@ -232,7 +232,7 @@ object CrossAccountForwardHelper {
     }
 
     private fun matchRelayed(relayed: List<TLRPC.Message>, incoming: List<TLRPC.Message>): List<Int>? {
-        // entiny: dates have second precision and captions are often empty. Reject ambiguous matches.
+        // entiny: dates have second precision and captions are often empty, so media ids are compared too.
         fun matches(sent: TLRPC.Message, candidate: TLRPC.Message): Boolean {
             if (sent.date != candidate.date || sent.message != candidate.message) return false
             val a = sent.media
@@ -243,15 +243,14 @@ object CrossAccountForwardHelper {
             a.document?.id?.let { return it != 0L && it == b?.document?.id }
             return true
         }
-        val ids = ArrayList<Int>(relayed.size)
-        var previous = -1
-        for (sent in relayed) {
-            val index = incoming.indices.singleOrNull { matches(sent, incoming[it]) } ?: return null
-            if (index <= previous) return null
-            ids.add(incoming[index].id)
-            previous = index
+        // entiny: matched in order from the end, so identical messages of one selection keep their places.
+        val ids = IntArray(relayed.size)
+        var end = incoming.size
+        for (i in relayed.indices.reversed()) {
+            end = (end - 1 downTo 0).firstOrNull { matches(relayed[i], incoming[it]) } ?: return null
+            ids[i] = incoming[end].id
         }
-        return ids
+        return ids.asList()
     }
 
     private fun forwardToTargets(job: Job, relayIds: List<Int>, then: (Boolean) -> Unit) {

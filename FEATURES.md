@@ -1198,6 +1198,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E558 | smart-long-captions | active | extend the chat gallery caption editor and reply with overflow after the server confirms delivery | |
 | E559 | ghost-account-state | merged | isolate temporary read and schedule state by account and wait for successful sends before marking chats read | squashed into `privacy/ghost-mode` (2026-12-20) |
 | E634 | hold-pending-opened | active | keep manual viewed receipts held when pending tasks are replayed | |
+| E635 | cached-video-quality | active | save the complete original video from the cache in both media save paths | |
 | E633 | calendar-labels | active | Use chat calendar labels for search and scheduled sends | |
 | E560 | chat-calendar | active | format chat date labels with the selected ICU calendar | |
 | E568 | rename-documents | active | prompt for outgoing document names before upload | |

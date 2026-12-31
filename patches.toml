@@ -4007,11 +4007,6 @@ author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-26T15:56:35+03:30"
 message = "Respect automatic download settings for voice messages in chats, notifications and playback."
 
-[patches."media/cached-video-quality.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-31T20:30:40+03:30"
-message = "Reuse complete video variants in both media save paths."
-
 [patches."chat/forward-comment-after.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:41:51+02:00"
@@ -4092,11 +4087,6 @@ author = "Codex codex@openai.com"
 date = "2026-12-28T21:08:34+03:30"
 message = "Replace selected user photos with local placeholders in avatar views."
 
-[patches."privacy/ghost-receipt-scope.patch"]
-author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
-date = "2026-12-31T17:20:00Z"
-message = "Keep secret media receipts and live joins scoped to the current account."
-
 [patches."chat/global-message-search.patch"]
 author = "Codex codex@openai.com"
 date = "2026-12-28T21:05:42+03:30"
@@ -4116,3 +4106,13 @@ message = "Respect manual viewed receipts when replaying pending tasks."
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-31T17:20:00Z"
 message = "Use chat calendar labels for search and scheduled sends."
+
+[patches."media/cached-video-quality.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-31T20:30:40+03:30"
+message = "Save the complete original video from the cache in both media save paths."
+
+[patches."privacy/ghost-receipt-scope.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-31T17:20:00Z"
+message = "Keep secret media receipts and live joins scoped to the current account."

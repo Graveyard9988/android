@@ -1,20 +1,20 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e6a1bb9..adbcbd1 100644
+index da6a110751..332f87bd7d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -13486,6 +13486,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13491,6 +13491,11 @@ public class MessagesController extends BaseController implements NotificationCe
          if (createDeleteTask) {
              getMessagesStorage().createTaskForMid(dialogId, mid, time, time, ttl, false);
          }
-+        // A replay can outlive the one-minute view marker. Keep local deletion independent.
-+        if (desu.inugram.helpers.security.GhostHelper.shouldSuppressRead(dialogId, currentAccount)) {
++        // entiny: a replay can outlive the one-minute view marker, first opens are filtered by GhostInterceptor.
++        if (taskId != 0 && desu.inugram.helpers.security.GhostHelper.shouldSuppressRead(dialogId, currentAccount)) {
 +            if (newTaskId != 0) getMessagesStorage().removePendingTask(newTaskId);
 +            return;
 +        }
          if (inputChannel != null) {
              TLMethod_channels_readMessageContents req = new TLMethod_channels_readMessageContents();
              req.channel = inputChannel;
-@@ -13524,7 +13529,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -13529,7 +13534,9 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          ArrayList<Long> randomIds = new ArrayList<>();
          randomIds.add(randomId);
@@ -25,8 +25,21 @@ index e6a1bb9..adbcbd1 100644
          if (ttl > 0) {
              int time = getConnectionsManager().getCurrentTime();
              getMessagesStorage().createTaskForSecretChat(chat.id, time, time, 0, randomIds);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index 7aca9d5c60..b5cb8a7a30 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -2407,7 +2407,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                 if (nameString != null && nameString.length() == 0) {
+                     nameString = getString(R.string.HiddenName);
+                 }
+-                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId);
++                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId, currentAccount);
+             }
+         }
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
-index 0c4d318..8d8b219 100644
+index 0c4d318a88..8d8b219107 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
 @@ -267,7 +267,7 @@ public class RtcLivePlayer extends LivePlayer implements AudioManager.OnAudioFoc
@@ -39,7 +52,7 @@ index 0c4d318..8d8b219 100644
          instance = NativeInstance.makeGroup(
                  VoIPHelper.getLogFilePath("live_" + inputCall.id),
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
-index 38ce71e..b305537 100644
+index 38ce71e27e..b305537ddc 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
 @@ -79,7 +79,7 @@ public class RtmpLivePlayer extends LivePlayer {
@@ -51,16 +64,3 @@ index 38ce71e..b305537 100644
          final int ssrc = (Utilities.random.nextInt() & 0x7fffffff) | 1;
          joinCall(ssrc, "{\"fingerprints\": [], \"ufrag\": \"\", \"pwd\": \"\", \"ssrc\": " + ssrc + ", \"ssrc-groups\": []}");
      }
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-index 7aca9d5..b5cb8a7 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -2407,7 +2407,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
-                 if (nameString != null && nameString.length() == 0) {
-                     nameString = getString(R.string.HiddenName);
-                 }
--                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId);
-+                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId, currentAccount);
-             }
-         }
- 
