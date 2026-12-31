@@ -2657,6 +2657,11 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-27T13:42:41+02:00"
 message = "Preserve deleted messages in storage and chats"
 
+[patches."plugins/on-device-speech.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-28T09:28:43+03:30"
+message = "Expose local transcription hooks for compatible plugins."
+
 [patches."bugfix/storage-query-plans.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-10-17T22:26:33+02:00"
