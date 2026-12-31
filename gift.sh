@@ -32,13 +32,13 @@ public class Check extends Instrumentation {
  if(test && view==0 && !submitted && ++age>7){
  submitted=true;
  ((android.widget.EditText)get(step,"codeField")).setText("999");
- ((android.widget.EditText)get(step,"phoneField")).setText("662"+(1000+new java.security.SecureRandom().nextInt(9000)));
+ ((android.widget.EditText)get(step,"phoneField")).setText(number);
  Field confirm=step.getClass().getDeclaredField("confirmedNumber");confirm.setAccessible(true);confirm.setBoolean(step,true);
  step.getClass().getMethod("onNextPressed",String.class).invoke(step,(Object)null);
  log("submitted test number");
  }
  if(test && (view==2 || view==1) && !verified && ++after>2){
- verified=true;step.getClass().getMethod("onNextPressed",String.class).invoke(step,"22222");log("test code entered");
+ if(!("999"+number).equals(get(step,"requestPhone"))){throw new IllegalArgumentException("number mismatch");} verified=true;step.getClass().getMethod("onNextPressed",String.class).invoke(step,"11111");log("test code entered");
  }
  if(test && view==5 && !registered){
  registered=true;((android.widget.EditText)get(step,"firstNameField")).setText("VisualTest");
@@ -135,10 +135,11 @@ if backend[4]!='true':tap(backend)
 screen()
 assert find('test backend')[4]=='true'
 private=True
-for i in range(10):
+for i in range(7):
  screen(4)
  if find('send a gift|telegram premium|chat settings|data and storage'):break
  if find('^allow$|^continue$|^not now$|^skip$'):click('^allow$|^continue$|^not now$|^skip$')
+if find('wrong code|enter code'):raise RuntimeError('Test code not accepted')
 def scroll(p):
  for i in range(7):
   if find(p):return find(p)
