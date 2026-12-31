@@ -11,28 +11,50 @@ public class Check extends Instrumentation {
  Class<?> cls(String s)throws Exception{return getTargetContext().getClassLoader().loadClass("org.telegram."+s);}
  Object get(Object o,String k)throws Exception{Field f=o.getClass().getDeclaredField(k);f.setAccessible(true);return f.get(o);}
  void log(String s){android.util.Log.i("GiftTest",s);Bundle b=new Bundle();b.putString("stream","PROBE "+s+"\n");sendStatus(0,b);}
- int phase=0;
+ String number="661"+(1000+new java.security.SecureRandom().nextInt(9000));boolean debug=false,submitted=false,verified=false,registered=false,opened=false;int age=0,after=0;
+ String last="";
  void tick(){
  try{
  Object f=cls("ui.LaunchActivity").getMethod("getLastFragment").invoke(null);
  if(f==null)return;
  String name=f.getClass().getSimpleName();
- if(phase==0){
+ Object conn=f.getClass().getMethod("getConnectionsManager").invoke(f);
+ boolean test=(boolean)conn.getClass().getMethod("isTestBackend").invoke(conn);
+ String msg=name+" test="+test;
+ if(name.equals("LoginActivity")){
+ int view=(int)get(f,"currentViewNum");
+ msg+=" page="+view;
+ Object step=((Object[])get(f,"views"))[view];
+ if(test && view==0 && !debug){
+ cls("messenger.BuildVars").getField("DEBUG_VERSION").setBoolean(null,true);
+ debug=true;log("Telegram test backend selected, enabling debug test country support");
+ }
+ if(test && view==0 && !submitted && ++age>7){
+ submitted=true;
+ ((android.widget.EditText)get(step,"codeField")).setText("999");
+ ((android.widget.EditText)get(step,"phoneField")).setText(number);
+ Field confirm=step.getClass().getDeclaredField("confirmedNumber");confirm.setAccessible(true);confirm.setBoolean(step,true);
+ step.getClass().getMethod("onNextPressed",String.class).invoke(step,(Object)null);
+ log("submitted test number");
+ }
+ if(test && (view==2 || view==1) && !verified && ++after>2){
+ if(!("999"+number).equals(get(step,"requestPhone"))){throw new IllegalArgumentException("number mismatch");} int len=(int)get(step,"length");log("test code length "+len);if(len!=5 && len!=6)return;verified=true;step.getClass().getMethod("onNextPressed",String.class).invoke(step,len==6?"111111":"11111");log("test code entered");
+ }
+ if(test && view==5 && !registered){
+ registered=true;((android.widget.EditText)get(step,"firstNameField")).setText("VisualTest");
+ step.getClass().getMethod("onNextPressed",String.class).invoke(step,(Object)null);log("test registration requested");
+ }
+ }else if(test && verified){
+ if(!opened && ++after>12){
+ opened=true;f.getClass().getMethod("presentFragment",cls("ui.ActionBar.BaseFragment")).invoke(f,cls("ui.SettingsActivity").newInstance());
+ }
  Object mc=f.getClass().getMethod("getMessagesController").invoke(f);
  Object cfg=mc.getClass().getField("config").get(mc);
- for(String key:new String[]{"stargiftsMergedResaleEnabled","premiumLocked"}){
- Object flag=cfg.getClass().getField(key).get(cfg);
- Field val=flag.getClass().getDeclaredField("value");val.setAccessible(true);val.setBoolean(flag,key.startsWith("star"));
+ Object flag=cfg.getClass().getField("stargiftsMergedResaleEnabled").get(cfg);
+ msg+=" market="+cls("utils.server.config.ConfigBoolean").getMethod("get").invoke(flag);
  }
- Object page=cls("ui.SettingsActivity").newInstance();
- f.getClass().getMethod("presentFragment",cls("ui.ActionBar.BaseFragment")).invoke(f,page);
- phase=1; log("offline settings");
- }else if(name.equals("SettingsActivity") && android.provider.Settings.Global.getInt(getTargetContext().getContentResolver(),"gift_editor",0)==phase){
- Object page=getTargetContext().getClassLoader().loadClass("desu.inugram.ui.settings.ProfileSettingsMenuOrderActivity").newInstance();
- f.getClass().getMethod("presentFragment",cls("ui.ActionBar.BaseFragment")).invoke(f,page);
- phase++;log("order editor");
- }
- }catch(Throwable e){if(phase!=-1)log(e.toString());phase=-1;}
+ if(!msg.equals(last)){last=msg;log(msg);}
+ }catch(Throwable e){if(!last.equals(e.getClass().getName())){last=e.getClass().getName();log(last);}}
  }
  public void onStart(){
  Intent i=getTargetContext().getPackageManager().getLaunchIntentForPackage(getTargetContext().getPackageName());
@@ -55,28 +77,7 @@ cat >AndroidManifest.xml <<'XML'
 </manifest>
 XML
 javac -source 8 -target 8 -cp "$JAR" -d classes ../device/Check.java
-curl -fsSL https://raw.githubusercontent.com/Graveyard9988/android/55a01bfb73372a97bfdadca160293508c62c83a7/src/fork/helpers/menu/ProfileRowRegistry.kt -o ProfileRowRegistry.kt
-cat >Config.kt <<'EOF'
-package desu.inugram
-import desu.inugram.helpers.menu.*
-object InuConfig {
- lateinit var prefs: android.content.SharedPreferences
- @JvmField val PROFILE_SETTINGS_ROWS=ProfileMenuConfig()
- abstract class Item<T>(open var value:T)
-}
-EOF
-cat >Menu.kt <<'EOF'
-package desu.inugram.helpers.menu
-import desu.inugram.InuConfig
-interface MenuOrderItem
-interface ProfileRow: MenuOrderItem
-class DynamicProfileRow(val settingsId:Int,var label:CharSequence,var iconRes:Int,val ordinal:Int):ProfileRow
-data class MenuOrderEntry<I:MenuOrderItem>(val item:I,val enabled:Boolean,val bottom:Boolean=false)
-class ProfileMenuConfig:InuConfig.Item<List<MenuOrderEntry<ProfileRow>>>(emptyList())
-EOF
-kotlinc -cp "$JAR" -d api Config.kt Menu.kt
-kotlinc -cp "api:$JAR" -d patch ProfileRowRegistry.kt
-d8 --lib "$JAR" --min-api 29 --output dex classes/test/sender/*.class patch/desu/inugram/helpers/menu/*.class
+d8 --lib "$JAR" --min-api 29 --output dex classes/test/sender/*.class
 aapt2 link -I "$JAR" --manifest AndroidManifest.xml -o check.apk
 zip -j check.apk dex/classes.dex
 keytool -genkeypair -keystore debug.jks -storepass android -keypass android -alias debug -dname CN=Emulator -keyalg RSA
@@ -89,10 +90,8 @@ done
 )
 adb install -g --no-incremental app.apk
 adb install tmp/check.apk
-adb shell svc wifi disable
-adb shell svc data disable
 adb shell am instrument -w test.sender/.Check >device.log 2>&1 &
-trap 'adb logcat -b crash -d |head -15; adb logcat -d -s GiftTest:I | tail -25; grep -Eo "PROBE [A-Za-z0-9 =,.]+|INSTRUMENTATION_FAILED|Process crashed" device.log || true' EXIT
+trap 'adb logcat -d -s GiftTest:I | tail -25; grep -Eo "PROBE [A-Za-z0-9 =,.]+|INSTRUMENTATION_FAILED|Process crashed" device.log || true' EXIT
 sleep 5
 python3 -u <<'PY'
 import subprocess as sp,re,time,xml.etree.ElementTree as ET,secrets
@@ -115,10 +114,6 @@ def screen(wait=2):
   label=(d['text'] or d['content-desc']).strip()
   nodes.append((label,(x+r)//2,(y+b)//2,d['class'],d['checked']))
  print('PROBE',[(re.sub(r'\d','*',s)[:36],x,y,c.split('.')[-1],v) for s,x,y,c,v in nodes if s or 'EditText' in c][-20:] if not private else [s for s,*_ in nodes if re.fullmatch('(?i)gift market|send a gift|settings|.*test server.*|.*phone number.*|.*your name.*|invalid country code|enter code|.*code via.*|.*sent.*code.*|.*phone.*invalid.*|.*too many.*|.*network.*|.*banned.*|.*error.*|.*password.*|.*terms of service.*|.*Telegram.*|.*Next.*|.*continue.*|.*confirm.*|.*profile.*|.*contacts.*|.*chats.*|.*allow.*|.*messages.*|.*start messaging.*|.*log in.*|.*wrong.*|.*connecting.*|.*updating.*|.*register.*|.*sign up.*|.*agree.*',s) and not re.search(r'\d',s)])
- if nodes:
-  import base64
-  raw=sp.check_output(['adb','exec-out','screencap','-p'])
-  print('CAP',base64.b64encode(raw).decode()[:900000])
 def find(p):
  return next((n for n in nodes if re.search(p,n[0],re.I)),None)
 def tap(n):
@@ -126,13 +121,34 @@ def tap(n):
  shell('input','tap',n[1],n[2])
 def click(p):tap(find(p))
 private=False
-screen(8)
+screen(6)
+if find('start messaging|start chatting'):
+ click('start messaging|start chatting')
+ screen()
+for _ in range(7):
+ if find("don.t allow|deny|not now|continue|while using"):click("don.t allow|deny|not now|continue|while using");screen()
+ else:break
+
+assert find("test backend")
+backend=find("test backend")
+if backend[4]!='true':tap(backend)
+screen()
+assert find('test backend')[4]=='true'
+private=True
+for i in range(6):
+ screen(4)
+ if find('send a gift|telegram premium|chat settings|data and storage'):break
+ if find('^allow$|^continue$|^not now$|^skip$'):click('^allow$|^continue$|^not now$|^skip$')
+if find('wrong code|enter code'):raise RuntimeError('Test code not accepted')
 def scroll(p):
  for i in range(7):
-  if find(p) and (p=='reset to default' or find(p)[2]<height-85):return find(p)
+  if find(p):return find(p)
   shell('input','swipe',width//2,int(height*.78),width//2,int(height*.32),450)
   screen(1)
 width,height=map(int,re.findall(rb'\d+',shell('wm','size'))[-2:])
+if find('^my profile$|^profile$') and not find('^settings$'):click('^my profile$|^profile$');screen()
+if not find('^settings$') and find('navigation menu|open menu'):click('navigation menu|open menu');screen()
+if find('^settings$'):click('^settings$');screen()
 def market(expected,phase):
  send=scroll('send a gift')
  assert send, 'no adjacent row'
@@ -140,7 +156,7 @@ def market(expected,phase):
  print('PROBE',phase,'visible',bool(gift),'send',bool(send))
  assert bool(gift)==expected
  assert 'ua.entaytion.entinygram' in shell('dumpsys','window').decode()
- if False:
+ if gift or not expected:
   import io,base64
   from PIL import Image
   im=Image.open(io.BytesIO(sp.check_output(['adb','exec-out','screencap','-p'])))
@@ -149,15 +165,8 @@ def market(expected,phase):
   im.crop((0,max(0,y-76),width,y+21)).convert('RGB').save(out,'JPEG',quality=78)
   print('ROWIMG',base64.b64encode(out.getvalue()).decode())
 market(True,'before')
-shell('settings','put','global','gift_editor',1)
-screen(3)
-click('reset to default') if find('reset to default') else tap(scroll('reset to default'))
-screen()
-shell('input','keyevent',4)
-screen()
-market(True,'reset')
 for label,visible in [('hidden',False),('restored',True)]:
- shell('settings','put','global','gift_editor',2 if not visible else 3)
+ shell('am','start','-a','android.intent.action.VIEW','-d','tg://entinySettings/profile-settings-rows-order','ua.entaytion.entinygram')
  screen(3)
  row=scroll('gift market')
  assert row
