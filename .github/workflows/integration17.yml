@@ -1,0 +1,235 @@
+name: 17 PR integration
+on:
+  push:
+    branches: [ci/integrate17-*]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: true
+
+      # entiny: the cleanup above runs swapoff -a, so the build needs its own swap
+      - name: Add swap
+        run: |
+          sudo fallocate -l 10G /inu-swapfile
+          sudo chmod 600 /inu-swapfile
+          sudo mkswap /inu-swapfile
+          sudo swapon /inu-swapfile
+          free -h
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+
+      - name: Configure git identity
+        run: |
+          git config --global user.email ci@entinygram
+          git config --global user.name 'entinygram ci'
+
+      - name: Merge pinned PRs
+        run: |
+          echo 'FEATURES.md merge=union' >> .git/info/attributes
+          git fetch --no-tags --depth=100 https://github.com/Graveyard9988/android.git 003e68af9f378e527b5172c6272cdaf706ceea6e 95f1685ea1f556f7c5ad784f833e0bbf3596917a 652637514814348dc0f793648b7245d28058f8dd 37390e6328848e1281d28a78cf5be222fc479344 60a0c7a7dd943ade0ae733d22470a99e6a7c1764 1fdf083e3cd141992067880b9d113eca6bedc058 de7a63b7816efa89b3d4ce9c6de93845265dded3 f9dd51b009bc619e90a8aa344d41e7254040caa0 55a01bfb73372a97bfdadca160293508c62c83a7 7d023ef13a93891e61a156cfc96a36de9eeba0c1 dfed6f1aee822785cf502946e25ed6e3bc03e597 dd629afe8b66918288dc4f4f587b0b63fc482ddc d6db1c7fb1a93544f70b0415fb50b5c5f3ff023e 18c45f1b8ab98eafc9ed2ab462ddd66994324eaf 92d2cf77e085cd6b89606a2b0d5cad8c5a957172 8efb5d170cc60bdf489d92255c05d7648bb09961 48a45bb8af10cd81bb4a6017f4a1d255a4f9c4a9
+          git merge --no-ff -m "Integration 283" 48a45bb8af10cd81bb4a6017f4a1d255a4f9c4a9
+          git merge --no-ff -m "Integration 287" 8efb5d170cc60bdf489d92255c05d7648bb09961
+          git merge --no-ff -m "Integration 288" 92d2cf77e085cd6b89606a2b0d5cad8c5a957172
+          git merge --no-ff -m "Integration 289" 18c45f1b8ab98eafc9ed2ab462ddd66994324eaf
+          git merge --no-ff -m "Integration 291" d6db1c7fb1a93544f70b0415fb50b5c5f3ff023e
+          git merge --no-ff -m "Integration 293" dd629afe8b66918288dc4f4f587b0b63fc482ddc
+          git merge --no-ff -m "Integration 294" dfed6f1aee822785cf502946e25ed6e3bc03e597
+          git merge --no-ff -m "Integration 296" 7d023ef13a93891e61a156cfc96a36de9eeba0c1
+          git merge --no-ff -m "Integration 297" 55a01bfb73372a97bfdadca160293508c62c83a7
+          git merge --no-ff -m "Integration 298" f9dd51b009bc619e90a8aa344d41e7254040caa0
+          git merge --no-ff -m "Integration 299" de7a63b7816efa89b3d4ce9c6de93845265dded3
+          git merge --no-ff -m "Integration 300" 1fdf083e3cd141992067880b9d113eca6bedc058
+          git merge --no-ff -m "Integration 301" 60a0c7a7dd943ade0ae733d22470a99e6a7c1764
+          git merge --no-ff -m "Integration 302" 37390e6328848e1281d28a78cf5be222fc479344
+          git merge --no-ff -m "Integration 303" 652637514814348dc0f793648b7245d28058f8dd
+          git merge --no-ff -m "Integration 304" 95f1685ea1f556f7c5ad784f833e0bbf3596917a
+          git merge --no-ff -m "Integration 305" 003e68af9f378e527b5172c6272cdaf706ceea6e
+          git status --short
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up ccache
+        uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d # v1.2
+        with:
+          append-timestamp: true
+          key: ${{ runner.os }}-ndk-27.2-arm64-release
+          restore-keys: |
+            ${{ runner.os }}-ndk-27.2-arm64-release
+            ${{ runner.os }}-ndk-27.2-
+            ${{ runner.os }}-
+          max-size: 5G
+          verbose: 2
+          save: true
+
+
+      - name: Cache project tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            tools/entiny/target
+            engine/target
+          key: ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-${{ hashFiles('tools/entiny/src/**') }}
+          restore-keys: |
+            ${{ runner.os }}-entiny-${{ hashFiles('tools/entiny/Cargo.lock') }}-
+            ${{ runner.os }}-entiny-
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: entinyGram/engine
+          path: engine
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Cargo.toml
+            /Cargo.lock
+            /tools/src/
+            /bridge/
+            /scanner/host/
+            /inugram/types/grants.json
+            /inugram/types/package.json
+            /exteragram/manifest/
+            /exteragram/overlay/strings/
+            /exteragram/overlay/res/drawable/inu_engine_*.xml
+            /exteragram/overlay/engine/java/de/robv/android/xposed/
+            /exteragram/overlay/src/fork/helpers/plugins/PythonEngineBridge.kt
+            /exteragram/overlay/src/fork/ui/settings/PythonGrantRow.kt
+
+      - name: Prepare the plugin bridge
+        run: |
+          cargo entiny setup --ci
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge trust
+          cargo run --locked --manifest-path engine/Cargo.toml -- bridge check-boundary
+      - name: Validate source stack
+        id: checks
+        continue-on-error: true
+        run: |
+          rc=0
+          cargo entiny lint-patches || rc=1
+          cargo entiny checker || rc=1
+          cargo entiny check-translations || rc=1
+          exit "$rc"
+      - name: Prepare external engine
+        run: cargo entiny prepare-host --apply --fetch
+
+      - name: Offline configuration
+        run: |
+          for dir in TMessagesProj TMessagesProj_App; do
+            echo '{"project_info":{"project_number":"123456789012","project_id":"offline-test","storage_bucket":"offline-test.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:1234567890abcdef","android_client_info":{"package_name":"ua.entaytion.entinygram"}},"api_key":[{"current_key":"offline-test"}]}],"configuration_version":"1"}' > worktree/$dir/google-services.json
+          done
+      - name: Compute build info
+        id: info
+        env:
+          INU_DAY_STATE: ${{ vars.INU_DAY_STATE || '' }}
+          INU_TRACK_STATE: ${{ vars.INU_TRACK_STATE || '' }}
+          PRERELEASE: ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && 'true' || 'false' }}
+        run: cargo entiny release-version
+
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          cache-cleanup: always
+
+      - name: Cache Android NDK & CMake
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+            ${{ env.ANDROID_HOME }}/cmake/3.31.6
+          key: android-ndk-cmake-27.2.12479018-3.31.6
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: >-
+            platforms;android-36
+            build-tools;36.0.0
+            cmake;3.31.6
+            ndk;27.2.12479018
+
+      - name: Tune Gradle
+        run: |
+          echo 'org.gradle.caching=true'                                              >> ~/.gradle/gradle.properties
+          echo 'org.gradle.parallel=true'                                             >> ~/.gradle/gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx8192m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
+          echo 'android.native.buildOutput=verbose'                                   >> ~/.gradle/gradle.properties
+
+      # entiny: wallet-engine builds from source in every variant; run inside gram-wallet so the
+      # targets land on the toolchain its rust-toolchain.toml pins, not the runner default
+      - name: Install wallet engine Rust targets
+        working-directory: worktree/TMessagesProj/jni/gram-wallet
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi
+
+      - name: Reset ccache stats
+        run: ccache -z
+
+      - name: Build arm64
+        working-directory: worktree
+        env:
+          COMMIT_ID: ${{ github.sha }}
+          INU_BUILD: ${{ steps.info.outputs.ver-code }}
+          INU_BUILD_TYPE: ${{ (inputs.prerelease == true || inputs.prerelease == 'true') && 'beta' || 'release' }}
+          ABI_FILTERS: arm64-v8a
+          CCACHE_COMPILERCHECK: content
+          CCACHE_SLOPPINESS: time_macros,file_macro,include_file_mtime,include_file_ctime,locale,system_headers
+          CCACHE_BASEDIR: ${{ github.workspace }}/worktree
+        run: |
+          # Pre-release and stable builds both compile the release buildType.
+          ENGINE_PUBLIC_KEY=$(cat ../src/engine/public-key.spki)
+          ./gradlew --no-daemon :TMessagesProj_App:assembleRelease \
+            -Pinu.external.engines=true -Pinu.engine.hostBuild="$COMMIT_ID" \
+            -Pinu.engine.publicKey="$ENGINE_PUBLIC_KEY"
+          cargo run --locked --manifest-path ../engine/Cargo.toml -- bridge check-host-apk TMessagesProj_App/build/outputs/apk/release/app.apk
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp TMessagesProj_App/build/outputs/apk/release/app.apk "$GITHUB_WORKSPACE/out/app.apk"
+
+      - name: Show ccache stats
+        if: always()
+        run: ccache -s -v
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: combined-apk
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Verify source checks
+        run: test "${{ steps.checks.outcome }}" = success
+  emulator:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: combined-apk
+      - run: |
+          bash device/build.sh
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          script: bash device/run.sh
