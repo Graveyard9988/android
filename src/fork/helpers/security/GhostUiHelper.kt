@@ -58,9 +58,9 @@ internal object GhostUiHelper {
     }
 
     // entiny: dialogs-list counterpart of applyChatTitleGhost; folded into the name text so DialogCell's ellipsize pass absorbs it
-    fun applyDialogListGhost(name: CharSequence?, dialogId: Long): CharSequence? {
+    fun applyDialogListGhost(name: CharSequence?, dialogId: Long, account: Int): CharSequence? {
         if (name == null || dialogId == 0L || InuConfig.GHOST_HIDE_DIALOG_LIST_ICON.value ||
-            !GhostHelper.isHidingActivityForDialog(dialogId)) return name
+            !GhostHelper.isHidingActivityForDialog(dialogId, account)) return name
         val ssb = SpannableStringBuilder("  ").append(name)
         val span = ColoredImageSpan(R.drawable.inu_ghost_filled, ColoredImageSpan.ALIGN_CENTER).apply {
             setSize(AndroidUtilities.dp(15f))
@@ -79,8 +79,8 @@ internal object GhostUiHelper {
         }
     )
 
-    fun overrideSummary(dialogId: Long): String {
-        val o = GhostHelper.getChatOverride(dialogId)
+    fun overrideSummary(dialogId: Long, account: Int): String {
+        val o = GhostHelper.getChatOverride(dialogId, account)
         return LocaleController.formatString(R.string.InuGhostOverrideRead, overrideLabel(o.read)) + ", " +
             LocaleController.formatString(R.string.InuGhostOverrideTyping, overrideLabel(o.typing)) + ", " +
             LocaleController.formatString(R.string.InuGhostOverrideLive, overrideLabel(o.live))
@@ -90,7 +90,7 @@ internal object GhostUiHelper {
         val context = fragment.parentActivity ?: return
         if (dialogId == 0L) return
         val generation = InuHooks.slotGeneration(account)
-        val o = GhostHelper.getChatOverride(dialogId)
+        val o = GhostHelper.getChatOverride(dialogId, account)
         val rows = arrayListOf<CharSequence>(
             LocaleController.formatString(R.string.InuGhostOverrideRead, overrideLabel(o.read)),
             LocaleController.formatString(R.string.InuGhostOverrideTyping, overrideLabel(o.typing)),
@@ -104,7 +104,7 @@ internal object GhostUiHelper {
                 .setTitle(LocaleController.getString(R.string.InuGhostMode))
                 .setItems(rows.toTypedArray()) { _, which ->
                     when (which) {
-                        ROW_READ, ROW_TYPING, ROW_LIVE -> pickOverrideState(fragment, dialogId, which, onChanged)
+                        ROW_READ, ROW_TYPING, ROW_LIVE -> pickOverrideState(fragment, account, generation, dialogId, which, onChanged)
                         ROW_MARK_READ -> {
                             if (!InuHooks.isCurrentSlot(account, generation)) return@setItems
                             GhostLocalReadHelper.markDialogAsRead(account, dialogId)
@@ -118,9 +118,9 @@ internal object GhostUiHelper {
         )
     }
 
-    private fun pickOverrideState(fragment: BaseFragment, dialogId: Long, row: Int, onChanged: Runnable?) {
+    private fun pickOverrideState(fragment: BaseFragment, account: Int, generation: Long, dialogId: Long, row: Int, onChanged: Runnable?) {
         val context = fragment.parentActivity ?: return
-        val o = GhostHelper.getChatOverride(dialogId)
+        val o = GhostHelper.getChatOverride(dialogId, account)
         val states = intArrayOf(GhostHelper.OVERRIDE_DEFAULT, GhostHelper.OVERRIDE_ALWAYS, GhostHelper.OVERRIDE_NEVER)
         val current = when (row) {
             ROW_READ -> o.read
@@ -142,12 +142,13 @@ internal object GhostUiHelper {
                 .setTitle(LocaleController.getString(title))
                 .setSubtitle(LocaleController.getString(info))
                 .setItems(states.map { RadioDialogBuilder.Item(overrideLabel(it)) }, states.indexOf(current)) { _, which ->
+                    if (!InuHooks.isCurrentSlot(account, generation)) return@setItems
                     val state = states[which]
-                    val latest = GhostHelper.getChatOverride(dialogId)
+                    val latest = GhostHelper.getChatOverride(dialogId, account)
                     when (row) {
-                        ROW_READ -> GhostHelper.setChatOverride(dialogId, state, latest.typing, latest.live)
-                        ROW_TYPING -> GhostHelper.setChatOverride(dialogId, latest.read, state, latest.live)
-                        else -> GhostHelper.setChatOverride(dialogId, latest.read, latest.typing, state)
+                        ROW_READ -> GhostHelper.updateOverride(account, dialogId, state, latest.typing, latest.live)
+                        ROW_TYPING -> GhostHelper.updateOverride(account, dialogId, latest.read, state, latest.live)
+                        else -> GhostHelper.updateOverride(account, dialogId, latest.read, latest.typing, state)
                     }
                     NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged)
                     GhostHelper.postInterfacesUpdate()

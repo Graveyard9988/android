@@ -19,11 +19,11 @@ class GhostChatOverridesSettingsActivity : SettingsPageActivity() {
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuGhostOverrides)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        val dialogs = GhostHelper.getOverriddenDialogs()
+        val dialogs = GhostHelper.getOverriddenDialogs(currentAccount)
         if (dialogs.isNotEmpty()) {
             items.add(UItem.asHeader(getTitle().toString()))
             dialogs.forEachIndexed { index, dialogId ->
-                items.add(UItem.asButton(DIALOG_BASE + index, dialogName(dialogId), GhostHelper.overrideSummary(dialogId)))
+                items.add(UItem.asButton(DIALOG_BASE + index, dialogName(dialogId), GhostHelper.overrideSummary(dialogId, currentAccount)))
             }
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuGhostOverridesInfo)))
         } else {
@@ -46,13 +46,13 @@ class GhostChatOverridesSettingsActivity : SettingsPageActivity() {
             }
 
             item.id >= DIALOG_BASE -> {
-                val dialogId = GhostHelper.getOverriddenDialogs().getOrNull(item.id - DIALOG_BASE) ?: return
+                val dialogId = GhostHelper.getOverriddenDialogs(currentAccount).getOrNull(item.id - DIALOG_BASE) ?: return
                 val opts = ItemOptions.makeOptions(this, view)
                 opts.add(R.drawable.msg_edit, LocaleController.getString(R.string.Edit)) {
                     GhostHelper.showChatOverridesDialog(this, currentAccount, dialogId) { refresh() }
                 }
                 opts.add(R.drawable.msg_delete, LocaleController.getString(R.string.Delete)) {
-                    GhostHelper.removeChatOverride(dialogId)
+                    GhostHelper.removeChatOverride(dialogId, currentAccount)
                     refresh()
                     BulletinFactory.of(this)
                         .createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.InuGhostOverridesRemoved))

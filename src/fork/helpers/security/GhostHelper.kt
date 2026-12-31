@@ -1,7 +1,6 @@
 package desu.inugram.helpers.security
 
 import desu.inugram.InuConfig
-import org.telegram.messenger.BuildVars
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
@@ -37,7 +36,7 @@ object GhostHelper {
 
     private val DEFAULT_OVERRIDE = ChatOverride(OVERRIDE_DEFAULT, OVERRIDE_DEFAULT)
 
-    private data class OverrideCache(val source: Set<String>, val values: Map<Long, ChatOverride>)
+    private data class OverrideCache(val source: Set<String>, val owner: Long, val values: Map<Long, ChatOverride>)
     @Volatile private var overridesCache: OverrideCache? = null
 
     private data class LockCache(val source: Set<String>, val values: Map<String, Int>)
@@ -151,7 +150,7 @@ object GhostHelper {
     fun isHidingActivityForDialog(dialogId: Long, account: Int = UserConfig.selectedAccount): Boolean {
         if (dialogId == 0L || !hasAnyRule()) return false
         if (dialogId == UserConfig.getInstance(account).clientUserId) return false
-        val o = getChatOverride(dialogId)
+        val o = getChatOverride(dialogId, account)
         val isChat = dialogId < 0 && !DialogObject.isEncryptedDialog(dialogId)
         if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS) return true
         if (isChat && o.live == OVERRIDE_ALWAYS) return true
@@ -169,12 +168,21 @@ object GhostHelper {
     }
 
     // entiny: entries are "dialogId:read:typing[:live]" with signed ids, so user 123 and chat -123 never collide
-    private fun overrides(): Map<Long, ChatOverride> {
+    private fun overrides(account: Int): Map<Long, ChatOverride> {
         val source = InuConfig.GHOST_CHAT_OVERRIDES.value
         if (source.isEmpty()) return emptyMap()
-        overridesCache?.let { if (source === it.source) return it.values }
-        val parsed = parseOverrides(source)
-        overridesCache = OverrideCache(source, parsed)
+        val owner = UserConfig.getInstance(account).clientUserId
+        overridesCache?.let { if (source === it.source && owner == it.owner) return it.values }
+        val parsed = parseOverrides(source.filterTo(HashSet()) { '/' !in it })
+        // entiny: legacy rules were shared. An account-specific default masks a legacy rule.
+        for (entry in source) {
+            if (!entry.startsWith("$owner/")) continue
+            val rule = entry.substringAfter('/')
+            val id = rule.substringBefore(':').toLongOrNull() ?: continue
+            if (rule == "$id:0:0") parsed.remove(id)
+            else parsed.putAll(parseOverrides(setOf(rule)))
+        }
+        overridesCache = OverrideCache(source, owner, parsed)
         return parsed
     }
 
@@ -197,38 +205,38 @@ object GhostHelper {
         return parsed
     }
 
-    private fun saveOverrides(map: Map<Long, ChatOverride>) {
-        InuConfig.GHOST_CHAT_OVERRIDES.value =
-            map.filterValues { !it.isDefault }.mapTo(HashSet()) { (id, o) ->
-                if (o.live == OVERRIDE_DEFAULT) "$id:${o.read}:${o.typing}" else "$id:${o.read}:${o.typing}:${o.live}"
-            }
-    }
+    @JvmStatic
+    @JvmOverloads
+    fun getChatOverride(dialogId: Long, account: Int = UserConfig.selectedAccount): ChatOverride =
+        if (dialogId == 0L) DEFAULT_OVERRIDE else overrides(account)[dialogId] ?: DEFAULT_OVERRIDE
 
     @JvmStatic
-    fun getChatOverride(dialogId: Long): ChatOverride {
-        if (dialogId == 0L) return DEFAULT_OVERRIDE
-        val map = overrides()
-        return if (map.isEmpty()) DEFAULT_OVERRIDE else map[dialogId] ?: DEFAULT_OVERRIDE
+    @JvmOverloads
+    fun setChatOverride(dialogId: Long, read: Int, typing: Int, live: Int = getChatOverride(dialogId).live) =
+        updateOverride(UserConfig.selectedAccount, dialogId, read, typing, live)
+
+    @Synchronized
+    fun updateOverride(account: Int, dialogId: Long, read: Int, typing: Int, live: Int) {
+        val owner = UserConfig.getInstance(account).clientUserId
+        if (owner == 0L || dialogId == 0L) return
+        val prefix = "$owner/$dialogId:"
+        val rules = InuConfig.GHOST_CHAT_OVERRIDES.value.filterNotTo(HashSet()) { it.startsWith(prefix) }
+        if (!ChatOverride(read, typing, live).isDefault) {
+            rules.add("$prefix$read:$typing:$live")
+        } else if (rules.any { it.startsWith("$dialogId:") }) {
+            rules.add("${prefix}0:0")
+        }
+        InuConfig.GHOST_CHAT_OVERRIDES.value = rules
     }
 
     @JvmStatic
     @JvmOverloads
-    fun setChatOverride(dialogId: Long, read: Int, typing: Int, live: Int = getChatOverride(dialogId).live) {
-        if (dialogId == 0L) return
-        val map = HashMap(overrides())
-        map[dialogId] = ChatOverride(read, typing, live)
-        saveOverrides(map)
-    }
+    fun removeChatOverride(dialogId: Long, account: Int = UserConfig.selectedAccount) =
+        updateOverride(account, dialogId, OVERRIDE_DEFAULT, OVERRIDE_DEFAULT, OVERRIDE_DEFAULT)
 
     @JvmStatic
-    fun removeChatOverride(dialogId: Long) {
-        val map = HashMap(overrides())
-        if (map.remove(dialogId) != null) saveOverrides(map)
-    }
-
-    // entiny: never pruned -- dropping a chat that is just not loaded yet would silently change its behaviour
-    @JvmStatic
-    fun getOverriddenDialogs(): List<Long> = overrides().keys.sorted()
+    @JvmOverloads
+    fun getOverriddenDialogs(account: Int = UserConfig.selectedAccount): List<Long> = overrides(account).keys.sorted()
 
     @JvmStatic
     fun isGhostActiveForDialog(dialogId: Long): Boolean = isGhostActiveForDialog(UserConfig.selectedAccount, dialogId)
@@ -237,7 +245,7 @@ object GhostHelper {
         if (!hasAnyRule()) return false
         // entiny: Saved Messages is your own dialog -- there is no one to hide from, so no badge
         if (dialogId != 0L && dialogId == UserConfig.getInstance(account).clientUserId) return false
-        val o = getChatOverride(dialogId)
+        val o = getChatOverride(dialogId, account)
         if (o.read == OVERRIDE_ALWAYS || o.typing == OVERRIDE_ALWAYS || o.live == OVERRIDE_ALWAYS) return true
         if (!isGhostActive() || !isInGlobalScope(dialogId, account)) return false
         return !(o.read == OVERRIDE_NEVER && o.typing == OVERRIDE_NEVER) ||
@@ -247,7 +255,7 @@ object GhostHelper {
     // entiny: like read and typing, an Always override applies even with ghost mode off; Never joins as usual
     @JvmStatic
     @JvmOverloads
-    fun shouldHideLive(dialogId: Long, account: Int = UserConfig.selectedAccount): Boolean = when (getChatOverride(dialogId).live) {
+    fun shouldHideLive(dialogId: Long, account: Int = UserConfig.selectedAccount): Boolean = when (getChatOverride(dialogId, account).live) {
         OVERRIDE_NEVER -> false
         OVERRIDE_ALWAYS -> true
         else -> hides(InuConfig.GHOST_LIVE_ANONYMOUS) && isInGlobalScope(dialogId, account)
@@ -255,7 +263,7 @@ object GhostHelper {
 
     // entiny: keeps the fallback picker usable when only per-chat overrides hide live viewing
     @JvmStatic
-    fun hasLiveAlwaysOverride(): Boolean = overrides().values.any { it.live == OVERRIDE_ALWAYS }
+    fun hasLiveAlwaysOverride(): Boolean = overrides(UserConfig.selectedAccount).values.any { it.live == OVERRIDE_ALWAYS }
 
     // entiny: global ghost can skip whole chat types, e.g. channels where hidden reads only pile up unread elsewhere
     @JvmStatic
@@ -264,7 +272,7 @@ object GhostHelper {
         if (dialogId == 0L) return true
         if (dialogId > 0 || DialogObject.isEncryptedDialog(dialogId)) return InuConfig.GHOST_SCOPE_USERS.value
         val chat = MessagesController.getInstance(account).getChat(-dialogId)
-            ?: return InuConfig.GHOST_SCOPE_GROUPS.value
+            ?: return InuConfig.GHOST_SCOPE_GROUPS.value || InuConfig.GHOST_SCOPE_CHANNELS.value
         return if (ChatObject.isChannelAndNotMegaGroup(chat)) InuConfig.GHOST_SCOPE_CHANNELS.value else InuConfig.GHOST_SCOPE_GROUPS.value
     }
 
@@ -272,7 +280,7 @@ object GhostHelper {
     @JvmOverloads
     fun shouldSuppress(dialogId: Long, kind: SuppressKind, account: Int = UserConfig.selectedAccount): Boolean {
         if (!hasAnyRule()) return false
-        val o = getChatOverride(dialogId)
+        val o = getChatOverride(dialogId, account)
         val chatOverride = when (kind) {
             SuppressKind.READ, SuppressKind.VOICE_READ -> o.read
             SuppressKind.TYPING -> o.typing
@@ -291,15 +299,6 @@ object GhostHelper {
             SuppressKind.STORY_READ -> hides(InuConfig.GHOST_HIDE_STORY_READ)
             SuppressKind.POST_VIEW -> hides(InuConfig.GHOST_HIDE_POST_VIEWS)
         }
-        if (suppress && BuildVars.LOGS_ENABLED) {
-            android.util.Log.d(
-                "GhostMode",
-                "suppress dialogId=$dialogId kind=$kind override=${o.read}/${o.typing} read=${InuConfig.GHOST_HIDE_READ.value} " +
-                    "voiceRead=${InuConfig.GHOST_HIDE_VOICE_READ.value} storyRead=${InuConfig.GHOST_HIDE_STORY_READ.value} " +
-                    "postViews=${InuConfig.GHOST_HIDE_POST_VIEWS.value} " +
-                    "typing=${InuConfig.GHOST_HIDE_TYPING.value} presence=${InuConfig.GHOST_PRESENCE_MODE.value}"
-            )
-        }
         return suppress
     }
 
@@ -307,6 +306,10 @@ object GhostHelper {
     @JvmOverloads
     fun shouldSuppressRead(dialogId: Long, account: Int = UserConfig.selectedAccount): Boolean =
         shouldSuppress(dialogId, SuppressKind.READ, account)
+
+    @JvmStatic
+    fun suppressSecretReceipt(account: Int, dialogId: Long, ttl: Int): Boolean =
+        shouldSuppress(dialogId, if (ttl == Int.MIN_VALUE) SuppressKind.VOICE_READ else SuppressKind.READ, account)
 
     @JvmStatic
     fun allowReadContents(account: Int, dialogId: Long, mid: Int) =
@@ -382,14 +385,16 @@ object GhostHelper {
         GhostUiHelper.applyChatTitleGhost(parentFragment, titleTextView)
 
     @JvmStatic
-    fun applyDialogListGhost(name: CharSequence?, dialogId: Long): CharSequence? =
-        GhostUiHelper.applyDialogListGhost(name, dialogId)
+    @JvmOverloads
+    fun applyDialogListGhost(name: CharSequence?, dialogId: Long, account: Int = UserConfig.selectedAccount): CharSequence? =
+        GhostUiHelper.applyDialogListGhost(name, dialogId, account)
 
     @JvmStatic
     fun overrideLabel(state: Int): String = GhostUiHelper.overrideLabel(state)
 
     @JvmStatic
-    fun overrideSummary(dialogId: Long): String = GhostUiHelper.overrideSummary(dialogId)
+    @JvmOverloads
+    fun overrideSummary(dialogId: Long, account: Int = UserConfig.selectedAccount): String = GhostUiHelper.overrideSummary(dialogId, account)
 
     @JvmStatic
     @JvmOverloads

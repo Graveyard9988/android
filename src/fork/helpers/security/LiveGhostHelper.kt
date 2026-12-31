@@ -216,8 +216,9 @@ object LiveGhostHelper {
 
     // entiny: live stories only accept inputPeerSelf as join_as, so the only choice is whether to join at all
     @JvmStatic
-    fun allowLiveStoryJoin(owner: Any, context: Context, dialogId: Long, call: TLGen_InputGroupCall?, retry: Runnable): Boolean {
-        if (call == null || !isActive(dialogId)) return true
+    fun allowLiveStoryJoin(owner: Any, context: Context, account: Int, dialogId: Long, call: TLGen_InputGroupCall?, retry: Runnable): Boolean {
+        if (call == null || !GhostHelper.shouldHideLive(dialogId, account)) return true
+        val generation = InuHooks.slotGeneration(account)
         when (storyDecisions[owner]) {
             STORY_ALLOWED -> return true
             STORY_DENIED, STORY_PENDING -> return false
@@ -244,7 +245,7 @@ object LiveGhostHelper {
                 LocaleController.getString(R.string.InuGhostLiveJoinAnyway),
                 {
                     storyDecisions[owner] = STORY_ALLOWED
-                    retry.run()
+                    if (InuHooks.isCurrentSlot(account, generation)) retry.run()
                 },
                 { storyDecisions[owner] = STORY_DENIED },
             )
