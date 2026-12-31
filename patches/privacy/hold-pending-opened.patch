@@ -1,0 +1,16 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index e6a1bb9cec..da6a110751 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -13454,6 +13454,11 @@ public class MessagesController extends BaseController implements NotificationCe
+     }
+ 
+     public void markMessageAsRead2(long dialogId, int mid, TLGen_InputChannel inputChannel, int ttl, long taskId, boolean createDeleteTask) {
++        // A replay must leave the pending task intact until automatic receipts are enabled.
++        if (taskId != 0 && !DialogObject.isEncryptedDialog(dialogId)
++                && desu.inugram.helpers.security.SelfDestructHelper.shouldSkipViewed(dialogId)) {
++            return;
++        }
+         if (mid == 0 || ttl < 0) {
+             return;
+         }
