@@ -188,15 +188,19 @@ pub enum Profile {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum PatchRole {
     PluginHost,
-    CurrencyLens,
+    PluginContext,
 }
 
 fn patch_role(path: &str) -> Option<PatchRole> {
     match path {
         "feature/plugins.patch" | "plugins/plugins.patch" => Some(PatchRole::PluginHost),
-        "entiny/currency-lens.patch" | "translation/currency-lens.patch" => {
-            Some(PatchRole::CurrencyLens)
-        }
+        "entiny/currency-lens.patch"
+        | "translation/currency-lens.patch"
+        | "privacy/ghost-live-anonymous.patch"
+        | "privacy/ghost-share-order.patch"
+        | "chat/rich-forward.patch"
+        | "media/rename-documents.patch"
+        | "feed/custom-feed.patch" => Some(PatchRole::PluginContext),
         _ => None,
     }
 }
@@ -242,6 +246,6 @@ impl Profile {
     }
 
     pub fn rewrites(self, path: &str) -> bool {
-        self == Self::Pluginless && patch_role(path) == Some(PatchRole::CurrencyLens)
+        self == Self::Pluginless && patch_role(path) == Some(PatchRole::PluginContext)
     }
 }

@@ -371,7 +371,7 @@ pub fn apply_patch(
     let mut args = vec!["apply", mode, "--allow-empty"];
     if profile.rewrites(path) {
         let input = without_plugins(&read(&patch)?)?;
-        args.push("-");
+        args.extend(["--recount", "-"]);
         run(repo_dir, "git", &args, &env, Some(input.as_bytes()))?;
         return Ok(());
     }
@@ -382,13 +382,50 @@ pub fn apply_patch(
 }
 
 fn without_plugins(patch: &str) -> Result<String> {
+    let input = patch.replace("\r\n", "\n");
+    let input = input.replace(
+        "     public void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {",
+        "     private void processDeletedMessages(ArrayList<Integer> markAsDeletedMessages, long channelId, boolean sent) {",
+    );
+    let documents = Regex::new(
+        r"(?m)^ +\(p, op, u, c, e, did, reply, top, q, n, date, args\) -> prepareSendingDocuments\(.*\n",
+    )?;
+    let input = documents.replace(&input, "");
+    let hooks = Regex::new(
+        r"(?m)^ +(?:if \(desu\.inugram\.helpers\.plugins\.telegram\.PluginCompose\.interceptParams\(|desu\.inugram\.helpers\.plugins\.telegram\.PluginRpc\.bindOptimisticMessages?\().*\n",
+    )?;
+    let input = hooks.replace_all(&input, "");
+    let forward = Regex::new(
+        r"(?m)^ +if \(desu\.inugram\.helpers\.plugins\.telegram\.PluginCompose\.interceptForward\(.*$",
+    )?;
+    let input = forward.replace(&input, "         if (messages == null || messages.isEmpty()) {");
+    let input = input.replace(
+        concat!(
+            "             } else if (chatMode == inu_MODE_PLUGIN_HISTORY) {\n",
+            "                 desu.inugram.helpers.plugins.ui.PluginChatHistory.load(this, lastLoadIndex++, false);\n",
+        ),
+        "",
+    );
+    let input = input.replace(
+        concat!(
+            "         if (chatMode == inu_MODE_PLUGIN_HISTORY) {\n",
+            "             desu.inugram.helpers.plugins.ui.PluginChatHistory.realMessages(fmessages);\n",
+            "+        } else if (isFeedSearch()) {\n",
+            "+            desu.inugram.helpers.feed.FeedMessageUtils.resolveForForward(currentAccount, fmessages);\n",
+            "         }\n",
+        ),
+        concat!(
+            "+        if (isFeedSearch()) {\n",
+            "+            desu.inugram.helpers.feed.FeedMessageUtils.resolveForForward(currentAccount, fmessages);\n",
+            "+        }\n",
+        ),
+    );
     let call = Regex::new(
         r"desu\.inugram\.helpers\.plugins\.telegram\.PluginTextEntities\.apply\(this, text, (addEntitiesToText\(.*\))\);",
     )?;
     let spans = Regex::new(
         r"(?m)^ .*PluginTextEntities\.Span.*\n^ .*PluginTextEntities\.Span.*\n^ +if \(span\.url != null\) \{\n",
     )?;
-    let input = patch.replace("\r\n", "\n");
     let input = call.replace_all(&input, "${1};");
     let replacement = concat!(
         "         boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.noforwards(messageObject.messageOwner));\n",
@@ -398,4 +435,30 @@ fn without_plugins(patch: &str) -> Result<String> {
     Ok(spans
         .replace(&input, regex::NoExpand(replacement))
         .into_owned())
+}
+
+#[cfg(test)]
+mod pluginless_tests {
+    use super::*;
+
+    #[test]
+    fn pluginless_context_preserves_features() -> Result<()> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../patches");
+        for (path, expected) in [
+            ("privacy/ghost-live-anonymous.patch", "GhostScheduleHelper.dispatchMessages"),
+            ("privacy/ghost-share-order.patch", "final boolean inu_unscheduled"),
+            ("chat/rich-forward.patch", "RichCopyHelper.interceptForward"),
+            ("feed/custom-feed.patch", "+        if (isFeedSearch()) {\n+            desu.inugram.helpers.feed.FeedMessageUtils.resolveForForward(currentAccount, fmessages);\n+        }"),
+            ("media/rename-documents.patch", "DocumentRenameHelper.prepare"),
+        ] {
+            assert!(Profile::Pluginless.rewrites(path));
+            assert!(!Profile::Plugins.rewrites(path));
+            let patch = without_plugins(&read(&root.join(path))?)?;
+            assert!(patch.contains(expected), "{path}");
+            assert!(!patch.contains("helpers.plugins."), "{path}");
+            assert!(!patch.contains("inu_MODE_PLUGIN_HISTORY"), "{path}");
+            assert!(!patch.contains("-> prepareSendingDocuments("), "{path}");
+        }
+        Ok(())
+    }
 }
