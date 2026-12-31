@@ -1,6 +1,79 @@
 set -eu
+mkdir -p device
+cat >device/Check.java <<'JAVA'
+package test.sender;
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import java.lang.reflect.*;
+public class Check extends Instrumentation {
+ public void onCreate(Bundle b){super.onCreate(b);start();}
+ Class<?> cls(String s)throws Exception{return getTargetContext().getClassLoader().loadClass("org.telegram."+s);}
+ Object get(Object o,String k)throws Exception{Field f=o.getClass().getDeclaredField(k);f.setAccessible(true);return f.get(o);}
+ void log(String s){Bundle b=new Bundle();b.putString("stream","PROBE "+s+"\n");sendStatus(0,b);}
+ boolean debug=false;
+ String last="";
+ void tick(){
+ try{
+ Object f=cls("ui.LaunchActivity").getMethod("getLastFragment").invoke(null);
+ if(f==null)return;
+ String name=f.getClass().getSimpleName();
+ Object conn=f.getClass().getMethod("getConnectionsManager").invoke(f);
+ boolean test=(boolean)conn.getClass().getMethod("isTestBackend").invoke(conn);
+ String msg=name+" test="+test;
+ if(name.equals("LoginActivity")){
+ int view=(int)get(f,"currentViewNum");
+ msg+=" page="+view;
+ if(test && view==0 && !debug){
+ cls("messenger.BuildVars").getField("DEBUG_VERSION").setBoolean(null,true);
+ debug=true;log("Telegram test backend selected, enabling debug test country support");
+ }
+ }else if(test){
+ Object mc=f.getClass().getMethod("getMessagesController").invoke(f);
+ Object cfg=mc.getClass().getField("config").get(mc);
+ Object flag=cfg.getClass().getField("stargiftsMergedResaleEnabled").get(cfg);
+ msg+=" market="+cls("utils.server.config.ConfigBoolean").getMethod("get").invoke(flag);
+ }
+ if(!msg.equals(last)){last=msg;log(msg);}
+ }catch(Throwable e){if(!last.equals(e.getClass().getName())){last=e.getClass().getName();log(last);}}
+ }
+ public void onStart(){
+ Intent i=getTargetContext().getPackageManager().getLaunchIntentForPackage(getTargetContext().getPackageName());
+ i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivitySync(i);
+ for(int j=0;j<320;j++){runOnMainSync(this::tick);SystemClock.sleep(900);}
+ finish(0,new Bundle());
+ }
+}
+JAVA
+set -eu
+export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+JAR=$(ls "$ANDROID_HOME"/platforms/*/android.jar|sort -V|tail -1)
+mkdir -p tmp/classes tmp/dex
+(cd tmp
+cat >AndroidManifest.xml <<'XML'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.sender">
+<uses-sdk android:minSdkVersion="29" android:targetSdkVersion="31"/>
+<application android:hasCode="true"/>
+<instrumentation android:name="test.sender.Check" android:targetPackage="ua.entaytion.entinygram"/>
+</manifest>
+XML
+javac -source 8 -target 8 -cp "$JAR" -d classes ../device/Check.java
+d8 --lib "$JAR" --min-api 29 --output dex classes/test/sender/*.class
+aapt2 link -I "$JAR" --manifest AndroidManifest.xml -o check.apk
+zip -j check.apk dex/classes.dex
+keytool -genkeypair -keystore debug.jks -storepass android -keypass android -alias debug -dname CN=Emulator -keyalg RSA
+for file in check.apk ../app.apk; do
+  if test -f "$file"; then
+    apksigner sign --ks debug.jks --ks-pass pass:android "$file"
+    apksigner verify "$file"
+  fi
+done
+)
 adb install -g --no-incremental app.apk
-adb shell am start -W -n ua.entaytion.entinygram/org.telegram.messenger.DefaultIcon
+adb install tmp/check.apk
+adb shell am instrument -w test.sender/.Check >device.log 2>&1 &
+trap 'grep -Eo "PROBE [A-Za-z0-9 =,.]+|INSTRUMENTATION_FAILED|Process crashed" device.log || true' EXIT
+sleep 5
 python3 -u <<'PY'
 import subprocess as sp,re,time,xml.etree.ElementTree as ET,secrets
 def shell(*a):
@@ -61,8 +134,8 @@ for _ in range(7):
  if not n:break
  tap(n);screen(4)
 screen(7)
-if not find('invalid country') and (find('code|sms|enter the|check your') or len([n for n in nodes if 'EditText' in n[3]])>=4):
- shell('input','text','22222')
+if not find('test backend') and (find('code|sms|enter the|check your|verification') or len([n for n in nodes if 'EditText' in n[3]])>=4):
+ shell('input','keyevent',9,9,9,9,9)
  screen(9)
 if find('your name|first name'):
  shell('input','text','VisualTest')
@@ -78,6 +151,7 @@ def scroll(p):
   shell('input','swipe',width//2,int(height*.78),width//2,int(height*.32),450)
   screen(1)
 width,height=map(int,re.findall(rb'\d+',shell('wm','size'))[-2:])
+if find('^my profile$|^profile$') and not find('^settings$'):click('^my profile$|^profile$');screen()
 if not find('^settings$') and find('navigation menu|open menu'):click('navigation menu|open menu');screen()
 if find('^settings$'):click('^settings$');screen()
 def market(expected,phase):
