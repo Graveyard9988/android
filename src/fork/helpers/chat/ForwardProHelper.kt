@@ -806,6 +806,9 @@ object ForwardProHelper {
             dialogs: LongSparseArray<TLGen_Dialog>, topics: Map<TLGen_Dialog, TLRPC.TL_forumTopic>,
             prices: Map<Long, Long>?, notify: Boolean, commentAfter: Boolean,
         ): Boolean {
+            if (CrossAccountForwardHelper.needsPrivateRelay(owner.currentAccount, account)) {
+                return refuse(R.string.InuGhostRelayBlocked)
+            }
             val targets = ArrayList<MessagesStorage.TopicKey>()
             val roots = HashMap<Long, MessageObject>()
             for (i in 0 until dialogs.size()) {
