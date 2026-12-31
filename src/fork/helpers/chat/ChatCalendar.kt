@@ -8,6 +8,7 @@ import android.icu.util.ULocale
 import desu.inugram.InuConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.messenger.time.FastDateFormat
 import java.util.Date
 
 object ChatCalendar {
@@ -54,6 +55,51 @@ object ChatCalendar {
                 format
             }
             formatter.format(Date(seconds * 1000L))
+        } catch (_: RuntimeException) {
+            null
+        }
+    }
+
+    // entiny: only labels change. Telegram retains the original timestamps and day positions.
+    @JvmStatic
+    fun schedule(stock: FastDateFormat, millis: Long): String {
+        val id = InuConfig.CHAT_CALENDAR.value
+        if (id.isNotEmpty() && render(id, millis / 1000L) != null) {
+            try {
+                val pattern = stock.pattern
+                val date = SimpleDateFormat(pattern, locale(id))
+                date.timeZone = TimeZone.getTimeZone(stock.timeZone.id)
+                return date.format(Date(millis))
+            } catch (_: RuntimeException) {
+                // A custom language pack can supply a pattern unsupported by ICU.
+            }
+        }
+        return stock.format(millis)
+    }
+
+    class Grid(@JvmField val title: String, @JvmField val days: Array<String>)
+
+    @JvmStatic
+    fun grid(year: Int, month: Int, count: Int): Grid? {
+        val id = InuConfig.CHAT_CALENDAR.value
+        if (id.isEmpty() || id !in choices) return null
+        return try {
+            val cursor = java.util.GregorianCalendar().apply {
+                clear()
+                set(year, month, 1, 12, 0)
+            }
+            if (render(id, cursor.timeInMillis / 1000L) == null) return null
+            val zone = TimeZone.getTimeZone(cursor.timeZone.id)
+            val day = SimpleDateFormat("d", locale(id)).apply { timeZone = zone }
+            val heading = DateFormat.getInstanceForSkeleton("yMMM", locale(id)).apply { timeZone = zone }
+            val months = linkedSetOf<String>()
+            val days = Array(count) {
+                val instant = cursor.time
+                months.add(heading.format(instant))
+                cursor.add(java.util.Calendar.DAY_OF_MONTH, 1)
+                day.format(instant)
+            }
+            Grid(months.joinToString(" – "), days)
         } catch (_: RuntimeException) {
             null
         }
