@@ -741,6 +741,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E092 | wide-channel-posts | active | stretch channel posts, photos and albums to the chat width |  |
 | E093 | ccache-detect-fallback | merged | don't hard-crash Gradle sync when ccache detection has no POSIX shell | squashed into a bigger patch (2026-09-05, cc28a81e9) |
 | E094 | amoled-theme | merged | add a standalone true-black AMOLED theme (independent of Monet) | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
+| E632 | ghost-receipt-scope | active | Keep secret media receipts and live joins scoped to the current account | |
 | E095 | customizable-settings-rows | active | let the Settings screen and My Profile info rows be reordered and hidden |  |
 | E096 | disable-call-rating | active | allow disabling the post-call rating prompt |  |
 | E097 | hide-attach-emoji-premium-upsells | active | add toggles to hide premium upsells in the attach menu and emoji panel |  |

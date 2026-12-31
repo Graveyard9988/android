@@ -57,7 +57,8 @@ object SelfDestructHelper {
     fun shouldAllowMediaViewRead(dialogId: Long, message: MessageObject?): Boolean {
         if (message == null || message.isOutOwner) return false
         if (message.isVoiceOnce || message.isRoundOnce) return false
-        return !GhostHelper.shouldSuppress(dialogId, SuppressKind.READ, message.currentAccount)
+        // entiny: classify the receipt regardless of policy. The interceptor decides at dispatch.
+        return dialogId == message.dialogId
     }
 
     @JvmStatic
