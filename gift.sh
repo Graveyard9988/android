@@ -10,8 +10,8 @@ public class Check extends Instrumentation {
  public void onCreate(Bundle b){super.onCreate(b);start();}
  Class<?> cls(String s)throws Exception{return getTargetContext().getClassLoader().loadClass("org.telegram."+s);}
  Object get(Object o,String k)throws Exception{Field f=o.getClass().getDeclaredField(k);f.setAccessible(true);return f.get(o);}
- void log(String s){Bundle b=new Bundle();b.putString("stream","PROBE "+s+"\n");sendStatus(0,b);}
- boolean debug=false;
+ void log(String s){android.util.Log.i("GiftTest",s);Bundle b=new Bundle();b.putString("stream","PROBE "+s+"\n");sendStatus(0,b);}
+ boolean debug=false,submitted=false,verified=false,registered=false,opened=false;int age=0,after=0;
  String last="";
  void tick(){
  try{
@@ -24,11 +24,30 @@ public class Check extends Instrumentation {
  if(name.equals("LoginActivity")){
  int view=(int)get(f,"currentViewNum");
  msg+=" page="+view;
+ Object step=((Object[])get(f,"views"))[view];
  if(test && view==0 && !debug){
  cls("messenger.BuildVars").getField("DEBUG_VERSION").setBoolean(null,true);
  debug=true;log("Telegram test backend selected, enabling debug test country support");
  }
- }else if(test){
+ if(test && view==0 && !submitted && ++age>7){
+ submitted=true;
+ ((android.widget.EditText)get(step,"codeField")).setText("999");
+ ((android.widget.EditText)get(step,"phoneField")).setText("662"+(1000+new java.security.SecureRandom().nextInt(9000)));
+ Field confirm=step.getClass().getDeclaredField("confirmedNumber");confirm.setAccessible(true);confirm.setBoolean(step,true);
+ step.getClass().getMethod("onNextPressed",String.class).invoke(step,(Object)null);
+ log("submitted test number");
+ }
+ if(test && (view==2 || view==1) && !verified && ++after>2){
+ verified=true;step.getClass().getMethod("onNextPressed",String.class).invoke(step,"22222");log("test code entered");
+ }
+ if(test && view==5 && !registered){
+ registered=true;((android.widget.EditText)get(step,"firstNameField")).setText("VisualTest");
+ step.getClass().getMethod("onNextPressed",String.class).invoke(step,(Object)null);log("test registration requested");
+ }
+ }else if(test && verified){
+ if(!opened && ++after>12){
+ opened=true;f.getClass().getMethod("presentFragment",cls("ui.ActionBar.BaseFragment")).invoke(f,cls("ui.SettingsActivity").newInstance());
+ }
  Object mc=f.getClass().getMethod("getMessagesController").invoke(f);
  Object cfg=mc.getClass().getField("config").get(mc);
  Object flag=cfg.getClass().getField("stargiftsMergedResaleEnabled").get(cfg);
@@ -39,7 +58,7 @@ public class Check extends Instrumentation {
  }
  public void onStart(){
  Intent i=getTargetContext().getPackageManager().getLaunchIntentForPackage(getTargetContext().getPackageName());
- i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivitySync(i);
+ i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);getTargetContext().startActivity(i);log("launched");
  for(int j=0;j<320;j++){runOnMainSync(this::tick);SystemClock.sleep(900);}
  finish(0,new Bundle());
  }
@@ -72,7 +91,7 @@ done
 adb install -g --no-incremental app.apk
 adb install tmp/check.apk
 adb shell am instrument -w test.sender/.Check >device.log 2>&1 &
-trap 'grep -Eo "PROBE [A-Za-z0-9 =,.]+|INSTRUMENTATION_FAILED|Process crashed" device.log || true' EXIT
+trap 'adb logcat -d -s GiftTest:I | tail -25; grep -Eo "PROBE [A-Za-z0-9 =,.]+|INSTRUMENTATION_FAILED|Process crashed" device.log || true' EXIT
 sleep 5
 python3 -u <<'PY'
 import subprocess as sp,re,time,xml.etree.ElementTree as ET,secrets
@@ -115,36 +134,11 @@ backend=find("test backend")
 if backend[4]!='true':tap(backend)
 screen()
 assert find('test backend')[4]=='true'
-edits=[n for n in nodes if 'EditText' in n[3]]
-assert len(edits)>=2
 private=True
-tap(edits[0])
-shell('input','keyevent','KEYCODE_MOVE_END',*(['KEYCODE_DEL']*5))
-shell('input','text','999')
-time.sleep(1)
-tap(edits[1])
-shell('input','text','662%04d'%secrets.randbelow(10000))
-def nextpage():
- if find('^next$|^done$'):click('^next$|^done$')
- else:shell('input','keyevent',66)
-nextpage()
-screen()
-for _ in range(7):
- n=find('^yes$|^correct$|^continue$|^allow$|^ok$|^confirm$')
- if not n:break
- tap(n);screen(4)
-screen(7)
-if not find('test backend') and (find('code|sms|enter the|check your|verification') or len([n for n in nodes if 'EditText' in n[3]])>=4):
- shell('input','keyevent',9,9,9,9,9)
- screen(9)
-if find('your name|first name'):
- shell('input','text','VisualTest')
- nextpage()
- screen(5)
-for _ in range(5):
- if find("don.t allow|deny|not now|continue|while using|^skip$"):click("don.t allow|deny|not now|continue|while using|^skip$");screen()
- else:break
-
+for i in range(10):
+ screen(4)
+ if find('send a gift|telegram premium|chat settings|data and storage'):break
+ if find('^allow$|^continue$|^not now$|^skip$'):click('^allow$|^continue$|^not now$|^skip$')
 def scroll(p):
  for i in range(7):
   if find(p):return find(p)
