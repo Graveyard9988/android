@@ -1,5 +1,27 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index 8549fd8847..6e6ffaed93 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -2596,6 +2596,8 @@ public class LocaleController {
+     }
+ 
+     public static String formatShortDateTime(long date) {
++        final String inu_day = desu.inugram.helpers.chat.ChatCalendar.format(date);
++        if (inu_day != null) return formatString(R.string.formatDateAtTime, inu_day, getInstance().getFormatterDay().format(new Date(date * 1000L)));
+         try {
+             date *= 1000;
+             if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
+@@ -2803,6 +2805,8 @@ public class LocaleController {
+     }
+ 
+     public static String formatYearMonthDay(long date, boolean alwaysShowYear) {
++        final String inu_day = desu.inugram.helpers.chat.ChatCalendar.format(date);
++        if (inu_day != null) return inu_day;
+         try {
+             date *= 1000;
+             Calendar rightNow = Calendar.getInstance();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
-index 6a3c09d..743e1cf 100644
+index 6a3c09de7d..743e1cf7b9 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
 @@ -832,6 +832,7 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
@@ -72,7 +94,7 @@ index 6a3c09d..743e1cf 100644
                  }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 52e6d33..f16c6da 100644
+index 52e6d339ac..f16c6daf53 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 @@ -4239,7 +4239,7 @@ public class AlertsCreator {
@@ -146,25 +168,3 @@ index 52e6d33..f16c6da 100644
                  }
              }
          });
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-index 8549fd8..6e6ffae 100644
---- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
-@@ -2596,6 +2596,8 @@ public class LocaleController {
-     }
- 
-     public static String formatShortDateTime(long date) {
-+        final String inu_day = desu.inugram.helpers.chat.ChatCalendar.format(date);
-+        if (inu_day != null) return formatString(R.string.formatDateAtTime, inu_day, getInstance().getFormatterDay().format(new Date(date * 1000L)));
-         try {
-             date *= 1000;
-             if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
-@@ -2803,6 +2805,8 @@ public class LocaleController {
-     }
- 
-     public static String formatYearMonthDay(long date, boolean alwaysShowYear) {
-+        final String inu_day = desu.inugram.helpers.chat.ChatCalendar.format(date);
-+        if (inu_day != null) return inu_day;
-         try {
-             date *= 1000;
-             Calendar rightNow = Calendar.getInstance();
