@@ -74,6 +74,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_RECORDER_ZOOM_SLIDER.value
             )
         )
+        items.add(UItem.asCheck(TOGGLE_ROUND_PORTRAIT_BLUR, LocaleController.getString(R.string.InuRoundPortraitBlur)).setChecked(InuConfig.ROUND_PORTRAIT_BLUR.value))
+        items.add(UItem.asCheck(TOGGLE_ROUND_STUDIO_LIGHT, LocaleController.getString(R.string.InuRoundStudioLight)).setChecked(InuConfig.ROUND_STUDIO_LIGHT.value))
         items.add(
             UItem.asCheck(TOGGLE_ROUND_COMPOSITION, LocaleController.getString(R.string.RoundVideoCompositionEnabled))
                 .setChecked(SharedSettings.roundVideoComposition.get())
@@ -265,6 +267,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 view.updateSettingsCheck(InuConfig.ROUND_RECORDER_MIRROR_FRONT.toggle())
             TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> view.updateSettingsCheck(InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle())
             TOGGLE_ROUND_RECORDER_ZOOM_SLIDER -> view.updateSettingsCheck(InuConfig.ROUND_RECORDER_ZOOM_SLIDER.toggle())
+            TOGGLE_ROUND_STUDIO_LIGHT -> view.updateSettingsCheck(InuConfig.ROUND_STUDIO_LIGHT.toggle())
+            TOGGLE_ROUND_PORTRAIT_BLUR -> view.updateSettingsCheck(InuConfig.ROUND_PORTRAIT_BLUR.toggle())
         }
     }
 
@@ -294,6 +298,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_STORY_DUAL = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_DUAL_CAMERA = InuUtils.generateId()
         private val TOGGLE_ROUND_RECORDER_ZOOM_SLIDER = InuUtils.generateId()
+        private val TOGGLE_ROUND_STUDIO_LIGHT = InuUtils.generateId()
+        private val TOGGLE_ROUND_PORTRAIT_BLUR = InuUtils.generateId()
 
         private val roundAudioBitrates = listOf(0, 32, 64, 96, 128, 192)
 
@@ -360,6 +366,8 @@ class CameraSoundSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("mute-camera-shutter", R.string.InuMuteCameraShutter, TOGGLE_SHUTTER),
                 SearchRegistry.Entry("round-recorder-mirror-front", R.string.InuRoundRecorderMirrorFront, TOGGLE_ROUND_RECORDER_MIRROR_FRONT),
                 SearchRegistry.Entry("round-recorder-zoom-slider", R.string.InuRoundRecorderZoomSlider, TOGGLE_ROUND_RECORDER_ZOOM_SLIDER),
+                SearchRegistry.Entry("round-studio-light", R.string.InuRoundStudioLight, TOGGLE_ROUND_STUDIO_LIGHT),
+                SearchRegistry.Entry("round-portrait-blur", R.string.InuRoundPortraitBlur, TOGGLE_ROUND_PORTRAIT_BLUR),
                 SearchRegistry.Entry("round-recorder-dual-camera", R.string.InuRoundRecorderDualCamera, TOGGLE_ROUND_RECORDER_DUAL_CAMERA),
             ),
         )

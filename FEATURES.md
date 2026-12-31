@@ -201,6 +201,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE096 | no forward limit | active | "forward all messages" in the chat menu sends the whole chat or topic in batches of 100, oldest first, to any chats you pick. chats and shared media get "select all" in the selection menu for everything already loaded. idea and credit: [@zwylair](https://t.me/zwylair) and his NoForwardLimit plugin |
 | FE243 | shared media range | active | optionally select loaded items between two selections in shared media |  |
 | FE097 | round videos | active | send from the gallery, pinch zoom, optional zoom arc with lens presets under the circle, output up to 640p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit |
+| FE281 | round portrait effects | active | independent background blur and studio light settings for round videos |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
 | FE280 | split conversations | active | open two chats side by side or stacked and resize the panes |
 | FE099 | confirm before sending | active | one switch for voice and video message previews on release, alongside stickers and GIFs in Confirm before sending. Keep screen on while recording remains in Voice messages |
@@ -995,6 +996,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E342 | show-online-indicator | active | add a toggle to hide the online indicator everywhere |  |
 | E343 | video-near-end-freeze | merged | fix looping videos freezing when seeking near the end | squashed into a bigger patch (2026-11-10, 6f29ed0db) |
 | E344 | forbidden-record-button-mode | merged | show the dimmed voice icon when voice and round video are both forbidden; merged into ios-input-bar (2026-12-06) |  |
+| E625 | round-portrait | active | apply optional subject-aware blur and studio lighting to round video preview and recording | |
 | E345 | gif-recycle-interrupt | active | clear a pending interrupt before recycling animated drawables |  |
 | E346 | play-original-video | active | play videos in original quality behind a toggle |  |
 | E347 | disable-overscroll-story | merged | add a toggle to disable pull down to open stories | squashed into a bigger patch (2026-11-10, 6f29ed0db) |

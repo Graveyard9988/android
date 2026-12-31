@@ -789,6 +789,8 @@ object InuConfig {
     @JvmField val ROUND_DEFAULT_CAMERA = intFlag("round_default_camera", 1)
     @JvmField val ROUND_RECORDER_MIRROR_FRONT = flag("round_recorder_mirror_front")
     @JvmField val ROUND_RECORDER_ZOOM_SLIDER = flag("round_recorder_zoom_slider")
+    @JvmField val ROUND_PORTRAIT_BLUR = flag("round_portrait_blur")
+    @JvmField val ROUND_STUDIO_LIGHT = flag("round_studio_light")
     @JvmField val ROUND_RECORDER_DUAL_CAMERA = flag("round_recorder_dual_camera")
     @JvmField val ROUND_AUDIO_BITRATE = intFlag("round_audio_bitrate", 0)
     @JvmField val ROUND_AUDIO_SOURCE = intFlag("round_audio_source", 0)
