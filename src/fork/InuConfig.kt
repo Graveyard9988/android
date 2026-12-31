@@ -497,6 +497,8 @@ object InuConfig {
     @JvmField val MEMBER_MESSAGES_MENU = flag("member_messages_menu")
     @JvmField val HIDE_BOT_SLASH_BOTS = flag("hide_bot_slash_bots")
     @JvmField val HIDE_BOT_WEBVIEW_INPUT = flag("hide_bot_webview_input")
+    @JvmField val MULTI_ACCOUNT_SEND_AS = flag("multi_account_send_as")
+    @JvmField val RESTORE_SENDER = flag("restore_sender")
     @JvmField val HIDE_SEND_AS_PICKER = flag("hide_send_as_picker")
     @JvmField val SEND_TO_DISCUSS_WITHOUT_JOIN = flag("send_to_discuss_without_join")
     val TYPING_SPOOF_CHATS = strSetFlag("typing_spoof_chats", exportable = false)
