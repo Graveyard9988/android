@@ -2657,11 +2657,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-10-27T13:42:41+02:00"
 message = "Preserve deleted messages in storage and chats"
 
-[patches."plugins/on-device-speech.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-28T09:28:43+03:30"
-message = "Expose local transcription hooks for compatible plugins."
-
 [patches."bugfix/storage-query-plans.patch"]
 author = "alina sireneva alina@tei.pet"
 date = "2026-10-17T22:26:33+02:00"
@@ -3997,11 +3992,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-25T11:20:29+02:00"
 message = "Hide stories of unjoined channels together with the proxy sponsor chat."
 
-[patches."media/story-quality.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-29T23:00:00+03:30"
-message = "Offer independent story playback and posting quality controls."
-
 [patches."chat/collapse-long-messages.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-25T11:58:22+02:00"
@@ -4021,11 +4011,6 @@ message = "Respect automatic download settings for voice messages in chats, noti
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-27T11:41:51+02:00"
 message = "Send typed comment after forwarded messages when enabled."
-
-[patches."chat/message-formulas.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-30T19:13:28+03:30"
-message = "Render supported message formulas in the layout while keeping the original text."
 
 [patches."chat/channel-bottom-discuss.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -4067,20 +4052,10 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:45+02:00"
 message = "Copy usernames as @handle from the profile when the toggle is on."
 
-[patches."privacy/local-profile-photos.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-28T21:08:34+03:30"
-message = "Replace selected user photos with local placeholders in avatar views."
-
 [patches."chat/deleted-reply-quote.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:47+02:00"
 message = "Quote kept deleted messages in replies and forward them as copies when the toggle is on."
-
-[patches."chat/global-message-search.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-28T21:05:42+03:30"
-message = "Apply advanced filters to main message results and page by the raw cursor."
 
 [patches."translation/sheet-switcher.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -4096,3 +4071,28 @@ message = "Give the delete effect a nonzero bitmap when the removed row has no s
 author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
 date = "2026-12-30T08:58:30Z"
 message = "Avoid full account saves when resetting push registration."
+
+[patches."chat/message-formulas.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:13:28+03:30"
+message = "Render supported message formulas in the layout while keeping the original text."
+
+[patches."media/story-quality.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-29T23:00:00+03:30"
+message = "Offer independent story playback and posting quality controls."
+
+[patches."privacy/local-profile-photos.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-28T21:08:34+03:30"
+message = "Replace selected user photos with local placeholders in avatar views."
+
+[patches."chat/global-message-search.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-28T21:05:42+03:30"
+message = "Apply advanced filters to main message results and page by the raw cursor."
+
+[patches."plugins/on-device-speech.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-28T09:28:43+03:30"
+message = "Expose local transcription hooks for compatible plugins."
