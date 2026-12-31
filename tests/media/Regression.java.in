@@ -1,0 +1,114 @@
+import java.io.File;
+import java.util.ArrayList;
+
+public class Regression {
+    static boolean manual;
+    static class DialogObject {
+        static boolean isEncryptedDialog(long id) { return id == (1L << 62); }
+    }
+    static class SelfDestructHelper {
+        static boolean shouldSkipViewed(long id) { return manual; }
+    }
+    static boolean sent;
+    static void replay(long dialogId, long taskId) {
+        /* RECEIPT */
+        sent = true;
+    }
+
+    static class TLRPC {
+        static class Document {
+            File path;
+            long size = 4;
+            boolean video = true;
+            Document(File file) { path = file; }
+        }
+        static class MessageMedia {
+            int ttl_seconds;
+            Document document;
+            ArrayList<Document> alt_documents = new ArrayList<>();
+        }
+        static class TL_messageMediaDocument extends MessageMedia {}
+    }
+    static class MessageObject {
+        TLRPC.Document qualityToSave;
+        boolean encrypted;
+        boolean video = true;
+        TLRPC.MessageMedia media = new TLRPC.TL_messageMediaDocument();
+        boolean isVideo() { return video; }
+        boolean shouldEncryptPhotoOrVideo() { return encrypted; }
+        static TLRPC.MessageMedia getMedia(MessageObject m) { return m.media; }
+        static boolean isVideoDocument(TLRPC.Document d) { return d != null && d.video; }
+    }
+    static class FileLoader {
+        File getPathToAttach(TLRPC.Document d, String ext, boolean cache, boolean queue) {
+            return d.path;
+        }
+    }
+    final Regression currentAccount = this;
+    FileLoader getFileLoader() { return new FileLoader(); }
+    /* VIDEO */
+
+    static int checks;
+    static void check(boolean ok, String label) {
+        if (!ok) throw new AssertionError(label);
+        checks++;
+    }
+
+    void receipts() {
+        for (long dialog : new long[]{42, -42, 1L << 62}) {
+            for (long task : new long[]{0, 5}) {
+                for (boolean enabled : new boolean[]{true, false}) {
+                    manual = enabled;
+                    sent = false;
+                    replay(dialog, task);
+                    check(sent == (!enabled || task == 0 || dialog == (1L << 62)),
+                          "dialog=" + dialog + " task=" + task + " manual=" + enabled);
+                }
+            }
+        }
+    }
+
+    void videos(File dir) throws Exception {
+        MessageObject m = new MessageObject();
+        TLRPC.Document original = new TLRPC.Document(new File(dir, "original"));
+        TLRPC.Document best = new TLRPC.Document(new File(dir, "best"));
+        TLRPC.Document low = new TLRPC.Document(new File(dir, "low"));
+        m.media.document = original;
+        m.media.alt_documents.add(best);
+        m.media.alt_documents.add(low);
+        check(cachedVideo(m, best) == null, "uncached");
+        write(best.path, 2);
+        check(cachedVideo(m, best) == null, "incomplete");
+        write(low.path, 4);
+        check(low.path.equals(cachedVideo(m, best)), "second variant");
+        low.video = false;
+        check(cachedVideo(m, best) == null, "non-video");
+        low.video = true;
+        write(original.path, 4);
+        check(original.path.equals(cachedVideo(m, best)), "original upload");
+        m.qualityToSave = best;
+        check(cachedVideo(m, best) == null, "explicit choice");
+        m.qualityToSave = null;
+        write(best.path, 4);
+        check(best.path.equals(cachedVideo(m, best)), "preferred quality");
+        m.media.ttl_seconds = 5;
+        check(cachedVideo(m, best) == null, "timed");
+        m.media.ttl_seconds = 0;
+        m.encrypted = true;
+        check(cachedVideo(m, best) == null, "encrypted");
+        m.encrypted = false;
+        m.media.alt_documents.clear();
+        check(cachedVideo(m, best) == null, "single quality");
+    }
+    static void write(File file, int length) throws Exception {
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+            out.write(new byte[length]);
+        }
+    }
+    public static void main(String[] args) throws Exception {
+        Regression r = new Regression();
+        r.receipts();
+        r.videos(new File(args[0]));
+        System.out.println(checks + " checks passed");
+    }
+}
