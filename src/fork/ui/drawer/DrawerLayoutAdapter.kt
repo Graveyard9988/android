@@ -103,6 +103,11 @@ class DrawerLayoutAdapter(
 
     fun getId(position: Int): Int = items.getOrNull(position - headerCount)?.id ?: -1
 
+    fun notifyItemById(id: Int) {
+        val index = items.indexOfFirst { it?.id == id }
+        if (index >= 0) notifyItemChanged(index + headerCount)
+    }
+
     fun getAttachMenuBot(position: Int): TLGen_AttachMenuBot_attachMenuBot? = items.getOrNull(position - headerCount)?.bot
 
     private fun resetItems() {

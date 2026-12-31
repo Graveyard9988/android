@@ -139,10 +139,11 @@ class Md3MiniPlayerView(
 
     fun getCoverRect(out: RectF) = locate(cover, out)
 
+    private val locBuf = IntArray(2)
+
     private fun locate(view: View, out: RectF) {
-        val loc = IntArray(2)
-        view.getLocationOnScreen(loc)
-        out.set(loc[0].toFloat(), loc[1].toFloat(), (loc[0] + view.width).toFloat(), (loc[1] + view.height).toFloat())
+        view.getLocationOnScreen(locBuf)
+        out.set(locBuf[0].toFloat(), locBuf[1].toFloat(), (locBuf[0] + view.width).toFloat(), (locBuf[1] + view.height).toFloat())
     }
 
     val cardRadius: Float get() = dp(20f).toFloat()

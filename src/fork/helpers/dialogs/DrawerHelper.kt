@@ -535,7 +535,7 @@ object DrawerHelper {
         if (proxyObserver != null) return
         val obs = NotificationCenter.NotificationCenterDelegate { id, _, _ ->
             if (id == NotificationCenter.proxySettingsChanged) {
-                adapter?.notifyDataSetChanged()
+                adapter?.notifyItemById(ITEM_PROXY)
             }
         }
         proxyObserver = obs
@@ -544,7 +544,7 @@ object DrawerHelper {
 
     fun toggleNightMode(source: View, drawerLayoutContainer: DrawerLayoutContainer, themeButton: DrawerThemeButton? = null) {
         if (DialogsActivity.switchingTheme) {
-            adapter?.notifyDataSetChanged()
+            adapter?.notifyItemById(ITEM_NIGHT_MODE)
             return
         }
         DialogsActivity.switchingTheme = true
@@ -617,7 +617,7 @@ object DrawerHelper {
 
     private fun applyGhostEnabled(enabled: Boolean) {
         GhostHelper.setGhostMode(enabled)
-        adapter?.notifyDataSetChanged()
+        adapter?.notifyItemById(ITEM_GHOST)
         val lastFragment = LaunchActivity.instance?.actionBarLayout?.lastFragment ?: return
         if (lastFragment is DialogsActivity) {
             lastFragment.updateStatus(UserConfig.getInstance(lastFragment.currentAccount).currentUser, true)

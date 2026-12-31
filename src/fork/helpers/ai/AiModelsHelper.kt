@@ -97,7 +97,7 @@ object AiModelsHelper {
         AiProtocol.worker.execute {
             val result = runCatching {
                 val account = p.accountId.trim()
-                require(account.matches(Regex("[a-fA-F0-9]{32}"))) { "Invalid Cloudflare account ID" }
+                require(account.length == 32 && account.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) { "Invalid Cloudflare account ID" }
                 val url = "https://api.cloudflare.com/client/v4/accounts/$account/ai/models/search?search=whisper&per_page=100"
                 val (code, response) = Http.request(url, headers = bearer(p.key.trim()), connectTimeout = 15_000, readTimeout = 15_000)
                 if (code !in 200..299) throw IOException("Cloudflare models API error ($code)")

@@ -425,14 +425,16 @@ object PhotoViewerHelper {
         val cropOutLong = maxOf(rotW * cropState.cropPw, rotH * cropState.cropPh)
         if (cropOutLong <= 0f) return null
 
+        val isJpeg = bounds.outMimeType == "image/jpeg"
+        val bytesPerPixel = if (isJpeg) 2L else 4L
         var sample = 1
         while (cropOutLong / (sample * 2) >= target) sample *= 2
         val maxBytes = minOf(96L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 4)
-        while ((w0.toLong() / sample) * (h0.toLong() / sample) * 4L > maxBytes) sample *= 2
+        while ((w0.toLong() / sample) * (h0.toLong() / sample) * bytesPerPixel > maxBytes) sample *= 2
 
         val opts = BitmapFactory.Options().apply {
             inSampleSize = sample
-            inPreferredConfig = Bitmap.Config.ARGB_8888
+            inPreferredConfig = if (isJpeg) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
         }
         val bitmap = try {
             BitmapFactory.decodeFile(path, opts)
