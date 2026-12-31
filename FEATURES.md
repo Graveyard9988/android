@@ -139,6 +139,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | id | feature | status | details |
 | --- | --- | --- | --- |
 | FE048 | Telegram News | active | optional bottom bar tab, drawer item and chat list menu entry, all off by default |
+| FE282 | News reading preferences | active | local word, limited regex, channel and language filters, cross-channel text deduplication, newest first in Added, manual post media and up to 100 offline texts per account |
 | FE049 | what's new | active | a separate row above the single list of settings categories opens the last 12 releases in your language. settings added in the current release cycle get a `new` pill on the right, on their rows and on the group they sit in |
 | FE050 | hide fab | active | hide chat-list buttons with a separate toggle, keep your chosen actions |
 | FE051 | ios-style design | active | compact bottom bar, compact header pill with adjustable avatar placement, ios input bar with borderless accent buttons and a voice-reactive recording panel, taller chat list rows, message menu as a card over a blurred chat, unread counter on the header back button - *inspired by iOs_pop_up (Gabiitha)* |
@@ -777,6 +778,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E123 | delete-failed-proxies | removed | add a "Delete Failed Proxies" action to the proxy list | dropped after translator audit (2026-09-19, e6bf39ce4) |
 | E124 | preserve-media-cache-fallback | unknown | fall back to the archived copy when a preserved message's cache is gone | squashed, but only 0% of its code is found today (2026-10-03, 8ff75e826) |
 | E125 | feed-menu-entry | active | open Telegram News from the chat menu and bottom tab bar |  |
+| E626 | news-reading | active | filter loaded News posts and save selected text offline | |
 | E126 | dialogs-menu-customization | active | customize the dialogs menu entries |  |
 | E127 | small-gifs | active | allow displaying GIFs as compact 120dp thumbnails |  |
 | E128 | startup-optimizations | merged | fast binary cache and eliminate redundant reload in LocaleController | squashed into `accounts/parallel-account-init` (2026-12-16) |
