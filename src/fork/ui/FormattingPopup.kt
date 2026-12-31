@@ -11,6 +11,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.GradientDrawable
 import android.text.Spanned
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.View
@@ -22,6 +23,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import desu.inugram.InuConfig
 import desu.inugram.helpers.theme.SpringMotion
@@ -196,15 +198,28 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
         onClick: () -> Unit,
     ) {
         val tint = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem)
-        val icon = ImageView(ctx).apply {
-            setImageResource(iconRes)
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            colorFilter = PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)
+        val asText = InuConfig.FORMATTING_POPUP_TEXT.value
+        val icon: View = if (asText) {
+            TextView(ctx).apply {
+                text = LocaleController.getString(tooltipRes)
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+                setTextColor(tint)
+                isSingleLine = true
+                setPadding(dp(10), 0, dp(10), 0)
+            }
+        } else {
+            ImageView(ctx).apply {
+                setImageResource(iconRes)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                colorFilter = PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)
+            }
         }
+        val width = if (asText) ViewGroup.LayoutParams.WRAP_CONTENT else dp(38)
         val view = FrameLayout(ctx).apply {
             isClickable = true
             isFocusable = true
-            addView(icon, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
+            val size = if (asText) ViewGroup.LayoutParams.WRAP_CONTENT else dp(20)
+            addView(icon, FrameLayout.LayoutParams(size, size, Gravity.CENTER))
             TooltipCompat.setTooltipText(this, LocaleController.getString(tooltipRes))
         }
         val item = Item(view, icon, isActive)
@@ -218,7 +233,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
         groups.last().add(item)
         container.addView(
             view,
-            LinearLayout.LayoutParams(dp(38), dp(38)),
+            LinearLayout.LayoutParams(width, dp(38)),
         )
     }
 
@@ -537,7 +552,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
         return spans.isNotEmpty()
     }
 
-    private inner class Item(val view: View, val icon: ImageView, val isActive: () -> Boolean) {
+    private inner class Item(val view: View, val icon: View, val isActive: () -> Boolean) {
         private val itemColor = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem)
         private val accentColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText)
         private val activeBg = Theme.multAlpha(accentColor, 0.08f)
@@ -581,7 +596,8 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
 
         private fun applyTint(color: Int) {
             currentTint = color
-            icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+            if (icon is TextView) icon.setTextColor(color)
+            else (icon as ImageView).colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
         }
     }
 

@@ -3585,7 +3585,7 @@ message = "Ignore stale asynchronous dialog list updates."
 [patches."media/save-photo-albums-from-cache.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-11T16:08:28+02:00"
-message = "Save ordinary albums from the media cache."
+message = "Save whole albums from the media viewer, downloading missing files first."
 
 [patches."storage/restore-joined-channel-dialog.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"

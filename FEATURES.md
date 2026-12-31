@@ -514,7 +514,7 @@ from inugram's `FEATURES.md` at the last common commit 65b25bd0b. presence in ou
 | FI128 | customizable max input lines | inherited | 🐶 customizable max input lines (and bumped default) |
 | FI129 | voice recorder moved into attachments drawer | inherited | 🐶 voice recorder moved into attachments drawer |
 | FI130 | camera placement in the attach panel | inherited | 🐶 camera placement in the attach panel: instant (stock), static, floating button or bottom tab. the last two free up the grid cell |
-| FI131 | custom formatting popup ui | inherited | 🐶 custom formatting popup ui (better ux for span manipulation) |
+| FI131 | custom formatting popup ui | inherited | 🐶 custom formatting popup ui (better ux for span manipulation), optionally with text labels instead of icons |
 | FI132 | customizable text classifier | inherited | 🐶 customizable text classifier (native / improved / off) - reduces false positive expansions |
 | FI133 | show custom emoji *after* regular ones in `:smile` emoji… | inherited | show custom emoji *after* regular ones in `:smile` emoji suggestion popup |
 | FI134 | "delete for both/all" default checkbox state | inherited | "delete for both/all" default checkbox state |
@@ -1156,7 +1156,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E512 | spring-animations | active | add an optional spring curve to shared interface transitions | one shared gate for the Animated* classes and tab strips; article viewer, action bar search and video quality chooser left stock (2026-12-16) |
 | E513 | ios-recording-transitions | merged | coordinate recording controls and restore accent-colored recording waves in the iOS input bar | squashed into `chat/ios-input-bar` (2026-12-16) |
 | E514 | ignore-stale-dialog-diffs | active | discard superseded asynchronous chat-list updates in debug builds | |
-| E515 | save-photo-albums-from-cache | active | save available ordinary album media from the cache or prompt to load missing files first | |
+| E515 | save-photo-albums-from-cache | active | "save all" in the media viewer saves the whole album, downloading missing files first | |
 | E516 | preserve-local-folder-order | merged | keep local chat folder positions when the synced folder order refreshes | squashed into `dialogs/local-folders` (2026-12-16) |
 | E517 | allocate-folder-id-in-editor-account | merged | allocate a new folder from the account that owns the editor | squashed into `dialogs/local-folders` (2026-12-16) |
 | E518 | restore-chat-list-membership | merged | list joined channels and returning chats, and sort sent messages by their confirmed time | squashed into `storage/restore-joined-channel-dialog` (2026-12-16) |

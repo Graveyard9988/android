@@ -873,6 +873,7 @@ object InuConfig {
     @JvmField val BUBBLE_TAILS = flag("bubble_tails")
     @JvmField val INTERACTIVE_CHAT_PREVIEW = flag("disable_chat_preview_expand")
     @JvmField val FORMATTING_POPUP = flag("formatting_popup")
+    @JvmField val FORMATTING_POPUP_TEXT = flag("formatting_popup_text")
     @JvmField val SUGGEST_CUSTOM_EMOJI_AFTER = flag("suggest_custom_emoji_after")
 
     class TextClassifierModeItem : IntItem("text_classifier_mode", IMPROVED) {
