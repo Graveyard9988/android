@@ -24,6 +24,7 @@ internal object AppearanceSchemas {
 
     val PROFILE = schema("profile", R.string.InuProfilePage, R.drawable.entiny_profile_accounts, R.string.InuRootInterface) {
         section(R.string.InuCategoryAppearance) {
+            toggle(InuConfig.LOCAL_PROFILE_PHOTOS, R.string.InuLocalProfilePhotos, R.string.InuLocalProfilePhotosInfo) { page, _ -> page.rebuildAll() }
             toggle(InuConfig.PROFILE_PHOTO_GRADIENT_FADE, R.string.InuProfilePhotoGradientFade)
             toggle(InuConfig.REDUCE_PROFILE_MOTION, R.string.InuReduceProfileMotion)
             toggle(InuConfig.DISABLE_PROFILE_SCROLL_SNAP, R.string.InuDisableProfileScrollSnap)

@@ -170,6 +170,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE078 | convenient link copying | active | copy links to settings as `t.me/entinySettings` links that are easy to share, off by default |
 | FE079 | custom channel feed | active | all subscribed channels in one chat-style timeline with grouped albums, a jump button for newer posts, categories, folders, Liquid Glass and a mode switch alongside Telegram News |
 | FE255 | shorten long messages | active | cut long messages, posts and captions in all chats and the channel feed after a few lines with an inline Show more link |
+| FE276 | local profile photos | active | hide or restore selected people’s avatars from their profile, independently per account |
 | FE080 | blocked avatars | plugin | replaced avatars of blocked users; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/blocked-avatars) (2026-12-02) |
 | FE081 | colored online dots | plugin | colored presence dots; moved to a [plugin](https://github.com/entinyGram/plugins/tree/main/plugins/features/presence-dots) (2026-12-02) |
 | FE082 | disable profile avatar blur | removed | duplicate of the profile photo blur switch (2026-11-30) |
@@ -1241,6 +1242,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E610 | anonymous-file-names | active | replace the upload name of photos and videos sent as files when the toggle is on | |
 | E611 | open-unavailable | active | ignore non-sensitive restriction reasons and show them in the profile when the toggle is on | |
 | E612 | copy-username-handle | active | copy a tapped profile username as @name when the toggle is on | |
+| E627 | local-profile-photos | active | use initials for selected people in avatar views, profiles, widgets, calls and notifications |
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |

@@ -88,6 +88,7 @@ object ProfileHelper {
     const val ACTION_SHOW_CONTACT_CHANGES = 515
     const val ACTION_DELETE_EXCLUSION = 516
     const val ACTION_EDIT_EXCLUSION = 517
+    const val ACTION_TOGGLE_LOCAL_PHOTO = 518
     const val ACTION_DEBUG_CLEAR_CACHE = 599
 
     private const val GRADIENT_FADE_DARK = 0x80000000.toInt()
@@ -259,6 +260,10 @@ object ProfileHelper {
     @JvmStatic
     fun addMenuItems(fragment: BaseFragment, otherItem: ActionBarMenuItem?, currentAccount: Int, dialogId: Long, resourcesProvider: Theme.ResourcesProvider?) {
         if (otherItem == null) return
+        if (InuConfig.LOCAL_PROFILE_PHOTOS.value && DialogObject.isUserDialog(dialogId) && canHideMessagesFrom(currentAccount, dialogId)) {
+            val label = if (LocalProfilePhotos.hidden(currentAccount, dialogId)) R.string.InuLocalProfilePhotoShow else R.string.InuLocalProfilePhotoHide
+            otherItem.addSubItem(ACTION_TOGGLE_LOCAL_PHOTO, R.drawable.msg_photos, LocaleController.getString(label))
+        }
         if (!InuConfig.DISABLE_CHAT_BACKGROUNDS.value && getRawDialogWallpaper(currentAccount, dialogId) != null) {
             val hidden = ChatHelper.isRemoveWallpaperSetForDialog(currentAccount, dialogId)
             val label = if (hidden) R.string.InuShowCustomWallpaper else R.string.InuHideCustomWallpaper
@@ -468,6 +473,11 @@ object ProfileHelper {
         if (id >= PluginActions.OPTION_BASE) return dispatchPluginItem(id, otherItem, currentAccount, dialogId)
         // #endif
         when (id) {
+            ACTION_TOGGLE_LOCAL_PHOTO -> {
+                LocalProfilePhotos.toggle(currentAccount, dialogId)
+                val label = if (LocalProfilePhotos.hidden(currentAccount, dialogId)) R.string.InuLocalProfilePhotoShow else R.string.InuLocalProfilePhotoHide
+                (otherItem?.getSubItem(id) as? ActionBarMenuSubItem)?.setText(LocaleController.getString(label))
+            }
             ACTION_TOGGLE_HIDE_WALLPAPER -> ChatHelper.toggleRemoveWallpaper(currentAccount, dialogId)
             ACTION_TOGGLE_HIDE_THEME -> ChatHelper.toggleRemoveTheme(currentAccount, dialogId)
             ACTION_TOGGLE_HIDE_MESSAGES -> {

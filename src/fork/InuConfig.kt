@@ -809,6 +809,7 @@ object InuConfig {
     const val IOS_BOTTOM_BAR_MAX_TRANSPARENCY = 75
 
     @JvmField val REDUCE_MENU_MOTION = flag("reduce_menu_motion")
+    @JvmField val LOCAL_PROFILE_PHOTOS = flag("local_profile_photos")
     @JvmField val PROFILE_PHOTO_GRADIENT_FADE = flag("profile_photo_gradient_fade")
     @JvmField val SIMPLE_ATTACH_POPUP_ANIMATION = flag("simple_attach_popup_animation")
     @JvmField val KEEP_SCREEN_ON_RECORDING = flag("keep_screen_on_recording")
