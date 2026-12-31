@@ -179,6 +179,7 @@ internal object ChatSchemas {
             )
             toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
             toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
+            toggle(InuConfig.SPLIT_CONVERSATION, R.string.InuSplitConversation)
             toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
             toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
         }

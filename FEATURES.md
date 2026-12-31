@@ -202,6 +202,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE243 | shared media range | active | optionally select loaded items between two selections in shared media |  |
 | FE097 | round videos | active | send from the gallery, pinch zoom, optional zoom arc with lens presets under the circle, output up to 640p with 60 fps and video bitrate up to 2 Mbps or an auto mode that keeps a full minute under the round size limit |
 | FE098 | send as sticker | active | long-press send on photos to send 512 px stickers |
+| FE280 | split conversations | active | open two chats side by side or stacked and resize the panes |
 | FE099 | confirm before sending | active | one switch for voice and video message previews on release, alongside stickers and GIFs in Confirm before sending. Keep screen on while recording remains in Voice messages |
 | FE100 | voice enhance | active | automatic gain on recorded voice messages, with platform noise suppression when rnnoise is off |
 | FE101 | typing status spoof | active | fake typing, recording or uploading in any chat |
@@ -1219,6 +1220,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E583 | reg-date-icon | active | open the registration date from a calendar icon in the profile id row |  |
 | E584 | profile-restrictions | active | show what writing or calling a person will run into in their profile |  |
 | E585 | preview-read-guard | active | guard preview mentions, contact sign-ups and voice or round video playback |  |
+| E624 | split-conversations | active | open two chat panes with independent navigation and a draggable divider | |
 | E586 | voice-chat-identity | active | optionally ask which identity to use when joining voice chats |  |
 | E587 | joined-channel-results | active | optionally show joined channels returned by personal channel search |  |
 | E588 | incomplete-media-downloads | active | optionally reject short or gapped downloads and late chunks after cancel, off by default |  |
