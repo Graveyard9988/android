@@ -90,7 +90,7 @@ thread_local! {
     static DEADLINE: Cell<Option<Instant>> = const { Cell::new(None) };
 }
 
-unsafe extern "C" fn interrupt_past_deadline(_rt: *mut qjs::JSRuntime, _opaque: *mut c_void) -> c_int {
+unsafe extern "C" fn interrupt_past_deadline(_ctx: *mut qjs::JSContext, _opaque: *mut c_void) -> c_int {
   DEADLINE.get().is_some_and(|deadline| Instant::now() >= deadline) as c_int
 }
 
