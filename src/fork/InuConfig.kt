@@ -816,6 +816,7 @@ object InuConfig {
     @JvmField val CHAT_VOICE_IN_ATTACH = flag("chat_voice_in_attach")
     @JvmField val CHAT_VIEWS_BOTTOM = flag("chat_views_bottom")
     @JvmField val DISABLE_CHAT_TITLE_PHONE = flag("disable_chat_title_phone")
+    @JvmField val ADVANCED_GLOBAL_SEARCH = flag("advanced_global_search")
     @JvmField val SEARCH_FROM_GLOBAL = flag("search_from_global")
     @JvmField val SEARCH_SERVER_FILTERS = flag("search_server_filters")
     @JvmField val SEARCH_JOINED_CHANNELS = flag("search_joined_channels")
