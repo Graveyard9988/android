@@ -19,6 +19,7 @@ internal object MediaSchemas {
     val MEDIA_PHOTOS_VIDEO = schema("media-photos-video", R.string.InuMediaPhotosVideo, R.drawable.entiny_photo_video, R.string.InuMediaAndCalls) {
         section(R.string.InuSettingsSectionSending) {
             toggle(InuConfig.RENAME_DOCUMENTS, R.string.InuRenameDocuments)
+            toggle(InuConfig.BEST_STORY_POSTS, R.string.InuBestStoryPosts, R.string.InuBestStoryPostsInfo)
             toggle(InuConfig.ALWAYS_SEND_VIDEOS_HD, R.string.InuAlwaysSendVideosHd, R.string.InuAlwaysSendVideosHdInfo)
             toggle(InuConfig.SEND_VIDEO_2K, R.string.InuSendVideo2k, R.string.InuSendVideo2kInfo)
             toggle(InuConfig.SEND_MP4_DOCUMENT_AS_VIDEO, R.string.InuSendMp4DocumentAsVideo, R.string.InuSendMp4DocumentAsVideoInfo)
@@ -29,6 +30,7 @@ internal object MediaSchemas {
             toggle(InuConfig.PLAY_VIDEO_FILES, R.string.InuPlayVideoFiles, R.string.InuPlayVideoFilesInfo)
             toggle(InuConfig.GIF_SEEKBAR, R.string.InuGifSeekbar, R.string.InuGifSeekbarInfo)
             toggle(InuConfig.ALTERNATIVE_GIF_BEHAVIOR, R.string.InuAlternativeGifBehavior, R.string.InuAlternativeGifBehaviorInfo)
+            toggle(InuConfig.BEST_STORY_PLAYBACK, R.string.InuBestStoryPlayback, R.string.InuBestStoryPlaybackInfo)
             toggle(InuConfig.PLAY_ORIGINAL_VIDEO, R.string.InuPlayOriginalVideo, R.string.InuPlayOriginalVideoInfo)
             toggle(
                 InuConfig.PLAY_ORIGINAL_VIDEO_INLINE,

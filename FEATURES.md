@@ -82,6 +82,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE272 | copy username as @handle | active | optional toggle that makes tapping a profile username copy @name instead of a t.me link; idea from a plugin by t.me/zokav; off by default |
 | FE273 | quote deleted messages | active | optional toggle that sends a reply to a kept deleted message as a quote and forwards it as a copy; idea from a plugin by t.me/zokav; off by default |
 | FE274 | translation window switcher | active | optional toggle that picks the translator from the title of the translation window and adds a Copy button; idea from a plugin by t.me/zokav; off by default |
+| FE283 | story quality | active | two off-by-default switches for the best available playback copy and posting at 3 Mbps or 1080 × 1920 for photos. Inspired by [HushTelegram](https://github.com/SysAdminDoc/HushTelegram/commit/46f29f8588f18ecd3846f9f1d9517739dfdeb7ad) |
 
 ### unlocks & restrictions
 
@@ -659,6 +660,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E566 | paranoia-channels | active | keep chats hidden by paranoia mode out of the Channels search tab |  |
 | E598 | paranoia-gifts-subscriptions | active | hide own gifts, paid subscriptions and the stars rating in paranoia mode |  |
 | E599 | proxy-sponsor-stories | active | hide stories of channels you have not joined, together with the proxy sponsor chat |  |
+| E628 | story-quality | active | select story playback and publishing quality independently | |
 | E017 | bypass-noforwards | merged | allow forwarding from content-protected chats | into protected content and screenshot patches (2026-08-19, 34e433191) |
 | E018 | abi-toggle | merged | add ABI filter toggle driven by ABI_FILTERS env var | squashed into a bigger patch (2026-08-16, 773f2e065) |
 | E019 | unlock-chat-translation | merged | allow translating whole chats without premium | squashed into a bigger patch (2026-08-17, f08e67d30) |
