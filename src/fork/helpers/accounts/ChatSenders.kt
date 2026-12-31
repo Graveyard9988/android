@@ -150,7 +150,10 @@ object ChatSenders {
             eligible(owner, account)?.id == item.userId
         fun open(targetReply: MessageObject?) {
             if (!valid()) return
-            val args = Bundle().apply { putLong("chat_id", -dialog) }
+            val args = Bundle().apply {
+                putLong("chat_id", -dialog)
+                if (owner.arguments.getBoolean("inu_split_pane")) putBoolean("inu_split_pane", true)
+            }
             val controller = MessagesController.getInstance(account)
             if (!controller.checkCanOpenChat(args, owner)) return
             val target = ChatActivity(args)
