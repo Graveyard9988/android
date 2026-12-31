@@ -1,0 +1,26 @@
+name: Gift Market visual check
+on:
+  push:
+    branches: [ci/gift-market-1350-visual]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL 'https://github.com/entinyGram/android/releases/download/v13.5.0-release.1/entinygram-arm64-13.5.0-2026123100.apk' -o app.apk
+          echo '825706846cae45a15777b89d1d50819b9876194e32764beadad3faabd117b807  app.apk' | sha256sum -c -
+          sudo chmod 666 /dev/kvm
+          if test -f device/build.sh; then bash device/build.sh; fi
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          script: bash gift.sh
