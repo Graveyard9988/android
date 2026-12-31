@@ -39,18 +39,15 @@ object ProfileRowRegistry {
         ensureLoaded()
         val label = title?.toString().orEmpty().ifEmpty { "#$settingsId" }
         val existing = rows[settingsId]
-        if (existing != null) {
-            if (existing.label.toString() != label || existing.iconRes != iconRes) {
-                existing.label = label
-                existing.iconRes = iconRes
-                runCatching { persist() }
-            }
-            return existing
+        val row = existing ?: DynamicProfileRow(settingsId, label, iconRes, ORDINAL_BASE + rows.size)
+        if (existing == null || row.label.toString() != label || row.iconRes != iconRes) {
+            row.label = label
+            row.iconRes = iconRes
+            rows[settingsId] = row
+            runCatching { persist() }
         }
-        val row = DynamicProfileRow(settingsId, label, iconRes, ORDINAL_BASE + rows.size)
-        rows[settingsId] = row
+        // entiny: resetting the menu clears its entries but keeps the discovery registry.
         runCatching {
-            persist()
             val config = InuConfig.PROFILE_SETTINGS_ROWS
             if (config.value.none { it.item == row }) config.value = config.value + MenuOrderEntry(row, true)
         }
