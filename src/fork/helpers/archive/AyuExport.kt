@@ -82,7 +82,9 @@ internal class AyuExport(private val db: SQLiteDatabase, private val owner: Long
         private val ZERO_COLUMNS = "topicId flags fwdFlags fwdFromId fwdDate replyFlags replyMessageId replyPeerId replyTopId replyForumTopic".split(' ')
 
         fun attachment(index: Int, path: String): String {
-            val ext = File(path).extension.takeIf { it.matches(Regex("[a-zA-Z0-9]{1,10}")) }
+            val ext = File(path).extension.takeIf { s ->
+                s.length in 1..10 && s.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' }
+            }
             return "media/attachment@$index" + if (ext == null) "" else ".$ext"
         }
     }
