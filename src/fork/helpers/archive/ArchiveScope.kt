@@ -75,6 +75,7 @@ object ArchiveScope {
     fun setMode(kind: Kind, mode: Int) {
         val current = config(kind)
         store(kind, Config(mode, current.never, current.only))
+        if (InuConfig.ULTRA_LITE.value) desu.inugram.helpers.media.UltraLite.restore()
     }
 
     fun entry(kind: Kind, never: Boolean): Entry = config(kind).let { if (never) it.never else it.only }
@@ -91,6 +92,7 @@ object ArchiveScope {
             Config(current.mode, Entry(current.never.flags, current.never.ids.filter { it !in idSet }), clean)
         }
         store(kind, next)
+        if (InuConfig.ULTRA_LITE.value) desu.inugram.helpers.media.UltraLite.restore()
     }
 
     fun overrideOf(kind: Kind, dialogId: Long): Override {
@@ -111,6 +113,7 @@ object ArchiveScope {
         val nextNever = Entry(current.never.flags, if (override == Override.NEVER) neverIds + dialogId else neverIds)
         val nextOnly = Entry(current.only.flags, if (override == Override.ALWAYS) onlyIds + dialogId else onlyIds)
         store(kind, Config(current.mode, nextNever, nextOnly))
+        if (InuConfig.ULTRA_LITE.value) desu.inugram.helpers.media.UltraLite.restore()
     }
 
     fun defaultAllows(account: Int, dialogId: Long, kind: Kind): Boolean {
@@ -128,6 +131,28 @@ object ArchiveScope {
         if (dialogId in config.only.ids) return true
         return if (config.mode == MODE_ONLY) matchesFlags(config.only.flags, account, dialogId, message)
         else !matchesFlags(config.never.flags, account, dialogId, message)
+    }
+
+    // A difference can include bot messages and may arrive before the chat is cached.
+    internal fun needsChannelUpdates(account: Int, channel: Long): Boolean {
+        fun includes(kind: Kind): Boolean {
+            val scope = config(kind)
+            if (-channel in scope.never.ids) return false
+            if (-channel in scope.only.ids) return true
+            val groups = MessagesController.DIALOG_FILTER_FLAG_GROUPS
+            val broadcasts = MessagesController.DIALOG_FILTER_FLAG_CHANNELS
+            val chat = MessagesController.getInstance(account).getChat(channel)
+            val possible = when {
+                chat == null -> groups or broadcasts
+                ChatObject.isChannel(chat) && !chat.megagroup -> broadcasts
+                else -> groups
+            }
+            if (scope.mode != MODE_ONLY) return scope.never.flags and possible != possible
+            val flags = scope.only.flags
+            return flags and possible != 0 || (possible and groups != 0 && flags and FLAG_BOT_IN_GROUP != 0)
+        }
+        return (InuConfig.SAVE_DELETED_MESSAGES.value && includes(Kind.DELETED)) ||
+            (InuConfig.SAVE_EDITED_MESSAGES.value && includes(Kind.EDITED))
     }
 
     fun summary(kind: Kind): Pair<Int, Int> {

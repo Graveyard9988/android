@@ -870,7 +870,7 @@ object ArchiveFiles {
         val size = document?.size ?: photoSize?.size?.toLong() ?: return null
         val name = FileLoader.getAttachFileName(document ?: photoSize)
         if (size <= 0 || size > ArchiveScope.mediaLimitBytes(true) || name.isNullOrEmpty()) return null
-        if (DownloadController.getInstance(account).canDownloadMedia(message) != 1) return null
+        if (DownloadController.getInstance(account).inu_archiveDownloadPolicy(message) != 1) return null
         return Download(media, document, photoSize, name, size)
     }
 

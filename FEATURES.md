@@ -131,6 +131,7 @@ everything entinyGram has or had: features, then every patch. most things are to
 | FE275 | advanced global message search | active | optional operators, case: and regex: in main search message results |
 | FE240 | joined channel search | active | optionally include joined channels from personal results in Channels search | |
 | FE242 | proxy list menu | active | an optional three-dot menu in the proxy list sorts by ping or by date added, checks all proxies, imports links from the clipboard, copies or shares all of them and deletes unavailable ones | |
+| FE284 | Ultra Lite | active | optional tap-to-load media, essential chats, deferred channel updates and a chat list shortcut. Inspired by [HushTelegram](https://github.com/SysAdminDoc/HushTelegram/commit/3c1b7700455ef150a9ab298fa070f3a955cb66e1) |
 | FE241 | strict downloads | active | optionally reject incomplete downloads and ignore late chunks on cancellation | |
 | FE046 | **voice transcription** | active | voice transcription via Groq Whisper, Gemini audio input, OpenAI Whisper or GPT transcription models, Cloudflare AI or a custom endpoint |
 | FE047 | insecure endpoints opt-in | active | plain-http providers (e.g. ollama on your lan) work behind an explicit toggle. secure by default |
@@ -1257,6 +1258,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E609 | incognito-keyboard | active | set the no-personalized-learning flag on every text field when the toggle is on | |
 | E610 | anonymous-file-names | active | replace the upload name of photos and videos sent as files when the toggle is on | |
 | E611 | open-unavailable | active | ignore non-sensitive restriction reasons and show them in the profile when the toggle is on | |
+| E630 | ultra-lite | active | hold remote images, automatic downloads, background channel differences and nonessential chat alerts with an optional chat list shortcut | |
 | E612 | copy-username-handle | active | copy a tapped profile username as @name when the toggle is on | |
 | E627 | local-profile-photos | active | use initials for selected people in avatar views, profiles, widgets, calls and notifications |
 | E613 | deleted-reply-quote | active | send replies to kept deleted messages as quotes and their forwards as copies | |
