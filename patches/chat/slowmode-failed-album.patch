@@ -1,0 +1,22 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 87a19d6f25..a4aa0d9b83 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -940,6 +940,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     getNotificationCenter().postNotificationName(NotificationCenter.messageSendError, obj.getId());
+                     processSentMessage(obj.getId());
+                     removeFromUploadingMessages(obj.getId(), scheduled);
++                    // Album items can already be sending when another upload fails.
++                    removeFromSendingMessages(obj.getId(), scheduled);
+                 }
+                 delayedMessages.remove( "group_" + groupId);
+             } else {
+@@ -7339,7 +7341,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 message.performMediaUpload = false;
+                 message.performCoverUpload = false;
+             } else if (!message.messageObjects.isEmpty()) {
+-                putToSendingMessages(message.messageObjects.get(message.messageObjects.size() - 1).messageOwner, message.finalGroupMessage != 0);
++                putToSendingMessages(message.messageObjects.get(message.messageObjects.size() - 1).messageOwner, message.scheduled);
+             }
+             sendReadyToSendGroup(message, add, true);
+         } else if (message.type == 5) {
