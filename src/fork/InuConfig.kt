@@ -1144,7 +1144,6 @@ object InuConfig {
     @JvmField val TRANSLATE_PROVIDER = intFlag("translate_provider", 0)
     val TRANSLATE_FALLBACK_EXCLUDED = strSetFlag("translate_fallback_excluded")
     @JvmField val TRANSLATE_AUTO_FALLBACK = flag("translate_auto_fallback")
-    @JvmField val TRANSLATE_GOOGLE_WEB_KEY = strFlag("translate_google_web_key", "", exportable = false)
     @JvmField val TRANSLATE_NEW_GOOGLE = flag("translate_new_google")
 
     // entiny: skip stock 6-message detection sample threshold so translate banner shows on first detected foreign message

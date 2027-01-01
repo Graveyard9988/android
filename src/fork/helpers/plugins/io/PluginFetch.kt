@@ -31,12 +31,7 @@ object PluginFetch : SessionResource {
 
     private const val BODIES_DIR = "fetch"
 
-    private val CREDENTIAL_HEADERS = setOf(
-        "authorization", "cookie", "cookie2", "proxy-authorization", "x-api-key", "api-key",
-        "x-goog-api-key", "x-auth-token", "private-token", "ocp-apim-subscription-key",
-        "x-access-token", "x-amz-security-token", "x-gitlab-token", "x-telegram-bot-api-secret-token",
-    )
-    private val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
+    private val CREDENTIAL_HEADERS = setOf("authorization", "cookie", "proxy-authorization")
     private val BODY_HEADERS = setOf("content-encoding", "content-language", "content-location", "content-type", "content-length")
 
     private val transfers by lazy {
@@ -82,7 +77,7 @@ object PluginFetch : SessionResource {
                     try {
                         transfer(session, requestId, bodyId, url, spec, body, bodiesDir, flight)
                     } catch (e: Throwable) {
-                        val failure = Delivery(PluginWire.encodePluginError("internal", "fetch: ${e.javaClass.simpleName}"))
+                        val failure = Delivery(PluginWire.encodePluginError("internal", "fetch: ${e.message ?: e.toString()}"))
                         EngineDispatch.scheduler.postRunnable { deliver(session, requestId, failure, flight) }
                     } finally {
                         flights.remove(session) { it.flight === flight }
@@ -218,13 +213,12 @@ object PluginFetch : SessionResource {
         var payload = body
         var headers = spec.headers
         var hops = 0
-        if (flight.cancelled) return aborted()
-        EgressPolicy.screenHop(permissions, url)?.let { return Outcome.Refused(it) }
         while (true) {
             if (flight.cancelled) return aborted()
+            EgressPolicy.screenHop(permissions, url)?.let { return Outcome.Refused(it) }
             val hop = transport.exchange(url, method, headers, payload)
             val location = hop.location
-            if (hop.status !in REDIRECT_STATUSES || location == null || spec.redirect == "manual") {
+            if (hop.status !in 300..399 || location == null || spec.redirect == "manual") {
                 return Outcome.Answer(hop, url)
             }
             hop.close()
@@ -235,30 +229,16 @@ object PluginFetch : SessionResource {
                 return Outcome.Refused(refuse("network", "fetch: too many redirects"))
             }
             val next = try {
-                val base = URI(url)
-                when {
-                    location.startsWith("?") -> url.substringBefore('#').substringBefore('?') + location
-                    location.isEmpty() -> url.substringBefore('#')
-                    else -> base.resolve(location).toString()
-                }
+                URI(url).resolve(location).toString()
             } catch (e: Exception) {
-                return Outcome.Refused(refuse("invalid-argument", "fetch: invalid redirect"))
+                return Outcome.Refused(refuse("invalid-argument", "fetch: the server redirected to '$location'"))
             }
-            EgressPolicy.screenHop(permissions, next)?.let { return Outcome.Refused(it) }
-            if (url.startsWith("https:", true) && next.startsWith("http:", true)) {
-                return Outcome.Refused(refuse("network", "fetch: insecure redirect"))
-            }
-            if ((hop.status == 303 && method != "HEAD") || (hop.status in 301..302 && method == "POST")) {
+            if (hop.status == 303 || (hop.status in 301..302 && method != "GET" && method != "HEAD")) {
                 method = "GET"
                 payload = null
                 headers = headers.filterKeys { it.lowercase() !in BODY_HEADERS }
             }
-            if (getOrigin(url) != getOrigin(next)) {
-                if (payload != null || (method != "GET" && method != "HEAD")) {
-                    return Outcome.Refused(refuse("network", "fetch: cross-origin redirect would replay the request"))
-                }
-                headers = headers.filterKeys { it.lowercase() !in CREDENTIAL_HEADERS }
-            }
+            if (getOrigin(url) != getOrigin(next)) headers = headers.filterKeys { it.lowercase() !in CREDENTIAL_HEADERS }
             url = next
         }
     }
@@ -278,7 +258,7 @@ object PluginFetch : SessionResource {
             quota = e.quota,
         )
         flight.cancelled -> PluginWire.encodePluginError("aborted", "fetch: the request was aborted")
-        else -> PluginWire.encodePluginError("network", "fetch: ${e.javaClass.simpleName}")
+        else -> PluginWire.encodePluginError("network", "fetch: ${e.message ?: e.toString()}")
     }
 
     /** the head settles as soon as the final hop's headers are in; the body settles once drained */

@@ -229,6 +229,53 @@ pub fn icon_pack(root: &Path) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
+pub fn prepare_vendored_crates(root: &Path) -> Result<bool> {
+    let vendor = root.join("src/native/vendor");
+    let mut prepared = false;
+    for item in config::VENDORED_CRATES {
+        let dir = vendor.join(format!("{}-{}", item.name, item.version));
+        let stamp_file = dir.join(".inu-stamp");
+        let patch = root.join(item.patch);
+        let mut hash = Sha256::new();
+        hash.update(item.sha256);
+        hash.update(fs::read(&patch)?);
+        let stamp = hash
+            .finalize()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>();
+        if fs::read_to_string(&stamp_file).is_ok_and(|s| s == stamp) {
+            continue;
+        }
+        step(&format!("Vendoring {} {}", item.name, item.version));
+        let archive = download(&format!(
+            "https://static.crates.io/crates/{0}/{0}-{1}.crate",
+            item.name, item.version
+        ))?;
+        let actual = crate::patch_stack::sha256(&archive);
+        if actual != item.sha256 {
+            return Err(format!(
+                "{} {}: sha256 {actual}, expected {}",
+                item.name, item.version, item.sha256
+            )
+            .into());
+        }
+        if dir.exists() {
+            fs::remove_dir_all(&dir)?;
+        }
+        fs::create_dir_all(&vendor)?;
+        run(&vendor, "tar", &["-xzf", "-"], &[], Some(&archive))?;
+        command(
+            &dir,
+            "patch",
+            &["-s", "-p1", "-i", &patch.to_string_lossy()],
+        )?;
+        fs::write(&stamp_file, stamp)?;
+        prepared = true;
+    }
+    Ok(prepared)
+}
+
 pub fn ensure_adguard_filter(root: &Path) -> Result<()> {
     let target = root.join("src/res/assets/adguard_url_tracking.txt");
     if target.exists() {

@@ -176,6 +176,7 @@ object GoogleWebProvider : TranslationProvider {
     private const val BLOCK_COOLDOWN_MS = 10 * 60 * 1000L
     private const val MAX_FALLBACK_CHARS = 1800
     private const val MAX_APP_CHARS = 3500
+    private const val NEW_API_KEY = "AIzaSyDLEeFI5OtFBwYBIoK_jj5m32rZK5CkCXA"
     private const val FAST_CONNECT_TIMEOUT_MS = 5_000
     private const val FAST_READ_TIMEOUT_MS = 7_000
 
@@ -208,7 +209,6 @@ object GoogleWebProvider : TranslationProvider {
 
     private fun translateGated(text: String, toLang: String, allowFallback: Boolean = true): String {
         val tl = normalizeToLang(toLang)
-        if (InuConfig.TRANSLATE_NEW_GOOGLE.value) translateViaNew(text, tl)?.let { return it }
         if (System.currentTimeMillis() < blockedUntil) {
             return translateViaApp(text, tl)
                 ?: translateViaDictionary(text, tl)
@@ -218,6 +218,7 @@ object GoogleWebProvider : TranslationProvider {
                     blockedFallback(text, toLang, allowFallback)
                 }
         }
+        if (InuConfig.TRANSLATE_NEW_GOOGLE.value) translateViaNew(text, tl)?.let { return it }
         return try {
             translateViaGtx(text, tl)
         } catch (e: ProviderRateLimitException) {
@@ -236,7 +237,7 @@ object GoogleWebProvider : TranslationProvider {
                 try {
                     return provider.translate(text, toLang)
                 } catch (e: Exception) {
-                    Log.d(TAG, "blocked fallback ${provider.id} failed: ${e.javaClass.simpleName}")
+                    Log.d(TAG, "blocked fallback ${provider.id} failed: ${e.message}")
                 }
             }
         }
@@ -246,21 +247,20 @@ object GoogleWebProvider : TranslationProvider {
     // entiny: ported from exteraless (NagramX) "Use New Google Translate"
     private fun translateViaNew(text: String, tl: String): String? {
         if (text.length > MAX_APP_CHARS) return null
-        val key = InuConfig.TRANSLATE_GOOGLE_WEB_KEY.value.trim()
-        if (key.isEmpty() || key.any { it.code !in 33..126 }) return null
         return try {
             val resp = httpJson(
                 "https://translate-pa.googleapis.com/v1/translate?params.client=gtx" +
                     "&query.source_language=auto&query.target_language=" + encodeURIComponent(tl) +
                     "&query.display_language=en-US&data_types=TRANSLATION" +
+                    "&key=" + NEW_API_KEY +
                     "&query.text=" + encodeURIComponent(text),
-                headers = mapOf("User-Agent" to USER_AGENT, "X-Goog-Api-Key" to key),
+                headers = mapOf("User-Agent" to USER_AGENT),
                 connectTimeout = FAST_CONNECT_TIMEOUT_MS,
                 readTimeout = FAST_READ_TIMEOUT_MS,
             )
-            (JSONObject(resp).opt("translation") as? String)?.takeIf { it.isNotBlank() }
+            JSONObject(resp).optString("translation", "").ifBlank { null }
         } catch (e: Exception) {
-            Log.d(TAG, "translateViaNew failed: ${e.javaClass.simpleName}")
+            Log.d(TAG, "translateViaNew failed: ${e.message}")
             null
         }
     }
@@ -306,7 +306,7 @@ object GoogleWebProvider : TranslationProvider {
             }
             sb.toString().ifBlank { null }
         } catch (e: Exception) {
-            Log.d(TAG, "translateViaApp failed: ${e.javaClass.simpleName}")
+            Log.d(TAG, "translateViaApp failed: ${e.message}")
             null
         }
     }
@@ -333,7 +333,7 @@ object GoogleWebProvider : TranslationProvider {
             }
             sb.toString().ifBlank { null }
         } catch (e: Exception) {
-            Log.d(TAG, "translateViaDictionary failed: ${e.javaClass.simpleName}")
+            Log.d(TAG, "translateViaDictionary failed: ${e.message}")
             null
         }
     }

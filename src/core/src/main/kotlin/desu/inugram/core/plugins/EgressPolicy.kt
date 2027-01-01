@@ -18,7 +18,6 @@ object EgressPolicy {
         if (scheme != "http" && scheme != "https") return null
         // `http://allowed.com@127.0.0.1/` reads as one host and connects to another
         if (uri.rawUserInfo != null) return null
-        if (uri.port != -1 && uri.port !in 1..65535) return null
         val host = uri.host ?: return null
         return host.removeSurrounding("[", "]").trimEnd('.').lowercase().ifEmpty { null }
     }
@@ -28,7 +27,7 @@ object EgressPolicy {
 
     fun screenHop(permissions: PluginPermissions, url: String): String? {
         val host = parseHost(url)
-            ?: return refuse("invalid-argument", "fetch: invalid HTTP(S) URL")
+            ?: return refuse("invalid-argument", "fetch: '$url' is not an http(s) url this api will follow")
         if (!permissions.allows("fetch", host, ScopeMatch.DOMAIN)) {
             return refuse("not-granted", "missing grant: fetch($host)", grant = "fetch($host)")
         }

@@ -123,7 +123,7 @@ object ArchiveFileImport {
                 row.entry?.let { zip.getEntry(it) }?.let { entry -> ImportFile(entry.size) { zip.getInputStream(entry) } }
             } ?: return null
             staged[key]?.let { file ->
-                if (file.length() == source.size) return file
+                if (file.isFile && file.length() == source.size) return file
                 skippedFiles = true
                 return null
             }

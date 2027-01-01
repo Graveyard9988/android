@@ -20,11 +20,25 @@ pub const SUBMODULE_PATCHES: &[(&str, &str)] = &[
     (MEDIA, "media-format-document-id"),
 ];
 
+pub struct Crate {
+    pub name: &'static str,
+    pub version: &'static str,
+    pub sha256: &'static str,
+    pub patch: &'static str,
+}
+
 pub const ICON_PACK_URL: &str =
     "https://raw.githubusercontent.com/lezneve/entiny-icons/v1.4.0/icons.json";
 pub const ICON_PACK_SHA256: &str =
     "3c5dfd3072cc7f8e315c92c1c26e39d4cb528e15944d10035abb9249736cf20f";
 pub const ICON_PACK_CACHE: &str = ".cache/entiny-icons-1.4.0.json";
+
+pub const VENDORED_CRATES: &[Crate] = &[Crate {
+    name: "rquickjs-sys",
+    version: "0.14.0",
+    sha256: "cee271d0eeba64f0915b846cb7ae02e16faf3dfdffdca91731101d9d30fe3423",
+    patch: "patches-native/rquickjs-sys-security.patch",
+}];
 
 pub struct Link {
     pub source: String,
