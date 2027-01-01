@@ -70,7 +70,7 @@ object ExteraPlugins {
     fun metainfo(archive: ByteArray): String? = runCatching {
         val refmap = members(archive) { it.startsWith("refmap.") }
             .let { found -> listOf("refmap.yaml", "refmap.yml", "refmap.json").firstNotNullOfOrNull { found[it] } }
-        fun declared(key: String) = refmap?.let { Regex("""(?m)["']?$key["']?\s*:\s*["']?([^"',}\r\n]+)""").find(it) }
+        fun declared(key: String) = refmap?.let { Regex("""(?m)(?:^|[,{])[ \t]*["']?$key["']?\s*:\s*["']?([^"',}\r\n]+)""").find(it) }
             ?.groupValues?.get(1)?.trim()?.trim('/')
         val metainfo = declared("metainfo")
         val strings = (declared("strings") ?: declared("locales"))?.let { "$it/" }
@@ -116,14 +116,20 @@ object ExteraPlugins {
                 val catalog = strings.getJSONObject(lang)
                 values(catalog.getString("file"), catalog.getString("text"))
             }
-            ExteraManifestParser.elyxManifest(values(json.getString("name"), json.getString("text")), catalogs)
+            ExteraManifestParser.elyxManifest(values(json.getString("name"), json.getString("text"), metadata = true), catalogs)
         }.getOrNull()
     }
 
-    private fun values(name: String, text: String): Map<String, String> = when {
+    private fun values(name: String, text: String, metadata: Boolean = false): Map<String, String> = when {
         name.endsWith(".py", ignoreCase = true) -> ExteraManifestParser.pythonValues(text)
         name.endsWith(".json", ignoreCase = true) -> {
             val json = JSONObject(text.removePrefix("\uFEFF"))
+            if (metadata) {
+                for (key in listOf("id", "name")) {
+                    val field = if (json.has(key)) key else "__${key}__"
+                    require(json.opt(field) is String)
+                }
+            }
             json.keys().asSequence().filterNot { json.isNull(it) }.associateWith { json.optString(it) }
         }
         else -> ExteraManifestParser.yamlValues(text)
