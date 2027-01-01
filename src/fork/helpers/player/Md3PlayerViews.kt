@@ -893,9 +893,11 @@ class Md3CoverImage(context: Context, noteSizeDp: Float) : BackupImageView(conte
 
     override fun onDraw(canvas: Canvas) {
         if (!imageReceiver.hasBitmapImage()) {
-            rect.set(0f, 0f, width.toFloat(), height.toFloat())
+            val w = getWidth()
+            val h = getHeight()
+            rect.set(0f, 0f, w.toFloat(), h.toFloat())
             canvas.drawRoundRect(rect, radius.toFloat(), radius.toFloat(), placeholderPaint)
-            note.setBounds(0, 0, width, height)
+            note.setBounds(0, 0, w, h)
             note.draw(canvas)
         }
         super.onDraw(canvas)
