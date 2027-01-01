@@ -1,0 +1,113 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index a4aa0d9b83..241bb4f2aa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -929,8 +929,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             requests = null;
+         }
+ 
++        private boolean albumFailed;
++
+         public void markAsError() {
+             if (type == 4) {
++                // Multiple upload callbacks can outlive this attempt and share IDs with a retry.
++                if (albumFailed) return;
++                albumFailed = true;
++                delayedMessages.remove("group_" + groupId);
+                 for (int a = 0; a < messageObjects.size(); a++) {
+                     MessageObject obj = messageObjects.get(a);
+                     getMessagesStorage().markMessageAsSendError(obj.messageOwner, obj.scheduled ? 1 : 0);
+@@ -943,7 +949,6 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     // Album items can already be sending when another upload fails.
+                     removeFromSendingMessages(obj.getId(), scheduled);
+                 }
+-                delayedMessages.remove( "group_" + groupId);
+             } else {
+                 getMessagesStorage().markMessageAsSendError(obj.messageOwner, obj.scheduled ? 1 : 0);
+                 obj.messageOwner.send_state = MessageObject.MESSAGE_SEND_STATE_SEND_ERROR;
+@@ -6749,6 +6754,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     }
+ 
+     private void performSendDelayedMessage(final DelayedMessage message, int index) {
++        if (message.albumFailed) return;
+         if (message.type == 0) {
+             if (message.httpLocation != null) {
+                 putToDelayedMessages(message.httpLocation, message);
+@@ -7373,6 +7379,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     }
+ 
+     private void uploadMultiMedia(final DelayedMessage message, final TLRPC.InputMedia inputMedia, final TLGen_InputEncryptedFile inputEncryptedFile, String key) {
++        if (message.albumFailed) return;
+         if (inputMedia != null) {
+             TLMethod_messages_uploadMedia req = new TLMethod_messages_uploadMedia();
+             req.media = inputMedia;
+@@ -7438,6 +7445,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 }
+             }
+             int reqId = getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
++                if (message.albumFailed) return;
+                 TLRPC.InputMedia newInputMedia = null;
+                 if (response != null) {
+                     final TLRPC.MessageMedia messageMedia = (TLRPC.MessageMedia) response;
+@@ -7545,6 +7553,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+     }
+ 
+     private void sendReadyToSendGroup(DelayedMessage message, boolean add, boolean check) {
++        if (message.albumFailed) return;
+         if (message.messageObjects.isEmpty()) {
+             message.markAsError();
+             return;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+index 52e6d339ac..781b8c21de 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+@@ -849,7 +849,7 @@ public class AlertsCreator {
+                     if (chatFull == null) {
+                         chatFull = MessagesStorage.getInstance(currentAccount).loadChatInfo(chat.id, ChatObject.isChannel(chat), new CountDownLatch(1), false, false);
+                     }
+-                    if (chatFull != null && chatFull.slowmode_next_send_date >= ConnectionsManager.getInstance(currentAccount).getCurrentTime()) {
++                    if (chatFull != null && chatFull.slowmode_next_send_date > ConnectionsManager.getInstance(currentAccount).getCurrentTime()) {
+                         few = true;
+                     }
+                 }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+index 4b271ff26b..9a7b564c7c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+@@ -2596,16 +2596,21 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         return date == 0 || inu_canScheduleForward();
+     }
+ 
+-    private void inu_dispatch(boolean withSound, int scheduleDate, int repeat, ForwardProHelper.Payload inu_payload, ForwardProHelper.Content inu_comment, boolean inu_hasComment, boolean inu_after, long[] inu_ids, TLRPC.TL_forumTopic[] inu_topics) {
+-        if (inu_payload != null && !inu_unchanged(inu_ids, inu_topics, scheduleDate)) return;
+-        final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
++    private boolean inu_canDispatch(ForwardProHelper.Payload inu_payload, boolean inu_hasComment) {
+         for (int a = 0; a < selectedDialogs.size(); a++) {
+             long key = selectedDialogs.keyAt(a);
+-            if (inu_payload != null && !inu_payload.canSend(key)) return;
++            if (inu_payload != null && !inu_payload.canSend(key)) return false;
+             if (AlertsCreator.checkSlowMode(getContext(), currentAccount, key, inu_payload == null ? inu_hasComment : inu_payload.getUnits() + (inu_hasComment ? 1 : 0) > 1)) {
+-                return;
++                return false;
+             }
+         }
++        return true;
++    }
++
++    private void inu_dispatch(boolean withSound, int scheduleDate, int repeat, ForwardProHelper.Payload inu_payload, ForwardProHelper.Content inu_comment, boolean inu_hasComment, boolean inu_after, long[] inu_ids, TLRPC.TL_forumTopic[] inu_topics) {
++        if (inu_payload != null && !inu_unchanged(inu_ids, inu_topics, scheduleDate)) return;
++        final boolean inu_notify = inu_forwardPro == null ? withSound : inu_forwardPro.notify(withSound);
++        if (!inu_canDispatch(inu_payload, inu_hasComment)) return;
+ 
+         CharSequence[] text = new CharSequence[] { inu_payload == null ? commentTextView.getText() : inu_comment == null ? "" : inu_comment.getText() };
+         ArrayList<TLRPC.MessageEntity> entities = inu_payload == null
+@@ -2687,6 +2692,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+ 
+         AlertsCreator.ensurePaidMessagesMultiConfirmation(currentAccount, paidDialogIds, messagesCount, prices -> {
+             if (inu_payload != null && !inu_validateSelection(inu_ids, scheduleDate)) return;
++            // The cooldown or topic can change while the Stars prompt is open.
++            if (inu_payload != null && !paidDialogIds.isEmpty() &&
++                    (!inu_unchanged(inu_ids, inu_topics, scheduleDate) || !inu_canDispatch(inu_payload, inu_hasComment))) return;
+             boolean hadPaid = false;
+             if (inu_payload != null && inu_payload.getAcross()) {
+                 if (!inu_payload.sendAcross(selectedDialogs, selectedDialogTopics, prices, inu_notify, inu_after)) return;
