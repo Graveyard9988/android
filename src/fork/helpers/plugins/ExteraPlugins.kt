@@ -116,7 +116,7 @@ object ExteraPlugins {
                 val catalog = strings.getJSONObject(lang)
                 values(catalog.getString("file"), catalog.getString("text"))
             }
-            ExteraManifestParser.manifest(values(json.getString("name"), json.getString("text")), catalogs)
+            ExteraManifestParser.elyxManifest(values(json.getString("name"), json.getString("text")), catalogs)
         }.getOrNull()
     }
 
@@ -124,8 +124,8 @@ object ExteraPlugins {
         name.endsWith(".py", ignoreCase = true) -> ExteraManifestParser.pythonValues(text)
         name.endsWith(".json", ignoreCase = true) -> {
             val json = JSONObject(text.removePrefix("\uFEFF"))
-            json.keys().asSequence().associate { it.removeSurrounding("__") to json.optString(it) }
+            json.keys().asSequence().filterNot { json.isNull(it) }.associateWith { json.optString(it) }
         }
         else -> ExteraManifestParser.yamlValues(text)
-    }
+    }.let(ExteraManifestParser::elyxValues)
 }

@@ -3,6 +3,7 @@ package desu.inugram.core.plugins
 /** exteraGram plugin metadata, read without running anything: constants of a `.plugin`, or the metainfo of an Elyx archive */
 object ExteraManifestParser {
     private val ID = Regex("""^[A-Za-z][A-Za-z0-9_-]{1,31}$""")
+    private val ELYX_ID = Regex("""[A-Za-z0-9_]{2,32}""")
     private val ASSIGN = Regex("""([A-Za-z_]\w*)[ \t]*(?::[ \t]*str[ \t]*)?=[ \t]*""").toPattern()
     private val DEFINITION = Regex("""(?m)^(?:class |def |async def |@)""")
     private val YAML_KEY = Regex("""^([A-Za-z_]\w*)[ \t]*:(?:[ \t]+(.*))?$""")
@@ -10,7 +11,7 @@ object ExteraManifestParser {
 
     private class Literal(val value: String, val end: Int)
 
-    fun parsePlugin(source: String): PluginManifest? = manifest(constants(source, dunderOnly = true))
+    fun parsePlugin(source: String): PluginManifest? = manifest(constants(source, dunderOnly = true), emptyMap(), ID, "1.0")
 
     /** true once a partially read `.plugin` has its metadata block behind it */
     fun headerComplete(source: String): Boolean {
@@ -38,14 +39,26 @@ object ExteraManifestParser {
                 head.length > 1 && head.startsWith("'") && head.endsWith("'") -> head.substring(1, head.length - 1).replace("''", "'")
                 else -> (listOf(head.substringBefore(" #")) + block).joinToString(" ").trim()
             }
-            if (!value.isNullOrEmpty()) values.putIfAbsent(plainKey(match.groupValues[1]), value)
+            if (!value.isNullOrEmpty()) values.putIfAbsent(match.groupValues[1], value)
         }
         return values
     }
 
+    fun elyxValues(values: Map<String, String>): Map<String, String> = buildMap {
+        for ((key, value) in values) {
+            val plain = plainKey(key)
+            if (plain == key || plain !in values) put(plain, value)
+        }
+    }
+
     /** [strings] is a catalog by language, for a description written as `{key}` */
-    fun manifest(values: Map<String, String>, strings: Map<String, Map<String, String>> = emptyMap()): PluginManifest? {
-        val id = values["id"]?.takeIf { ID.matches(it) } ?: return null
+    fun elyxManifest(values: Map<String, String>, strings: Map<String, Map<String, String>>): PluginManifest? =
+        manifest(values, strings, ELYX_ID, "1.0.0")
+
+    private fun manifest(
+        values: Map<String, String>, strings: Map<String, Map<String, String>>, pattern: Regex, defaultVersion: String,
+    ): PluginManifest? {
+        val id = values["id"]?.takeIf { pattern.matches(it) } ?: return null
         val name = values["name"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         fun text(key: String) = values[key]?.trim()?.takeIf { it.isNotEmpty() }
         val key = text("description")?.let { PLACEHOLDER.matchEntire(it)?.groupValues?.get(1) }
@@ -55,7 +68,7 @@ object ExteraManifestParser {
             name = name,
             author = text("author"),
             declaredId = id,
-            version = text("version") ?: "1.0",
+            version = text("version") ?: defaultVersion,
             description = if (key == null) text("description") else localized["en"] ?: localized.values.firstOrNull(),
             localizedDescriptions = localized,
             icon = icon(text("icon")),
@@ -93,7 +106,7 @@ object ExteraManifestParser {
                 i = matcher.end()
                 val key = plainKey(name)
                 if (!dunderOnly || key != name) readValue(text, i)?.let {
-                    result.putIfAbsent(key, it.value)
+                    result.putIfAbsent(if (dunderOnly) key else name, it.value)
                     i = it.end
                 }
             }
