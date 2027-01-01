@@ -1,0 +1,278 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+index e7787c125c..68c9bdde47 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+@@ -470,6 +470,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public int getAutodownloadMask() {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return 0;
+         int result = 0;
+         int[] masksArray;
+         int networkType = ApplicationLoader.getAutodownloadNetworkType();
+@@ -587,6 +588,7 @@ public class DownloadController extends BaseController implements NotificationCe
+             }
+             videoDownloadQueue.clear();
+         }
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return;
+         int mask = getAutodownloadMaskAll();
+         if (mask == 0) {
+             getMessagesStorage().clearDownloadQueue(0);
+@@ -607,6 +609,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public boolean canDownloadMedia(MessageObject messageObject) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return false;
+         if (messageObject.type == MessageObject.TYPE_STORY) {
+             if (!SharedConfig.isAutoplayVideo()) return false;
+             TLRPC.TL_messageMediaStory mediaStory = (TLRPC.TL_messageMediaStory) MessageObject.getMedia(messageObject);
+@@ -631,6 +634,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public boolean canDownloadMedia(int type, long size) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return false;
+         Preset preset;
+         int networkType = ApplicationLoader.getAutodownloadNetworkType();
+         if (networkType == StatsController.TYPE_WIFI) {
+@@ -656,6 +660,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public int canDownloadMediaType(MessageObject messageObject) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return 0;
+         if (messageObject.type == MessageObject.TYPE_STORY) {
+             if (!SharedConfig.isAutoplayVideo()) return 0;
+             TLRPC.TL_messageMediaStory mediaStory = (TLRPC.TL_messageMediaStory) MessageObject.getMedia(messageObject);
+@@ -672,6 +677,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public int canDownloadMediaType(MessageObject messageObject, long overrideSize) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return 0;
+         if (messageObject.type == MessageObject.TYPE_STORY) {
+             if (!SharedConfig.isAutoplayVideo()) return 0;
+             TLRPC.TL_messageMediaStory mediaStory = (TLRPC.TL_messageMediaStory) MessageObject.getMedia(messageObject);
+@@ -862,6 +868,11 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public int canDownloadMedia(TLRPC.Message message) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return 0;
++        return inu_archiveDownloadPolicy(message);
++    }
++
++    public int inu_archiveDownloadPolicy(TLRPC.Message message) {
+         if (message == null || message.media instanceof TLRPC.TL_messageMediaStory) {
+             return canPreloadStories() ? 2 : 0;
+         }
+@@ -943,6 +954,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public int canDownloadMedia(TLRPC.Message message, TLRPC.MessageMedia media) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return 0;
+         if (message == null || media instanceof TLRPC.TL_messageMediaStory) {
+             return canPreloadStories() ? 2 : 0;
+         }
+@@ -1025,6 +1037,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     protected boolean canDownloadNextTrack() {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return false;
+         int networkType = ApplicationLoader.getAutodownloadNetworkType();
+         if (networkType == StatsController.TYPE_WIFI) {
+             return wifiPreset.enabled && getCurrentWiFiPreset().preloadMusic;
+@@ -1036,6 +1049,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public int getCurrentDownloadMask() {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return 0;
+         int networkType = ApplicationLoader.getAutodownloadNetworkType();
+         if (networkType == StatsController.TYPE_WIFI) {
+             if (!wifiPreset.enabled) {
+@@ -1133,6 +1147,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     protected void processDownloadObjects(int type, ArrayList<DownloadObject> objects) {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return;
+         if (objects.isEmpty() || (type == AUTODOWNLOAD_TYPE_AUDIO && !inu_allowsMedia(getCurrentDownloadMask(), type))) {
+             return;
+         }
+@@ -1752,6 +1767,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     }
+ 
+     public boolean canPreloadStories() {
++        if (desu.inugram.helpers.media.UltraLite.enabled()) return false;
+         Preset preset;
+         int networkType = ApplicationLoader.getAutodownloadNetworkType();
+         if (networkType == StatsController.TYPE_WIFI) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index 422864ce40..b5bf73e440 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -3095,6 +3095,7 @@ public class ImageLoader {
+         final int currentAccount = imageReceiver.getCurrentAccount();
+         final boolean currentKeyQuality = type == ImageReceiver.TYPE_IMAGE && imageReceiver.isCurrentKeyQuality();
+ 
++        final boolean inu_hold = desu.inugram.helpers.media.UltraLite.picture(imageReceiver, imageLocation, key, parentObject);
+         final Runnable loadOperationRunnable = () -> {
+             if (type == ImageReceiver.TYPE_IMAGE) {
+                 removeFromWaitingForThumb(finalTag, imageReceiver);
+@@ -3354,8 +3355,6 @@ public class ImageLoader {
+                     if (cacheType == 2) {
+                         img.encryptionKeyPath = new File(FileLoader.getInternalCacheDir(), url + ".enc.key");
+                     }
+-                    img.addImageReceiver(imageReceiver, key, filter, type, guid);
+-
+                     boolean local = onlyCache || cacheFileExists || cacheFile.exists();
+                     if ((!local || img.size > 0) && thumb == 0 && cacheType != 2 && parentObject instanceof MessageObject) {
+                         File archived = desu.inugram.helpers.archive.ArchiveFiles.archivedImage(currentAccount, (MessageObject) parentObject, imageLocation, cacheFile);
+@@ -3365,6 +3364,11 @@ public class ImageLoader {
+                             img.inu_archived = true;
+                         }
+                     }
++                    if (inu_hold && !local && !img.inu_archived && desu.inugram.helpers.media.UltraLite.enabled()) {
++                        desu.inugram.helpers.media.UltraLite.defer(imageReceiver, key);
++                        return;
++                    }
++                    img.addImageReceiver(imageReceiver, key, filter, type, guid);
+                     if (local || img.inu_archived) {
+                         img.finalFilePath = cacheFile;
+                         img.imageLocation = imageLocation;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 332f87bd7d..ea442642be 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -4675,6 +4675,7 @@ public class MessagesController extends BaseController implements NotificationCe
+             updatesQueueChannels.clear();
+             updatesStartWaitTimeChannels.clear();
+             gettingDifferenceChannels.clear();
++            inu_advanceLite(inu_liteChannel);
+             inu_mentionsReloadsAfterDifference.clear();
+             channelsPts.clear();
+             shortPollChannels.clear();
+@@ -15560,6 +15561,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                 if (!guids.contains(guid)) {
+                     guids.add(guid);
+                 }
++                if (desu.inugram.helpers.media.UltraLite.pending(currentAccount, chat.id)) shortPollChannels.delete(chat.id);
+                 if (shortPollChannels.indexOfKey(chat.id) < 0) {
+                     if (needPollConsumer != null) {
+                         AndroidUtilities.runOnUIThread(() -> {
+@@ -15609,6 +15611,23 @@ public class MessagesController extends BaseController implements NotificationCe
+                 user.id == 4298000);
+     }
+ 
++    private long inu_liteChannel;
++    private Runnable inu_liteNext;
++
++    public void inu_resumeLiteChannel(long channelId, Runnable next) {
++        inu_liteChannel = channelId;
++        inu_liteNext = next;
++        getChannelDifference(channelId);
++        inu_advanceLite(channelId);
++    }
++
++    private void inu_advanceLite(long channelId) {
++        if (inu_liteNext == null || inu_liteChannel != channelId || gettingDifferenceChannels.get(channelId, false)) return;
++        Runnable next = inu_liteNext;
++        inu_liteNext = null;
++        Utilities.stageQueue.postRunnable(next, 750);
++    }
++
+     protected void getChannelDifference(long channelId, int newDialogType, long taskId, TLGen_InputChannel inputChannel) {
+         if (SimBindController.isFrozen(currentAccount)) {
+             return;
+@@ -15617,6 +15636,8 @@ public class MessagesController extends BaseController implements NotificationCe
+         if (gettingDifferenceChannel) {
+             return;
+         }
++        if (newDialogType == 0 && taskId == 0 && needShortPollChannels.indexOfKey(channelId) < 0
++                && desu.inugram.helpers.media.UltraLite.hold(currentAccount, channelId)) return;
+         int limit = 100;
+         int channelPts;
+         if (newDialogType == 1) {
+@@ -15860,8 +15881,10 @@ public class MessagesController extends BaseController implements NotificationCe
+                         if (!res.isFinal) {
+                             getChannelDifference(channelId);
+                         } else {
++                            desu.inugram.helpers.media.UltraLite.received(currentAccount, channelId);
+                             inu_finishDeferredMentionsCountReload(channelId, true);
+                         }
++                        inu_advanceLite(channelId);
+                         if (BuildVars.LOGS_ENABLED) {
+                             FileLog.d("received channel difference with pts = " + res.pts + " channelId = " + channelId);
+                             FileLog.d("new_messages = " + res.new_messages.size() + " messages = " + res.messages.size() + " users = " + res.users.size() + " chats = " + res.chats.size() + " other updates = " + res.other_updates.size());
+@@ -15884,6 +15907,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                 });
+                 gettingDifferenceChannels.delete(channelId);
+                 Utilities.stageQueue.postRunnable(() -> inu_finishDeferredMentionsCountReload(channelId, false));
++                Utilities.stageQueue.postRunnable(() -> inu_advanceLite(channelId));
+                 if (newTaskId != 0) {
+                     getMessagesStorage().removePendingTask(newTaskId);
+                 }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index 078979471a..655f4e8baa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -1869,6 +1869,7 @@ public class NotificationsController extends BaseController implements Notificat
+ 
+             if (storyPushes != null) {
+                 for (StoryNotification notification : storyPushes) {
++                    if (desu.inugram.helpers.media.UltraLite.mute(currentAccount, notification.dialogId)) continue;
+                     long dialogId = notification.dialogId;
+                     StoryNotification oldNotification = storyPushMessagesDict.get(dialogId);
+                     if (oldNotification != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+index 2d2b805dd6..49fce17416 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+@@ -3550,6 +3550,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+     private boolean tabsEvents;
+     @Override
+     public boolean dispatchTouchEvent(MotionEvent ev) {
++        desu.inugram.helpers.media.UltraLite.touch(this, ev);
+         desu.inugram.helpers.theme.LiquidPress.onTouch(this, ev);
+         final boolean tabs = ev.getY() > getHeight() - getBottomTabsHeight(true) - systemAndDisplayInsets.bottom;
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 6a2a4ae7b6..47214bcd86 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -518,6 +518,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+     private float contactsAlpha = 1f;
+     private ValueAnimator contactsAlphaAnimator;
+     private ViewPage[] viewPages;
++    private ActionBarMenuItem inu_liteItem;
++
++    private void inu_refreshLite() {
++        if (inu_liteItem == null) return;
++        inu_liteItem.setVisibility(desu.inugram.InuConfig.ULTRA_LITE_BUTTON.getValue() ? View.VISIBLE : View.GONE);
++        inu_liteItem.setAlpha(desu.inugram.helpers.media.UltraLite.enabled() ? 1f : 0.45f);
++        inu_liteItem.setContentDescription(LocaleController.getString(R.string.InuUltraLite));
++    }
++
+     private ActionBarMenuItem passcodeItem;
+     private ActionBarMenuItem downloadsItem;
+     private DownloadProgressIcon downloadProgressIcon;
+@@ -3384,6 +3393,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             proxyMenuSubItem.setTextAndIcon(getString(R.string.MenuProxyTitle), 0, proxyDrawable);
+             proxyMenuSubItem.setContentDescription(getString(R.string.ProxySettings));
+ 
++            if (initialDialogsType == 0) {
++                inu_liteItem = menu.addItem(-9616, R.drawable.inu_ultra_leaf);
++                inu_liteItem.setOnClickListener(v -> {
++                    desu.inugram.InuConfig.ULTRA_LITE.toggle();
++                    desu.inugram.helpers.media.UltraLite.changed();
++                    inu_refreshLite();
++                });
++                inu_refreshLite();
++            }
+             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
+             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
+ 
+@@ -7549,6 +7567,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 this::finishFragment
+             );
+         }
++        inu_refreshLite();
++        if (inu_liteItem != null) desu.inugram.helpers.media.UltraLite.restore();
+         if (dialogStoriesCell != null) {
+             dialogStoriesCell.onResume();
+         }

@@ -1,0 +1,59 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index bbdc1f980d..aa570cb21e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -5258,6 +5258,20 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             });
+         }
+ 
++        // entiny: only the complete original is reused, a cached lower quality must not replace it.
++        private File inu_cachedOriginalVideo(MessageObject message, TLRPC.Document original) {
++            if (message.qualityToSave != null || !message.isVideo() || original == null || original.size <= 0) {
++                return null;
++            }
++            TLRPC.MessageMedia media = MessageObject.getMedia(message);
++            if (!(media instanceof TLRPC.TL_messageMediaDocument) || media.ttl_seconds != 0
++                    || media.alt_documents.isEmpty() || message.shouldEncryptPhotoOrVideo()) {
++                return null;
++            }
++            File file = currentAccount.getFileLoader().getPathToAttach(original, null, false, true);
++            return file != null && file.isFile() && file.length() == original.size ? file : null;
++        }
++
+         public void start() {
+             AndroidUtilities.runOnUIThread(() -> {
+                 if (!finished) {
+@@ -5291,16 +5305,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                             }
+                             if (TextUtils.isEmpty(path)) {
+                                 final FileLoader fileLoader = FileLoader.getInstance(currentAccount.getCurrentAccount());
+-                                final TLRPC.MessageMedia media = MessageObject.getMedia(message);
+-                                File file = null;
++                                File file;
+                                 if (message.qualityToSave != null) {
+                                     file = fileLoader.getPathToAttach(message.qualityToSave, null, false, true);
+                                 } else {
+-                                    file = fileLoader.getPathToMessage(message.messageOwner, true);
+-                                    if (media instanceof TLRPC.TL_messageMediaDocument) {
+-                                        final TLRPC.TL_messageMediaDocument mediaDocument = (TLRPC.TL_messageMediaDocument) media;
+-                                        if (!mediaDocument.alt_documents.isEmpty()) {
+-                                            file = fileLoader.getPathToAttach(mediaDocument.alt_documents.get(0), null, false, true);
++                                    file = inu_cachedOriginalVideo(message, document);
++                                    if (file == null) {
++                                        file = fileLoader.getPathToMessage(message.messageOwner, true);
++                                        final TLRPC.MessageMedia media = MessageObject.getMedia(message);
++                                        if (media instanceof TLRPC.TL_messageMediaDocument && !media.alt_documents.isEmpty()) {
++                                            file = fileLoader.getPathToAttach(media.alt_documents.get(0), null, false, true);
+                                         }
+                                     }
+                                 }
+@@ -5390,7 +5404,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                                 sourceFile = FileLoader.getInstance(currentAccount.getCurrentAccount()).getPathToAttach(message.qualityToSave, null, false, true);
+                             } else {
+                                 if (path == null || path.length() == 0) {
+-                                    path = FileLoader.getInstance(currentAccount.getCurrentAccount()).getPathToMessage(message.messageOwner).toString();
++                                    File cached = inu_cachedOriginalVideo(message, document);
++                                    path = (cached != null ? cached : currentAccount.getFileLoader().getPathToMessage(message.messageOwner)).toString();
+                                 }
+                                 sourceFile = new File(path);
+                             }

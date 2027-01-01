@@ -1,0 +1,25 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 342fb7c28a..3975f1bbc6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -4244,6 +4244,8 @@ public class ChatActivity extends BaseFragment implements
+                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                 } else if (id == bot_settings) {
+                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
++                } else if (id == -9764) {
++                    desu.inugram.helpers.chat.SplitConversation.pick(ChatActivity.this);
+                 } else if (id == search) {
+                     openSearchWithText(isSupportedTags() ? "" : null);
+                 } else if (id == translate) {
+@@ -4673,6 +4675,11 @@ public class ChatActivity extends BaseFragment implements
+                 }
+             }
+ 
++            if (desu.inugram.InuConfig.SPLIT_CONVERSATION.getValue() && chatMode == MODE_DEFAULT && !isSecretChat()
++                    && !isTopic && !isThreadChat() && !isInPreviewMode()
++                    && !getArguments().getBoolean("inu_split_pane")) {
++                headerItem.lazilyAddSubItem(-9764, R.drawable.msg_discussion, LocaleController.getString(R.string.InuSplitConversation));
++            }
+             if (searchItem != null) {
+                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
+             }

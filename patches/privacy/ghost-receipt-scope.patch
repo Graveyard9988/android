@@ -1,0 +1,66 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index da6a110751..332f87bd7d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -13491,6 +13491,11 @@ public class MessagesController extends BaseController implements NotificationCe
+         if (createDeleteTask) {
+             getMessagesStorage().createTaskForMid(dialogId, mid, time, time, ttl, false);
+         }
++        // entiny: a replay can outlive the one-minute view marker, first opens are filtered by GhostInterceptor.
++        if (taskId != 0 && desu.inugram.helpers.security.GhostHelper.shouldSuppressRead(dialogId, currentAccount)) {
++            if (newTaskId != 0) getMessagesStorage().removePendingTask(newTaskId);
++            return;
++        }
+         if (inputChannel != null) {
+             TLMethod_channels_readMessageContents req = new TLMethod_channels_readMessageContents();
+             req.channel = inputChannel;
+@@ -13529,7 +13534,9 @@ public class MessagesController extends BaseController implements NotificationCe
+         }
+         ArrayList<Long> randomIds = new ArrayList<>();
+         randomIds.add(randomId);
+-        getSecretChatHelper().sendMessagesReadMessage(chat, randomIds, null);
++        if (!desu.inugram.helpers.security.GhostHelper.suppressSecretReceipt(currentAccount, dialogId, ttl)) {
++            getSecretChatHelper().sendMessagesReadMessage(chat, randomIds, null);
++        }
+         if (ttl > 0) {
+             int time = getConnectionsManager().getCurrentTime();
+             getMessagesStorage().createTaskForSecretChat(chat.id, time, time, 0, randomIds);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index 7aca9d5c60..b5cb8a7a30 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -2407,7 +2407,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                 if (nameString != null && nameString.length() == 0) {
+                     nameString = getString(R.string.HiddenName);
+                 }
+-                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId);
++                nameString = desu.inugram.helpers.security.GhostHelper.applyDialogListGhost(nameString, currentDialogId, currentAccount);
+             }
+         }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
+index 0c4d318a88..8d8b219107 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
+@@ -267,7 +267,7 @@ public class RtcLivePlayer extends LivePlayer implements AudioManager.OnAudioFoc
+     @Override
+     protected void init() {
+         if (destroyed) return;
+-        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, dialogId, inputCall, this::init)) return;
++        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, currentAccount, dialogId, inputCall, this::init)) return;
+ 
+         instance = NativeInstance.makeGroup(
+                 VoIPHelper.getLogFilePath("live_" + inputCall.id),
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
+index 38ce71e27e..b305537ddc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtmpLivePlayer.java
+@@ -79,7 +79,7 @@ public class RtmpLivePlayer extends LivePlayer {
+     @Override
+     protected void init() {
+         if (destroyed) return;
+-        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, dialogId, inputCall, this::init)) return;
++        if (!outgoing && !desu.inugram.helpers.security.LiveGhostHelper.allowLiveStoryJoin(this, context, currentAccount, dialogId, inputCall, this::init)) return;
+         final int ssrc = (Utilities.random.nextInt() & 0x7fffffff) | 1;
+         joinCall(ssrc, "{\"fingerprints\": [], \"ufrag\": \"\", \"pwd\": \"\", \"ssrc\": " + ssrc + ", \"ssrc-groups\": []}");
+     }

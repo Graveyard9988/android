@@ -92,6 +92,8 @@ internal object ChatSchemas {
             }
             section(R.string.InuSettingsSectionSending) {
                 toggle(InuConfig.MARKDOWN_LINKS, R.string.InuMarkdownLinks, R.string.InuMarkdownLinksInfo)
+                toggle(InuConfig.MULTI_ACCOUNT_SEND_AS, R.string.InuAccountSendAs, R.string.InuAccountSendAsInfo, onChange = { page, _ -> page.refresh() })
+                toggle(InuConfig.RESTORE_SENDER, R.string.InuRestoreSender, R.string.InuRestoreSenderInfo, visible = { InuConfig.MULTI_ACCOUNT_SEND_AS.value })
                 toggle(InuConfig.MERGE_MESSAGES, R.string.InuMergeMessages, R.string.InuMergeMessagesInfo)
             }
         }
@@ -178,7 +180,9 @@ internal object ChatSchemas {
                 R.string.InuDeleteForBothGroups to InuConfig.DELETE_FOR_BOTH_GROUPS,
             )
             toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
+            toggle(InuConfig.KEEP_FOR_ME, R.string.InuKeepForMe)
             toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
+            toggle(InuConfig.SPLIT_CONVERSATION, R.string.InuSplitConversation)
             toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)
             toggle(InuConfig.POLL_PREVIEW, R.string.InuPollPreview)
         }

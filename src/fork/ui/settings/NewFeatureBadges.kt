@@ -31,6 +31,15 @@ object NewFeatureBadges {
         "incognito-keyboard",
         "anonymous-file-names",
         "hide-recents-preview",
+        "split-conversation",
+        "multi-account-send-as",
+        "restore-sender",
+        "round-portrait-blur",
+        "round-studio-light",
+        "news-reading",
+        "keep-for-me",
+        "ultra-lite",
+        "ultra-lite-button",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()

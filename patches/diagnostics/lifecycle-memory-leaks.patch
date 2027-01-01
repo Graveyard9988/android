@@ -1,0 +1,1116 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
+index c0927dc08b..6cf6ece4b7 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
+@@ -854,6 +854,9 @@ public class RichMessageLayout {
+             detach(this.view);
+         }
+         this.view = view;
++        if (showMoreBounce != null) {
++            showMoreBounce.setView(view);
++        }
+         for (int i = 0; i < blocks.size(); ++i)
+             blocks.get(i).attach(view);
+     }
+@@ -864,6 +867,9 @@ public class RichMessageLayout {
+             spoilerEffect2.detach(view);
+             spoilerEffect2 = null;
+         }
++        if (showMoreBounce != null) {
++            showMoreBounce.setView(null);
++        }
+         this.view = null;
+         for (int i = 0; i < blocks.size(); ++i)
+             blocks.get(i).detach(view);
+@@ -3494,8 +3500,8 @@ public class RichMessageLayout {
+         public void detach(View view) {
+             if (this.view != view) return;
+             if (this.view == null) return;
+-            this.view = null;
+             onDetachedFromWindow();
++            this.view = null;
+         }
+         public boolean isAttached() {
+             return this.view != null;
+@@ -3896,6 +3902,24 @@ public class RichMessageLayout {
+         private void ensureBounce() {
+             if (bounce == null && root.view != null) {
+                 bounce = new ButtonBounce(root.view);
++            } else if (bounce != null && root.view != null && bounce.getView() != root.view) {
++                bounce.setView(root.view);
++            }
++        }
++
++        @Override
++        protected void onAttachedToWindow() {
++            super.onAttachedToWindow();
++            if (bounce != null) {
++                bounce.setView(view);
++            }
++        }
++
++        @Override
++        protected void onDetachedFromWindow() {
++            super.onDetachedFromWindow();
++            if (bounce != null) {
++                bounce.setView(null);
+             }
+         }
+ 
+@@ -4317,16 +4341,24 @@ public class RichMessageLayout {
+         private void ensureBounce() {
+             if (bounce == null && root.view != null) {
+                 bounce = new ButtonBounce(root.view);
++            } else if (bounce != null && root.view != null && bounce.getView() != root.view) {
++                bounce.setView(root.view);
+             }
+         }
+ 
+         @Override
+         protected void onAttachedToWindow() {
+             title.attach(view);
++            if (bounce != null) {
++                bounce.setView(view);
++            }
+         }
+         @Override
+         protected void onDetachedFromWindow() {
+             title.detach(view);
++            if (bounce != null) {
++                bounce.setView(null);
++            }
+         }
+ 
+         private void toggle() {
+@@ -7329,7 +7361,9 @@ public class RichMessageLayout {
+                     }
+                 }
+             } else {
+-                DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
++                if (isAttachedToWindow()) {
++                    DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
++                }
+                 float setProgress = 0;
+                 if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
+                     buttonState = 1;
+@@ -7377,7 +7411,12 @@ public class RichMessageLayout {
+         @Override
+         protected void onDetachedFromWindow() {
+             imageReceiver.onDetachedFromWindow();
++            imageReceiver.setParentView(null);
+             blurImageReceiver.onDetachedFromWindow();
++            blurImageReceiver.setParentView(null);
++            if (radialProgress != null) {
++                radialProgress.setParent(null);
++            }
+             blurSource = null;
+             DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
+         }
+@@ -7783,6 +7822,7 @@ public class RichMessageLayout {
+         @Override
+         protected void onDetachedFromWindow() {
+             imageReceiver.onDetachedFromWindow();
++            imageReceiver.setParentView(null);
+         }
+     }
+ 
+@@ -7985,7 +8025,9 @@ public class RichMessageLayout {
+                 }
+                 radialProgress.setIcon(getIconForCurrentState(), false, animated);
+             } else {
+-                DownloadController.getInstance(currentAccount).addLoadingFileObserver(fileName, null, this);
++                if (isAttachedToWindow()) {
++                    DownloadController.getInstance(currentAccount).addLoadingFileObserver(fileName, null, this);
++                }
+                 if (canStream()) {
+                     final boolean playing = MediaController.getInstance().isPlayingMessage(currentMessageObject);
+                     buttonState = playing && !MediaController.getInstance().isMessagePaused() ? 1 : 0;
+@@ -8247,6 +8289,8 @@ public class RichMessageLayout {
+         @Override
+         protected void onDetachedFromWindow() {
+             radialProgress.onDetachedFromWindow();
++            radialProgress.setParent(null);
++            seekBar.setParent(null);
+             DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
+             NotificationCenter.getInstance(root.currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidStart);
+             NotificationCenter.getInstance(root.currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidReset);
+@@ -8410,7 +8454,9 @@ public class RichMessageLayout {
+                 buttonState = 0;
+                 radialProgress.setIcon(hasPreview ? MediaActionDrawable.ICON_NONE : MediaActionDrawable.ICON_FILE, false, animated);
+             } else if (!TextUtils.isEmpty(fileName)) {
+-                DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
++                if (isAttachedToWindow()) {
++                    DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
++                }
+                 if (FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
+                     buttonState = 2;
+                     final Float progress = ImageLoader.getInstance().getFileProgress(fileName);
+@@ -8528,7 +8574,7 @@ public class RichMessageLayout {
+         }
+ 
+         @Override protected void onAttachedToWindow() { if (view != null) { radialProgress.setParent(view); previewImage.setParentView(view); } previewImage.onAttachedToWindow(); updateButtonState(false); }
+-        @Override protected void onDetachedFromWindow() { previewImage.onDetachedFromWindow(); DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this); }
++        @Override protected void onDetachedFromWindow() { previewImage.onDetachedFromWindow(); previewImage.setParentView(null); radialProgress.setParent(null); DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this); }
+         @Override public int getObserverTag() { return observerTag; }
+         @Override public void onFailedDownload(String fileName, boolean canceled) { updateButtonState(true); }
+         @Override public void onSuccessDownload(String fileName) { radialProgress.setProgress(1, true); updateButtonState(true); }
+@@ -8755,8 +8801,14 @@ public class RichMessageLayout {
+         }
+ 
+         public void detach() {
++            parentView = null;
+             imageReceiver.onDetachedFromWindow();
++            imageReceiver.setParentView(null);
+             blurImageReceiver.onDetachedFromWindow();
++            blurImageReceiver.setParentView(null);
++            if (radialProgress != null) {
++                radialProgress.setParent(null);
++            }
+             blurSource = null;
+             DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
+         }
+@@ -8807,7 +8859,9 @@ public class RichMessageLayout {
+                     if (radialProgress != null) radialProgress.setIcon(MediaActionDrawable.ICON_NONE, false, animated);
+                 }
+             } else {
+-                DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
++                if (parentView != null) {
++                    DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
++                }
+                 float setProgress = 0;
+                 if (autoDownload || mediaForced || FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
+                     buttonState = 1;
+@@ -10298,7 +10352,13 @@ public class RichMessageLayout {
+             if (this.view == view) return;
+             if (this.view != null) {
+                 onDetachedFromWindow();
+-                if (checkbox != null) checkbox.onDetachedFromWindow();
++                if (checkbox != null) {
++                    checkbox.onDetachedFromWindow();
++                    checkbox.setParentView(null);
++                }
++                if (checkboxBounce != null) {
++                    checkboxBounce.setView(null);
++                }
+                 this.view = null;
+             }
+             this.view = view;
+@@ -10306,13 +10366,22 @@ public class RichMessageLayout {
+                 checkbox.setParentView(view);
+                 checkbox.onAttachedToWindow();
+             }
++            if (checkboxBounce != null) {
++                checkboxBounce.setView(view);
++            }
+             onAttachedToWindow();
+         }
+         public void detach(View view) {
+             if (this.view == null) return;
+             if (this.view != view) return;
+             onDetachedFromWindow();
+-            if (checkbox != null) checkbox.onDetachedFromWindow();
++            if (checkbox != null) {
++                checkbox.onDetachedFromWindow();
++                checkbox.setParentView(null);
++            }
++            if (checkboxBounce != null) {
++                checkboxBounce.setView(null);
++            }
+             this.view = null;
+         }
+         public boolean isAttachedToWindow() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
+index 1adb865f80..4ed2b08746 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraController.java
+@@ -65,6 +65,7 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+ 
+     private ArrayList<Runnable> onFinishCameraInitRunnables = new ArrayList<>();
+     ICameraView recordingCurrentCameraView;
++    private final java.util.concurrent.atomic.AtomicInteger inu_recordingToken = new java.util.concurrent.atomic.AtomicInteger();
+ 
+     public interface ICameraView {
+         void stopRecording();
+@@ -647,11 +648,16 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+             return;
+         }
+         if (cameraView != null) {
++            final int token = inu_recordingToken.incrementAndGet();
++            final String filePath = path.getAbsolutePath();
+             recordingCurrentCameraView = cameraView;
+             onVideoTakeCallback = callback;
+-            recordedFile = path.getAbsolutePath();
++            recordedFile = filePath;
+             threadPool.execute(() -> {
+                 try {
++                    if (inu_recordingToken.get() != token) {
++                        return;
++                    }
+                     if (sessionObject instanceof CameraSession) {
+                         CameraSession session = (CameraSession) sessionObject;
+                         final CameraInfo info = session.cameraInfo;
+@@ -668,7 +674,14 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+                         }
+                     }
+                     AndroidUtilities.runOnUIThread(() -> {
+-                        cameraView.startRecording(path, () -> finishRecordingVideo(createThumbnail));
++                        if (inu_recordingToken.get() != token || recordingCurrentCameraView != cameraView) {
++                            return;
++                        }
++                        cameraView.startRecording(path, () -> {
++                            if (inu_recordingToken.get() == token && onVideoTakeCallback != null) {
++                                inu_finishRecordingVideo(createThumbnail, token, filePath);
++                            }
++                        });
+                         if (onVideoStartRecord != null) {
+                             onVideoStartRecord.run();
+                         }
+@@ -682,11 +695,15 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+         }
+ 
+         if (sessionObject instanceof CameraSession) {
++            final int token = inu_recordingToken.incrementAndGet();
+             CameraSession session = (CameraSession) sessionObject;
+             final CameraInfo info = session.cameraInfo;
+             final Camera camera = info.camera;
+             threadPool.execute(() -> {
+                 try {
++                    if (inu_recordingToken.get() != token) {
++                        return;
++                    }
+                     if (camera != null) {
+                         try {
+                             Camera.Parameters params = camera.getParameters();
+@@ -748,11 +765,15 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+     }
+ 
+     private void finishRecordingVideo(boolean createThumbnail) {
++        inu_finishRecordingVideo(createThumbnail, inu_recordingToken.get(), recordedFile);
++    }
++
++    private void inu_finishRecordingVideo(boolean createThumbnail, final int token, final String filePath) {
+         MediaMetadataRetriever mediaMetadataRetriever = null;
+         long duration = 0;
+         try {
+             mediaMetadataRetriever = new MediaMetadataRetriever();
+-            mediaMetadataRetriever.setDataSource(recordedFile);
++            mediaMetadataRetriever.setDataSource(filePath);
+             String d = mediaMetadataRetriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+             if (d != null) {
+                 duration = Long.parseLong(d);
+@@ -768,10 +789,13 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+                 FileLog.e(e);
+             }
+         }
++        if (inu_recordingToken.get() != token) {
++            return;
++        }
+         final File cacheFile;
+         Bitmap bitmap = null;
+         if (createThumbnail) {
+-            bitmap = SendMessagesHelper.createVideoThumbnail(recordedFile, MediaStore.Video.Thumbnails.MINI_KIND);
++            bitmap = SendMessagesHelper.createVideoThumbnail(filePath, MediaStore.Video.Thumbnails.MINI_KIND);
+             if (mirrorRecorderVideo) {
+                 Bitmap b = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), Bitmap.Config.ARGB_8888);
+                 Canvas canvas = new Canvas(b);
+@@ -802,17 +826,22 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+         final long durationFinal = duration;
+         final Bitmap bitmapFinal = bitmap;
+         AndroidUtilities.runOnUIThread(() -> {
+-            if (onVideoTakeCallback != null) {
+-                String path = null;
+-                if (cacheFile != null) {
+-                    path = cacheFile.getAbsolutePath();
+-                    if (bitmapFinal != null) {
+-                        ImageLoader.getInstance().putImageToCache(new BitmapDrawable(bitmapFinal), Utilities.MD5(path), false);
+-                    }
++            if (inu_recordingToken.get() != token || onVideoTakeCallback == null) {
++                if (bitmapFinal != null) {
++                    bitmapFinal.recycle();
++                }
++                return;
++            }
++            String path = null;
++            if (cacheFile != null) {
++                path = cacheFile.getAbsolutePath();
++                if (bitmapFinal != null) {
++                    ImageLoader.getInstance().putImageToCache(new BitmapDrawable(bitmapFinal), Utilities.MD5(path), false);
+                 }
+-                onVideoTakeCallback.onFinishVideoRecording(path, durationFinal);
+-                onVideoTakeCallback = null;
+             }
++            VideoTakeCallback cb = onVideoTakeCallback;
++            onVideoTakeCallback = null;
++            cb.onFinishVideoRecording(path, durationFinal);
+         });
+     }
+ 
+@@ -837,10 +866,17 @@ public class CameraController implements MediaRecorder.OnInfoListener {
+ 
+     public void stopVideoRecording(final Object sessionObject, final boolean abandon, final boolean createThumbnail) {
+         if (recordingCurrentCameraView != null) {
++            if (abandon) {
++                inu_recordingToken.incrementAndGet();
++                onVideoTakeCallback = null;
++            }
+             recordingCurrentCameraView.stopRecording();
+             recordingCurrentCameraView = null;
+             return;
+         }
++        if (abandon) {
++            inu_recordingToken.incrementAndGet();
++        }
+         threadPool.execute(() -> {
+             try {
+                 if (recorder != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+index 8110eaeffa..dd6f6d3bf7 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
+@@ -426,7 +426,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				vam.setSpeakerphoneOn(false);
+ 			}
+ 
+-			Utilities.globalQueue.postRunnable(() -> soundPool.release());
++			final SoundPool sp = soundPool;
++			if (sp != null) {
++				Utilities.globalQueue.postRunnable(sp::release);
++			}
+ 			Utilities.globalQueue.postRunnable(setModeRunnable = () -> {
+ 				synchronized (sync) {
+ 					if (setModeRunnable == null) {
+@@ -4479,8 +4482,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 			}
+ 			NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.appDidLogout);
+ 		}
+-		SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+-		Sensor proximity = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY);
++		Context sensorContext = getApplicationContext() != null ? getApplicationContext() : this;
++		SensorManager sm = (SensorManager) sensorContext.getSystemService(SENSOR_SERVICE);
++		Sensor proximity = sm != null ? sm.getDefaultSensor(Sensor.TYPE_PROXIMITY) : null;
+ 		if (proximity != null) {
+ 			sm.unregisterListener(this);
+ 		}
+@@ -4590,11 +4594,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				communicationDeviceListener = null;
+ 			}
+ 
+-			Utilities.globalQueue.postRunnable(() -> {
+-				if (soundPool != null) {
+-					soundPool.release();
+-				}
+-			});
++			final SoundPool sp = soundPool;
++			if (sp != null) {
++				Utilities.globalQueue.postRunnable(sp::release);
++			}
+ 		}
+ 		if (hasAudioFocus) {
+ 			am.abandonAudioFocus(this);
+@@ -4613,7 +4616,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 
+ 		setSinks(null, null);
+ 		if (onDestroyRunnable != null) {
+-			onDestroyRunnable.run();
++			Runnable r = onDestroyRunnable;
++			onDestroyRunnable = null;
++			r.run();
+ 		}
+ 		if (currentAccount >= 0) {
+ 			ConnectionsManager.getInstance(currentAccount).setAppPaused(true, false);
+@@ -4621,6 +4626,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				MessagesController.getInstance(currentAccount).startShortPoll(chat, classGuid, true);
+ 			}
+ 		}
++		AndroidUtilities.runOnUIThread(stateListeners::clear);
+ 	}
+ 
+ 	public long getCallID() {
+@@ -4984,7 +4990,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 				Instance.setBufferSize(AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT) / 2);
+ 			}
+ 
+-			cpuWakelock = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "telegram-voip");
++			Context powerContext = getApplicationContext() != null ? getApplicationContext() : this;
++			cpuWakelock = ((PowerManager) powerContext.getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "telegram-voip");
+ 			cpuWakelock.acquire();
+ 
+ 			btAdapter = am.isBluetoothScoAvailableOffCall() ? BluetoothAdapter.getDefaultAdapter() : null;
+@@ -5266,11 +5273,12 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 			});
+ 		}
+ 
+-		SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+-		Sensor proximity = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY);
++		Context sensorContext = getApplicationContext() != null ? getApplicationContext() : this;
++		SensorManager sm = (SensorManager) sensorContext.getSystemService(SENSOR_SERVICE);
++		Sensor proximity = sm != null ? sm.getDefaultSensor(Sensor.TYPE_PROXIMITY) : null;
+ 		try {
+ 			if (proximity != null) {
+-				proximityWakelock = ((PowerManager) getSystemService(Context.POWER_SERVICE)).newWakeLock(PROXIMITY_SCREEN_OFF_WAKE_LOCK, "telegram-voip-prx");
++				proximityWakelock = ((PowerManager) sensorContext.getSystemService(Context.POWER_SERVICE)).newWakeLock(PROXIMITY_SCREEN_OFF_WAKE_LOCK, "telegram-voip-prx");
+ 				sm.registerListener(this, proximity, SensorManager.SENSOR_DELAY_NORMAL);
+ 			}
+ 		} catch (Exception x) {
+@@ -5287,7 +5295,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 		try {
+ 			currentBluetoothDeviceName = null;
+ 			fetchingBluetoothDeviceName = true;
+-			BluetoothAdapter.getDefaultAdapter().getProfileProxy(this, serviceListener, BluetoothProfile.HEADSET);
++			BluetoothAdapter.getDefaultAdapter().getProfileProxy(getApplicationContext() != null ? getApplicationContext() : this, serviceListener, BluetoothProfile.HEADSET);
+ 		} catch (Throwable e) {
+ 			FileLog.e(e);
+ 		}
+@@ -5484,7 +5492,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+ 	}
+ 
+ 	private NetworkInfo getActiveNetworkInfo() {
+-		return ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
++		return ((ConnectivityManager) ApplicationLoader.applicationContext.getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+ 	}
+ 
+ 	private void callFailed() {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+index fd7c36a510..d74b4fe56e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+@@ -1073,21 +1073,26 @@ public abstract class BaseFragment {
+         } catch (Exception e) {
+             FileLog.e(e);
+         }
++        final Object inu_dismissToken = desu.inugram.helpers.DialogDismissHelper.begin(dialog);
+         try {
+             visibleDialog = dialog;
+             visibleDialog.setCanceledOnTouchOutside(true);
+             visibleDialog.setOnDismissListener(dialog1 -> {
++                boolean current = desu.inugram.helpers.DialogDismissHelper.finish(dialog1, inu_dismissToken);
+                 if (onDismissListener != null) {
+                     onDismissListener.onDismiss(dialog1);
+                 }
+                 onDialogDismiss((Dialog) dialog1);
+-                if (dialog1 == visibleDialog) {
++                if (current && dialog1 == visibleDialog && !desu.inugram.helpers.DialogDismissHelper.isActive(dialog1)) {
+                     visibleDialog = null;
+                 }
+             });
+             visibleDialog.show();
+             return visibleDialog;
+         } catch (Exception e) {
++            if (desu.inugram.helpers.DialogDismissHelper.cancel(dialog, inu_dismissToken) && visibleDialog == dialog) {
++                visibleDialog = null;
++            }
+             FileLog.e(e);
+         }
+         return null;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheetTabsOverlay.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheetTabsOverlay.java
+index a8d3f775eb..b889c80234 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheetTabsOverlay.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheetTabsOverlay.java
+@@ -484,6 +484,9 @@ public class BottomSheetTabsOverlay extends View {
+         animator.addListener(new AnimatorListenerAdapter() {
+             @Override
+             public void onAnimationEnd(Animator animation) {
++                if (animator == animation) {
++                    animator = null;
++                }
+                 sheet.getWindowView().setDrawingFromOverlay(false);
+                 sheet.getWindowView().post(() -> {
+                     openingSheet = null;
+@@ -551,6 +554,9 @@ public class BottomSheetTabsOverlay extends View {
+         animator.addListener(new AnimatorListenerAdapter() {
+             @Override
+             public void onAnimationEnd(Animator animation) {
++                if (animator == animation) {
++                    animator = null;
++                }
+                 View view = tab.webView != null ? tab.webView : tab.view2;
+                 if (view != null && tab.previewBitmap == null && tab.viewWidth > 0 && tab.viewHeight > 0) {
+                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+@@ -560,6 +566,7 @@ public class BottomSheetTabsOverlay extends View {
+                             sheet.release();
+                         });
+                         dismissingSheet = null;
++                        dismissingTab = null;
+                         invalidate();
+                         return;
+                     } else {
+@@ -572,6 +579,7 @@ public class BottomSheetTabsOverlay extends View {
+                 sheet.getWindowView().setDrawingFromOverlay(false);
+                 sheet.release();
+                 dismissingSheet = null;
++                dismissingTab = null;
+                 invalidate();
+             }
+         });
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 3868c4c9b6..89b21ca505 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -2323,6 +2323,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+     private void doUpdateRelativeDates() {
+         postRunnableHolder.cancel(scheduleUpdateRelativeDatesRunnable);
+         postRunnableHolder.cancel(doUpdateRelativeDatesRunnable);
++        if (!attachedToWindow) {
++            return;
++        }
+         scheduleUpdateRelativeDates();
+ 
+         if (currentMessageObject == null) {
+@@ -2344,7 +2347,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         postRunnableHolder.cancel(scheduleUpdateRelativeDatesRunnable);
+         postRunnableHolder.cancel(doUpdateRelativeDatesRunnable);
+ 
+-        if (currentMessageObject == null) {
++        if (!attachedToWindow || currentMessageObject == null) {
+             return;
+         }
+ 
+@@ -6532,6 +6535,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         super.onDetachedFromWindow();
+         org.telegram.ui.Components.ChatAutoplayCaptions.unbind(this);
+ 
++        postRunnableHolder.clear();
++
+         if (observersGroup != null) {
+             observersGroup.removeAllObservers();
+             observersGroup = null;
+@@ -6712,6 +6717,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         }
+ 
+         attachedToWindow = true;
++        if (currentMessageObject != null && FormattedDateSpan.inu_hasStaleRelativeDates(!TextUtils.isEmpty(currentMessageObject.caption) ? currentMessageObject.caption : currentMessageObject.messageText)) {
++            postRunnableHolder.post(doUpdateRelativeDatesRunnable);
++        } else {
++            scheduleUpdateRelativeDates();
++        }
+ 
+         animationOffsetX = 0;
+         slidingOffsetX = 0;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+index 5e4f45081e..bc2e273311 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+@@ -8034,6 +8034,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+     }
+ 
+     public void onDestroy() {
++        destroyed = true;
+         for (int a = 0; a < layouts.length; a++) {
+             if (layouts[a] != null) {
+                 layouts[a].onDestroy();
+@@ -8043,7 +8044,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.attachMenuBotsDidLoad);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.currentUserPremiumStatusChanged);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.quickRepliesUpdated);
+-        destroyed = true;
+         if (commentTextView != null) {
+             commentTextView.onDestroy();
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+index 316511034d..c9acfbbd91 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+@@ -1492,7 +1492,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+                         photoEntry.cropState.lockedAspectRatio = 1.0f;
+                     }
+                     openPhotoViewer(photoEntry, false, false);
+-                }, () -> AndroidUtilities.runOnUIThread(videoRecordRunnable, 1000), cameraView);
++                }, () -> {
++                    if (videoRecordRunnable != null) {
++                        AndroidUtilities.runOnUIThread(videoRecordRunnable, 1000);
++                    }
++                }, cameraView);
+                 shutterButton.setState(ShutterButton.State.RECORDING, true);
+                 cameraView.runHaptic();
+                 return true;
+@@ -4117,6 +4121,43 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+         // a gallery waiting for the viewer to close must not reach the shared pool from a closed layout
+         AndroidUtilities.cancelRunOnUIThread(pendingGalleryRunnable);
+         pendingGallery = null;
++        inu_cameraParker.cancel();
++        notificationsLocker.unlock();
++        if (videoRecordRunnable != null) {
++            AndroidUtilities.cancelRunOnUIThread(videoRecordRunnable);
++            videoRecordRunnable = null;
++        }
++        if (zoomControlHideRunnable != null) {
++            AndroidUtilities.cancelRunOnUIThread(zoomControlHideRunnable);
++            zoomControlHideRunnable = null;
++        }
++        if (cameraOpened) {
++            cameraOpened = false;
++            cameraExpanded = false;
++            setAlertKeepScreenOn(false);
++        }
++        if (cameraView != null) {
++            if (shutterButton != null && shutterButton.getState() == ShutterButton.State.RECORDING) {
++                CameraController.getInstance().stopVideoRecording(cameraView.getCameraSessionObject(), true);
++                shutterButton.setState(ShutterButton.State.DEFAULT, false);
++                AndroidUtilities.unlockOrientation(AndroidUtilities.findActivity(getContext()));
++            }
++            if (cameraViewItemDecoration != null) {
++                cameraViewItemDecoration.releaseCameraGlassFrames();
++            }
++            final CameraViewInternal view = cameraView;
++            view.setDelegate(null);
++            view.destroy(true, null);
++            if (cameraInitAnimation != null) {
++                cameraInitAnimation.cancel();
++                cameraInitAnimation = null;
++            }
++            cameraView = null;
++            if (parentAlert != null && parentAlert.getContainer() != null) {
++                parentAlert.getContainer().removeView(view);
++            }
++            canSaveCameraPreview = false;
++        }
+         desu.inugram.helpers.media.AttachmentAnimationHelper.clearAttachmentBackdrop(parentAlert);
+     }
+ 
+@@ -4396,6 +4437,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+             gridZoom.cancel();
+         }
+         isHidden = true;
++        inu_cameraParker.cancel();
+         // the preview of the selected photos is still the gallery: the camera only pauses there; another tab releases it
+         final boolean releaseCamera = !(parentAlert.getNextAttachLayout() instanceof ChatAttachAlertPhotoLayoutPreview) && !cameraOpened;
+         if (!releaseCamera) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java
+index 5d7e29e900..4ee2a67c66 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FormattedDateSpan.java
+@@ -130,4 +130,23 @@ public class FormattedDateSpan extends URLSpan {
+ 
+         return result;
+     }
++
++    public static boolean inu_hasStaleRelativeDates(CharSequence text) {
++        if (!(text instanceof Spanned)) {
++            return false;
++        }
++        final Spanned spanned = (Spanned) text;
++        final FormattedDateSpan[] spans = spanned.getSpans(0, spanned.length(), FormattedDateSpan.class);
++        for (FormattedDateSpan span : spans) {
++            if (!span.applied || !span.entity.relative || !span.needReplaceText()) {
++                continue;
++            }
++            final int start = spanned.getSpanStart(span);
++            final int end = spanned.getSpanEnd(span);
++            if (start >= 0 && end >= start && !android.text.TextUtils.equals(spanned.subSequence(start, end), LocaleController.formatEntityFormattedDate(span.entity))) {
++                return true;
++            }
++        }
++        return false;
++    }
+ }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
+index 36f263aa2d..5e3eda5edc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
+@@ -140,6 +140,11 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
+             applyBulletin = null;
+             AndroidUtilities.runOnUIThread(runnable);
+         }
++        if (sharedMediaPreloader != null) {
++            sharedMediaPreloader.removeDelegate(this);
++            sharedMediaPreloader.onDestroy(this);
++            sharedMediaPreloader = null;
++        }
+     }
+ 
+     @Override
+@@ -669,7 +674,7 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
+     }
+ 
+     private void updateMediaCount() {
+-        if (sharedMediaLayout == null || simpleActionBar == null) {
++        if (sharedMediaLayout == null || simpleActionBar == null || sharedMediaPreloader == null) {
+             return;
+         }
+         int id = sharedMediaLayout.getClosestTab();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PostRunnableHolder.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/PostRunnableHolder.java
+index 52e982afb0..f64f74f995 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PostRunnableHolder.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PostRunnableHolder.java
+@@ -15,8 +15,8 @@ public class PostRunnableHolder {
+     public void post(Runnable runnable, long delay) {
+         cancel(runnable);
+         Runnable wrapper = () -> {
+-            runnable.run();
+             wrappedRunnable.remove(runnable);
++            runnable.run();
+         };
+ 
+         wrappedRunnable.put(runnable, wrapper);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
+index e3ca13a751..89fb58911c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/PremiumPreviewBottomSheet.java
+@@ -206,6 +206,8 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
+         return this;
+     }
+ 
++    private Object inu_activeDialogToken;
++
+     @Override
+     public boolean showDialog(Dialog dialog) {
+         return inu_showDialog(dialog, null);
+@@ -217,16 +219,33 @@ public class PremiumPreviewBottomSheet extends BottomSheetWithRecyclerListView i
+             iconTextureView.setDialogVisible(true);
+         }
+         starParticlesView.setPaused(true);
++        final Object inu_dismissToken = desu.inugram.helpers.DialogDismissHelper.begin(dialog);
++        inu_activeDialogToken = inu_dismissToken;
+         dialog.setOnDismissListener(dialog1 -> {
++            boolean current = desu.inugram.helpers.DialogDismissHelper.finish(dialog1, inu_dismissToken);
+             if (onDismissListener != null) {
+                 onDismissListener.onDismiss(dialog1);
+             }
+-            if (iconTextureView != null) {
+-                iconTextureView.setDialogVisible(false);
++            if (current && inu_activeDialogToken == inu_dismissToken && !desu.inugram.helpers.DialogDismissHelper.isActive(dialog1)) {
++                inu_activeDialogToken = null;
++                if (iconTextureView != null) {
++                    iconTextureView.setDialogVisible(false);
++                }
++                starParticlesView.setPaused(false);
+             }
+-            starParticlesView.setPaused(false);
+         });
+-        dialog.show();
++        try {
++            dialog.show();
++        } catch (Throwable e) {
++            if (desu.inugram.helpers.DialogDismissHelper.cancel(dialog, inu_dismissToken) && inu_activeDialogToken == inu_dismissToken) {
++                inu_activeDialogToken = null;
++                if (iconTextureView != null) {
++                    iconTextureView.setDialogVisible(false);
++                }
++                starParticlesView.setPaused(false);
++            }
++            throw e;
++        }
+         return true;
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/VideoScreenPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/VideoScreenPreview.java
+index a9acbee18b..1ba32109a3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/VideoScreenPreview.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/VideoScreenPreview.java
+@@ -72,6 +72,10 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+     Runnable nextCheck;
+ 
+     private void checkVideo() {
++        if (!attached) {
++            nextCheck = null;
++            return;
++        }
+         if (file != null && file.exists() || SharedConfig.streamMedia) {
+             if (file != null && file.exists()) {
+                 if ((NotificationCenter.getGlobalInstance().getCurrentHeavyOperationFlags() & 512) != 0) {
+@@ -96,7 +100,7 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+                 aspectRatio = SCREEN_ASPECT_RATIO;
+             }
+ 
+-            if (allowPlay) {
++            if (allowPlay && attached) {
+                 runVideoPlayer();
+             }
+         }
+@@ -539,6 +543,8 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+         updateAttachState();
+         if (!firstFrameRendered) {
+             checkVideo();
++        } else if (allowPlay) {
++            runVideoPlayer();
+         }
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.fileLoaded);
+     }
+@@ -547,6 +553,13 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
+         attached = false;
++        if (nextCheck != null) {
++            AndroidUtilities.cancelRunOnUIThread(nextCheck);
++            nextCheck = null;
++        }
++        if (textureView != null) {
++            textureView.animate().setListener(null).cancel();
++        }
+         updateAttachState();
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.fileLoaded);
+         if (helloParticlesDrawable != null) {
+@@ -580,6 +593,9 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+     }
+ 
+     private void runVideoPlayer() {
++        if (!attached) {
++            return;
++        }
+         if (file != null || SharedConfig.streamMedia) {
+             if (videoPlayerBase != null) {
+                 return;
+@@ -588,7 +604,7 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+             videoPlayerBase = new VideoPlayerHolderBase() {
+                 @Override
+                 public void onStateChanged(boolean playWhenReady, int playbackState) {
+-                    if (videoPlayerBase == null) return;
++                    if (videoPlayerBase != this || released || !attached) return;
+                     if (playbackState == ExoPlayer.STATE_ENDED) {
+                         videoPlayerBase.seekTo(0);
+                         videoPlayerBase.play();
+@@ -599,13 +615,16 @@ public class VideoScreenPreview extends FrameLayout implements PagerHeaderView,
+ 
+                 @Override
+                 public void onRenderedFirstFrame() {
+-                    if (textureView == null) return;
++                    if (textureView == null || !attached) return;
+                     if (!VideoScreenPreview.this.firstFrameRendered) {
+                         textureView.setAlpha(0);
+                         textureView.animate().alpha(1f).setListener(new AnimatorListenerAdapter() {
+                             @Override
+                             public void onAnimationEnd(Animator animation) {
+                                 VideoScreenPreview.this.firstFrameRendered = true;
++                                if (textureView != null) {
++                                    textureView.animate().setListener(null);
++                                }
+                                 invalidate();
+                             }
+                         }).setDuration(200);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java
+index 46c346ce6a..bcca95f6ac 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java
+@@ -108,8 +108,8 @@ public class RadialProgress2 {
+     public void setParent(View parent) {
+         this.parent = parent;
+         overlayImageView.setParentView(parent);
+-        mediaActionDrawable.setDelegate(parent::invalidate);
+-        miniMediaActionDrawable.setDelegate(parent::invalidate);
++        mediaActionDrawable.setDelegate(parent != null ? parent::invalidate : null);
++        miniMediaActionDrawable.setDelegate(parent != null ? parent::invalidate : null);
+     }
+ 
+     public void setResourcesProvider(Theme.ResourcesProvider resourcesProvider) {
+@@ -241,6 +241,9 @@ public class RadialProgress2 {
+     }
+ 
+     private void invalidateParent() {
++        if (parent == null) {
++            return;
++        }
+         int offset = AndroidUtilities.dp(2);
+         parent.invalidate((int) progressRect.left - offset, (int) progressRect.top - offset, (int) progressRect.right + offset * 2, (int) progressRect.bottom + offset * 2);
+     }
+@@ -284,6 +287,9 @@ public class RadialProgress2 {
+         if (drawMiniIcon) {
+             initMiniIcons();
+         }
++        if (parent == null) {
++            return;
++        }
+         if (!animated) {
+             parent.invalidate();
+         } else {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 905af7384d..6a2a4ae7b6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -3156,6 +3156,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         if (undoView[0] != null) {
+             undoView[0].hide(true, 0);
+         }
++        if (sharedMediaPreloader != null) {
++            sharedMediaPreloader.onDestroy(this);
++            sharedMediaPreloader = null;
++        }
+         notificationsLocker.unlock();
+         delegate = null;
+         SuggestClearDatabaseBottomSheet.dismissDialog();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+index b112f45c15..b39697fcc1 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
+@@ -1911,13 +1911,15 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+ 
+     @Override
+     public boolean inu_showDialog(Dialog dialog, Dialog.OnDismissListener onDismissListener) {
++        final Object inu_dismissToken = desu.inugram.helpers.DialogDismissHelper.begin(dialog);
+         try {
+             currentDialog = dialog;
+             dialog.setOnDismissListener(dialog1 -> {
++                boolean current = desu.inugram.helpers.DialogDismissHelper.finish(dialog1, inu_dismissToken);
+                 if (onDismissListener != null) {
+                     onDismissListener.onDismiss(dialog1);
+                 }
+-                if (dialog1 == currentDialog) {
++                if (current && dialog1 == currentDialog && !desu.inugram.helpers.DialogDismissHelper.isActive(dialog1)) {
+                     currentDialog = null;
+                     updatePlayingMode();
+                 }
+@@ -1927,7 +1929,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+             return true;
+         } catch (Throwable e) {
+             FileLog.e(e);
+-            currentDialog = null;
++            if (desu.inugram.helpers.DialogDismissHelper.cancel(dialog, inu_dismissToken) && currentDialog == dialog) {
++                currentDialog = null;
++            }
+             return false;
+         }
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
+index df3a854588..4051e64cdc 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotBiometry.java
+@@ -85,7 +85,8 @@ public class BotBiometry {
+     }
+ 
+     private BotBiometry(Context context, int currentAccount, long botId) {
+-        this.context = context;
++        Context appContext = context != null ? context.getApplicationContext() : null;
++        this.context = appContext != null ? appContext : context;
+         this.currentAccount = currentAccount;
+         this.botId = botId;
+         load();
+@@ -129,8 +130,6 @@ public class BotBiometry {
+         return "unknown";
+     }
+ 
+-    private BiometricPrompt prompt;
+-
+     public void requestToken(String reason, Utilities.Callback2<Boolean, String> whenDecrypted) {
+         prompt(reason, true, null, (success, result, cryptoObject) -> {
+             String token = null;
+@@ -195,10 +194,9 @@ public class BotBiometry {
+         });
+     }
+ 
+-    private void initPrompt() {
+-        if (prompt != null) return;
++    private BiometricPrompt initPrompt(FragmentActivity activity) {
+         final Executor executor = ContextCompat.getMainExecutor(context);
+-        prompt = new BiometricPrompt(LaunchActivity.instance, executor, new BiometricPrompt.AuthenticationCallback() {
++        return new BiometricPrompt(activity, executor, new BiometricPrompt.AuthenticationCallback() {
+             @Override
+             public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                 FileLog.d("BotBiometry onAuthenticationError " + errorCode + " \"" + errString + "\"");
+@@ -257,13 +255,6 @@ public class BotBiometry {
+         Utilities.Callback3<Boolean, BiometricPrompt.AuthenticationResult, BiometricPrompt.CryptoObject> whenDone
+     ) {
+         this.callback = null;
+-        try {
+-            initPrompt();
+-        } catch (Exception e) {
+-            FileLog.e(e);
+-            whenDone.run(false, null, null);
+-            return;
+-        }
+         BiometricPrompt.CryptoObject cryptoObject = makeCryptoObject(decrypt);
+         final TLGen_User bot = MessagesController.getInstance(currentAccount).getUser(botId);
+         final BiometricPrompt.PromptInfo.Builder promptInfoBuilder = new BiometricPrompt.PromptInfo.Builder()
+@@ -293,12 +284,31 @@ public class BotBiometry {
+             }
+             cryptoObject = makeCryptoObject(decrypt);
+         }
++        final FragmentActivity activity = LaunchActivity.instance;
++        if (activity == null || activity.isFinishing() || activity.isDestroyed() || activity.getSupportFragmentManager().isStateSaved()) {
++            whenDone.run(false, null, null);
++            return;
++        }
++        final BiometricPrompt activePrompt;
++        try {
++            activePrompt = initPrompt(activity);
++        } catch (Exception e) {
++            FileLog.e(e);
++            whenDone.run(false, null, null);
++            return;
++        }
+         final BiometricPrompt.CryptoObject capturedCryptoObject = (cryptoObject != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) ? cryptoObject : null;
+         this.callback = (success, result) -> whenDone.run(success, result, capturedCryptoObject);
+-        if (cryptoObject != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+-            prompt.authenticate(promptInfo, cryptoObject);
+-        } else {
+-            prompt.authenticate(promptInfo);
++        try {
++            if (cryptoObject != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
++                activePrompt.authenticate(promptInfo, cryptoObject);
++            } else {
++                activePrompt.authenticate(promptInfo);
++            }
++        } catch (Exception e) {
++            FileLog.e(e);
++            this.callback = null;
++            whenDone.run(false, null, null);
+         }
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java
+index 5785cd9d59..69a2046c47 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/bots/BotWebViewSheet.java
+@@ -197,6 +197,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+     
+     private BottomSheetTabs bottomTabs;
+     private BottomSheetTabs.ClipTools bottomTabsClip;
++    private Runnable inu_tabsInvalidate;
++    private Runnable inu_tabsRelayout;
+ 
+     private long lastSwipeTime;
+ 
+@@ -798,6 +800,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+                                 NotificationCenter.getInstance(currentAccount).removeObserver(BotWebViewSheet.this, NotificationCenter.webViewResultSent);
+                                 NotificationCenter.getGlobalInstance().removeObserver(BotWebViewSheet.this, NotificationCenter.didSetNewTheme);
+                                 NotificationCenter.getInstance(currentAccount).removeObserver(BotWebViewSheet.this, NotificationCenter.botDownloadsUpdate);
++                                activeSheets.remove(BotWebViewSheet.this);
+                                 if (!superDismissed) {
+                                     BotWebViewSheet.super.dismiss();
+                                     superDismissed = true;
+@@ -1015,7 +1018,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+ 
+         bottomTabs = LaunchActivity.instance != null ? LaunchActivity.instance.getBottomSheetTabs() : null;
+         if (bottomTabs != null) {
+-            bottomTabs.listen(windowView::invalidate, this::relayout);
++            inu_tabsInvalidate = windowView::invalidate;
++            inu_tabsRelayout = this::relayout;
+             bottomTabsClip = new BottomSheetTabs.ClipTools(bottomTabs);
+         }
+     }
+@@ -1305,10 +1309,20 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+         }
+     }
+ 
++    private void inu_stopListeningBottomTabs() {
++        if (bottomTabs != null && inu_tabsInvalidate != null) {
++            bottomTabs.stopListening(inu_tabsInvalidate, inu_tabsRelayout);
++        }
++    }
++
+     @Override
+     public void onAttachedToWindow() {
+         super.onAttachedToWindow();
+ 
++        if (bottomTabs != null && inu_tabsInvalidate != null && !dismissed) {
++            bottomTabs.listen(inu_tabsInvalidate, inu_tabsRelayout);
++        }
++
+         setAttached(true);
+ 
+         if (springAnimation == null) {
+@@ -1324,6 +1338,8 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+     public void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
+ 
++        inu_stopListeningBottomTabs();
++
+         setAttached(false);
+ 
+         if (springAnimation != null) {
+@@ -2175,6 +2191,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.webViewResultSent);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.botDownloadsUpdate);
+         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);
++        inu_stopListeningBottomTabs();
+ 
+         if (intoTabs && (LaunchActivity.instance == null || LaunchActivity.instance.getBottomSheetTabsOverlay() == null)) {
+             intoTabs = false;

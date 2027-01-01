@@ -1,0 +1,79 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index e9f80537dd..cbb8b9f332 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2298,7 +2298,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 return 0;
+             }
+             final boolean inu_copy = messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList;
+-            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue()) {
++            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue() ||
++                    desu.inugram.helpers.archive.BurnHelper.hasLocalCopies(messages)) {
+                 messages = new ArrayList<>(messages);
+                 ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
+                 if (inu_restricted != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+index f16c6daf53..458139713d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+@@ -7871,6 +7871,10 @@ public class AlertsCreator {
+         boolean hasNotOut = false;
+         int myMessagesCount = 0;
+         boolean canDeleteInbox = encryptedChat == null && user != null && canRevokeInbox && revokeTimeLimit == 0x7fffffff;
++        final desu.inugram.helpers.archive.KeepForMe inu_copy = desu.inugram.InuConfig.KEEP_FOR_ME.getValue() && canDeleteInbox && !user.bot && chat == null &&
++                mode == ChatActivity.MODE_DEFAULT && mergeDialogId == 0 && !hasUnsafePaidSuggestedPostStars && !hasUnsafePaidSuggestedPostTon
++                ? desu.inugram.helpers.archive.KeepForMe.prepare(currentAccount, dialogId, selectedMessage, selectedMessages, selectedGroup) : null;
++        final boolean[] inu_keep = {false};
+         if (chat != null && chat.megagroup && !scheduled && !isSavedMessages) {
+             ArrayList<MessageObject> messages = new ArrayList<>();
+             if (selectedMessage != null) {
+@@ -8065,20 +8069,44 @@ public class AlertsCreator {
+                 }
+                 cell.setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
+                 frameLayout.addView(cell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, 0, 0, 0));
+-                cell.setOnClickListener(v -> {
+-                    CheckBoxCell cell1 = (CheckBoxCell) v;
+-                    deleteForAll[0] = !deleteForAll[0];
+-                    cell1.setChecked(deleteForAll[0], true);
+-                });
+                 if (desu.inugram.InuConfig.DELETE_FOR_BOTH_MESSAGES.getValue()) {
+                     cell.setChecked(deleteForAll[0] = true, false);
+                 }
++                final CheckBoxCell inu_keepCell = inu_copy == null ? null : new CheckBoxCell(activity, 1, resourcesProvider);
++                if (inu_keepCell != null) {
++                    inu_keepCell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
++                    inu_keepCell.setText(LocaleController.getString(R.string.InuKeepForMe), "", false, false);
++                    inu_keepCell.setPadding(cell.getPaddingLeft(), 0, cell.getPaddingRight(), 0);
++                    inu_keepCell.setVisibility(deleteForAll[0] ? View.VISIBLE : View.GONE);
++                    inu_keepCell.setOnClickListener(v -> {
++                        inu_keep[0] = deleteForAll[0] && !inu_keep[0];
++                        inu_keepCell.setChecked(inu_keep[0], true);
++                    });
++                    frameLayout.addView(inu_keepCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, 48, 0, 0));
++                }
++                cell.setOnClickListener(v -> {
++                    deleteForAll[0] = !deleteForAll[0];
++                    cell.setChecked(deleteForAll[0], true);
++                    if (inu_keepCell != null) {
++                        inu_keep[0] = false;
++                        inu_keepCell.setChecked(false, false);
++                        inu_keepCell.setVisibility(deleteForAll[0] ? View.VISIBLE : View.GONE);
++                    }
++                });
+                 builder.setView(frameLayout);
+                 builder.setCustomViewOffset(9);
+             }
+         }
+ 
+         AlertDialog.OnButtonClickListener deleteAction = (dialogInterface, i) -> {
++            if (deleteForAll[0] && inu_keep[0] && inu_copy != null) {
++                if (fragment.getCurrentAccount() != currentAccount || !inu_copy.revoke(topicId)) return;
++                if (selectedMessage == null) {
++                    for (SparseArray<MessageObject> bucket : selectedMessages) bucket.clear();
++                }
++                if (onDelete != null) onDelete.run();
++                return;
++            }
+             ArrayList<Integer> ids = null;
+             long thisDialogId = dialogId;
+             if (isSavedMessages) {

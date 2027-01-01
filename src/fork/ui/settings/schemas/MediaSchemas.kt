@@ -9,6 +9,12 @@ import org.telegram.messenger.R
 internal object MediaSchemas {
     val MEDIA = schema("media-calls", R.string.InuMediaAndCalls, R.drawable.entiny_media_hub) {
         section {
+            toggle(InuConfig.ULTRA_LITE, R.string.InuUltraLite, R.string.InuUltraLiteInfo,
+                onChange = { _, _ -> desu.inugram.helpers.media.UltraLite.changed() })
+            link(R.string.InuUltraEssential, R.drawable.inu_ultra_leaf, slug = "ultra-lite-essential") { UltraEssentialActivity() }
+            toggle(InuConfig.ULTRA_LITE_BUTTON, R.string.InuUltraButton)
+        }
+        section {
             link(R.string.InuMediaPhotosVideo, R.drawable.entiny_photo_video, slug = "media-photos-video-open") { SchemaPageActivity(MEDIA_PHOTOS_VIDEO) }
             link(R.string.InuCameraSound, R.drawable.entiny_camera, slug = "camera-sound-open") { CameraSoundSettingsActivity() }
             link(R.string.InuMediaVoiceMusic, R.drawable.entiny_voice_to_text, slug = "media-voice-music-open") { SchemaPageActivity(MEDIA_VOICE_MUSIC) }

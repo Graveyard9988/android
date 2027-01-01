@@ -2,6 +2,9 @@ package desu.inugram.helpers.chat
 
 import android.net.Uri
 import android.os.Bundle
+import desu.inugram.InuHooks
+import desu.inugram.InuConfig
+import desu.inugram.helpers.security.GhostHelper
 import desu.inugram.helpers.security.GhostScheduleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
@@ -30,6 +33,11 @@ object CrossAccountForwardHelper {
     private const val FIND_ATTEMPTS = 10
     private const val FIND_RETRY_DELAY_MS = 500L
 
+    // entiny: forwarding via a second account requires an immediate, visible first hop.
+    fun needsPrivateRelay(source: Int, relay: Int): Boolean =
+        InuConfig.GHOST_SCHEDULE_SEND.value &&
+            GhostHelper.isGhostActiveForDialog(source, UserConfig.getInstance(relay).clientUserId)
+
     private class Job(
         val source: Int,
         val relay: Int,
@@ -46,6 +54,15 @@ object CrossAccountForwardHelper {
         val relayUserId = UserConfig.getInstance(relay).clientUserId
         val relayName: String = UserObject.getFirstName(UserConfig.getInstance(relay).currentUser)
         var viewMessageId = 0
+        var scheduled = false
+        private val sourceGeneration = InuHooks.slotGeneration(source)
+        private val relayGeneration = InuHooks.slotGeneration(relay)
+
+        fun valid(): Boolean = sourceUserId != 0L && relayUserId != 0L &&
+            InuHooks.isCurrentSlot(source, sourceGeneration) && InuHooks.isCurrentSlot(relay, relayGeneration) &&
+            UserConfig.getInstance(source).clientUserId == sourceUserId &&
+            UserConfig.getInstance(relay).clientUserId == relayUserId
+
 
         fun fail(reason: String?) {
             AndroidUtilities.runOnUIThread {
@@ -75,11 +92,14 @@ object CrossAccountForwardHelper {
         topics: Map<Long, MessageObject> = emptyMap(),
     ) {
         val job = Job(source, relay, ArrayList(targets), prices, hideAuthor, hideCaption, notify, scheduleDate, scheduleRepeatPeriod)
+        if (!job.valid()) return
+        if (needsPrivateRelay(source, relay)) return job.fail(LocaleController.getString(R.string.InuGhostRelayBlocked))
         val chunks = messages
             .filter { it.id > 0 && !it.needDrawBluredPreview() }
             .groupBy { it.dialogId }
             .values
             .flatMap { it.chunked(MAX_FORWARD_IDS) }
+        if (chunks.isEmpty()) return job.fail(null)
         ensureUser(job, source, relay) {
             ensureUser(job, relay, source) {
                 if (comment != null) {
@@ -92,16 +112,20 @@ object CrossAccountForwardHelper {
     }
 
     private fun ensureUser(job: Job, viewer: Int, target: Int, then: () -> Unit) {
+        if (!job.valid()) return
         val known = MessagesController.getInstance(viewer).getUser(UserConfig.getInstance(target).clientUserId)
         if (known != null && !known.min) return then()
         ConnectionsManager.getInstance(target).sendRequest(TLMethod_contacts_exportContactToken()) { res, err ->
+            if (!job.valid()) return@sendRequest
             val url = (res as? TLGen_ExportedContactToken)?.url ?: return@sendRequest job.fail(err?.text)
             val uri = Uri.parse(url)
             val req = TLMethod_contacts_importContactToken()
             req.token = if (uri.scheme == "tg") uri.getQueryParameter("token") else uri.lastPathSegment
             ConnectionsManager.getInstance(viewer).sendRequest(req) { user, err2 ->
+                if (!job.valid()) return@sendRequest
                 if (user !is TLGen_User) return@sendRequest job.fail(err2?.text)
                 AndroidUtilities.runOnUIThread {
+                    if (!job.valid()) return@runOnUIThread
                     MessagesController.getInstance(viewer).putUser(user, false)
                     MessagesStorage.getInstance(viewer).putUsersAndChats(arrayListOf(user), null, true, true)
                     then()
@@ -114,6 +138,7 @@ object CrossAccountForwardHelper {
         job: Job, comment: CharSequence, parsed: ArrayList<TLRPC.MessageEntity>?, previewLinks: Boolean,
         topics: Map<Long, MessageObject>,
     ) {
+        if (!job.valid()) return
         val text = arrayOf(comment)
         val entities = parsed ?: MediaDataController.getInstance(job.relay).getEntities(text, true)
         for (target in job.targets) {
@@ -128,6 +153,7 @@ object CrossAccountForwardHelper {
     }
 
     private fun relayChunks(job: Job, chunks: List<List<MessageObject>>, index: Int) {
+        if (!job.valid()) return
         if (index == chunks.size) {
             job.trailingComment?.invoke()
             val text = LocaleController.formatString(R.string.InuCrossAccountForwardDone, job.relayName)
@@ -140,6 +166,7 @@ object CrossAccountForwardHelper {
             }
             return
         }
+        if (needsPrivateRelay(job.source, job.relay)) return job.fail(LocaleController.getString(R.string.InuGhostRelayBlocked))
         val controller = MessagesController.getInstance(job.source)
         val chunk = chunks[index]
         val req = TLMethod_messages_forwardMessages()
@@ -153,11 +180,17 @@ object CrossAccountForwardHelper {
         req.drop_author = job.hideAuthor
         req.drop_media_captions = job.hideCaption
         ConnectionsManager.getInstance(job.source).sendRequest(req) { res, err ->
+            if (!job.valid()) return@sendRequest
             if (res !is TLGen_Updates) return@sendRequest job.fail(err?.text)
-            val relayed = res.updates.filterIsInstance<TLGen_Update_updateNewMessage>().map { it.message }.sortedBy { it.id }
+            val relayed = res.updates.filterIsInstance<TLGen_Update_updateNewMessage>().map { it.message }
+                .filter { it.out && it.peer_id?.user_id == job.relayUserId }.sortedBy { it.id }
             controller.processUpdates(res, false)
             AndroidUtilities.runOnUIThread {
-                if (relayed.isEmpty()) return@runOnUIThread job.fail(null)
+                if (!job.valid()) return@runOnUIThread
+                if (relayed.size != chunk.size) {
+                    if (relayed.isNotEmpty()) deleteRelayed(job, relayed)
+                    return@runOnUIThread job.fail(null)
+                }
                 findRelayed(job, relayed, 0) { relayIds ->
                     forwardToTargets(job, relayIds) { ok ->
                         deleteRelayed(job, relayed)
@@ -170,12 +203,15 @@ object CrossAccountForwardHelper {
 
     // ids of a private chat message differ between its two sides, so the relay copies are matched by content
     private fun findRelayed(job: Job, relayed: List<TLRPC.Message>, attempt: Int, then: (List<Int>) -> Unit) {
+        if (!job.valid()) return
         val controller = MessagesController.getInstance(job.relay)
         val req = TLMethod_messages_getHistory()
         req.peer = controller.getInputPeer(job.sourceUserId)
         req.limit = relayed.size + HISTORY_SLACK
         ConnectionsManager.getInstance(job.relay).sendRequest(req) { res, err ->
+            if (!job.valid()) return@sendRequest
             AndroidUtilities.runOnUIThread {
+                if (!job.valid()) return@runOnUIThread
                 if (res !is TLGen_messages_Messages) {
                     deleteRelayed(job, relayed)
                     return@runOnUIThread job.fail(err?.text)
@@ -196,17 +232,29 @@ object CrossAccountForwardHelper {
     }
 
     private fun matchRelayed(relayed: List<TLRPC.Message>, incoming: List<TLRPC.Message>): List<Int>? {
+        // entiny: dates have second precision and captions are often empty, so media ids are compared too.
+        fun matches(sent: TLRPC.Message, candidate: TLRPC.Message): Boolean {
+            if (sent.date != candidate.date || sent.message != candidate.message) return false
+            val a = sent.media
+            val b = candidate.media
+            if (a == null || a is TLRPC.TL_messageMediaEmpty) return b == null || b is TLRPC.TL_messageMediaEmpty
+            if (a.javaClass != b?.javaClass) return false
+            a.photo?.id?.let { return it != 0L && it == b?.photo?.id }
+            a.document?.id?.let { return it != 0L && it == b?.document?.id }
+            return true
+        }
+        // entiny: matched in order from the end, so identical messages of one selection keep their places.
         val ids = IntArray(relayed.size)
         var end = incoming.size
         for (i in relayed.indices.reversed()) {
-            val sent = relayed[i]
-            end = (end - 1 downTo 0).firstOrNull { incoming[it].date == sent.date && incoming[it].message == sent.message } ?: return null
+            end = (end - 1 downTo 0).firstOrNull { matches(relayed[i], incoming[it]) } ?: return null
             ids[i] = incoming[end].id
         }
         return ids.asList()
     }
 
     private fun forwardToTargets(job: Job, relayIds: List<Int>, then: (Boolean) -> Unit) {
+        if (!job.valid()) return
         val controller = MessagesController.getInstance(job.relay)
         var pending = job.targets.size
         var ok = true
@@ -230,6 +278,7 @@ object CrossAccountForwardHelper {
                 job.relay, target.dialogId, job.scheduleDate, job.scheduleRepeatPeriod, price, 0L, null
             )
             if (scheduleDate != 0) {
+                job.scheduled = true
                 req.schedule_date = scheduleDate
                 req.flags = req.flags or 1024
                 if (job.scheduleRepeatPeriod != 0) {
@@ -242,6 +291,7 @@ object CrossAccountForwardHelper {
                 req.flags = req.flags or 2097152
             }
             ConnectionsManager.getInstance(job.relay).sendRequest(req) { res, err ->
+                if (!job.valid()) return@sendRequest
                 val forwardedId = (res as? TLGen_Updates)?.updates?.mapNotNull {
                     when (it) {
                         is TLGen_Update_updateNewMessage -> it.message.id
@@ -252,6 +302,7 @@ object CrossAccountForwardHelper {
                 }?.minOrNull()
                 if (res is TLGen_Updates) controller.processUpdates(res, false)
                 AndroidUtilities.runOnUIThread {
+                    if (!job.valid()) return@runOnUIThread
                     if (res !is TLGen_Updates) {
                         ok = false
                         job.fail(err?.text)
@@ -265,6 +316,7 @@ object CrossAccountForwardHelper {
     }
 
     private fun openTarget(job: Job) {
+        if (!job.valid()) return
         val launchActivity = LaunchActivity.instance ?: return
         val target = job.targets[0]
         val args = Bundle()
@@ -273,7 +325,7 @@ object CrossAccountForwardHelper {
         } else {
             args.putLong("chat_id", -target.dialogId)
         }
-        if (job.scheduleDate != 0) {
+        if (job.scheduled) {
             args.putInt("chatMode", ChatActivity.MODE_SCHEDULED)
         } else if (job.viewMessageId != 0) {
             args.putInt("message_id", job.viewMessageId)
@@ -289,6 +341,7 @@ object CrossAccountForwardHelper {
     }
 
     private fun deleteRelayed(job: Job, relayed: List<TLRPC.Message>) {
+        if (!job.valid()) return
         MessagesController.getInstance(job.source).deleteMessages(
             ArrayList(relayed.map { it.id }), null, null, job.relayUserId, 0, true, 0,
         )

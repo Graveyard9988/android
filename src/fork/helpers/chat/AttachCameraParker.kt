@@ -29,8 +29,15 @@ class AttachCameraParker(
 
     fun isParked(): Boolean = parked && enabled()
 
+    fun cancel() {
+        AndroidUtilities.cancelRunOnUIThread(park)
+        AndroidUtilities.cancelRunOnUIThread(restore)
+        parkPending = false
+        parked = false
+    }
+
     fun onTileBottom(bottom: Float) {
-        if (!enabled()) return
+        if (!enabled() || !isInFront()) return
         val statusBar = if (alert.inBubbleMode) 0 else AndroidUtilities.statusBarHeight
         if (bottom > statusBar + ActionBar.getCurrentActionBarHeight()) {
             if (parkPending) {
@@ -50,7 +57,7 @@ class AttachCameraParker(
         }
     }
 
-    private fun isInFront(): Boolean = !alert.isDismissed() && alert.currentAttachLayout === layout
+    private fun isInFront(): Boolean = !alert.destroyed && !alert.isDismissed() && alert.currentAttachLayout === layout
 
     private fun enabled(): Boolean =
         InuConfig.OPTIMIZED_ATTACHMENT_MENU.value && AttachCameraHelper.isInstant()

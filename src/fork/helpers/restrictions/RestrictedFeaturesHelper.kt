@@ -2,6 +2,7 @@ package desu.inugram.helpers.restrictions
 
 import desu.inugram.InuHooks
 import desu.inugram.InuConfig
+import desu.inugram.helpers.archive.BurnHelper
 import desu.inugram.helpers.archive.DeletedMessagesHelper
 import desu.inugram.helpers.chat.ChatResendHelper
 import desu.inugram.helpers.security.SelfDestructHelper
@@ -145,7 +146,9 @@ object RestrictedFeaturesHelper {
         while (it.hasNext()) {
             val msg = it.next()
             if (msg.id <= 0) continue
-            if (InuConfig.QUOTE_DELETED_REPLIES.value && DeletedMessagesHelper.isKept(msg)) {
+            if ((InuConfig.QUOTE_DELETED_REPLIES.value && DeletedMessagesHelper.isKept(msg)) ||
+                (BurnHelper.isLocalCopy(msg) && (InuConfig.ALLOW_FORWARD_RESTRICTED.value || !isSourceNoForwards(controller, msg)))
+            ) {
                 if (restricted == null) restricted = ArrayList()
                 restricted.add(msg)
                 it.remove()

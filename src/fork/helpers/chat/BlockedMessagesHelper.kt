@@ -28,7 +28,7 @@ import org.telegram.ui.ChatActivity
 
 object BlockedMessagesHelper {
     private val extraHiddenCache = HashMap<Int, Set<Long>>()
-    private val revealed = ConcurrentHashMap.newKeySet<Pair<Int, Long>>()
+    private val revealed = ConcurrentHashMap<Int, MutableSet<Long>>()
 
     private fun getExtraHiddenKey(account: Int) = "blocked_messages_extra:$account"
 
@@ -98,11 +98,23 @@ object BlockedMessagesHelper {
         return messages.any { shouldHide(it) || shouldSpoil(it) || TextCleanerHelper.getRewrite(it) != null }
     }
 
-    fun isRevealed(account: Int, dialogId: Long): Boolean = revealed.isNotEmpty() && Pair(account, dialogId) in revealed
+    fun isRevealed(account: Int, dialogId: Long): Boolean = revealed[account]?.contains(dialogId) == true
 
     fun setRevealed(account: Int, dialogId: Long, reveal: Boolean) {
-        val key = Pair(account, dialogId)
-        if (if (reveal) revealed.add(key) else revealed.remove(key)) notifyChanged(account)
+        var changed = false
+        revealed.compute(account) { _, current ->
+            if (reveal) {
+                val set = current ?: ConcurrentHashMap.newKeySet()
+                changed = set.add(dialogId)
+                set
+            } else if (current != null) {
+                changed = current.remove(dialogId)
+                if (current.isEmpty()) null else current
+            } else {
+                null
+            }
+        }
+        if (changed) notifyChanged(account)
     }
 
     @JvmStatic
@@ -325,7 +337,7 @@ object BlockedMessagesHelper {
 
     internal fun resetSlot(account: Int) {
         synchronized(extraHiddenCache) { extraHiddenCache.remove(account) }
-        revealed.removeAll { it.first == account }
+        revealed.remove(account)
         manualHidden.remove(account)
         visibleStates?.let { states ->
             val iterator = states.entries.iterator()

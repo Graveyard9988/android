@@ -1,0 +1,153 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 87a19d6f25..e9f80537dd 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2661,7 +2661,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                     }
+                     newMsg.post = true;
+                 } else {
+-                    long fromPeerId = ChatObject.getSendAsPeerId(chat, getMessagesController().getChatFull(-peer), true);
++                    long fromPeerId = desu.inugram.helpers.accounts.ChatSenders.sender(currentAccount, chat, getMessagesController().getChatFull(-peer));
+ 
+                     if (fromPeerId == myId) {
+                         newMsg.from_id = new TLGen_Peer_peerUser();
+@@ -4673,7 +4673,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+             if (isChannel && chat.has_link && chatFull != null) {
+                 linkedToGroup = chatFull.linked_chat_id;
+             }
+-            fromPeer = getMessagesController().getPeer(ChatObject.getSendAsPeerId(chat, chatFull, true));
++            fromPeer = getMessagesController().getPeer(desu.inugram.helpers.accounts.ChatSenders.sender(currentAccount, chat, chatFull));
+         }
+ 
+         if (BuildConfig.DEBUG_VERSION) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 3975f1bbc6..5cbf65e716 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -2111,7 +2111,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+         @Override
+         public TLGen_channels_SendAsPeers getSendAsPeers() {
+-            return sendAsPeersObj;
++            return desu.inugram.helpers.accounts.ChatSenders.choices(ChatActivity.this, sendAsPeersObj);
+         }
+ 
+         @Override
+@@ -24994,6 +24994,7 @@ public class ChatActivity extends BaseFragment implements
+             Integer msgId = (Integer) args[0];
+             MessageObject obj = messagesDict[0].get(msgId);
+             final MessageObject detachedObj = findDetachedUnsentMessage(msgId);
++            if (!scheduled) desu.inugram.helpers.accounts.ChatSenders.acknowledged(this, msgId, obj != null ? obj : detachedObj);
+             if (detachedObj != null) {
+                 // it is a part of the history now, and will be loaded with it
+                 detachedUnsentMessages.remove(detachedObj);
+@@ -30297,6 +30298,7 @@ public class ChatActivity extends BaseFragment implements
+     @Override
+     public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
+         super.onTransitionAnimationEnd(isOpen, backward);
++        if (isOpen && !backward) desu.inugram.helpers.accounts.ChatSenders.opened(this);
+         if (isOpen) {
+             if (backward) {
+                 if (showPinBulletin && pinBulletin != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index c3c5529d9b..9e26ccc726 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -7232,7 +7232,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     return;
+                 }
+             }
+-            if (delegate.getSendAsPeers() != null) {
++            final TLGen_channels_SendAsPeers inu_choices = delegate.getSendAsPeers();
++            if (inu_choices != null) {
+                 try {
+                     v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                 } catch (Exception ignored) {
+@@ -7255,8 +7256,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     chatFull = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
+                     defPeer = chatFull != null ? chatFull.default_send_as : null;
+                 }
+-                if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
+-                    defPeer = delegate.getSendAsPeers().peers.get(0).peer;
++                if (defPeer == null && !inu_choices.peers.isEmpty()) {
++                    defPeer = inu_choices.peers.get(0).peer;
+                 }
+                 final boolean isChannel = ChatObject.isChannelAndNotMegaGroup(controller.getChat(-dialog_id));
+ 
+@@ -7267,7 +7268,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     fl = parentFragment.getParentLayout().getOverlayContainerView();
+                 }
+ 
+-                senderSelectPopupWindow = new SenderSelectPopup(getContext(), parentFragment, controller, isChannel, defPeer, delegate.getSendAsPeers(), (recyclerView, senderView, peer) -> {
++                senderSelectPopupWindow = new SenderSelectPopup(getContext(), parentFragment, controller, isChannel, defPeer, inu_choices, (recyclerView, senderView, peer) -> {
+                     if (senderSelectPopupWindow == null) return;
+                     if (chatFull != null) {
+                         chatFull.default_send_as = peer;
+@@ -18010,11 +18011,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+             TLGen_ChatFull full = MessagesController.getInstance(currentAccount).getChatFull(-dialog_id);
+             defPeer = full != null ? full.default_send_as : null;
+         }
+-        if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
+-            defPeer = delegate.getSendAsPeers().peers.get(0).peer;
++        final TLGen_channels_SendAsPeers inu_choices = delegate.getSendAsPeers();
++        if (defPeer == null && inu_choices != null && !inu_choices.peers.isEmpty()) {
++            defPeer = inu_choices.peers.get(0).peer;
+         }
+         final boolean isVisible = !forceHide && defPeer != null
+-            && (delegate.getSendAsPeers() == null || delegate.getSendAsPeers().peers.size() > 1)
++            && (inu_choices == null || inu_choices.peers.size() > 1)
+             && !isEditingMessage() && !isRecordingAudioVideo()
+             && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is
+             && (recordedAudioPanel == null || recordedAudioPanel.getVisibility() != View.VISIBLE)
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+index 65a3bb192b..72181cdf3f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+@@ -989,7 +989,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         titleTextView.setScrollNonFitText(marquee);
+         titleTextView.setEllipsizeByGradient(!marquee && !isCenteredTitle(), false);
+         titleTextView.setRightDrawableOutside(desu.inugram.helpers.chat.ChatHeaderLayoutHelper.titleRightDrawableOutside(isCenteredTitle(), marquee));
+-        titleTextView.setText(value);
++        titleTextView.setText(desu.inugram.helpers.accounts.ChatSenders.title(parentFragment, value));
+         rightDrawableIsScam = false;
+         if (scam || fake || spam) {
+             rightDrawableIsScam = true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
+index 7165bcbf2e..f2c43bbc99 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SenderSelectPopup.java
+@@ -173,6 +173,8 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
+             public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+                 SenderView senderView = (SenderView) holder.itemView;
+                 TLGen_SendAsPeer peerObj = peers.get(position);
++                if (desu.inugram.helpers.accounts.ChatSenders.bind(parentFragment, peerObj, senderView)) return;
++                if (parentFragment != null) senderView.avatar.inu_setAccount(parentFragment.getCurrentAccount());
+                 TLGen_Peer peer = peerObj.peer;
+                 long peerId = 0;
+ 
+@@ -237,6 +239,10 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
+             if (clicked) {
+                 return;
+             }
++            if (desu.inugram.helpers.accounts.ChatSenders.select(parentFragment, peerObj, this)) {
++                clicked = true;
++                return;
++            }
+             if (peerObj.premium_required && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {
+                 try {
+                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
+index c4dda1bcc0..4d80799a61 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SimpleAvatarView.java
+@@ -27,6 +27,10 @@ public class SimpleAvatarView extends View {
+     private boolean isAvatarHidden;
+     private ValueAnimator animator;
+ 
++    public void inu_setAccount(int account) {
++        avatarImage.setCurrentAccount(account);
++    }
++
+     public SimpleAvatarView(Context context) {
+         super(context);
+     }

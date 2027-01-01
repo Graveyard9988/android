@@ -4101,3 +4101,58 @@ message = "Apply advanced filters to main message results and page by the raw cu
 author = "Codex codex@openai.com"
 date = "2026-12-28T09:28:43+03:30"
 message = "Expose local transcription hooks for compatible plugins."
+
+[patches."privacy/hold-pending-opened.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-31T20:30:40+03:30"
+message = "Respect manual viewed receipts when replaying pending tasks."
+
+[patches."appearance/calendar-labels.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-31T17:20:00Z"
+message = "Use chat calendar labels for search and scheduled sends."
+
+[patches."media/cached-video-quality.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-31T20:30:40+03:30"
+message = "Save the complete original video from the cache in both media save paths."
+
+[patches."privacy/ghost-receipt-scope.patch"]
+author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
+date = "2026-12-31T17:20:00Z"
+message = "Keep secret media receipts and live joins scoped to the current account."
+
+[patches."chat/split-conversations.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:13:29+03:30"
+message = "Open two chat panes with independent navigation and a draggable divider."
+
+[patches."accounts/multi-account-send-as.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:23:02+03:30"
+message = "Offer other eligible accounts in the group sender menu."
+
+[patches."media/round-portrait.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:13:27+03:30"
+message = "Apply optional subject-aware blur and studio lighting to round video preview and recording."
+
+[patches."feed/news-reading.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-30T19:47:00Z"
+message = "Add local reading filters and offline text to Telegram News."
+
+[patches."archive/keep-for-me.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-31T20:15:08+03:30"
+message = "Offer an optional local copy when revoking private messages for both sides."
+
+[patches."diagnostics/lifecycle-memory-leaks.patch"]
+author = "KMohZaid 68484509+KMohZaid@users.noreply.github.com"
+date = "2026-12-31T15:10:08Z"
+message = "Release closed activities, chats, dialogs, rich message blocks, preview players, camera threads and VoIP listeners across teardown."
+
+[patches."network/ultra-lite.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-29T23:34:47+03:30"
+message = "Defer remote pictures, automatic downloads and background channel sync in Ultra Lite mode."

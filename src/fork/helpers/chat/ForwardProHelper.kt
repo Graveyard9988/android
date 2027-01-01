@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.collection.LongSparseArray
 import desu.inugram.InuConfig
 import desu.inugram.InuHooks
+import desu.inugram.helpers.archive.BurnHelper
 import desu.inugram.helpers.dialogs.FolderHelper
 import desu.inugram.helpers.feed.FeedMessageUtils
 import desu.inugram.helpers.menu.ForwardProButtonsConfig
@@ -783,6 +784,7 @@ object ForwardProHelper {
             if ((across || !InuConfig.ALLOW_FORWARD_RESTRICTED.value) && messages.any {
                     RestrictedFeaturesHelper.isSourceNoForwards(owner.messagesController, it)
                 }) return across && refuse(R.string.ForwardsRestrictedInfoChannel)
+            if (across && BurnHelper.hasLocalCopies(messages)) return refuse(R.string.InuForwardProInvalid)
             if (across && controller.isMonoForum(did)) return refuse(R.string.UnknownError)
             if (DialogObject.isUserDialog(did)) return controller.getUser(did) != null
             if (!DialogObject.isChatDialog(did)) return false
@@ -806,6 +808,9 @@ object ForwardProHelper {
             dialogs: LongSparseArray<TLGen_Dialog>, topics: Map<TLGen_Dialog, TLRPC.TL_forumTopic>,
             prices: Map<Long, Long>?, notify: Boolean, commentAfter: Boolean,
         ): Boolean {
+            if (CrossAccountForwardHelper.needsPrivateRelay(owner.currentAccount, account)) {
+                return refuse(R.string.InuGhostRelayBlocked)
+            }
             val targets = ArrayList<MessagesStorage.TopicKey>()
             val roots = HashMap<Long, MessageObject>()
             for (i in 0 until dialogs.size()) {
@@ -835,7 +840,9 @@ object ForwardProHelper {
                 return 0
             }
             val sender = SendMessagesHelper.getInstance(account)
-            val restricted = if (InuConfig.ALLOW_FORWARD_RESTRICTED.value && !across && stars == 0L && repeat == 0) {
+            val restricted = if (!across && stars == 0L && repeat == 0 &&
+                (InuConfig.ALLOW_FORWARD_RESTRICTED.value || BurnHelper.hasLocalCopies(messages))
+            ) {
                 RestrictedFeaturesHelper.splitRestrictedForward(ArrayList(messages), controller)?.toHashSet()
             } else null
             val order = restricted?.let { transfers.destination(did) }

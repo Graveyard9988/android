@@ -1,0 +1,205 @@
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index f1216f45b9..c7393e40ac 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -83,6 +83,7 @@ dependencies {
+     implementation 'com.google.android.gms:play-services-wallet:19.1.0'
+     implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
+     implementation 'com.stripe:stripe-android:2.0.2'
++    implementation 'com.google.mlkit:segmentation-selfie:16.0.0-beta6'
+     implementation 'com.google.mlkit:language-id:17.0.6'
+     implementation 'com.google.mlkit:translate:17.0.3'
+     implementation 'com.android.billingclient:billing:8.0.0'
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
+index eafb837031..f05df33419 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoGlProcessor.java
+@@ -1439,6 +1439,7 @@ final class RoundVideoGlProcessor {
+             }
+ 
+             if (packed) {
++                overlayRenderer.inu_samplePortrait(cameraTexture, matrix);
+                 drawPacked();
+             } else {
+                 clearAroundPicture();
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
+index 9db4d10f24..a915ee218d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoOverlayRenderer.java
+@@ -300,6 +300,9 @@ final class RoundVideoOverlayRenderer {
+     private int switchOldBackgroundTexture = TEXTURE_BLUR;
+     private int switchNewBackgroundTexture = TEXTURE_BLUR_TEMP;
+     private long lastHistoryFrameNs;
++    private desu.inugram.helpers.media.RoundPortrait inu_portrait;
++    private CameraProgram inu_rawPortrait;
++    private MixProgram inu_mixPortrait;
+     private boolean historyValid;
+     private boolean switchNewFrameCaptured;
+     private float newSwitchBlurRadius = -1f;
+@@ -326,7 +329,18 @@ final class RoundVideoOverlayRenderer {
+                 COPY_FRAGMENT_SHADER
+         );
+         temporalProgram = compositionEnabled ? new TemporalProgram() : null;
+-        mixProgram = compositionEnabled ? new MixProgram() : null;
++        mixProgram = compositionEnabled ? new MixProgram(MIX_FRAGMENT_SHADER) : null;
++        inu_portrait = desu.inugram.helpers.media.RoundPortrait.create();
++        if (inu_portrait != null) {
++            try {
++                String raw = CAMERA_FRAGMENT_SHADER.replace("uniform samplerExternalOES", "varying vec2 vScreenTextureCoord;\nuniform samplerExternalOES");
++                inu_rawPortrait = new CameraProgram(inu_portrait.shader(raw));
++                if (compositionEnabled) inu_mixPortrait = new MixProgram(inu_portrait.shader(MIX_FRAGMENT_SHADER));
++            } catch (RuntimeException ignored) {
++                inu_portrait.release();
++                inu_portrait = null;
++            }
++        }
+         transitionProgram = new TransitionProgram(
+                 compositionEnabled,
+                 explicitTextureLod
+@@ -409,6 +423,22 @@ final class RoundVideoOverlayRenderer {
+         GLES20.glEnableVertexAttribArray(1);
+     }
+ 
++    private int inu_cameraTexture = -1;
++
++    void inu_samplePortrait(int cameraTexture, float[] textureMatrix) {
++        if (inu_portrait == null) return;
++        if (inu_cameraTexture != cameraTexture) {
++            inu_cameraTexture = cameraTexture;
++            inu_portrait.reset();
++        }
++        inu_portrait.sample(() -> {
++            GLES20.glDisable(GLES20.GL_BLEND);
++            bindCameraProgram(cameraProgram, textureMatrix);
++            bindExternalTexture(0, cameraTexture);
++            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
++        });
++    }
++
+     void render(
+             int cameraTexture,
+             @NonNull float[] textureMatrix,
+@@ -417,6 +447,7 @@ final class RoundVideoOverlayRenderer {
+             int outputHeight
+     ) {
+         GLES20.glDisable(GLES20.GL_BLEND);
++        inu_samplePortrait(cameraTexture, textureMatrix);
+         if (compositionEnabled) {
+             renderTemporalBackground(
+                     cameraTexture,
+@@ -444,6 +475,7 @@ final class RoundVideoOverlayRenderer {
+             int outputHeight
+     ) {
+         GLES20.glDisable(GLES20.GL_BLEND);
++        inu_samplePortrait(cameraTexture, textureMatrix);
+         renderRawCameraToOutput(cameraTexture, textureMatrix, outputWidth, outputHeight);
+     }
+ 
+@@ -499,6 +531,7 @@ final class RoundVideoOverlayRenderer {
+     }
+ 
+     void updateInputConfiguration(@NonNull Size inputSize, int sourceCropSize) {
++        if (inu_portrait != null) inu_portrait.reset();
+         this.inputSize = inputSize;
+         this.sourceCropSize = sourceCropSize;
+         updateCameraTextureBuffers();
+@@ -507,6 +540,7 @@ final class RoundVideoOverlayRenderer {
+     }
+ 
+     void setMirrorOutput(boolean mirror) {
++        if (mirrorOutput != mirror && inu_portrait != null) inu_portrait.reset();
+         mirrorOutput = mirror;
+     }
+ 
+@@ -517,6 +551,7 @@ final class RoundVideoOverlayRenderer {
+     ) {
+         GLES20.glDisable(GLES20.GL_BLEND);
+         if (!newFrame) {
++            if (inu_portrait != null) inu_portrait.reset();
+             setTextureMinFilter(TEXTURE_SWITCH_OLD_MIP, GLES20.GL_LINEAR);
+         }
+         renderRawCamera(
+@@ -661,6 +696,9 @@ final class RoundVideoOverlayRenderer {
+     }
+ 
+     void release() {
++        if (inu_portrait != null) inu_portrait.release();
++        if (inu_rawPortrait != null) inu_rawPortrait.release();
++        if (inu_mixPortrait != null) inu_mixPortrait.release();
+         cameraProgram.release();
+         copyProgram.release();
+         if (temporalProgram != null) temporalProgram.release();
+@@ -715,7 +753,7 @@ final class RoundVideoOverlayRenderer {
+     ) {
+         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+         GLES20.glViewport(0, 0, outputWidth, outputHeight);
+-        bindCameraProgram(mixProgram, textureMatrix);
++        inu_bindOutput(mixProgram, inu_mixPortrait, textureMatrix);
+         bindExternalTexture(0, cameraTexture);
+         bindTexture(1, backgroundTexture);
+         bindTexture(2, TEXTURE_MASK);
+@@ -758,12 +796,16 @@ final class RoundVideoOverlayRenderer {
+         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+         GLES20.glViewport(x, y, side, side);
+         GLES20.glDisable(GLES20.GL_BLEND);
+-        GLES20.glUseProgram(cameraProgram.program);
++        // Packed slots are unmirrored. Only the live input owns the preview mask.
++        boolean apply = inu_portrait != null && cameraTexture == inu_cameraTexture && inu_portrait.ready();
++        CameraProgram slot = apply ? inu_rawPortrait : cameraProgram;
++        GLES20.glUseProgram(slot.program);
++        if (apply) inu_portrait.bind(slot.program, mirrorOutput);
+         vertexBuffer.position(VERTEX_NORMAL);
+-        GLES20.glVertexAttribPointer(cameraProgram.positionHandle, 3, GLES20.GL_FLOAT, false, 12, vertexBuffer);
++        GLES20.glVertexAttribPointer(slot.positionHandle, 3, GLES20.GL_FLOAT, false, 12, vertexBuffer);
+         coordinates.position(0);
+-        GLES20.glVertexAttribPointer(cameraProgram.textureCoordinateHandle, 2, GLES20.GL_FLOAT, false, 8, coordinates);
+-        GLES20.glUniformMatrix4fv(cameraProgram.textureMatrixHandle, 1, false, textureMatrix, 0);
++        GLES20.glVertexAttribPointer(slot.textureCoordinateHandle, 2, GLES20.GL_FLOAT, false, 8, coordinates);
++        GLES20.glUniformMatrix4fv(slot.textureMatrixHandle, 1, false, textureMatrix, 0);
+         bindExternalTexture(0, cameraTexture);
+         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+     }
+@@ -776,7 +818,7 @@ final class RoundVideoOverlayRenderer {
+     ) {
+         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+         GLES20.glViewport(0, 0, width, height);
+-        bindCameraProgram(cameraProgram, textureMatrix);
++        inu_bindOutput(cameraProgram, inu_rawPortrait, textureMatrix);
+         bindExternalTexture(0, cameraTexture);
+         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+     }
+@@ -941,6 +983,15 @@ final class RoundVideoOverlayRenderer {
+         bindProgram(program, textureOffset, VERTEX_NORMAL);
+     }
+ 
++    private void inu_bindOutput(CameraProgram normal, CameraProgram effect, float[] matrix) {
++        if (inu_portrait != null && inu_portrait.ready()) {
++            bindCameraProgram(effect, matrix);
++            inu_portrait.bind(effect.program, false);
++        } else {
++            bindCameraProgram(normal, matrix);
++        }
++    }
++
+     private void bindCameraProgram(CameraProgram program, float[] textureMatrix) {
+         GLES20.glUseProgram(program.program);
+         FloatBuffer positionBuffer = mirrorOutput ? mirroredVertexBuffer : vertexBuffer;
+@@ -1220,6 +1271,7 @@ final class RoundVideoOverlayRenderer {
+     void setDisplayRotation(int degrees) {
+         int normalized = ((degrees % 360) + 360) % 360;
+         if (displayRotation == normalized) return;
++        if (inu_portrait != null) inu_portrait.reset();
+         displayRotation = normalized;
+         updateCameraTextureBuffers();
+     }
+@@ -1492,8 +1544,8 @@ final class RoundVideoOverlayRenderer {
+         final int blurredTextureHandle;
+         final int maskTextureHandle;
+ 
+-        MixProgram() {
+-            super(MIX_FRAGMENT_SHADER);
++        MixProgram(String source) {
++            super(source);
+             blurredTextureHandle = GLES20.glGetUniformLocation(program, "bTexture");
+             maskTextureHandle = GLES20.glGetUniformLocation(program, "mTexture");
+             GLES20.glUseProgram(program);

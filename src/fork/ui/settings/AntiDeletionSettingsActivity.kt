@@ -165,11 +165,13 @@ class AntiDeletionSettingsActivity : SettingsPageActivity() {
             TOGGLE_ONE_TIME_PEEK -> view.updateSettingsCheck(InuConfig.ONE_TIME_PEEK.toggle())
             TOGGLE_SAVE_DELETED_MESSAGES -> {
                 val new = InuConfig.SAVE_DELETED_MESSAGES.toggle()
+                if (new) desu.inugram.helpers.media.UltraLite.restore()
                 view.updateSettingsCheck(new)
                 listView?.adapter?.update(true)
             }
             TOGGLE_SAVE_EDITED_MESSAGES -> {
                 val new = InuConfig.SAVE_EDITED_MESSAGES.toggle()
+                if (new) desu.inugram.helpers.media.UltraLite.restore()
                 view.updateSettingsCheck(new)
                 listView?.adapter?.update(true)
             }

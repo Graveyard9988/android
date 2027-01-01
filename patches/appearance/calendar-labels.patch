@@ -1,0 +1,170 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index 8549fd8847..6e6ffaed93 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -2596,6 +2596,8 @@ public class LocaleController {
+     }
+ 
+     public static String formatShortDateTime(long date) {
++        final String inu_day = desu.inugram.helpers.chat.ChatCalendar.format(date);
++        if (inu_day != null) return formatString(R.string.formatDateAtTime, inu_day, getInstance().getFormatterDay().format(new Date(date * 1000L)));
+         try {
+             date *= 1000;
+             if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
+@@ -2803,6 +2805,8 @@ public class LocaleController {
+     }
+ 
+     public static String formatYearMonthDay(long date, boolean alwaysShowYear) {
++        final String inu_day = desu.inugram.helpers.chat.ChatCalendar.format(date);
++        if (inu_day != null) return inu_day;
+         try {
+             date *= 1000;
+             Calendar rightNow = Calendar.getInstance();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
+index 6a3c09de7d..743e1cf7b9 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/CalendarActivity.java
+@@ -832,6 +832,7 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
+         int currentYear;
+         int currentMonthInYear;
+         int daysInMonth;
++        private desu.inugram.helpers.chat.ChatCalendar.Grid inu_grid;
+         int startDayOfWeek;
+         int cellCount;
+         int startMonthTime;
+@@ -1305,7 +1306,8 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
+             int totalColumns = daysInMonth + startDayOfWeek;
+             cellCount = (int) (totalColumns / 7f) + (totalColumns % 7 == 0 ? 0 : 1);
+             calendar.set(year, monthInYear + 1, 0);
+-            titleView.setText(LocaleController.formatYearMont(calendar.getTimeInMillis() / 1000, true));
++            inu_grid = desu.inugram.helpers.chat.ChatCalendar.grid(year, monthInYear, daysInMonth);
++            titleView.setText(inu_grid != null ? inu_grid.title : LocaleController.formatYearMont(calendar.getTimeInMillis() / 1000, true));
+ 
+             updateRowSelections(this, false);
+         }
+@@ -1345,7 +1347,7 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
+                 if (nowTime < startMonthTime + (i + 1) * 86400 || (minDate > 0 && minDate > startMonthTime + (i + 2) * 86400)) {
+                     int oldAlpha = textPaint.getAlpha();
+                     textPaint.setAlpha((int) (oldAlpha * 0.3f));
+-                    canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), textPaint);
++                    canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), textPaint);
+                     textPaint.setAlpha(oldAlpha);
+                 } else if (day != null && day.hasImage) {
+                     float alpha = 1f;
+@@ -1419,15 +1421,15 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
+                     if (alpha != 1f) {
+                         int oldAlpha = textPaint.getAlpha();
+                         textPaint.setAlpha((int) (oldAlpha * (1f - alpha)));
+-                        canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), textPaint);
++                        canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), textPaint);
+                         textPaint.setAlpha(oldAlpha);
+ 
+                         oldAlpha = textPaint.getAlpha();
+                         activeTextPaint.setAlpha((int) (oldAlpha * alpha));
+-                        canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
++                        canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
+                         activeTextPaint.setAlpha(oldAlpha);
+                     } else {
+-                        canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
++                        canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
+                     }
+                 } else {
+                     if (day != null && day.selectStartEndProgress >= 0.01f) {
+@@ -1448,18 +1450,18 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
+                         if (alpha != 1f) {
+                             int oldAlpha = textPaint.getAlpha();
+                             textPaint.setAlpha((int) (oldAlpha * (1f - alpha)));
+-                            canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), textPaint);
++                            canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), textPaint);
+                             textPaint.setAlpha(oldAlpha);
+ 
+                             oldAlpha = textPaint.getAlpha();
+                             activeTextPaint.setAlpha((int) (oldAlpha * alpha));
+-                            canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
++                            canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
+                             activeTextPaint.setAlpha(oldAlpha);
+                         } else {
+-                            canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
++                            canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), activeTextPaint);
+                         }
+                     } else {
+-                        canvas.drawText(Integer.toString(i + 1), cx, cy + dp(5), textPaint);
++                        canvas.drawText(inu_grid != null ? inu_grid.days[i] : Integer.toString(i + 1), cx, cy + dp(5), textPaint);
+                     }
+                 }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+index 52e6d339ac..f16c6daf53 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
+@@ -4239,7 +4239,7 @@ public class AlertsCreator {
+                 num = 2;
+             }
+             num += type * 3;
+-            button.setText(LocaleController.getInstance().getFormatterScheduleSend(num).format(time));
++            button.setText(desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleSend(num), time));
+         }
+         if (infoText != null) {
+             int diff = (int) ((time - systemTime) / 1000);
+@@ -4300,7 +4300,7 @@ public class AlertsCreator {
+                 num = 2;
+             }
+             num += 9;
+-            button.setText(LocaleController.getInstance().getFormatterScheduleSend(num).format(selectedTime));
++            button.setText(desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleSend(num), selectedTime));
+         }
+ 
+         return selectedTime;
+@@ -4573,10 +4573,10 @@ public class AlertsCreator {
+                     return (
+                         LocaleController.getInstance().getFormatterWeek().format(date) +
+                         ", " +
+-                        LocaleController.getInstance().getFormatterScheduleDay().format(date)
++                        desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleDay(), date)
+                     );
+                 } else {
+-                    return LocaleController.getInstance().getFormatterScheduleYear().format(date);
++                    return desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleYear(), date);
+                 }
+             }
+         });
+@@ -4935,9 +4935,9 @@ public class AlertsCreator {
+                 long date = c.getTimeInMillis();
+                 int year = c.get(Calendar.YEAR);
+                 if (year == nowYear) {
+-                    return LocaleController.getInstance().getFormatterScheduleDay().format(date);
++                    return desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleDay(), date);
+                 } else {
+-                    return LocaleController.getInstance().getFormatterScheduleYear().format(date);
++                    return desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleYear(), date);
+                 }
+             }
+         });
+@@ -5665,10 +5665,10 @@ public class AlertsCreator {
+                     return (
+                             LocaleController.getInstance().getFormatterWeek().format(date) +
+                                     ", " +
+-                                    LocaleController.getInstance().getFormatterScheduleDay().format(date)
++                                    desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleDay(), date)
+                     );
+                 } else {
+-                    return LocaleController.getInstance().getFormatterScheduleYear().format(date);
++                    return desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleYear(), date);
+                 }
+             }
+         });
+@@ -5854,11 +5854,11 @@ public class AlertsCreator {
+                 long date = c.getTimeInMillis();
+                 int year = c.get(Calendar.YEAR);
+                 if (year == nowYear && value < 7) {
+-                    return LocaleController.getInstance().getFormatterWeek().format(date) + ", " + LocaleController.getInstance().getFormatterScheduleDay().format(date);
++                    return LocaleController.getInstance().getFormatterWeek().format(date) + ", " + desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleDay(), date);
+                 } else if (year == nowYear) {
+-                    return LocaleController.getInstance().getFormatterScheduleDay().format(date);
++                    return desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleDay(), date);
+                 } else {
+-                    return LocaleController.getInstance().getFormatterScheduleYear().format(date);
++                    return desu.inugram.helpers.chat.ChatCalendar.schedule(LocaleController.getInstance().getFormatterScheduleYear(), date);
+                 }
+             }
+         });

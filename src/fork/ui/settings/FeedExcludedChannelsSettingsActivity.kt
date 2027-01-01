@@ -141,7 +141,11 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
                     .setChecked(isCustom)
             )
             items.add(UItem.asShadow(LocaleController.getString(R.string.InuFeedModeInfo)))
-            if (!isCustom) return
+            if (!isCustom) {
+                items.add(UItem.asCheck(TOGGLE_NEWS_READING, SettingsBadge.title(LocaleController.getString(R.string.InuNewsReader), slug = "news-reading")).setChecked(InuConfig.NEWS_READING.value))
+                items.add(UItem.asShadow(null))
+                return
+            }
 
             items.add(UItem.asCheck(TOGGLE_UNREAD_COUNTER, LocaleController.getString(R.string.InuFeedUnreadCounter)).setChecked(InuConfig.FEED_UNREAD_COUNTER.value))
             items.add(UItem.asCheck(TOGGLE_INCLUDE_ARCHIVED, LocaleController.getString(R.string.InuFeedIncludeArchived)).setChecked(InuConfig.FEED_INCLUDE_ARCHIVED.value))
@@ -204,6 +208,10 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
                 presentFragment(FeedCategoryEditActivity(created.id))
                 true
             }
+            item.id == TOGGLE_NEWS_READING -> {
+                InuConfig.NEWS_READING.value = !InuConfig.NEWS_READING.value
+                listView?.adapter?.update(true)
+            }
             item.id == TOGGLE_UNREAD_COUNTER -> {
                 InuConfig.FEED_UNREAD_COUNTER.value = !InuConfig.FEED_UNREAD_COUNTER.value
                 FeedHelper.refreshUnreadCounter(currentAccount)
@@ -246,6 +254,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
         private val MODE_TELEGRAM_NEWS = InuUtils.generateId()
         private val MODE_CUSTOM_FEED = InuUtils.generateId()
         private val CREATE_CATEGORY = InuUtils.generateId()
+        private val TOGGLE_NEWS_READING = InuUtils.generateId()
         private val TOGGLE_UNREAD_COUNTER = InuUtils.generateId()
         private val TOGGLE_INCLUDE_ARCHIVED = InuUtils.generateId()
         private val TOGGLE_NEWEST_ON_TOP = InuUtils.generateId()
@@ -260,6 +269,7 @@ class FeedExcludedChannelsSettingsActivity : SettingsPageActivity() {
             autoCollect = false,
             entries = listOf(
                 SearchRegistry.Entry("feed-mode", R.string.InuFeedMode, MODE_CUSTOM_FEED, aliases = listOf("use-telegram-feed")),
+                SearchRegistry.Entry("news-reading", R.string.InuNewsReader, TOGGLE_NEWS_READING),
                 SearchRegistry.Entry("feed-unread-counter", R.string.InuFeedUnreadCounter, TOGGLE_UNREAD_COUNTER),
                 SearchRegistry.Entry("feed-categories", R.string.InuFeedCategories, CREATE_CATEGORY),
                 SearchRegistry.Entry("feed-include-archived", R.string.InuFeedIncludeArchived, TOGGLE_INCLUDE_ARCHIVED),

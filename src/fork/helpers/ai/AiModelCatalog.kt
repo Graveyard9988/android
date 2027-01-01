@@ -6,6 +6,7 @@ import org.json.JSONObject
 
 internal object AiModelCatalog {
     private val nonChat = Regex("(^|[-/_.])(embed(ding|dings)?|tts|realtime|transcribe|whisper|moderation|image|imagen|veo|sora|audio|rerank|guard|safeguard|orpheus|live|robotics|deep-research)([-/_.]|$)")
+    private val oSeriesModel = Regex("o[0-9]+(-.*)?")
 
     private fun JSONArray.hasValue(value: String) = (0 until length()).any { optString(it) == value }
 
@@ -32,7 +33,7 @@ internal object AiModelCatalog {
         if (kind == InuConfig.AI_PROVIDER_OPENROUTER && inputs != null && outputs != null) return true
         if (nonChat.containsMatchIn(id)) return false
         return kind != InuConfig.TRANSCRIBE_PROVIDER_OPENAI ||
-            id.startsWith("gpt-") || id.startsWith("ft:") || id.matches(Regex("o[0-9]+(-.*)?"))
+            id.startsWith("gpt-") || id.startsWith("ft:") || oSeriesModel.matches(id)
     }
 
     fun suggestions(kind: Int, voice: Boolean): Pair<List<String>, List<String>> {

@@ -1,6 +1,7 @@
 package desu.inugram.helpers.archive
 
 import android.os.Environment
+import android.os.Looper
 import android.system.Os
 import android.system.OsConstants
 import desu.inugram.InuConfig
@@ -798,16 +799,59 @@ object ArchiveFiles {
     private const val FETCH_MAX_MS = 30 * 60_000L
     private const val FETCH_HARD_MS = 6 * 60 * 60_000L
     private const val MAX_FETCHES = 8
+    private const val MAX_LIVE_FETCHES = MAX_FETCHES * 2
 
     private val fetches = HashMap<String, Fetch>()
     private val waitingFetches = ArrayDeque<Fetch>()
+    private val watchingByAccount = HashMap<Int, HashMap<String, MutableList<Fetch>>>()
+    private val fileObservers = HashMap<Int, NotificationCenter.NotificationCenterDelegate>()
     private var activeFetches = 0
+    private var liveFetches = 0
     private var nextPage: String? = null
 
+    private fun registerFetchObserver(fetch: Fetch) {
+        val byName = watchingByAccount.getOrPut(fetch.account) { HashMap() }
+        val list = byName.getOrPut(fetch.targetName) { ArrayList(1) }
+        if (fetch !in list) list.add(fetch)
+        if (fetch.account !in fileObservers) {
+            val account = fetch.account
+            val delegate = NotificationCenter.NotificationCenterDelegate { id, _, args ->
+                val name = args.getOrNull(0) as? String ?: return@NotificationCenterDelegate
+                val targets = watchingByAccount[account]?.get(name)?.toList() ?: return@NotificationCenterDelegate
+                val loaded = if (id == NotificationCenter.fileLoaded) args.getOrNull(1) as? File else null
+                for (target in targets) target.onFileEvent(loaded)
+            }
+            val center = NotificationCenter.getInstance(account)
+            center.addObserver(delegate, NotificationCenter.fileLoaded)
+            center.addObserver(delegate, NotificationCenter.fileLoadFailed)
+            fileObservers[account] = delegate
+        }
+    }
+
+    private fun unregisterFetchObserver(fetch: Fetch) {
+        val byName = watchingByAccount[fetch.account] ?: return
+        val list = byName[fetch.targetName]
+        if (list != null) {
+            list.remove(fetch)
+            if (list.isEmpty()) byName.remove(fetch.targetName)
+        }
+        if (byName.isEmpty()) {
+            watchingByAccount.remove(fetch.account)
+            fileObservers.remove(fetch.account)?.let {
+                val center = NotificationCenter.getInstance(fetch.account)
+                center.removeObserver(it, NotificationCenter.fileLoaded)
+                center.removeObserver(it, NotificationCenter.fileLoadFailed)
+            }
+        }
+    }
+
     internal fun resetSlot(account: Int) {
-        waitingFetches.removeAll { it.account == account }
-        fetches.values.filter { it.account == account }.forEach { it.finish() }
-        pumpFetches()
+        val reset = Runnable {
+            waitingFetches.removeAll { it.account == account && !InuHooks.isCurrentSlot(it.account, it.generation) }
+            fetches.values.filter { it.account == account && !InuHooks.isCurrentSlot(it.account, it.generation) }.forEach { it.finish() }
+            pumpFetches()
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) reset.run() else AndroidUtilities.runOnUIThread(reset)
     }
 
     private fun accountOf(userId: Long): Int? = (0 until UserConfig.MAX_ACCOUNT_COUNT).firstOrNull { ArchiveDatabase.owner(it) == userId }
@@ -826,7 +870,7 @@ object ArchiveFiles {
         val size = document?.size ?: photoSize?.size?.toLong() ?: return null
         val name = FileLoader.getAttachFileName(document ?: photoSize)
         if (size <= 0 || size > ArchiveScope.mediaLimitBytes(true) || name.isNullOrEmpty()) return null
-        if (DownloadController.getInstance(account).canDownloadMedia(message) != 1) return null
+        if (DownloadController.getInstance(account).inu_archiveDownloadPolicy(message) != 1) return null
         return Download(media, document, photoSize, name, size)
     }
 
@@ -864,7 +908,7 @@ object ArchiveFiles {
     }
 
     private fun pumpFetches() {
-        while (activeFetches < MAX_FETCHES) {
+        while (activeFetches < MAX_FETCHES && liveFetches < MAX_LIVE_FETCHES) {
             val fetch = waitingFetches.removeFirstOrNull() ?: break
             if (InuHooks.isCurrentSlot(fetch.account, fetch.generation)) fetch.start() else fetch.finish()
         }
@@ -875,8 +919,10 @@ object ArchiveFiles {
     }
 
     private class Fetch(val account: Int, val generation: Long, val key: String, private val message: TLRPC.Message, private val target: Download) {
+        val targetName: String get() = target.name
         private var slotHeld = false
-        private var observer: NotificationCenter.NotificationCenterDelegate? = null
+        private var liveHeld = false
+        private var watching = false
         private var timer: Runnable? = null
 
         private fun isCurrent() = InuHooks.isCurrentSlot(account, generation)
@@ -884,6 +930,8 @@ object ArchiveFiles {
         fun start() {
             slotHeld = true
             activeFetches++
+            liveHeld = true
+            liveFetches++
             post {
                 val allowed = runCatching { reserve() }.onFailure { FileLog.e("Archive download was not prepared", it) }.getOrDefault(false)
                 AndroidUtilities.runOnUIThread {
@@ -893,6 +941,7 @@ object ArchiveFiles {
         }
 
         private fun reserve(): Boolean {
+            if (!isCurrent()) return false
             val row = ArchiveDatabase.use { row(it, key) } ?: return false
             if (row.state != PENDING || row.source != null) return false
             if (!admit(target.size)) {
@@ -904,36 +953,33 @@ object ArchiveFiles {
             return true
         }
 
+        fun onFileEvent(loaded: File?) {
+            complete(loaded)
+        }
+
         private fun download() {
-            val center = NotificationCenter.getInstance(account)
-            val loader = FileLoader.getInstance(account)
-            val began = android.os.SystemClock.elapsedRealtime()
-            val delegate = NotificationCenter.NotificationCenterDelegate { id, _, args ->
-                if (args.getOrNull(0) == target.name) {
-                    complete(if (id == NotificationCenter.fileLoaded) args.getOrNull(1) as? File else null)
-                }
-            }
-            observer = delegate
-            center.addObserver(delegate, NotificationCenter.fileLoaded)
-            center.addObserver(delegate, NotificationCenter.fileLoadFailed)
-            val check = object : Runnable {
-                override fun run() {
-                    if (fetches[key] !== this@Fetch) return
-                    val elapsed = android.os.SystemClock.elapsedRealtime() - began
-                    if (!isCurrent() || !loader.isLoadingFile(target.name) || elapsed >= FETCH_HARD_MS) {
-                        complete(null)
-                        return
-                    }
-                    if (elapsed >= FETCH_MAX_MS) {
-                        releaseSlot()
-                        pumpFetches()
-                    }
-                    AndroidUtilities.runOnUIThread(this, FETCH_CHECK_MS)
-                }
-            }
-            timer = check
-            AndroidUtilities.runOnUIThread(check, FETCH_CHECK_MS)
             try {
+                val loader = FileLoader.getInstance(account)
+                val began = android.os.SystemClock.elapsedRealtime()
+                watching = true
+                registerFetchObserver(this)
+                val check = object : Runnable {
+                    override fun run() {
+                        if (fetches[key] !== this@Fetch) return
+                        val elapsed = android.os.SystemClock.elapsedRealtime() - began
+                        if (!isCurrent() || !loader.isLoadingFile(target.name) || elapsed >= FETCH_HARD_MS) {
+                            complete(null)
+                            return
+                        }
+                        if (slotHeld && elapsed >= FETCH_MAX_MS) {
+                            releaseSlot()
+                            pumpFetches()
+                        }
+                        AndroidUtilities.runOnUIThread(this, FETCH_CHECK_MS)
+                    }
+                }
+                timer = check
+                AndroidUtilities.runOnUIThread(check, FETCH_CHECK_MS)
                 if (target.document != null) {
                     val parent: Any = if (MessageObject.isVoiceDocument(target.document)) MessageObject(account, message, false, false) else message
                     loader.loadFile(target.document, parent, FileLoader.PRIORITY_LOW, 0)
@@ -942,18 +988,19 @@ object ArchiveFiles {
                 }
             } catch (e: Throwable) {
                 FileLog.e("Archive fetch failed to start", e)
-                complete(null)
+                if (watching) complete(null) else end()
             }
         }
 
         private fun complete(loaded: File?) {
-            if (fetches[key] !== this || observer == null) return
+            if (fetches[key] !== this || !watching) return
             detach()
             post {
                 try {
                     reserved.remove(key)
+                    if (!isCurrent()) return@post
                     val file = loaded?.takeIf { isUsable(it, message) } ?: locate(account, message)
-                    if (file != null && take(file)) store(key, isMovable(file))
+                    if (file != null && isCurrent() && take(file)) store(key, isMovable(file))
                 } finally {
                     AndroidUtilities.runOnUIThread { end() }
                 }
@@ -962,6 +1009,7 @@ object ArchiveFiles {
 
         // entiny: from this commit the downloaded file is guarded like any other source
         private fun take(file: File): Boolean = ArchiveDatabase.use { db ->
+            if (!isCurrent()) return@use false
             val row = row(db, key)
             if (row == null || row.state != PENDING) return@use false
             guard(file)
@@ -982,17 +1030,19 @@ object ArchiveFiles {
             }
             detach()
             releaseSlot()
+            if (liveHeld) {
+                liveHeld = false
+                liveFetches--
+            }
         }
 
         private fun detach() {
             timer?.let(AndroidUtilities::cancelRunOnUIThread)
             timer = null
-            observer?.let {
-                val center = NotificationCenter.getInstance(account)
-                center.removeObserver(it, NotificationCenter.fileLoaded)
-                center.removeObserver(it, NotificationCenter.fileLoadFailed)
+            if (watching) {
+                watching = false
+                unregisterFetchObserver(this)
             }
-            observer = null
         }
 
         private fun releaseSlot() {

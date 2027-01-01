@@ -110,8 +110,9 @@ class Md3PlayerColors private constructor(val dark: Boolean, private val c: IntA
             var copied: Bitmap? = null
             return try {
                 var source: Bitmap = bitmap
+                val copyConfig = if (bitmap.hasAlpha()) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
                 if (Build.VERSION.SDK_INT >= 26 && bitmap.config == Bitmap.Config.HARDWARE) {
-                    source = bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: return null
+                    source = bitmap.copy(copyConfig, false) ?: return null
                     copied = source
                 }
                 val k = min(1f, 112f / max(source.width, source.height))
@@ -119,7 +120,7 @@ class Md3PlayerColors private constructor(val dark: Boolean, private val c: IntA
                 val h = max(1, (source.height * k).roundToInt())
                 val small = Bitmap.createScaledBitmap(source, w, h, true)
                 val result = if (small === source) {
-                    if (copied != null) copied.also { copied = null } else source.copy(Bitmap.Config.ARGB_8888, false)
+                    if (copied != null) copied.also { copied = null } else source.copy(copyConfig, false)
                 } else {
                     small
                 }

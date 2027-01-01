@@ -229,6 +229,7 @@ object InuConfig {
     @JvmField val WARN_LINK_MISMATCH = flag("warn_link_mismatch")
     @JvmField val POLL_PREVIEW = flag("poll_preview")
     @JvmField val BURN_MESSAGE = flag("burn_message")
+    @JvmField val KEEP_FOR_ME = flag("keep_for_me")
     @JvmField val SHOW_SECONDS = flag("show_seconds")
     val CHAT_CALENDAR = StringItem("chat_calendar", "")
     @JvmField val HIDE_REPLY_BACKGROUND = flag("hide_reply_background")
@@ -321,6 +322,8 @@ object InuConfig {
 
     @JvmField val CLOCK_FORMAT = ClockFormatItem()
     @JvmField val SHOW_SPOILERS_DIRECTLY = flag("show_spoilers_directly")
+    @JvmField val ULTRA_LITE = flag("ultra_lite", exportable = false)
+    @JvmField val ULTRA_LITE_BUTTON = flag("ultra_lite_button")
     @JvmField val HDR_IMAGES = flag("hdr_images", exportable = false)
     @JvmField val TRANSFER_PROGRESS_TEXT = flag("transfer_progress_text")
 
@@ -497,6 +500,8 @@ object InuConfig {
     @JvmField val MEMBER_MESSAGES_MENU = flag("member_messages_menu")
     @JvmField val HIDE_BOT_SLASH_BOTS = flag("hide_bot_slash_bots")
     @JvmField val HIDE_BOT_WEBVIEW_INPUT = flag("hide_bot_webview_input")
+    @JvmField val MULTI_ACCOUNT_SEND_AS = flag("multi_account_send_as")
+    @JvmField val RESTORE_SENDER = flag("restore_sender")
     @JvmField val HIDE_SEND_AS_PICKER = flag("hide_send_as_picker")
     @JvmField val SEND_TO_DISCUSS_WITHOUT_JOIN = flag("send_to_discuss_without_join")
     val TYPING_SPOOF_CHATS = strSetFlag("typing_spoof_chats", exportable = false)
@@ -787,6 +792,8 @@ object InuConfig {
     @JvmField val ROUND_DEFAULT_CAMERA = intFlag("round_default_camera", 1)
     @JvmField val ROUND_RECORDER_MIRROR_FRONT = flag("round_recorder_mirror_front")
     @JvmField val ROUND_RECORDER_ZOOM_SLIDER = flag("round_recorder_zoom_slider")
+    @JvmField val ROUND_PORTRAIT_BLUR = flag("round_portrait_blur")
+    @JvmField val ROUND_STUDIO_LIGHT = flag("round_studio_light")
     @JvmField val ROUND_RECORDER_DUAL_CAMERA = flag("round_recorder_dual_camera")
     @JvmField val ROUND_AUDIO_BITRATE = intFlag("round_audio_bitrate", 0)
     @JvmField val ROUND_AUDIO_SOURCE = intFlag("round_audio_source", 0)
@@ -1192,6 +1199,7 @@ object InuConfig {
     @JvmField val RECENT_CHATS_STYLE = RecentChatsStyleItem()
     @JvmField val RECENT_CHATS_LIMIT = intFlag("recent_chats_limit", 25)
     @JvmField val CHAT_EXPORT = flag("chat_export")
+    @JvmField val SPLIT_CONVERSATION = flag("split_conversation")
     @JvmField val NOTIFY_BELL_IN_MENU = flag("notify_bell_in_menu")
     @JvmField val CHAT_EXPORT_HTML = flag("chat_export_html")
     @JvmField val CHAT_EXPORT_MEDIA = intFlag("chat_export_media", 0x7F)
@@ -1308,6 +1316,8 @@ object InuConfig {
     @JvmField val SELECTION_TOP_NO_QUOTE = SelectionNoQuote("selection_top_no_quote", FORWARD_PRO_SELECTION_TOP)
     @JvmField val SELECTION_BOTTOM_NO_QUOTE = SelectionNoQuote("selection_bottom_no_quote", FORWARD_PRO_SELECTION_BOTTOM)
     @JvmField val ENABLE_LOCAL_SPEECH_TO_TEXT = flag("enable_local_speech_to_text")
+
+    @JvmField val NEWS_READING = flag("news_reading")
 
     class FeedModeItem : IntItem("feed_mode", TELEGRAM_NEWS) {
         companion object {

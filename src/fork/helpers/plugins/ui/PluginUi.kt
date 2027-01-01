@@ -9,6 +9,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -16,6 +17,7 @@ import android.widget.Toast
 import desu.inugram.core.plugins.PluginRefusal
 import desu.inugram.core.plugins.PluginWire
 import desu.inugram.core.plugins.PluginWire.refuse
+import desu.inugram.helpers.DialogDismissHelper
 import desu.inugram.helpers.plugins.EngineDispatch
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginSession
@@ -624,44 +626,70 @@ object PluginUi : SessionResource {
         options.formatted("title")?.let(builder::setTitle)
         options.formatted("message")?.let(builder::setMessage)
         // rust already refused everything but a `nativeView` jvm handle; a released one leaves the dialog bodiless
-        options.optJSONObject("body")?.optLong("handle")?.let { handle ->
-            (PluginJvm.objectAt(engine, handle) as? View)?.let { builder.setView(it) }
+        val bodyView = options.optJSONObject("body")?.optLong("handle")?.let { handle ->
+            PluginJvm.objectAt(engine, handle) as? View
+        }
+        bodyView?.let {
+            (it.parent as? ViewGroup)?.removeView(it)
+            builder.setView(it)
         }
         options.text("positive")?.let { builder.setPositiveButton(it) { _, _ -> settle("positive") } }
         options.text("negative")?.let { builder.setNegativeButton(it) { _, _ -> settle("negative") } }
         options.text("neutral")?.let { builder.setNeutralButton(it) { _, _ -> settle("neutral") } }
         // button clicks settle before dismissal, so this catches back-press, outside tap and teardown
-        presentModal(LaunchActivity.getSafeLastFragment(), builder.create()) { settle("dismissed") }
+        val dialog = builder.create()
+        val detachBody = {
+            val decor = dialog.window?.peekDecorView()
+            if (bodyView != null && decor != null && bodyView.rootView === decor) {
+                (bodyView.parent as? ViewGroup)?.removeView(bodyView)
+            }
+        }
+        try {
+            presentModal(LaunchActivity.getSafeLastFragment(), dialog) {
+                detachBody()
+                settle("dismissed")
+            }
+        } catch (e: Exception) {
+            detachBody()
+            throw e
+        }
     }
 
     /** BaseFragment.showDialog replaces the dismiss listener and returns null when it refuses (mid-transition) */
     private fun presentModal(fragment: BaseFragment?, dialog: AlertDialog, onDismiss: () -> Unit) {
         if (fragment?.showDialog(dialog) { onDismiss() } == null) {
-            dialog.setOnDismissListener { onDismiss() }
-            dialog.show()
+            val token = DialogDismissHelper.begin(dialog)
+            dialog.setOnDismissListener { d ->
+                DialogDismissHelper.finish(d, token)
+                onDismiss()
+            }
+            try {
+                dialog.show()
+            } catch (e: Exception) {
+                DialogDismissHelper.cancel(dialog, token)
+                throw e
+            }
         }
     }
 
     private fun showPrompt(options: JSONObject, settle: (String?) -> Unit) {
         val fragment = LaunchActivity.getSafeLastFragment()
-        if (fragment == null) {
+        val ctx = fragment?.parentActivity
+        if (fragment == null || ctx == null) {
             settle(null)
             return
         }
-        val dialog = showInputDialog(
-            fragment,
+        showInputDialog(
+            ctx,
+            theme = fragment.resourceProvider,
             title = options.optString("title"),
             hint = options.text("hint"),
             initialText = options.text("value"),
             selectAll = options.optBoolean("selectAll"),
+            showDialog = { presentModal(fragment, it) { settle(null) } },
         ) { text ->
             settle(text)
             true
-        }
-        if (dialog == null) {
-            settle(null)
-        } else {
-            dialog.setOnDismissListener { settle(null) }
         }
     }
 
