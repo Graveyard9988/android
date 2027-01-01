@@ -4141,3 +4141,8 @@ message = "Add local reading filters and offline text to Telegram News."
 author = "Codex codex@openai.com"
 date = "2026-12-31T20:15:08+03:30"
 message = "Offer an optional local copy when revoking private messages for both sides."
+
+[patches."diagnostics/lifecycle-memory-leaks.patch"]
+author = "KMohZaid 68484509+KMohZaid@users.noreply.github.com"
+date = "2026-12-31T15:10:08Z"
+message = "Release closed activities, chats, dialogs, rich message blocks, preview players, camera threads and VoIP listeners across teardown."

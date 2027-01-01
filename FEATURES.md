@@ -1264,6 +1264,7 @@ every patch that ever existed on `main`, built from git history. `E` lived in th
 | E614 | sheet-switcher | active | pick the translator and copy the result from the translation window | |
 | E615 | thanos-empty-view | active | keep the delete animation from crashing on a row with no size | |
 | E616 | push-registration-writes | active | avoid full account saves during push registration | |
+| E629 | lifecycle-memory-leaks | active | release closed activities, chats, dialogs, rich message blocks, preview players, camera threads and voip listeners held across teardown | |
 
 ### patches: inugram (572)
 
