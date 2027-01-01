@@ -22,7 +22,7 @@ index 80fecca127..bcb62f8200 100644
              message.mediaExists || message.attachPathExists || message.canStreamVideo() && DownloadController.getInstance(currentAccount).canDownloadMedia(message)
          );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 5e80b7d089..23d1968c8b 100644
+index 5e80b7d089..49250b5aaa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -289,7 +289,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -66,7 +66,7 @@ index 5e80b7d089..23d1968c8b 100644
                      items.add(FeedItemCell.Factory.of(message, state.albums.get(message)));
                      shownPosts++;
                      // [NEWS-ADS] An ad stands after the post placeAds put it after.
-@@ -1959,10 +1966,23 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1959,10 +1966,25 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
      // MARK: [NEWS-SETTINGS]
  
@@ -86,11 +86,13 @@ index 5e80b7d089..23d1968c8b 100644
 +                    prefetches.clear();
 +                }
 +                if (org.telegram.ui.NewsReader.chronological(currentAccount) && pager != null && pager.getCurrentPosition() != 1) pager.setPosition(1);
-+                for (FeedState feed : feeds) if (feed.list != null) feed.list.adapter.notifyDataSetChanged();
++                if (desu.inugram.InuConfig.NEWS_READING.getValue()) {
++                    for (FeedState feed : feeds) if (feed.list != null) feed.list.adapter.notifyDataSetChanged();
++                }
                  // back from the settings with a change: the feeds follow it
                  sourcesFrozenOut = null;
                  update(feeds[0]);
-@@ -2178,6 +2198,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2178,6 +2200,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
       * priority, which the loader raises.
       */
      private void prefetch(int page) {
@@ -98,7 +100,7 @@ index 5e80b7d089..23d1968c8b 100644
          if (destroyed || page < 0 || page >= feeds.length) return;
          FeedState state = feeds[page];
          UniversalRecyclerView list = state.list;
-@@ -2316,6 +2337,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2316,6 +2339,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          if (skipLanguage != null) {
              options.add(R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).makeMultiline(false);
          }
@@ -107,14 +109,17 @@ index 5e80b7d089..23d1968c8b 100644
          options.add(R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
          // It rests between the header and the tab bar, never under their pills.
          int[] location = new int[2];
-@@ -2954,7 +2977,9 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2954,7 +2979,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          if (skipLanguage != null) {
              previewItem(menu, !recommended, false, R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).setMultiline(false);
          }
 -        previewItem(menu, !recommended && skipLanguage == null, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
-+        if (org.telegram.ui.NewsReader.canSave(currentAccount, message)) previewItem(menu, false, false, R.drawable.msg_copy, getString(R.string.InuNewsSave), () -> org.telegram.ui.NewsReader.save(menu.getContext(), currentAccount, message));
-+        if (desu.inugram.InuConfig.NEWS_READING.getValue()) previewItem(menu, false, false, R.drawable.msg_channel, getString(R.string.InuNewsSelect), () -> org.telegram.ui.NewsReader.select(menu.getContext(), currentAccount, message, inuRefreshNews));
-+        previewItem(menu, false, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
++        final boolean inu_first = !recommended && skipLanguage == null;
++        final boolean inu_save = org.telegram.ui.NewsReader.canSave(currentAccount, message);
++        final boolean inu_reading = desu.inugram.InuConfig.NEWS_READING.getValue();
++        if (inu_save) previewItem(menu, inu_first, false, R.drawable.msg_copy, getString(R.string.InuNewsSave), () -> org.telegram.ui.NewsReader.save(menu.getContext(), currentAccount, message));
++        if (inu_reading) previewItem(menu, inu_first && !inu_save, false, R.drawable.msg_channel, getString(R.string.InuNewsSelect), () -> org.telegram.ui.NewsReader.select(menu.getContext(), currentAccount, message, inuRefreshNews));
++        previewItem(menu, inu_first && !inu_reading, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
          haptic();
          preparePreviewBlur();
          carryTranslation(page, message);
