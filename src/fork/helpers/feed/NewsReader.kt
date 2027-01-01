@@ -27,7 +27,7 @@ class NewsReader(account: Int, page: Int, private val redraw: Runnable) {
     private val seen = if (preferences.getBoolean(prefix + "unique", false)) HashMap<String, String>() else null
     private val words = tokens(value("words"))
     private val channels = tokens(value("channels"))
-    private val languages = tokens(value("languages"))
+    private val languages = tokens(value("languages")).map(::code).filter { it.isNotEmpty() }.toSet()
     private val pattern = value("regex").takeIf { it.isNotEmpty() }?.let(::compile)
 
     private fun value(name: String) = preferences.getString(prefix + name, "").orEmpty()
@@ -60,7 +60,7 @@ class NewsReader(account: Int, page: Int, private val redraw: Runnable) {
                 AndroidUtilities.runOnUIThread {
                     val language = code(result)
                     detected[message] = language
-                    if (language in languages) redraw.run()
+                    redraw.run()
                 }
             }, { AndroidUtilities.runOnUIThread { detected.remove(message) } })
         }
