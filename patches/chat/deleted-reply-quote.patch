@@ -1,18 +1,17 @@
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-index 03d83a0ecf..00cbe4982f 100644
+index 03d83a0ecf..87a19d6f25 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2298,7 +2298,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2298,7 +2298,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  return 0;
              }
              final boolean inu_copy = messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList;
 -            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue()) {
-+            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue() ||
-+                    desu.inugram.helpers.archive.BurnHelper.hasLocalCopies(messages)) {
++            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue()) {
                  messages = new ArrayList<>(messages);
                  ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
                  if (inu_restricted != null) {
-@@ -4618,7 +4619,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4618,7 +4618,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          }
  
          ArrayList<TLRPC.MessageEntity> inu_replyEntities = entities != null ? entities : new ArrayList<>();
@@ -23,7 +22,7 @@ index 03d83a0ecf..00cbe4982f 100644
          if (inu_replyPrefix != null) {
              entities = inu_replyEntities;
              if (message != null) {
-@@ -4626,7 +4629,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4626,7 +4628,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              } else if (caption != null) {
                  caption = inu_replyPrefix + caption;
              }

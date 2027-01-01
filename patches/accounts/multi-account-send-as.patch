@@ -21,7 +21,7 @@ index 87a19d6f25..e9f80537dd 100644
  
          if (BuildConfig.DEBUG_VERSION) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 342fb7c28a..41b013a7c9 100644
+index 3975f1bbc6..5cbf65e716 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -2111,7 +2111,7 @@ public class ChatActivity extends BaseFragment implements
@@ -33,7 +33,7 @@ index 342fb7c28a..41b013a7c9 100644
          }
  
          @Override
-@@ -24987,6 +24987,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24994,6 +24994,7 @@ public class ChatActivity extends BaseFragment implements
              Integer msgId = (Integer) args[0];
              MessageObject obj = messagesDict[0].get(msgId);
              final MessageObject detachedObj = findDetachedUnsentMessage(msgId);
@@ -41,7 +41,7 @@ index 342fb7c28a..41b013a7c9 100644
              if (detachedObj != null) {
                  // it is a part of the history now, and will be loaded with it
                  detachedUnsentMessages.remove(detachedObj);
-@@ -30290,6 +30291,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30297,6 +30298,7 @@ public class ChatActivity extends BaseFragment implements
      @Override
      public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
          super.onTransitionAnimationEnd(isOpen, backward);

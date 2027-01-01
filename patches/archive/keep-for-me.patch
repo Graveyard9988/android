@@ -1,12 +1,26 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index e9f80537dd..cbb8b9f332 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -2298,7 +2298,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                 return 0;
+             }
+             final boolean inu_copy = messages instanceof desu.inugram.helpers.chat.ForwardProHelper.CopyList;
+-            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue()) {
++            if (desu.inugram.InuConfig.ALLOW_FORWARD_RESTRICTED.getValue() || desu.inugram.InuConfig.QUOTE_DELETED_REPLIES.getValue() ||
++                    desu.inugram.helpers.archive.BurnHelper.hasLocalCopies(messages)) {
+                 messages = new ArrayList<>(messages);
+                 ArrayList<MessageObject> inu_restricted = desu.inugram.helpers.restrictions.RestrictedFeaturesHelper.splitRestrictedForward(messages, getMessagesController());
+                 if (inu_restricted != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-index 52e6d339ac..2cc08808de 100644
+index f16c6daf53..458139713d 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 @@ -7871,6 +7871,10 @@ public class AlertsCreator {
          boolean hasNotOut = false;
          int myMessagesCount = 0;
          boolean canDeleteInbox = encryptedChat == null && user != null && canRevokeInbox && revokeTimeLimit == 0x7fffffff;
-+        final desu.inugram.helpers.archive.KeepForMe inu_copy = canDeleteInbox && !user.bot && chat == null &&
++        final desu.inugram.helpers.archive.KeepForMe inu_copy = desu.inugram.InuConfig.KEEP_FOR_ME.getValue() && canDeleteInbox && !user.bot && chat == null &&
 +                mode == ChatActivity.MODE_DEFAULT && mergeDialogId == 0 && !hasUnsafePaidSuggestedPostStars && !hasUnsafePaidSuggestedPostTon
 +                ? desu.inugram.helpers.archive.KeepForMe.prepare(currentAccount, dialogId, selectedMessage, selectedMessages, selectedGroup) : null;
 +        final boolean[] inu_keep = {false};

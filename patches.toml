@@ -2042,11 +2042,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-19T13:31:12+03:00"
 message = "confirm before sending"
 
-[patches."chat/split-conversations.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-30T19:13:29+03:30"
-message = "Open two chat panes with independent navigation and a draggable divider."
-
 [patches."translation/input-translate.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-09-19T16:23:19+03:00"
@@ -3612,11 +3607,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-12T12:50:57+02:00"
 message = "Play kept voice messages from local files and offer a download when missing."
 
-[patches."feed/news-reading.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-30T19:47:00Z"
-message = "Add local reading filters and offline text to Telegram News."
-
 [patches."plugins/external-engines.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-12T15:53:01+02:00"
@@ -3776,11 +3766,6 @@ message = "Offer a member's messages from the group member menu when enabled."
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-20T12:18:25+02:00"
 message = "Brand round videos with the entinyGram icon and name."
-
-[patches."media/round-portrait.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-30T19:13:27+03:30"
-message = "Apply optional subject-aware blur and studio lighting to round video preview and recording."
 
 [patches."profile/reg-date-icon.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
@@ -4077,11 +4062,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:49+02:00"
 message = "Switch the translator and copy the result from the translation window when the toggle is on."
 
-[patches."accounts/multi-account-send-as.patch"]
-author = "Codex codex@openai.com"
-date = "2026-12-30T19:23:02+03:30"
-message = "Offer other eligible accounts in the group sender menu."
-
 [patches."chat/thanos-empty-view.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-29T11:04:40+02:00"
@@ -4136,6 +4116,26 @@ message = "Save the complete original video from the cache in both media save pa
 author = "Graveyard9988 116078041+Graveyard9988@users.noreply.github.com"
 date = "2026-12-31T17:20:00Z"
 message = "Keep secret media receipts and live joins scoped to the current account."
+
+[patches."chat/split-conversations.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:13:29+03:30"
+message = "Open two chat panes with independent navigation and a draggable divider."
+
+[patches."accounts/multi-account-send-as.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:23:02+03:30"
+message = "Offer other eligible accounts in the group sender menu."
+
+[patches."media/round-portrait.patch"]
+author = "Codex codex@openai.com"
+date = "2026-12-30T19:13:27+03:30"
+message = "Apply optional subject-aware blur and studio lighting to round video preview and recording."
+
+[patches."feed/news-reading.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-30T19:47:00Z"
+message = "Add local reading filters and offline text to Telegram News."
 
 [patches."archive/keep-for-me.patch"]
 author = "Codex codex@openai.com"

@@ -22,7 +22,7 @@ index 80fecca127..bcb62f8200 100644
              message.mediaExists || message.attachPathExists || message.canStreamVideo() && DownloadController.getInstance(currentAccount).canDownloadMedia(message)
          );
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 5e80b7d089..691b871f45 100644
+index 5e80b7d089..23d1968c8b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 @@ -289,7 +289,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
@@ -103,7 +103,7 @@ index 5e80b7d089..691b871f45 100644
              options.add(R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).makeMultiline(false);
          }
 +        if (org.telegram.ui.NewsReader.canSave(currentAccount, message)) options.add(R.drawable.msg_copy, getString(R.string.InuNewsSave), () -> org.telegram.ui.NewsReader.save(getContext(), currentAccount, message));
-+        options.add(R.drawable.msg_channel, getString(R.string.InuNewsSelect), () -> org.telegram.ui.NewsReader.select(cell.getContext(), currentAccount, message, inuRefreshNews));
++        if (desu.inugram.InuConfig.NEWS_READING.getValue()) options.add(R.drawable.msg_channel, getString(R.string.InuNewsSelect), () -> org.telegram.ui.NewsReader.select(cell.getContext(), currentAccount, message, inuRefreshNews));
          options.add(R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
          // It rests between the header and the tab bar, never under their pills.
          int[] location = new int[2];
@@ -113,17 +113,17 @@ index 5e80b7d089..691b871f45 100644
          }
 -        previewItem(menu, !recommended && skipLanguage == null, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
 +        if (org.telegram.ui.NewsReader.canSave(currentAccount, message)) previewItem(menu, false, false, R.drawable.msg_copy, getString(R.string.InuNewsSave), () -> org.telegram.ui.NewsReader.save(menu.getContext(), currentAccount, message));
-+        previewItem(menu, false, false, R.drawable.msg_channel, getString(R.string.InuNewsSelect), () -> org.telegram.ui.NewsReader.select(menu.getContext(), currentAccount, message, inuRefreshNews));
++        if (desu.inugram.InuConfig.NEWS_READING.getValue()) previewItem(menu, false, false, R.drawable.msg_channel, getString(R.string.InuNewsSelect), () -> org.telegram.ui.NewsReader.select(menu.getContext(), currentAccount, message, inuRefreshNews));
 +        previewItem(menu, false, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
          haptic();
          preparePreviewBlur();
          carryTranslation(page, message);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsReader.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsReader.java
 new file mode 100644
-index 0000000000..de7dae2c2d
+index 0000000000..8a3016323f
 --- /dev/null
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsReader.java
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,248 @@
 +package org.telegram.ui;
 +
 +import android.app.AlertDialog;
@@ -147,12 +147,16 @@ index 0000000000..de7dae2c2d
 +        return "inu_news_" + UserConfig.getInstance(account).getClientUserId() + "_";
 +    }
 +
++    private static boolean enabled() {
++        return desu.inugram.InuConfig.NEWS_READING.getValue();
++    }
++
 +    public static boolean manual(int a) {
-+        return prefs(a).getBoolean(key(a) + "manual", false);
++        return enabled() && prefs(a).getBoolean(key(a) + "manual", false);
 +    }
 +
 +    public static boolean chronological(int a) {
-+        return prefs(a).getBoolean(key(a) + "latest", false);
++        return enabled() && prefs(a).getBoolean(key(a) + "latest", false);
 +    }
 +
 +    private static Set<String> tokens(String value) {
@@ -184,7 +188,8 @@ index 0000000000..de7dae2c2d
 +
 +    public NewsReader(int a, int page, Runnable redraw) {
 +        SharedPreferences p = prefs(a);
-+        String k = key(a);
++        // entiny: with the toggle off every key is read from an empty scope, so nothing is filtered.
++        String k = enabled() ? key(a) : "inu_news_off_";
 +        this.redraw = redraw;
 +        latest = page == 1 && chronological(a);
 +        seen = p.getBoolean(k + "unique", false) ? new HashMap<>() : null;
@@ -297,7 +302,7 @@ index 0000000000..de7dae2c2d
 +    }
 +
 +    public static boolean canSave(int a, MessageObject m) {
-+        return !body(m).isEmpty() && !m.messageOwner.noforwards
++        return enabled() && !body(m).isEmpty() && !m.messageOwner.noforwards
 +            && !MessagesController.getInstance(a).isPeerNoForwards(m.getDialogId());
 +    }
 +
@@ -368,19 +373,21 @@ index 0000000000..de7dae2c2d
 +    }
 +}
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
-index e6a06ba248..6cdb16b6d6 100644
+index e6a06ba248..14422c31ee 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
-@@ -256,6 +256,8 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
+@@ -256,6 +256,10 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
          // the list keeps its first row in place as rows are added above it: an empty first row makes the interests,
          // added on top once loaded, slide in on screen instead of above it
          items.add(UItem.asSpace(ID_TOP, 0));
-+        items.add(UItem.asSettingsCell(1401, getString(R.string.InuNewsReader), ""));
-+        items.add(UItem.asSettingsCell(1402, getString(R.string.InuNewsSaved), ""));
++        if (desu.inugram.InuConfig.NEWS_READING.getValue()) {
++            items.add(UItem.asSettingsCell(1401, getString(R.string.InuNewsReader), ""));
++            items.add(UItem.asSettingsCell(1402, getString(R.string.InuNewsSaved), ""));
++        }
          // the interests island shows once they are known: cached, else once the server sent them
          if (categoriesLoaded && !categories.isEmpty()) {
              items.add(UItem.asHeader(getString(R.string.NewsSettingsInterests)));
-@@ -395,6 +397,16 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
+@@ -395,6 +399,16 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
      @Override
      protected void onClick(UItem item, View view, int position, float x, float y) {
          final int id = item.id;

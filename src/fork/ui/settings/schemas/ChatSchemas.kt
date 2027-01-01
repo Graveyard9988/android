@@ -180,6 +180,7 @@ internal object ChatSchemas {
                 R.string.InuDeleteForBothGroups to InuConfig.DELETE_FOR_BOTH_GROUPS,
             )
             toggle(InuConfig.BURN_MESSAGE, R.string.InuBurnMessage, R.string.InuBurnMessageInfo)
+            toggle(InuConfig.KEEP_FOR_ME, R.string.InuKeepForMe)
             toggle(InuConfig.CHAT_EXPORT, R.string.InuChatExport, R.string.InuChatExportInfo, experimental = true)
             toggle(InuConfig.SPLIT_CONVERSATION, R.string.InuSplitConversation)
             toggle(InuConfig.MESSAGE_SHOT, R.string.InuMessageShot, R.string.InuMessageShotInfo)

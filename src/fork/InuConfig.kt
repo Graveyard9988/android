@@ -229,6 +229,7 @@ object InuConfig {
     @JvmField val WARN_LINK_MISMATCH = flag("warn_link_mismatch")
     @JvmField val POLL_PREVIEW = flag("poll_preview")
     @JvmField val BURN_MESSAGE = flag("burn_message")
+    @JvmField val KEEP_FOR_ME = flag("keep_for_me")
     @JvmField val SHOW_SECONDS = flag("show_seconds")
     val CHAT_CALENDAR = StringItem("chat_calendar", "")
     @JvmField val HIDE_REPLY_BACKGROUND = flag("hide_reply_background")
@@ -1313,6 +1314,8 @@ object InuConfig {
     @JvmField val SELECTION_TOP_NO_QUOTE = SelectionNoQuote("selection_top_no_quote", FORWARD_PRO_SELECTION_TOP)
     @JvmField val SELECTION_BOTTOM_NO_QUOTE = SelectionNoQuote("selection_bottom_no_quote", FORWARD_PRO_SELECTION_BOTTOM)
     @JvmField val ENABLE_LOCAL_SPEECH_TO_TEXT = flag("enable_local_speech_to_text")
+
+    @JvmField val NEWS_READING = flag("news_reading")
 
     class FeedModeItem : IntItem("feed_mode", TELEGRAM_NEWS) {
         companion object {
