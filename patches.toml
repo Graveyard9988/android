@@ -4047,11 +4047,6 @@ author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:41+02:00"
 message = "Open unavailable chats and show the restriction reason in the profile when the toggle is on."
 
-[patches."network/ultra-lite.patch"]
-author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
-date = "2026-12-29T23:34:47+03:30"
-message = "Defer remote pictures, automatic downloads and background channel sync in Ultra Lite mode."
-
 [patches."profile/copy-username-handle.patch"]
 author = "Oleksii Kulinich entaytion@gmail.com"
 date = "2026-12-28T15:00:45+02:00"
@@ -4151,3 +4146,8 @@ message = "Offer an optional local copy when revoking private messages for both 
 author = "KMohZaid 68484509+KMohZaid@users.noreply.github.com"
 date = "2026-12-31T15:10:08Z"
 message = "Release closed activities, chats, dialogs, rich message blocks, preview players, camera threads and VoIP listeners across teardown."
+
+[patches."network/ultra-lite.patch"]
+author = "Graveyard9988 Graveyard9988@users.noreply.github.com"
+date = "2026-12-29T23:34:47+03:30"
+message = "Defer remote pictures, automatic downloads and background channel sync in Ultra Lite mode."

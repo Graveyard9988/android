@@ -136,7 +136,7 @@ index 422864ce40..b5bf73e440 100644
                          img.finalFilePath = cacheFile;
                          img.imageLocation = imageLocation;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index e6a1bb9cec..8c24527803 100644
+index 332f87bd7d..ea442642be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 @@ -4675,6 +4675,7 @@ public class MessagesController extends BaseController implements NotificationCe
@@ -147,7 +147,7 @@ index e6a1bb9cec..8c24527803 100644
              inu_mentionsReloadsAfterDifference.clear();
              channelsPts.clear();
              shortPollChannels.clear();
-@@ -15548,6 +15549,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15560,6 +15561,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  if (!guids.contains(guid)) {
                      guids.add(guid);
                  }
@@ -155,7 +155,7 @@ index e6a1bb9cec..8c24527803 100644
                  if (shortPollChannels.indexOfKey(chat.id) < 0) {
                      if (needPollConsumer != null) {
                          AndroidUtilities.runOnUIThread(() -> {
-@@ -15597,6 +15599,23 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15609,6 +15611,23 @@ public class MessagesController extends BaseController implements NotificationCe
                  user.id == 4298000);
      }
  
@@ -179,7 +179,7 @@ index e6a1bb9cec..8c24527803 100644
      protected void getChannelDifference(long channelId, int newDialogType, long taskId, TLGen_InputChannel inputChannel) {
          if (SimBindController.isFrozen(currentAccount)) {
              return;
-@@ -15605,6 +15624,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15617,6 +15636,8 @@ public class MessagesController extends BaseController implements NotificationCe
          if (gettingDifferenceChannel) {
              return;
          }
@@ -188,7 +188,7 @@ index e6a1bb9cec..8c24527803 100644
          int limit = 100;
          int channelPts;
          if (newDialogType == 1) {
-@@ -15848,8 +15869,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15860,8 +15881,10 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (!res.isFinal) {
                              getChannelDifference(channelId);
                          } else {
@@ -199,7 +199,7 @@ index e6a1bb9cec..8c24527803 100644
                          if (BuildVars.LOGS_ENABLED) {
                              FileLog.d("received channel difference with pts = " + res.pts + " channelId = " + channelId);
                              FileLog.d("new_messages = " + res.new_messages.size() + " messages = " + res.messages.size() + " users = " + res.users.size() + " chats = " + res.chats.size() + " other updates = " + res.other_updates.size());
-@@ -15872,6 +15895,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15884,6 +15907,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  });
                  gettingDifferenceChannels.delete(channelId);
                  Utilities.stageQueue.postRunnable(() -> inu_finishDeferredMentionsCountReload(channelId, false));
@@ -208,7 +208,7 @@ index e6a1bb9cec..8c24527803 100644
                      getMessagesStorage().removePendingTask(newTaskId);
                  }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-index f1610bc0b5..9bd0103612 100644
+index 078979471a..655f4e8baa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -1869,6 +1869,7 @@ public class NotificationsController extends BaseController implements Notificat
@@ -232,7 +232,7 @@ index 2d2b805dd6..49fce17416 100644
          final boolean tabs = ev.getY() > getHeight() - getBottomTabsHeight(true) - systemAndDisplayInsets.bottom;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index 905af7384d..50f8c45cb5 100644
+index 6a2a4ae7b6..47214bcd86 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -518,6 +518,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
@@ -251,7 +251,7 @@ index 905af7384d..50f8c45cb5 100644
      private ActionBarMenuItem passcodeItem;
      private ActionBarMenuItem downloadsItem;
      private DownloadProgressIcon downloadProgressIcon;
-@@ -3380,6 +3389,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3384,6 +3393,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              proxyMenuSubItem.setTextAndIcon(getString(R.string.MenuProxyTitle), 0, proxyDrawable);
              proxyMenuSubItem.setContentDescription(getString(R.string.ProxySettings));
  
@@ -267,7 +267,7 @@ index 905af7384d..50f8c45cb5 100644
              passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
              passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
  
-@@ -7545,6 +7563,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7549,6 +7567,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  this::finishFragment
              );
          }

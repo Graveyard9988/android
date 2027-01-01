@@ -38,6 +38,8 @@ object NewFeatureBadges {
         "round-studio-light",
         "news-reading",
         "keep-for-me",
+        "ultra-lite",
+        "ultra-lite-button",
     )
 
     val active: Boolean get() = SLUGS.isNotEmpty()
